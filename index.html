@@ -772,6 +772,16 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pgMap .art{
   opacity:.3;filter:invert(1) hue-rotate(180deg)}}
 /* ======================= FLEET (home, list, card) ======================= */
+#pgFleet .catgrp{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--navy);
+  padding-bottom:6px;margin:18px 0 12px;color:var(--navy)}
+#pgFleet .catgrp:first-child{margin-top:4px}
+#pgFleet #fCats .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){#pgFleet #fCats .cats{grid-template-columns:minmax(0,1fr)}}
+#pgFleet .catgrp-name{font-size:18px;font-weight:700}
+#pgFleet .catgrp-n{font:700 24px/1 Archivo,sans-serif}
+#pgFleet .catgrp-sub{margin-left:auto;font-size:12.5px;color:var(--muted)}
+:root[data-theme="dark"] #pgFleet .catgrp{color:var(--ink);border-color:var(--ink2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pgFleet .catgrp{color:var(--ink);border-color:var(--ink2)}}
 #pgFleet .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr));
   gap:13px;align-items:start}
 #pgFleet .cat{background:var(--surface);border:1px solid var(--ring);border-radius:13px;
@@ -1082,7 +1092,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     <div class="tiles" id="fTiles"></div>
     <div id="vAdd"></div><h2>The fleet by category</h2>
     <p class="cap">Six classes. The bar under each count is the mix of types inside it.</p>
-    <div class="cats" id="fCats"></div>
+    <div id="fCats"></div>
     <div id="fGaps"></div>
     <div id="fOut"></div>
   </div>
@@ -2193,7 +2203,7 @@ let drawLeads = ()=>{};
     ].map(([l,v,n,k])=>`<div class="tile ${k}"><div class="lbl">${l}</div>
       <div class="val">${v}</div><div class="note">${n}</div></div>`).join('');
 
-    el('fCats').innerHTML = D.cats.map((c,i)=>{
+    const catCard = (c,i)=>{
       const mine = all.filter(v=>v.cls===c.name);
       let e=0,s=0; mine.forEach(v=>{const h=health(v); e+=h.ex?1:0; s+=(!h.ex&&h.so)?1:0;});
       const T = tints(i, c.types.length);
@@ -2216,6 +2226,17 @@ let drawLeads = ()=>{};
           ${s?`<span class="pill p-warn">${s} due soon</span>`:''}
           ${!e&&!s?`<span class="pill p-ok">papers all valid</span>`:''}
         </div></button>`;
+    };
+    const GROUPS = [['Trucks','3XL, Six Wheel and Trailers',['3XL Truck','Six Wheel','Trailer']],
+                    ['Others','Equipment, other vehicles and cars',null]];
+    const inTrucks = GROUPS[0][2];
+    el('fCats').innerHTML = GROUPS.map(([g,sub,list])=>{
+      const cs = D.cats.map((c,i)=>[c,i]).filter(([c])=> list ? list.includes(c.name) : !inTrucks.includes(c.name))
+                       .sort((x,y)=> list ? list.indexOf(x[0].name)-list.indexOf(y[0].name) : x[1]-y[1]);
+      const n = cs.reduce((t,[c])=>t+c.n,0);
+      return `<div class="catgrp"><span class="catgrp-name">${g}</span><span class="catgrp-n">${n}</span>
+        <span class="catgrp-sub">${sub}</span></div>
+        <div class="cats">${cs.map(([c,i])=>catCard(c,i)).join('')}</div>`;
     }).join('');
 
     const noDriver = all.filter(v=>!v.driver && v.cls!=='Trailer' && v.fleet==='In fleet');
