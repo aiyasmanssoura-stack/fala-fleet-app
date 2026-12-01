@@ -1141,7 +1141,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
       </div>
     </div>
     <div id="fTable" class="scroll"><table>
-      <thead><tr><th>Plate</th><th>Type</th><th>Code</th><th>Site</th>
+      <thead><tr><th>Plate</th><th>Type</th><th>Make</th><th>Code</th><th>Site</th>
         <th>Driver / operator</th><th>Papers</th><th>Updated</th></tr></thead>
       <tbody id="fListBody"></tbody></table></div>
     <div id="fGrid" class="vgrid" hidden></div>
@@ -1345,6 +1345,11 @@ const R = APPDATA.R, M = APPDATA.M, F = APPDATA.F, ICONS = ICONS_DATA, FINES = A
       PPL = APPDATA.PPL, HIRE = APPDATA.HIRE, LOGO = "assets/logo.png", VERSION = "live";
 
 const el = i => document.getElementById(i);
+/* Make (1 Dec 2026): the short manufacturer name from "Make and model" - UD, Volvo, Sitrak, Mercedes, JAC ... */
+window.makeOf = function(mm){ const w = String(mm||'').trim().split(/\s+/)[0]; if(!w) return ''; const u = w.toUpperCase();
+  const M = {SINOTRUCK:'Sitrak', SINOTRUK:'Sitrak', SITRAK:'Sitrak', TRAILER:'Local', 'MERCEDES-BENZ':'Mercedes', BENZ:'Mercedes'};
+  if(M[u]) return M[u]; if(u.length <= 3) return u; return u[0] + u.slice(1).toLowerCase(); };
+window.makeTd = function(mm, cls){ const m = window.makeOf(mm); return '<td' + (cls?' class="'+cls+'"':'') + '>' + (m ? m.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) : '<span class="dash">—</span>') + '</td>'; };
 /* icons used by the list switches, gear and People list (defined early: a refresh straight onto #people/... needs them before the end of the script) */
 const SV = (p)=>'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
   window.FALA_ICONS = {
@@ -1610,7 +1615,7 @@ let drawLeads = ()=>{};
      hired machine tows nothing on this list. */
   const HROWS = (typeof HIRE !== 'undefined' && HIRE.rows) ? HIRE.rows : [];
   const HV = HROWS.map(m => ({
-    plate: m.plate, cls: m.cls, type: m.type, code: '',
+    plate: m.plate, cls: m.cls, type: m.type, code: '', model: m.make || '',
     driver: (m.drv && m.drv.toUpperCase() !== 'NA') ? m.drv : '',
     driver2: '', kids: [], site: m.site,
     note: [m.firm ? 'hired from ' + m.firm : '', m.proj].filter(Boolean).join(' · '),
@@ -1941,6 +1946,7 @@ let drawLeads = ()=>{};
       <td class="id"><span class="clsdot hire" style="background:${SC[cix(v.cls)]}"></span>${esc(v.plate)}<span
         class="tag t-hire" title="Rented in — not owned by the fleet">HIRED</span></td>
       <td>${esc(v.type)}</td>
+      ${makeTd(v.model)}
       <td>${v.driver?esc(v.driver):'<span class="sm">no driver on the lease</span>'}</td>
       <td class="n"><span class="dash">—</span></td>
       <td class="n"><span class="dash">—</span></td>
@@ -1948,6 +1954,7 @@ let drawLeads = ()=>{};
     return `<tr class="rowlink ${kid?'kid':''} ${bad?'bad':''} ${ctx?'ctx':''}" data-f="card" data-plate="${esc(v.plate)}">
       <td class="id"><span class="clsdot" style="background:${SC[cix(v.cls)]}"></span>${esc(v.plate)}${tagsFor(v)}${v.garage?' <span class="tag" title="In the garage at the yard">in the garage</span>':''}</td>
       <td>${esc(v.type)}${code?` <span class="sm">${esc(v.code)}</span>`:''}</td>
+      ${makeTd(v.model)}
       <td>${kid?'<span class="sm">pulled by '+esc(v.coupledTo)+'</span>':who(v)}</td>
       <td class="n">${kid?'<span class="dash">—</span>':since(v.since)}</td>
       <td class="n">${kid?'<span class="dash">—</span>':since(v.dsince)}</td>
@@ -1964,7 +1971,7 @@ let drawLeads = ()=>{};
     }).filter(Boolean);
   const rows = list => prune(list).map(([v,kids,ctx])=>
       row(v,false,ctx) + kids.map(k=>row(k,true,false)).join('')).join('');
-  const HEAD = `<thead><tr><th>Plate</th><th>Type</th><th>Driver / operator</th>
+  const HEAD = `<thead><tr><th>Plate</th><th>Type</th><th>Make</th><th>Driver / operator</th>
     <th>At site since</th><th>Driver since</th><th>Note</th></tr></thead>`;
 
   function renderDetail(){
@@ -2341,13 +2348,14 @@ let drawLeads = ()=>{};
         <td><span class="clsdot" style="background:${SCF[cix(v.cls)]}"></span>
           <b>${esc(v.plate)}</b>${v.high?' <span class="tag t-high">HIGH</span>':''}</td>
         <td>${esc(v.type)}</td>
+        ${makeTd(v.model)}
         <td class="sm">${code?esc(v.code):'<span class="dash">—</span>'}</td>
         <td>${v.site?esc(v.site):'<span class="dash">not set</span>'}</td>
         <td>${v.driver?esc(v.driver):(v.trailer
           ?`<span class="sm">pulled by ${esc(v.trailer)}</span>`:'<span class="dash">—</span>')}</td>
         <td><span class="pill ${pc}">${txt}</span></td>
         <td class="sm">${uk==='none'?'<span class="dash">never</span>':esc(uw)}</td></tr>`;
-    }).join('') : `<tr><td colspan="7" class="sm" style="text-align:center;padding:22px">
+    }).join('') : `<tr><td colspan="8" class="sm" style="text-align:center;padding:22px">
       Nothing matches that.</td></tr>`;
 
     el('fGrid').innerHTML = mine.length ? mine.map(v=>{
@@ -2845,9 +2853,10 @@ let drawLeads = ()=>{};
       <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">${v.driver
         ? `On it now: <b>${esc(v.driver)}</b>${v.dsince ? ' since ' + fmt.format(parse(v.dsince)) : ''}` : `No ${word} on it now.`}</div>
       <div><label for="chgP" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">New ${word}</label>
-        <select id="chgP" style="${fld}"><option value="">Choose…</option>${v.driver && word === 'driver' ? '<option value="none">No driver (none from us)</option>' : ''}${people.map(p => `<option value="${p.id}">${esc(p.passport_name)}${p.role ? ' — ' + esc(p.role) : ''}</option>`).join('')}</select></div>
+        <select id="chgP" style="${fld}"><option value="">Choose…</option>${v.driver && word === 'driver' ? '<option value="none">No driver (none from us)</option>' : ''}${people.map(p => `<option value="${p.id}">${esc(p.passport_name)}${p.role ? ' — ' + esc(p.role) : ''}</option>`).join('')}</select>
+        <div id="chgWarn" class="sm" hidden style="margin-top:8px;background:#fdf3d6;border:1px solid #f0d58a;color:#6b4e00;border-radius:8px;padding:9px 12px"></div></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:150px"><label for="chgS" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">Starts on</label>
+        <div style="flex:1;min-width:150px"><label for="chgS" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">Starts on${(window.MYROLE||'') === 'admin' ? ' <span class="sm" style="font-weight:400">(leave empty if not known)</span>' : ''}</label>
           <input id="chgS" type="date" value="${today}" style="${fld}"></div>
         ${v.driver ? `<div style="flex:1;min-width:150px"><label for="chgE" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">Old ${word}'s last day</label>
           <input id="chgE" type="date" value="${ISO_BEFORE(today)}" style="${fld}"></div>` : ''}
@@ -2864,15 +2873,20 @@ let drawLeads = ()=>{};
     document.getElementById('chgX').onclick = close;
     const sEl = document.getElementById('chgS'), eEl = document.getElementById('chgE');
     sEl.addEventListener('change', () => { if(eEl && sEl.value) eEl.value = ISO_BEFORE(sEl.value); });
-    document.getElementById('chgP').focus();
+    /* one truck at a time (1 Dec 2026): the person chosen is taken off any other vehicle he is on, cars excluded */
+    const onOther = name => Object.values(V).filter(w => w !== v && w.driver === name && w.cls !== 'Car / Light Vehicle');
+    const pEl = document.getElementById('chgP'), wEl = document.getElementById('chgWarn');
+    pEl.addEventListener('change', () => { const pp = people.find(x => String(x.id) === pEl.value); const o = pp ? onOther(pp.passport_name) : [];
+      wEl.hidden = !o.length; if(o.length) wEl.textContent = `${pp.passport_name} is on ${o.map(w => w.plate).join(', ')} now. He will be taken off it, with his last day the day before the start date.`; });
+    pEl.focus();
     document.getElementById('chgOk').onclick = async () => {
       const err = document.getElementById('chgErr'), btn = document.getElementById('chgOk');
       const pid = document.getElementById('chgP').value;
       if(!pid){ err.textContent = 'Choose the new ' + word + '.'; return; }
-      if(!sEl.value){ err.textContent = 'Choose the start date.'; return; }
+      if(!sEl.value && (window.MYROLE||'') !== 'admin'){ err.textContent = 'Choose the start date.'; return; }
       btn.disabled = true; btn.textContent = 'Saving…'; err.textContent = '';
       const note = document.getElementById('chgN').value.trim();
-      const { data, error } = await sb.rpc('change_driver', { p_vehicle: v._id, p_new: pid === 'none' ? null : +pid, p_start: sEl.value,
+      const { data, error } = await sb.rpc('change_driver', { p_vehicle: v._id, p_new: pid === 'none' ? null : +pid, p_start: sEl.value || null,
         p_end: eEl && eEl.value ? eEl.value : null, p_note: note || null });
       if(error){ err.textContent = error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
       // bring this card up to date without reloading everything
@@ -2880,14 +2894,17 @@ let drawLeads = ()=>{};
         v.drvlog = (v.drvlog || []).concat([{ n: v.driver, f: v.dsince || null, t: eEl && eEl.value ? eEl.value : null, note }])
           .sort((a, b) => { const x = a.t || a.f || '', y = b.t || b.f || ''; return x < y ? 1 : x > y ? -1 : 0; });
       }
-      v.driver = data.new || ''; v.dsince = data.new ? sEl.value : '';
+      const moved = (data.moved_from || []);
+      moved.forEach(pl => { const w = V[pl]; if(w && w.driver === data.new){ w.drvlog = (w.drvlog || []).concat([{ n: w.driver, f: w.dsince || null, t: sEl.value ? ISO_BEFORE(sEl.value) : null, note: 'moved to ' + plate }]); w.driver = ''; w.dsince = ''; } });
+      v.driver = data.new || ''; v.dsince = data.new ? (sEl.value || '') : '';
       close(); renderCard(plate);
       const host = el('fCard');
       if(host){
         const n = document.createElement('div');
         n.setAttribute('role', 'status');
         n.style.cssText = 'background:#e6f4ec;border:1px solid #b9dfc8;color:#1d6b3f;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:500;margin-bottom:12px';
-        n.textContent = data.new ? `Saved. ${data.new} is now on ${plate}.` : `Saved. ${plate} has no driver from us from ${fmt.format(parse(sEl.value))}.`;
+        n.textContent = data.new ? `Saved. ${data.new} is now on ${plate}.` : `Saved. ${plate} has no driver from us${sEl.value ? ' from ' + fmt.format(parse(sEl.value)) : ''}.`;
+        if(moved.length) n.textContent += ` He was taken off ${moved.join(', ')}, which has no driver now.`;
         n.textContent += ` Other pages (People, Renewals, Map) show it after you refresh the page.`;
         host.insertBefore(n, host.firstChild);
       }
@@ -4988,6 +5005,7 @@ let drawLeads = ()=>{};
       <td><span class="clsdot hire" style="background:var(--${CLSCOL[m.cls]||'gap'})"></span>
         <b>${esc(m.plate)}</b></td>
       <td>${esc(m.type)}</td>
+      ${makeTd(m.make)}
       <td>${esc(midOf(m))}</td>
       <td>${m.drv&&m.drv.toUpperCase()!=='NA'?esc(m.drv):'<span class="dash">—</span>'}</td>
       <td class="sm">${m.withDriver?'with driver':'we operate'}${m.jack?' · jack hammer':''}${
@@ -5009,7 +5027,7 @@ let drawLeads = ()=>{};
         </div></div>
       <div id="hGrid" class="vgrid">${mine.map(card).join('')}</div>
       <div id="hTable" class="scroll" hidden><table>
-        <thead><tr><th>Plate</th><th>Type</th><th>${midHead}</th>
+        <thead><tr><th>Plate</th><th>Type</th><th>Make</th><th>${midHead}</th>
           <th>Operator</th><th>Terms</th><th>Diesel</th><th>LPO</th>
           <th class="n mny">Rate</th></tr></thead>
         <tbody>${mine.map(row).join('')}</tbody></table></div>
@@ -5335,6 +5353,8 @@ let drawLeads = ()=>{};
   function sheet(k){
     const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+g.vs.length,0);
     let lastPart = null, html = L.custom ? L.render() : '';
+    const mk = !L.custom && L.cols[1] === 'Type', cols = mk ? [...L.cols.slice(0,2), 'Make', ...L.cols.slice(2)] : L.cols;
+    const rowOf = v => { const r = L.row(v); if(mk) r.splice(2, 0, makeTd(v.model).slice(4, -5)); return r; };
     for(const g of secs){
       if(g.part && g.part !== lastPart){
         const pn = secs.filter(x=>x.part===g.part).reduce((a,x)=>a+x.vs.length,0);
@@ -5342,8 +5362,8 @@ let drawLeads = ()=>{};
       }
       lastPart = g.part;
       html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}
-        <div class="scroll"><table><thead><tr><th class="n">#</th>${L.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
-        <tbody>${g.vs.map((v,i)=>`<tr><td class="n sm">${i+1}</td>${L.row(v).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+        <div class="scroll"><table><thead><tr><th class="n">#</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${g.vs.map((v,i)=>`<tr><td class="n sm">${i+1}</td>${rowOf(v).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
         </table></div></div>`;
     }
     const foot = L.foot ? L.foot() : '';
@@ -5917,7 +5937,9 @@ apply(location.hash.slice(1));
   const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
   const sorts = {};                                  // key -> {ci, dir}
   const lab = th => th.textContent.replace(/[▲▼]/g,'').replace(/\s+/g,' ').trim();
-  const getHidden = k => { try{ const a = JSON.parse(localStorage.getItem('fala.cols.'+k)); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+  const getHidden = k => { try{ let raw = localStorage.getItem('fala.cols.'+k);
+      if(raw == null && k.includes('¦Make')) raw = localStorage.getItem('fala.cols.'+k.replace('¦Make',''));
+      const a = JSON.parse(raw); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
   const setHidden = (k,a) => { try{ localStorage.setItem('fala.cols.'+k, JSON.stringify(a)); }catch(e){} };
   const empty = s => s==='' || /^[—–-]$/.test(s);
   const dateOf = s => { const m = /^(\d{1,2}) ([A-Za-z]{3,9}) (\d{2,4})/.exec(s); const k = m && m[2].slice(0,3).toLowerCase(); if(!m || !(k in MON)) return null;

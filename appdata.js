@@ -373,7 +373,7 @@
       const onb = v.onboard, gar = /garage/i.test(v.site) && v.site === s(v.site) && v.site === GARAGE;
       const r = { plate: v.plate, site: v.site, rawsite: onb ? (v._raw || '') : '', since: v.since, driver: v.driver,
         dsince: v.dsince, driver2: v.driver2, trailer: v.kids[0] || (onb ? v._coupled : ''), gps: v.gps, note: v.note,
-        src: onb ? 'board' : 'vehicles', cls: v.cls, type: v.type, code: v.code, cond: v.cond, cnote: v.cnote,
+        src: onb ? 'board' : 'vehicles', cls: v.cls, type: v.type, model: v.model, code: v.code, cond: v.cond, cnote: v.cnote,
         fleet: v.fleet, kids: [], since_d: days(v.since), dsince_d: days(v.dsince), high: v.high };
       if (onb) { r.garage = gar; r.driver2x = v.driver2x; if (gar) { r.yard = v._yard; if (v._yard) r.site = v._yard; } }   // 18 Nov 2026: stays at its yard, tagged — no separate garage place
       return r;
