@@ -617,6 +617,13 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
   transition:border-color .12s, box-shadow .12s}
 #pgPeople .pc:hover{border-color:var(--brand);box-shadow:0 2px 10px rgba(0,0,0,.06)}
 #pgPeople .pc:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#pgPeople .usearch{flex:1;min-width:200px;display:flex}
+#pgPeople .usearch input{flex:1;height:36px;border:1px solid var(--ring);border-radius:9px;padding:0 12px;font:inherit;
+  font-size:13.5px;background:var(--surface);color:var(--ink)}
+#pgPeople .usearch input:focus{outline:2px solid var(--brand);outline-offset:1px}
+#pgPeople .usearch .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#pgPeople #uAddSlot #uAdd{display:contents}
+#pgPeople #uAddSlot #uAddBtn{margin:0!important;height:36px}
 #pgPeople #uCards>.people{margin-bottom:6px}
 #pgPeople .udiv{display:flex;align-items:baseline;gap:9px;border-bottom:2px solid var(--navy);color:var(--navy);
   padding-bottom:5px;margin:20px 0 11px}
@@ -4461,14 +4468,21 @@ let drawLeads = ()=>{};
       .map(p => ({...p, days: ago(p.leave.from)}))
       .sort((a,b) => b.days - a.days);
 
-    el('uLeaveCap').textContent = away.length
-      ? `${away.length} away, longest first.`
-      : 'Nobody is on leave.';
-    el('uLeaveBox').innerHTML = away.length ? `<div class="scroll"><table>
+    el('uLeaveCap').textContent = leaveCap(away);
+    el('uLeaveBox').innerHTML = leaveBox(away);
+  }
+  /* 1 Dec 2026: the People tab opens on All people; the leave table sits at its top. */
+  const awayNow = () => Object.values(U.people)
+      .filter(p => p.leave && p.leave.from && !p.leave.to)
+      .map(p => ({...p, days: ago(p.leave.from)}))
+      .sort((a,b) => b.days - a.days);
+  const leaveCap = away => away.length ? `${away.length} away, longest first.` : 'Nobody is on leave.';
+  function leaveBox(away){
+    return away.length ? `<div class="scroll"><table>
       <thead><tr><th>Name</th><th>Role</th><th class="n">Since</th>
         <th class="n">Days away</th><th>Runs</th></tr></thead>
       <tbody>${away.map(p=>`<tr class="rowlink" data-u="person" data-name="${esc(p.name)}">
-        <td class="id">${esc(p.name)}</td>
+        <td class="id">${avOf(p.name)}${esc(p.name)}</td>
         <td class="sm">${esc(p.role)}</td>
         <td class="n">${fmt.format(parse(p.leave.from))}</td>
         <td class="n"><b>${p.days}</b></td>
@@ -4476,6 +4490,9 @@ let drawLeads = ()=>{};
           ? p.runs.map(r=>esc(r.plate)).join(', ')
           : '<span class="dash">nothing on the board</span>'}</td></tr>`).join('')}
       </tbody></table></div>` : '<div class="empty">Nobody is on leave.</div>';
+  }
+  function renderHomeRest(){
+    const t = U.tally;
 
     el('uTiles').innerHTML = [
       ['Working', t.working, `of ${t.total} on record`, ''],
@@ -4522,7 +4539,7 @@ let drawLeads = ()=>{};
      The table can be sorted on any column (click the heading; click again to
      reverse) and the columns are chosen with the Columns button. The choice is
      kept on this device only. Empty cells always sort last, either way. */
-  let peopleView = 'grid';
+  let peopleView = 'list';
   let curNames = [], pSort = null;
   const LSK = 'fala.cols.people';
   const secOf = p => (U.groups.find(x=>x.key===p.grp)||{}).lab || '';
@@ -4564,7 +4581,7 @@ let drawLeads = ()=>{};
     });
   }
   function paintTable(){
-    const on = colsOn(), cs = PCOLS.filter(c=>on.includes(c.k)), rows = sorted(curNames);
+    const on = colsOn(), cs = PCOLS.filter(c=>on.includes(c.k)), rows = sorted(curNames).filter(qOK);
     const arrow = c => !pSort||pSort.k!==c.k ? '<span class="sa"></span>' : `<span class="sa on">${pSort.dir>0?'▲':'▼'}</span>`;
     el('uTable').innerHTML = `<table><thead><tr>${cs.map(c=>
       `<th class="sortable" data-sk="${c.k}" tabindex="0" aria-sort="${pSort&&pSort.k===c.k?(pSort.dir>0?'ascending':'descending'):'none'}">${esc(c.l)} ${arrow(c)}</th>`).join('')}</tr></thead>
@@ -4593,14 +4610,19 @@ let drawLeads = ()=>{};
     ['leave','On leave',''],['left','Left the company','']];
   const divOf = p => p.grp==='left' ? 'left' : /^on leave/i.test(p.status||'') ? 'leave'
     : (p.grp==='3xl'||p.grp==='six') ? 'trk' : p.grp;
-  let curAll = false;
+  let curAll = false, pQ = '';
+  const hay = n => { const p = PEOPLE[n]||{}; return [n, p.role, p.code, p.emp, p.site, ...(p.runs||[]).map(r=>r.plate)].join(' ').toLowerCase(); };
+  const qOK = n => !pQ || pQ.split(/\s+/).every(w => hay(n).includes(w));
   const divided = names => DIVS.map(([k,l,w])=>[k,l,w,names.filter(n=>PEOPLE[n] && divOf(PEOPLE[n])===k)]).filter(d=>d[3].length);
   const divHead = (l,w,n) => `<div class="udiv"><span class="udiv-n">${esc(l)}</span><span class="udiv-c">${n}</span>${w?`<span class="udiv-w">${esc(w)}</span>`:''}</div>`;
   const avOf = n => { const p = PEOPLE[n]; const g = U.groups.find(x=>x.key===p.grp) || {col:'gap'};
     return `<span class="av av-s" style="background:var(--${g.col})">${esc(initials(n))}</span>`; };
   function paintCards(){
-    if(!curAll){ el('uCards').innerHTML = `<div class="people">${sorted(curNames).map(personRow).join('')}</div>`; return; }
-    el('uCards').innerHTML = divided(sorted(curNames)).map(([k,l,w,ns])=>
+    const ns0 = sorted(curNames).filter(qOK);
+    const cnt = el('uCount'); if(cnt) cnt.textContent = pQ ? `${ns0.length} of ${curNames.length}` : curNames.length;
+    if(!ns0.length){ el('uCards').innerHTML = '<div class="empty">Nobody matches that search.</div>'; return; }
+    if(!curAll){ el('uCards').innerHTML = `<div class="people">${ns0.map(personRow).join('')}</div>`; return; }
+    el('uCards').innerHTML = divided(ns0).map(([k,l,w,ns])=>
       divHead(l,w,ns.length) + `<div class="people">${ns.map(personRow).join('')}</div>`).join('');
   }
 
@@ -4620,13 +4642,17 @@ let drawLeads = ()=>{};
       ? {lab:'All people', what:'Everyone on record, all sections', names:Object.keys(PEOPLE), n:Object.keys(PEOPLE).length}
       : U.groups.find(x=>x.key===key);
     if(!g){ el('uList').innerHTML = `<div class="empty">No such group.</div>`; return; }
-    curNames = g.names.slice(); pSort = null; curAll = key === 'all';
+    curNames = g.names.slice(); pSort = null; curAll = key === 'all'; pQ = '';
+    const ua = el('uAdd'); if(ua) el('uHome').appendChild(ua);
+    const away = curAll ? awayNow() : [];
     el('uList').innerHTML = `
-      <div class="ucrumb"><a data-u="home">People</a><span>›</span><b>${esc(g.lab)}</b></div>
-      <h2>${esc(g.lab)} <span class="sm">— ${g.n}</span></h2>
+      ${curAll ? `<h2 style="margin-top:6px">Drivers on leave</h2><p class="cap">${leaveCap(away)}</p>${leaveBox(away)}`
+        : `<div class="ucrumb"><a data-u="home">People</a><span>›</span><b>${esc(g.lab)}</b></div>`}
+      <h2>${esc(g.lab)} <span class="sm">— <span id="uCount">${g.n}</span></span></h2>
       <p class="cap">${esc(g.what)}. The plate each person is on comes straight from the
       daily board.${g.blind ? ' The board does not track plant, so an operator with no plate here is very likely working.' : ''}</p>
-      <div class="listbar"><span class="sm" style="flex:1">Click a column heading to sort; click again to reverse.</span>
+      <div class="listbar"><label class="usearch"><span class="sr">Search people</span><input type="search" id="uQ" autocomplete="off"
+          placeholder="Search a name, plate, role or employee no…"></label><span id="uAddSlot"></span>
         <div class="colwrap" id="uColsWrap"><button type="button" class="btn iconbtn" id="uvCols" aria-expanded="false" title="Choose columns" aria-label="Choose columns">${window.FALA_ICONS.gear}</button>
           <div class="colpop" id="uColsPop" hidden></div></div>
         <div class="viewsw" role="group" aria-label="How to show this list">
@@ -4635,8 +4661,10 @@ let drawLeads = ()=>{};
         </div></div>
       <div id="uCards"></div>
       <div id="uTable" class="scroll" hidden></div>
-      <div class="linkrow"><a class="btn" data-u="home">← All groups</a></div>`;
+      ${curAll ? '' : '<div class="linkrow"><a class="btn" data-u="home">← All people</a></div>'}`;
+    if(ua && curAll) el('uAddSlot').appendChild(ua);
     paintCards(); paintTable();
+    el('uQ').oninput = ()=>{ pQ = el('uQ').value.trim().toLowerCase(); paintCards(); paintTable(); };
     el('uvGrid').onclick = ()=>setPeopleView('grid');
     el('uvList').onclick = ()=>setPeopleView('list');
     el('uvCols').onclick = ()=>{ const p = el('uColsPop'); p.hidden = !p.hidden; el('uvCols').setAttribute('aria-expanded', !p.hidden); };
@@ -4648,8 +4676,8 @@ let drawLeads = ()=>{};
     el('uList').hidden = view !== 'list';
   }
   window.openPeople = function(what, arg){
-    if(what === 'list'){ renderList(arg); goU('list'); }
-    else { renderHome(); goU('home'); }
+    if(what === 'list' && arg !== 'all'){ renderList(arg); goU('list'); }
+    else { renderList('all'); goU('list'); }
   };
 
   document.addEventListener('click', e=>{
@@ -4657,7 +4685,7 @@ let drawLeads = ()=>{};
     if(!n) return;
     e.preventDefault();
     const w = n.dataset.u;
-    if(w === 'home')        location.hash = '#people';
+    if(w === 'home')        location.hash = '#people';   /* opens All people since 1 Dec 2026 */
     else if(w === 'list')   location.hash = '#people/' + encodeURIComponent(n.dataset.grp);
     else if(w === 'person') location.hash = '#p/' + encodeURIComponent(n.dataset.name);
   });
