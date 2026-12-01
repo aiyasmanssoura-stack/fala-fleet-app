@@ -1354,6 +1354,8 @@ const R = APPDATA.R, M = APPDATA.M, F = APPDATA.F, ICONS = ICONS_DATA, FINES = A
       PPL = APPDATA.PPL, HIRE = APPDATA.HIRE, LOGO = "assets/logo.png", VERSION = "live";
 
 const el = i => document.getElementById(i);
+/* vacant truck (1 Dec 2026): no driver, and driver_since then holds the date it became vacant */
+window.vacantTxt = function(v){ if(v.driver || !v.dsince) return ''; const d = new Date(v.dsince + 'T00:00:00'); return 'vacant since ' + d.toLocaleDateString('en-GB', {day:'numeric', month:'short'}); };
 /* Make (1 Dec 2026): the short manufacturer name from "Make and model" - UD, Volvo, Sitrak, Mercedes, JAC ... */
 window.makeOf = function(mm){ const w = String(mm||'').trim().split(/\s+/)[0]; if(!w) return ''; const u = w.toUpperCase();
   const M = {SINOTRUCK:'Sitrak', SINOTRUK:'Sitrak', SITRAK:'Sitrak', TRAILER:'Local', 'MERCEDES-BENZ':'Mercedes', BENZ:'Mercedes'};
@@ -1939,7 +1941,7 @@ let drawLeads = ()=>{};
     return t;
   }
   function who(v){
-    if(!v.driver) return '<span class="dash">—</span>';
+    if(!v.driver) return window.vacantTxt && vacantTxt(v) ? `<span class="dash">no driver · ${vacantTxt(v)}</span>` : '<span class="dash">—</span>';
     const l = onLeave.get(v.driver);
     return esc(v.driver)
       + (l?`<span class="tag t-leave" title="On leave since ${l.d}">ON LEAVE ${l.days}d</span>`:'')
@@ -1966,7 +1968,7 @@ let drawLeads = ()=>{};
       ${makeTd(v.model)}
       <td>${kid?'<span class="sm">pulled by '+esc(v.coupledTo)+'</span>':who(v)}</td>
       <td class="n">${kid?'<span class="dash">—</span>':since(v.since)}</td>
-      <td class="n">${kid?'<span class="dash">—</span>':since(v.dsince)}</td>
+      <td class="n">${kid||!v.driver?'<span class="dash">—</span>':since(v.dsince)}</td>
       <td class="sm">${esc([v.cnote, v.note].filter(Boolean).join(' · '))}${
         v.src==='vehicles'&&!kid?'<div class="sm">not on the daily board</div>':''}</td></tr>`;
   }
@@ -2361,7 +2363,7 @@ let drawLeads = ()=>{};
         <td class="sm">${code?esc(v.code):'<span class="dash">—</span>'}</td>
         <td>${v.site?esc(v.site):'<span class="dash">not set</span>'}</td>
         <td>${v.driver?esc(v.driver):(v.trailer
-          ?`<span class="sm">pulled by ${esc(v.trailer)}</span>`:'<span class="dash">—</span>')}</td>
+          ?`<span class="sm">pulled by ${esc(v.trailer)}</span>`:vacantTxt(v)?`<span class="dash">no driver · ${vacantTxt(v)}</span>`:'<span class="dash">—</span>')}</td>
         <td><span class="pill ${pc}">${txt}</span></td>
         <td class="sm">${uk==='none'?'<span class="dash">never</span>':esc(uw)}</td></tr>`;
     }).join('') : `<tr><td colspan="8" class="sm" style="text-align:center;padding:22px">
@@ -2860,9 +2862,9 @@ let drawLeads = ()=>{};
       <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Change ${word}</div>
         <h2 id="chgT" style="margin:4px 0 0;font-size:22px">${esc(v.plate)} <span class="sm" style="font-weight:400">· ${esc(v.type || v.cls)}</span></h2></div>
       <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">${v.driver
-        ? `On it now: <b>${esc(v.driver)}</b>${v.dsince ? ' since ' + fmt.format(parse(v.dsince)) : ''}` : `No ${word} on it now.`}</div>
+        ? `On it now: <b>${esc(v.driver)}</b>${v.dsince ? ' since ' + fmt.format(parse(v.dsince)) : ''}` : `No ${word} on it now${v.dsince ? ' · vacant since ' + fmt.format(parse(v.dsince)) : ''}.`}</div>
       <div><label for="chgP" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">New ${word}</label>
-        <select id="chgP" style="${fld}"><option value="">Choose…</option>${v.driver && word === 'driver' ? '<option value="none">No driver (none from us)</option>' : ''}${people.map(p => `<option value="${p.id}">${esc(p.passport_name)}${p.role ? ' — ' + esc(p.role) : ''}</option>`).join('')}</select>
+        <select id="chgP" style="${fld}"><option value="">Choose…</option>${v.driver && word === 'driver' ? '<option value="none">No driver (none from us)</option>' : ''}${people.map(p => `<option value="${p.id}">${esc(p.passport_name)}${p.role ? ' — ' + esc(p.role) : ''}${/^on leave/i.test(p.status||'') ? ' (on leave)' : ''}</option>`).join('')}</select>
         <div id="chgWarn" class="sm" hidden style="margin-top:8px;background:#fdf3d6;border:1px solid #f0d58a;color:#6b4e00;border-radius:8px;padding:9px 12px"></div></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
         <div style="flex:1;min-width:150px"><label for="chgS" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">Starts on${(window.MYROLE||'') === 'admin' ? ' <span class="sm" style="font-weight:400">(leave empty if not known)</span>' : ''}</label>
@@ -2886,7 +2888,9 @@ let drawLeads = ()=>{};
     const onOther = name => Object.values(V).filter(w => w !== v && w.driver === name && w.cls !== 'Car / Light Vehicle');
     const pEl = document.getElementById('chgP'), wEl = document.getElementById('chgWarn');
     pEl.addEventListener('change', () => { const pp = people.find(x => String(x.id) === pEl.value); const o = pp ? onOther(pp.passport_name) : [];
-      wEl.hidden = !o.length; if(o.length) wEl.textContent = `${pp.passport_name} is on ${o.map(w => w.plate).join(', ')} now. He will be taken off it, with his last day the day before the start date.`; });
+      const lv = pp && /^on leave/i.test(pp.status||'') ? `${pp.passport_name} is on leave${pp.leave_from ? ' since ' + fmt.format(parse(String(pp.leave_from).slice(0,10))) : ''}. ` : '';
+      const mv = o.length ? `${pp.passport_name} is on ${o.map(w => w.plate).join(', ')} now. He will be taken off it, with his last day the day before the start date.` : '';
+      wEl.hidden = !(lv || mv); wEl.textContent = lv + mv; });
     pEl.focus();
     document.getElementById('chgOk').onclick = async () => {
       const err = document.getElementById('chgErr'), btn = document.getElementById('chgOk');
@@ -2904,8 +2908,8 @@ let drawLeads = ()=>{};
           .sort((a, b) => { const x = a.t || a.f || '', y = b.t || b.f || ''; return x < y ? 1 : x > y ? -1 : 0; });
       }
       const moved = (data.moved_from || []);
-      moved.forEach(pl => { const w = V[pl]; if(w && w.driver === data.new){ w.drvlog = (w.drvlog || []).concat([{ n: w.driver, f: w.dsince || null, t: sEl.value ? ISO_BEFORE(sEl.value) : null, note: 'moved to ' + plate }]); w.driver = ''; w.dsince = ''; } });
-      v.driver = data.new || ''; v.dsince = data.new ? (sEl.value || '') : '';
+      moved.forEach(pl => { const w = V[pl]; if(w && w.driver === data.new){ w.drvlog = (w.drvlog || []).concat([{ n: w.driver, f: w.dsince || null, t: sEl.value ? ISO_BEFORE(sEl.value) : null, note: 'moved to ' + plate }]); w.driver = ''; w.dsince = sEl.value || ''; } });
+      v.driver = data.new || ''; v.dsince = sEl.value || '';
       close(); renderCard(plate);
       const host = el('fCard');
       if(host){
@@ -2967,7 +2971,7 @@ let drawLeads = ()=>{};
         ${IS_ADMIN() ? `<div style="margin-top:8px"><a href="#" id="chgAdd" style="font-size:13px;font-weight:600">+ Add a new site</a>
           <div id="chgAddBox" hidden style="display:none;gap:8px;margin-top:8px"><input id="chgAddN" type="text" placeholder="New site name" style="${fld}"><button type="button" class="btn" id="chgAddOk">Add</button></div></div>` : ''}</div>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:150px"><label for="chgS" style="${lab}">Arrived on</label><input id="chgS" type="date" value="${today}" style="${fld}"></div>
+        <div style="flex:1;min-width:150px"><label for="chgS" style="${lab}">Arrived on${(window.MYROLE||'') === 'admin' ? ' (leave empty if not known)' : ''}</label><input id="chgS" type="date" value="${today}" style="${fld}"></div>
         ${v._yard ? `<div style="flex:1;min-width:150px"><label for="chgE" style="${lab}">Left the old site on</label><input id="chgE" type="date" value="${ISO_BEFORE(today)}" style="${fld}"></div>` : ''}</div>
       <div><label for="chgN" style="${lab}">Note <span class="sm" style="font-weight:400">(optional)</span></label><input id="chgN" type="text" style="${fld}"></div>
       <div id="chgErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
@@ -2996,17 +3000,17 @@ let drawLeads = ()=>{};
     document.getElementById('chgOk').onclick = async () => {
       const btn = document.getElementById('chgOk');
       if(!sel.value){ err.textContent = 'Choose the new site.'; return; }
-      if(!sEl.value){ err.textContent = 'Choose the arrival date.'; return; }
+      if(!sEl.value && (window.MYROLE||'') !== 'admin'){ err.textContent = 'Choose the arrival date.'; return; }
       btn.disabled = true; btn.textContent = 'Saving…'; err.textContent = '';
       const note = document.getElementById('chgN').value.trim();
-      const { data, error } = await sb.rpc('change_site', { p_vehicle: v._id, p_new: +sel.value, p_start: sEl.value,
+      const { data, error } = await sb.rpc('change_site', { p_vehicle: v._id, p_new: +sel.value, p_start: sEl.value || null,
         p_end: eEl && eEl.value ? eEl.value : null, p_note: note || null });
       if(error){ err.textContent = error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
       if(v._yard){
         v.sitelog = (v.sitelog || []).concat([{ n: v._yard, f: v.since || null, t: eEl && eEl.value ? eEl.value : null, note }])
           .sort((a, b) => { const x = a.t || a.f || '', y = b.t || b.f || ''; return x < y ? 1 : x > y ? -1 : 0; });
       }
-      v._yard = data.new; v.site = data.new; v.since = sEl.value;
+      v._yard = data.new; v.site = data.new; v.since = sEl.value || null;
       close(); renderCard(plate);
       const host = el('fCard');
       if(host){
@@ -3461,8 +3465,8 @@ let drawLeads = ()=>{};
       <div><label for="pdSt" style="${lab}">Status</label><select id="pdSt" style="${fld}">
         <option value="Active">Active</option><option value="On Leave">On leave</option><option value="Left">Left the company</option></select></div>
       <div id="pdWarn" class="sm" style="display:none;background:#fff4e0;border:1px solid #f0d49a;border-radius:10px;padding:11px 13px"></div>
-      <div id="pdLeft">${f('pdLeftD','Last working day',p['Left date'],'date')}</div>
-      <div id="pdLv" style="display:flex;flex-direction:column;gap:14px">${f('pdLvF','Leave from',p['Leave from'],'date')}${f('pdLvT','Leave to (empty if not known)',p['Leave to'],'date')}${f('pdLvN','Leave note',p['Leave note'])}</div>
+      <div id="pdLeft">${f('pdLeftD','Last working day (empty if not known)',p['Left date'],'date')}</div>
+      <div id="pdLv" style="display:flex;flex-direction:column;gap:14px">${f('pdLvF','Leave from (empty if not known)',p['Leave from'],'date')}${f('pdLvT','Leave to (empty if not known)',p['Leave to'],'date')}${f('pdLvN','Leave note',p['Leave note'])}</div>
       ${f('pdRole','Role',p.Role)}${f('pdEmp','Employee no.',p['Fala Employee No'])}${f('pdNote','Note',p.Note)}
       <div id="chgErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
       <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" id="chgX">Cancel</button>
@@ -3484,19 +3488,23 @@ let drawLeads = ()=>{};
         if(r.error){ err.textContent = r.error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
         renamed = true;
       }
-      const { error } = await sb.rpc('edit_person_details', { p_person: p._id, p_status: s, p_left: s === 'Left' ? nv('pdLeftD') : null,
+      const { data: pdRes, error } = await sb.rpc('edit_person_details', { p_person: p._id, p_status: s, p_left: s === 'Left' ? nv('pdLeftD') : null,
         p_leave_from: s === 'On Leave' ? nv('pdLvF') : null, p_leave_to: s === 'On Leave' ? nv('pdLvT') : null, p_leave_note: s === 'On Leave' ? nv('pdLvN') : null,
         p_role: $('pdRole').value, p_emp: nv('pdEmp'), p_note: nv('pdNote') });
       if(error){ err.textContent = (renamed ? 'The name was changed, but the other details were not saved: ' : '') + error.message; btn.disabled = false; btn.textContent = 'Save change'; if(renamed){ const o = name; p['Name (as per passport)'] = newName; D.persons[newName] = p; delete D.persons[o]; } return; }
       p.Status = s; p.Role = $('pdRole').value.trim(); p['Fala Employee No'] = $('pdEmp').value.trim(); p.Note = $('pdNote').value.trim();
       if(s === 'Left'){ p['Left date'] = $('pdLeftD').value; p['Start / Leave'] = $('pdLeftD').value; }
       if(s === 'On Leave'){ p['Leave from'] = $('pdLvF').value; p['Leave to'] = $('pdLvT').value; p['Leave note'] = $('pdLvN').value.trim(); }
+      const freed = (pdRes && pdRes.freed) || [], vacFrom = pdRes && pdRes.vacant_from ? String(pdRes.vacant_from).slice(0,10) : '';
+      freed.forEach(pl => { const w = V[pl]; if(w && w.driver === name){ w.drvlog = (w.drvlog || []).concat([{ n: w.driver, f: w.dsince || null, t: vacFrom ? ISO_BEFORE(vacFrom) : null, note: s === 'Left' ? 'left the company' : 'on leave' }]); w.driver = ''; w.dsince = vacFrom; } });
+      const ap = (window.APPPEOPLE || []).find(x => x.id === p._id); if(ap){ ap.status = s; if(s === 'On Leave') ap.leave_from = $('pdLvF').value; }
       const oldName = name; if(renamed){ p['Name (as per passport)'] = newName; D.persons[newName] = p; delete D.persons[oldName]; name = newName; }
       close(); personCard(name);
       const host = el('fPerson');
       if(host){ const n = document.createElement('div'); n.setAttribute('role', 'status');
         n.style.cssText = 'background:#e6f4ec;border:1px solid #b9dfc8;color:#1d6b3f;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:500;margin-bottom:12px';
         n.textContent = renamed ? `Saved. The name is now ${name} (was ${oldName}). Refresh the page to see it in all the lists.` : `Saved. ${name} is now ${s === 'Left' ? 'marked as left' : s === 'On Leave' ? 'on leave' : 'active'}. The Drivers lists show it after you refresh the page.`;
+        if(freed.length) n.textContent += ` He was taken off ${freed.join(', ')}, which is vacant${vacFrom ? ' from ' + fmt.format(parse(vacFrom)) : ''}. Give it a new driver from the truck card.`;
         host.insertBefore(n, host.firstChild); }
     };
   }
@@ -3569,7 +3577,7 @@ let drawLeads = ()=>{};
           `<option value="${t._id}">${esc(t.plate)}${t.type ? ' — ' + esc(t.type) : ''}${t.trailer ? ' · now behind ' + esc(t.trailer) : ''}</option>`).join('')}</select></div>
       <div id="trWarn" class="sm" style="display:none;background:#fff4e0;border:1px solid #f0d49a;border-radius:10px;padding:11px 13px"></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:150px"><label for="trS" style="${lab}">Starts on</label><input id="trS" type="date" value="${today}" style="${fld}"></div>
+        <div style="flex:1;min-width:150px"><label for="trS" style="${lab}">Starts on${(window.MYROLE||'') === 'admin' ? ' (leave empty if not known)' : ''}</label><input id="trS" type="date" value="${today}" style="${fld}"></div>
         ${kidsNow.length ? `<div style="flex:1;min-width:150px"><label for="trE" style="${lab}">Old trailer's last day</label><input id="trE" type="date" value="${today}" style="${fld}"></div>` : ''}
       </div>
       <div><label for="trN" style="${lab}">Note <span class="sm" style="font-weight:400">(optional, kept with this change)</span></label><input id="trN" type="text" style="${fld}"></div>
@@ -3590,14 +3598,14 @@ let drawLeads = ()=>{};
     $('chgOk').onclick = async () => {
       const err = $('chgErr'), btn = $('chgOk'), pv = pEl.value;
       if(!pv){ err.textContent = 'Choose the new trailer.'; return; }
-      if(!sEl.value){ err.textContent = 'Choose the start date.'; return; }
+      if(!sEl.value && (window.MYROLE||'') !== 'admin'){ err.textContent = 'Choose the start date.'; return; }
       const tSel = pv !== 'none' ? trailers.find(x => String(x._id) === pv) : null;
       if(tSel && tSel.trailer && !confirmed){
         const w = $('trWarn'); w.style.display = ''; w.style.background = '#ffe9d6';
-        w.innerHTML = `<b>Please confirm.</b> <b>${esc(tSel.plate)}</b> is behind <b>${esc(tSel.trailer)}</b> now. If you confirm, it leaves <b>${esc(tSel.trailer)}</b> on <b>${esc(fmt.format(parse(sEl.value)))}</b> (its last day there) and is attached to <b>${esc(v.plate)}</b> from the same day.`;
+        w.innerHTML = `<b>Please confirm.</b> <b>${esc(tSel.plate)}</b> is behind <b>${esc(tSel.trailer)}</b> now. If you confirm, it leaves <b>${esc(tSel.trailer)}</b> on <b>${sEl.value ? esc(fmt.format(parse(sEl.value))) : 'a date not known'}</b> (its last day there) and is attached to <b>${esc(v.plate)}</b> from the same day.`;
         confirmed = true; btn.textContent = 'Yes, move it'; return; }
       btn.disabled = true; btn.textContent = 'Saving…'; err.textContent = '';
-      const note = $('trN').value.trim(), endV = eEl && eEl.value ? eEl.value : null, startV = sEl.value;
+      const note = $('trN').value.trim(), endV = eEl && eEl.value ? eEl.value : null, startV = sEl.value || null;
       const { data, error } = await sb.rpc('change_trailer', { p_truck: v._id, p_trailer: pv === 'none' ? null : +pv, p_start: startV, p_end: endV, p_note: note || null });
       if(error){ err.textContent = error.message; btn.disabled = false; confirmed = false; btn.textContent = 'Save change'; return; }
       // bring the cards up to date without reloading everything
@@ -3868,7 +3876,7 @@ let drawLeads = ()=>{};
 
     const assign = `<div class="panel"><div class="ph"><h3>Assignment</h3></div><div class="ckv">
       ${isTrailer ? '' : `<div><div class="lbl">${word[0].toUpperCase()+word.slice(1)}</div><div class="v">${v.driver
-        ? `<b>${esc(v.driver)}</b><div class="sm">${v.dsince ? 'since ' + fmt.format(parse(v.dsince)) + ' · ' + ago(v.dsince) + ' days' : 'start date not recorded'}</div>` : '<span class="dash">none</span>'}</div></div>`}
+        ? `<b>${esc(v.driver)}</b><div class="sm">${v.dsince ? 'since ' + fmt.format(parse(v.dsince)) + ' · ' + ago(v.dsince) + ' days' : 'start date not recorded'}</div>` : v.dsince ? `<span class="dash">none</span><div class="sm">vacant since ${fmt.format(parse(v.dsince))} · ${ago(v.dsince)} days</div>` : '<span class="dash">none</span>'}</div></div>`}
       <div><div class="lbl">Site</div><div class="v">${v.site ? esc(v.site) + (site && site.what ? ` — ${esc(site.what)}` : '') : '<span class="dash">not set</span>'}
         ${v.since ? `<div class="sm">since ${fmt.format(parse(v.since))} · ${ago(v.since)} days</div>` : ''}</div></div>
       ${v.trailer ? `<div><div class="lbl">Pulled by</div><div class="v"><a data-f="card" data-plate="${esc(v.trailer)}" style="color:var(--brand);cursor:pointer">${esc(v.trailer)}</a></div></div>` : ''}
@@ -4050,7 +4058,7 @@ let drawLeads = ()=>{};
       <div class="kv">
         <div><div class="lbl">Site</div><div class="v">${v.site?esc(v.site)+(site&&site.what?` — ${esc(site.what)}`:''):'<span class="dash">not set</span>'}</div></div>
         <div><div class="lbl">At site since</div><div class="v">${v.since?fmt.format(parse(v.since))+` <span class="sm">· ${ago(v.since)}d</span>`:'<span class="dash">not recorded</span>'}</div></div>
-        <div><div class="lbl">Driver since</div><div class="v">${v.dsince?fmt.format(parse(v.dsince))+` <span class="sm">· ${ago(v.dsince)}d</span>`:'<span class="dash">not recorded</span>'}</div></div>
+        <div><div class="lbl">${v.driver||!v.dsince?'Driver since':'Vacant since'}</div><div class="v">${v.dsince?fmt.format(parse(v.dsince))+` <span class="sm">· ${ago(v.dsince)}d</span>`:'<span class="dash">not recorded</span>'}</div></div>
         ${v.note?`<div><div class="lbl">Note</div><div class="v sm">${esc(v.note)}</div></div>`:''}
       </div></div>` : ''}
 
