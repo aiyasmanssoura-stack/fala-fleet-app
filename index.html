@@ -2845,7 +2845,7 @@ let drawLeads = ()=>{};
       <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">${v.driver
         ? `On it now: <b>${esc(v.driver)}</b>${v.dsince ? ' since ' + fmt.format(parse(v.dsince)) : ''}` : `No ${word} on it now.`}</div>
       <div><label for="chgP" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">New ${word}</label>
-        <select id="chgP" style="${fld}"><option value="">Choose…</option>${people.map(p => `<option value="${p.id}">${esc(p.passport_name)}${p.role ? ' — ' + esc(p.role) : ''}</option>`).join('')}</select></div>
+        <select id="chgP" style="${fld}"><option value="">Choose…</option>${v.driver && word === 'driver' ? '<option value="none">No driver (none from us)</option>' : ''}${people.map(p => `<option value="${p.id}">${esc(p.passport_name)}${p.role ? ' — ' + esc(p.role) : ''}</option>`).join('')}</select></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
         <div style="flex:1;min-width:150px"><label for="chgS" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">Starts on</label>
           <input id="chgS" type="date" value="${today}" style="${fld}"></div>
@@ -2872,7 +2872,7 @@ let drawLeads = ()=>{};
       if(!sEl.value){ err.textContent = 'Choose the start date.'; return; }
       btn.disabled = true; btn.textContent = 'Saving…'; err.textContent = '';
       const note = document.getElementById('chgN').value.trim();
-      const { data, error } = await sb.rpc('change_driver', { p_vehicle: v._id, p_new: +pid, p_start: sEl.value,
+      const { data, error } = await sb.rpc('change_driver', { p_vehicle: v._id, p_new: pid === 'none' ? null : +pid, p_start: sEl.value,
         p_end: eEl && eEl.value ? eEl.value : null, p_note: note || null });
       if(error){ err.textContent = error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
       // bring this card up to date without reloading everything
@@ -2880,14 +2880,15 @@ let drawLeads = ()=>{};
         v.drvlog = (v.drvlog || []).concat([{ n: v.driver, f: v.dsince || null, t: eEl && eEl.value ? eEl.value : null, note }])
           .sort((a, b) => { const x = a.t || a.f || '', y = b.t || b.f || ''; return x < y ? 1 : x > y ? -1 : 0; });
       }
-      v.driver = data.new; v.dsince = sEl.value;
+      v.driver = data.new || ''; v.dsince = data.new ? sEl.value : '';
       close(); renderCard(plate);
       const host = el('fCard');
       if(host){
         const n = document.createElement('div');
         n.setAttribute('role', 'status');
         n.style.cssText = 'background:#e6f4ec;border:1px solid #b9dfc8;color:#1d6b3f;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:500;margin-bottom:12px';
-        n.textContent = `Saved. ${data.new} is now on ${plate}. Other pages (People, Renewals, Map) show it after you refresh the page.`;
+        n.textContent = data.new ? `Saved. ${data.new} is now on ${plate}.` : `Saved. ${plate} has no driver from us from ${fmt.format(parse(sEl.value))}.`;
+        n.textContent += ` Other pages (People, Renewals, Map) show it after you refresh the page.`;
         host.insertBefore(n, host.firstChild);
       }
     };
