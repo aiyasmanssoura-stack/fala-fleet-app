@@ -8,57 +8,88 @@ js = open(os.path.join(root, 'tools/daily/daily.js'), encoding='utf-8').read()
 assert '</script' not in js
 
 CSS = """
-#pgDaily .dl-test{background:#fff3cd;color:#664d03;border:1px solid #f1d98b;border-radius:10px;padding:9px 14px;font-size:13px;margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#pgDaily .dl-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
-#pgDaily .dl-sp{flex:1}
-#pgDaily .dl-b,#pgDaily .dl-p{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
-#pgDaily .dl-b:hover,#pgDaily .dl-p:hover{border-color:var(--brand)}
-#pgDaily .dl-b[disabled],#pgDaily .dl-p[disabled]{opacity:.45;cursor:default}
-#pgDaily .dl-p.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-#pgDaily input[type=date],#pgDaily .dl-add input,#pgDaily .dl-note input{font:inherit;font-size:12.5px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 9px}
-#pgDaily .dl-tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--panel-2,#eef0f4);color:var(--ink2)}
-#pgDaily .dl-tag.ok{background:#e6f4ec;color:#1d6b3f}#pgDaily .dl-tag.warn{background:#fff3cd;color:#664d03}
-#pgDaily .dl-sm{font-size:11px;color:var(--muted);font-weight:400}
-#pgDaily .dl-msg{border-radius:10px;padding:9px 14px;font-size:13px;margin:0 0 10px}
-#pgDaily .dl-msg.ok{background:#e6f4ec;color:#1d6b3f;border:1px solid #b9dfc8}
-#pgDaily .dl-msg.warn{background:#fff3cd;color:#664d03;border:1px solid #f1d98b}
-#pgDaily .dl-msg.bad{background:#fdecea;color:#8a1c14;border:1px solid #f3c1bc}
-#pgDaily .dl-note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff3cd;color:#664d03;border-radius:10px;padding:9px 14px;font-size:13px;margin:0 0 10px}
-#pgDaily .dl-note input{flex:1;min-width:220px}
-#pgDaily .dl-t td,#pgDaily .dl-t th{padding:4px 8px;white-space:nowrap}
-#pgDaily .dl-t td.c{text-align:center;color:var(--muted)}#pgDaily .dl-t td.l{text-align:left}
-#pgDaily .dl-t td.pl{font-weight:700}#pgDaily .dl-t td.pl a{color:inherit;text-decoration:none}
-#pgDaily .dl-t select,#pgDaily .dl-t input{font:inherit;font-size:12px;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:6px;padding:3px 4px;max-width:210px}
-#pgDaily .dl-t select:hover,#pgDaily .dl-t input:hover:not([disabled]){border-color:var(--ring)}
-#pgDaily .dl-t select[disabled],#pgDaily .dl-t input[disabled]{opacity:1;color:var(--ink)}
-#pgDaily .dl-t tr.dirty td{background:rgba(248,199,18,.14)}
-#pgDaily .dl-lk{font-size:10.5px;color:var(--muted);border:1px solid var(--ring);border-radius:99px;padding:0 7px}
-#pgDaily .dl-add{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:12.5px}
-#pgDaily .dl-map{border:1px solid var(--ring);border-radius:12px;background:var(--surface);padding:6px;color:var(--ink2)}
-#pgDaily .dl-off{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:12px;color:var(--muted)}
-#pgDaily .dl-chip{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--ring);border-radius:99px;padding:2px 10px;color:var(--ink);cursor:pointer;background:var(--surface)}
-#pgDaily .dl-chip i,#pgDaily .dl-lg i{display:inline-block;width:10px;height:10px;border-radius:2px}
-#pgDaily .dl-sel{margin:8px 0;font-size:12.5px;line-height:1.9}#pgDaily .dl-sel a{color:var(--brand);font-weight:600;text-decoration:none}
-#pgDaily .dl-cal{border-collapse:separate;border-spacing:0;font-size:10px;table-layout:fixed;min-width:760px}
-#pgDaily .dl-cal th,#pgDaily .dl-cal td{border:1px solid var(--ring);border-width:0 1px 1px 0;padding:0;height:17px;text-align:center}
-#pgDaily .dl-cal th{background:var(--panel-2,#eef0f4);font-weight:500;color:var(--ink2);height:18px}
-#pgDaily .dl-cal th.mo{height:14px;font-size:9.5px;border-bottom:0;text-align:left;padding-left:2px;background:var(--surface)}
-#pgDaily .dl-cal .nm{width:92px;text-align:left;padding:0 6px;font-size:11px;font-weight:600;white-space:nowrap;position:sticky;left:0;background:var(--surface);z-index:1}
-#pgDaily .dl-cal .nm a{color:inherit;text-decoration:none}
-#pgDaily .dl-cal th.today{background:#F8C712;color:#253A89;font-weight:700}
-#pgDaily .dl-cal th.pick{outline:2px solid var(--brand);outline-offset:-2px}
-#pgDaily .dl-cal td.today{box-shadow:inset 2px 0 0 #F8C712,inset -2px 0 0 #F8C712}
-#pgDaily .dl-cal td[data-day]{cursor:pointer}
-#pgDaily .dl-lg{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0 0;font-size:11.5px;color:var(--ink2)}
-#pgDaily .dl-lg span{display:inline-flex;gap:5px;align-items:center}
+#pgMap .dl-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+#pgMap .dl-calcol{flex:none;width:224px}
+#pgMap .dl-mapcol{flex:1;min-width:300px}
+#pgMap .dl-cal2{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:10px}
+#pgMap .dl-cal2 .dh{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
+#pgMap .dl-cal2 .dn{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:0 6px;border-radius:6px}
+#pgMap .dl-cal2 .dn:hover{background:var(--panel-2,#eef0f4)}
+#pgMap .dl-cal2 .dg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+#pgMap .dl-cal2 .dg em{font-style:normal;font-size:10.5px;color:var(--muted);padding:2px 0}
+#pgMap .dl-cal2 .dc{position:relative;font:inherit;font-size:11.5px;border:0;background:transparent;color:var(--ink);border-radius:7px;padding:5px 0;cursor:pointer}
+#pgMap .dl-cal2 .dc:hover:not([disabled]){background:var(--panel-2,#eef0f4)}
+#pgMap .dl-cal2 .dc.fut{color:var(--muted);opacity:.45;cursor:default}
+#pgMap .dl-cal2 .dc.today{background:#F8C712;color:#253A89;font-weight:700}
+#pgMap .dl-cal2 .dc.pick{outline:2px solid var(--brand);outline-offset:-2px}
+#pgMap .dl-cal2 .dc i{position:absolute;left:50%;bottom:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%}
+#pgMap .dl-cal2 .dc i.sv{background:#1D9E75}#pgMap .dl-cal2 .dc i.dr{background:#EF9F27}
+#dayBoard{margin-top:6px}
+#dayBoard .dl-test{background:#fff3cd;color:#664d03;border:1px solid #f1d98b;border-radius:10px;padding:9px 14px;font-size:13px;margin:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#dayBoard .dl-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+#dayBoard .dl-sp{flex:1}
+#dayBoard .dl-b,#dayBoard .dl-p,#pgMap .dl-b{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
+#dayBoard .dl-b:hover,#dayBoard .dl-p:hover,#pgMap .dl-b:hover{border-color:var(--brand)}
+#dayBoard .dl-b[disabled],#dayBoard .dl-p[disabled]{opacity:.45;cursor:default}
+#dayBoard .dl-p.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+#dayBoard .dl-add input,#dayBoard .dl-add select,#dayBoard .dl-note input{font:inherit;font-size:12.5px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 9px}
+#dayBoard .dl-tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--panel-2,#eef0f4);color:var(--ink2)}
+#dayBoard .dl-tag.ok{background:#e6f4ec;color:#1d6b3f}#dayBoard .dl-tag.warn{background:#fff3cd;color:#664d03}
+#pgMap .dl-sm,#dayBoard .dl-sm{font-size:11px;color:var(--muted);font-weight:400}
+#dayBoard .dl-msg{border-radius:10px;padding:9px 14px;font-size:13px;margin:0 0 10px}
+#dayBoard .dl-msg.ok{background:#e6f4ec;color:#1d6b3f;border:1px solid #b9dfc8}
+#dayBoard .dl-msg.bad{background:#fdecea;color:#8a1c14;border:1px solid #f3c1bc}
+#dayBoard .dl-note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff3cd;color:#664d03;border-radius:10px;padding:9px 14px;font-size:13px;margin:0 0 10px}
+#dayBoard .dl-note input{flex:1;min-width:220px}
+#dayBoard .dl-hd{font-size:12px;color:var(--muted);margin:14px 0 6px}
+#dayBoard .dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#dayBoard .dl-box{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:8px;min-height:64px}
+#dayBoard .dl-box.pool{margin-bottom:6px;border-style:dashed}
+#dayBoard .dl-box.tk{background:var(--panel-2,#f6f7f9)}
+#dayBoard .dl-box.over{outline:2px dashed var(--brand);background:rgba(37,58,137,.06)}
+#dayBoard .dl-box .bt{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;margin-bottom:6px;gap:6px}
+#dayBoard .dl-box .bt b{font-weight:600;font-size:12px;border-radius:10px;padding:1px 8px;color:#fff;flex:none}
+#dayBoard .dl-box .bc{display:flex;flex-wrap:wrap;gap:4px}
+#dayBoard .dl-card{font-size:11px;line-height:1.25;font-weight:600;padding:3px 7px;border:1px solid var(--ring);border-left:4px solid #888;border-radius:6px;background:var(--surface);cursor:grab;user-select:none}
+#dayBoard .dl-card i{font-style:normal;font-weight:400;color:var(--muted);display:block;white-space:nowrap}
+#dayBoard .dl-card.pick{outline:2px solid var(--brand)}
+#dayBoard .dl-card.dirty{background:rgba(248,199,18,.18)}
+#dayBoard .dl-add{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:12.5px}
 """
 
-TAB = """
-    <button role="tab" id="tabDaily" aria-selected="false" aria-controls="pgDaily">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
-        stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="13" height="12" rx="2"/><path d="M2 7h13M6 1.5v3M11 1.5v3M5.5 10h2M9.5 10h2"/></svg>
-      Daily <span class="cnt">TEST</span></button>"""
-SECTION = '<section id="pgDaily" role="tabpanel" hidden><div id="dailyBody"></div></section>\n\n'
+MAPWRAP_OLD = """  <div class="mapwrap">
+    <div class="rings" id="rings"></div>
+    <div class="mapbox"><svg class="uae" id="uae"></svg></div>
+    <svg class="leads" id="leads"></svg>
+  </div>
+"""
+MAPWRAP_NEW = '  <div class="dl-top"><div id="dayCal" class="dl-calcol"></div><div class="dl-mapcol">\n' + MAPWRAP_OLD + '  </div></div>\n  <div id="dayBoard"></div>\n'
+
+MAPDAY = """  /* TEST: the real map follows the daily boxes. map = { plate: place name }. Hired machines and anything not in the map stay where the board has them. */
+  const MD = {};
+  window.MAPDAY = { set(map){
+    if(!MD.orig){
+      MD.orig = D.sites.map(s => ({ s, own: s.v.filter(v => !v.hired), hired: s.v.filter(v => v.hired) }));
+      MD.un = (D.unplaced || []).slice();
+    }
+    const byName = new Map(D.sites.map(s => [s.name, s]));
+    D.sites.forEach(s => { const o = MD.orig.find(x => x.s === s); s.v = o.hired.slice(); });
+    D.unplaced = [];
+    const put = (v, home) => {
+      const nm = map[v.plate]; let t = nm ? byName.get(nm) : null;
+      if(!t || t.kind === 'archive') t = home;
+      if(t) t.v.push(v); else D.unplaced.push(v);
+    };
+    MD.orig.forEach(o => o.own.forEach(v => put(v, o.s)));
+    MD.un.forEach(v => put(v, null));
+    D.sites.forEach(s => { s.n = flat(s.v).length; });
+    placedSites = D.sites.filter(s2 => s2.lat != null && s2.n > 0);
+    emptySites = D.sites.filter(s => s.lat != null && !s.n && s.kind !== 'archive');
+    cluster = placedSites.filter(inInset); far = placedSites.filter(s => !inInset(s));
+    buildEmpty();
+    apply();
+  } };
+"""
 
 def rep(s, a, b, count=1):
     n = s.count(a)
@@ -68,12 +99,14 @@ def rep(s, a, b, count=1):
 s = src
 s = rep(s, '<title>FALA Fleet Registry</title>', '<title>FALA Fleet Registry (TEST: daily locations)</title>')
 s = rep(s, '#pgRenew a.rlink:hover{text-decoration:underline}\n</style>', '#pgRenew a.rlink:hover{text-decoration:underline}\n' + CSS + '</style>')
-s = rep(s, 'Map <span class="cnt" id="cntMap"></span></button>', 'Map <span class="cnt" id="cntMap"></span></button>' + TAB)
-s = rep(s, '<section id="pgPeople" role="tabpanel" hidden>', SECTION + '<section id="pgPeople" role="tabpanel" hidden>')
+s = rep(s, MAPWRAP_OLD, MAPWRAP_NEW)
+s = rep(s, "const cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));", "let cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));")
+s = rep(s, "const emptySites = D.sites.filter(s=>s.lat!=null && !s.n && s.kind!=='archive');", "let emptySites = D.sites.filter(s=>s.lat!=null && !s.n && s.kind!=='archive');")
+s = rep(s, "  let emptyG = '';\n  for(const s of emptySites){", "  let emptyG = '';\n  function buildEmpty(){ emptyG = '';\n  for(const s of emptySites){")
+s = rep(s, "  }\n  /* The coastline, the inset and the empty pins never change", "  } }\n  buildEmpty();\n  /* The coastline, the inset and the empty pins never change")
+s = rep(s, "  apply();\n\n  el('peopleBox').innerHTML", MAPDAY + "  apply();\n\n  el('peopleBox').innerHTML")
 s = rep(s, "el('cntRenew').textContent = renewFlagged;", js + "\nel('cntRenew').textContent = renewFlagged;")
-s = rep(s, "lists:['tabLists','pgLists'], home:", "daily:['tabDaily','pgDaily'], lists:['tabLists','pgLists'], home:")
-s = rep(s, "  if(h === 'lists' || h.startsWith('lists/')){", "  if(h === 'daily' || h.startsWith('daily/')){ show('daily', false); openDaily(h.slice(6)); return; }\n  if(h === 'lists' || h.startsWith('lists/')){")
-s = rep(s, "el('tabLists').onclick = ", "el('tabDaily').onclick = ()=>{ location.hash='#daily'; show('daily', true); openDaily(''); };\nel('tabLists').onclick = ")
+s = rep(s, "if(name==='map') requestAnimationFrame(drawLeads);", "if(name==='map'){ requestAnimationFrame(drawLeads); if(window.openDaily) openDaily(); }")
 
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
