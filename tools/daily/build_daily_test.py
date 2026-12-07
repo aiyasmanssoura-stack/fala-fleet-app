@@ -3,8 +3,10 @@ Run from the repo root:  python3 tools/daily/build_daily_test.py
 Does not touch index.html or next/index.html."""
 import os, re, shutil, sys
 root = os.getcwd(); out = os.path.join(root, 'daily-test')
-src = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
-js = open(os.path.join(root, 'tools/daily/daily.js'), encoding='utf-8').read()
+import subprocess
+src = subprocess.check_output(['git','show','HEAD:index.html'], cwd=root).decode('utf-8') if os.environ.get('LIVE') == '1' else open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+LIVE = os.environ.get('LIVE') == '1'
+js = open(os.path.join(root, 'tools/daily/daily.js'), encoding='utf-8').read().replace('__ENV__', 'live' if LIVE else 'test')
 assert '</script' not in js
 
 CSS = """
@@ -157,7 +159,7 @@ def rep(s, a, b, count=1):
     return s.replace(a, b)
 
 s = src
-s = rep(s, '<title>FALA Fleet Registry</title>', '<title>FALA Fleet Registry (TEST: daily locations)</title>')
+if not LIVE: s = rep(s, '<title>FALA Fleet Registry</title>', '<title>FALA Fleet Registry (TEST: daily locations)</title>')
 s = rep(s, '#pgRenew a.rlink:hover{text-decoration:underline}\n</style>', '#pgRenew a.rlink:hover{text-decoration:underline}\n' + CSS + '</style>')
 s = rep(s, '  <h2>Where everything is</h2>', '  <div id="dayBar1"></div>\n  <div id="dayBoard" hidden></div>\n  <h2>Where everything is</h2>')
 s = rep(s, "const cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));", "let cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));")
@@ -174,6 +176,15 @@ s = rep(s, "stroke-width=\"${(isUAE?lw:lw*0.55)/sx}\" stroke-linejoin=\"round\"/
 s = rep(s, "const TRK = ['3XL Truck','Six Wheel','Trailer'].filter(c=>CLS.includes(c));", "const TRK = ['3XL Truck','Six Wheel'].filter(c=>CLS.includes(c));")
 s = rep(s, "  const MD = {};", "  FILT.add('3XL Truck'); FILT.add('Six Wheel'); OWN = 'ours';\n  const MD = {};")
 s = rep(s, "pn.setAttribute('opacity', on.has(pn.dataset.site) ? '1' : '.22');", "pn.setAttribute('opacity', '1'); pn.style.display = on.has(pn.dataset.site) ? '' : 'none';")
+if LIVE:
+    import json
+    em = open(os.path.join(root, 'tools/daily/emirates_d.txt')).read().strip()
+    for d in ['.', 'next']:
+        open(os.path.join(root, d, 'index.html'), 'w', encoding='utf-8').write(s)
+        shutil.copy(os.path.join(root, 'tools/daily/xlloc.js'), os.path.join(root, d, 'xlloc.js'))
+        g = subprocess.check_output(['git', 'show', 'HEAD:' + (d + '/' if d != '.' else '') + 'geo.js'], cwd=root).decode('utf-8')
+        open(os.path.join(root, d, 'geo.js'), 'w', encoding='utf-8').write(g + '\nwindow.GEO.emirates=' + json.dumps(em) + ';\n')
+    print('built LIVE', len(s)); sys.exit(0)
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 for f in ['geo.js', 'icons.js', 'appdata.js', 'xlexport.js', 'xlsx.js', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest']:

@@ -1047,6 +1047,75 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 #pgFleet .gpsrow .lbl{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;color:var(--muted)}
 #pgFleet .gpsbox .linkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #pgRenew a.rlink{color:inherit;text-decoration:none;cursor:pointer}#pgRenew a.rlink:hover{text-decoration:underline}
+
+#dayBar1,#dayBar2{margin:0 0 10px}
+#pgMap .mapzoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px;z-index:5}
+#pgMap .mapzoom button{width:32px;height:32px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;font:inherit;font-size:18px;font-weight:600;cursor:pointer;line-height:1}
+#pgMap .mapzoom button:hover{border-color:var(--brand)}
+#pgMap .uae{cursor:grab;touch-action:none}
+.dl-tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;position:relative}
+.dl-tool .dl-gap{width:6px}.dl-tool .dl-sp{flex:1}
+.dl-tool .dl-date{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
+.dl-tool .dl-date:hover{border-color:var(--brand)}
+.dl-p,.dl-b{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer}
+.dl-b{border-radius:8px;padding:5px 12px}
+.dl-p:hover,.dl-b:hover{border-color:var(--brand)}
+.dl-p[disabled],.dl-b[disabled]{opacity:.45;cursor:default}
+.dl-p.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.dl-tool .dl-p.on[data-a=save]{background:var(--brand);border-color:var(--brand);color:#fff;border-radius:8px}
+.dl-pop{position:absolute;top:100%;left:8px;margin-top:6px;z-index:30;width:236px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.dl-pop .dh{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
+.dl-pop .dn{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:0 8px;border-radius:6px}
+.dl-pop .dn:hover{background:var(--panel-2,#eef0f4)}
+.dl-pop .dg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dl-pop .dg em{font-style:normal;font-size:10.5px;color:var(--muted);padding:2px 0}
+.dl-pop .dc{position:relative;font:inherit;font-size:11.5px;border:0;background:transparent;color:var(--ink);border-radius:7px;padding:6px 0;cursor:pointer}
+.dl-pop .dc:hover:not([disabled]){background:var(--panel-2,#eef0f4)}
+.dl-pop .dc.fut{color:var(--muted);opacity:.45;cursor:default}
+.dl-pop .dc.today{background:#F8C712;color:#253A89;font-weight:700}
+.dl-pop .dc.pick{outline:2px solid var(--brand);outline-offset:-2px}
+.dl-pop .dc i{position:absolute;left:50%;bottom:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%}
+.dl-pop .dc i.sv{background:#1D9E75}.dl-pop .dc i.dr{background:#EF9F27}
+.dl-testline{font-size:11.5px;color:var(--muted);margin:6px 4px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dl-sm{font-size:11.5px;color:var(--muted);font-weight:400}
+.dl-tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--panel-2,#eef0f4);color:var(--ink2)}
+.dl-tag.ok{background:#e6f4ec;color:#1d6b3f}.dl-tag.warn{background:#fff3cd;color:#664d03}
+#dayBoard .dl-sum{font-size:12.5px;color:var(--ink2);margin:0 4px 10px}
+#dayBoard .dl-msg{border-radius:10px;padding:9px 14px;font-size:13px;margin:0 0 10px}
+#dayBoard .dl-msg.ok{background:#e6f4ec;color:#1d6b3f;border:1px solid #b9dfc8}
+#dayBoard .dl-msg.bad{background:#fdecea;color:#8a1c14;border:1px solid #f3c1bc}
+#dayBoard .dl-note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff3cd;color:#664d03;border-radius:10px;padding:9px 14px;font-size:13px;margin:0 0 10px}
+#dayBoard .dl-note input{flex:1;min-width:220px}
+#dayBoard .dl-add input,#dayBoard .dl-add select,#dayBoard .dl-note input{font:inherit;font-size:12.5px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 9px}
+#dayBoard .dl-hd{font-size:12px;color:var(--muted);margin:14px 4px 6px}
+#dayBoard .dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+#dayBoard .dl-box{background:var(--surface);border:1px solid var(--ring);border-top:5px solid var(--bc,var(--ring));border-radius:12px;padding:10px 11px;min-height:70px}
+#dayBoard .dl-box.pool{margin-bottom:6px;border-style:dashed}
+#dayBoard .dl-box.tk{background:var(--panel-2,#f6f7f9)}
+#dayBoard .dl-box.over{outline:2px dashed var(--brand);background:rgba(37,58,137,.06)}
+#dayBoard .dl-box .bt{display:flex;justify-content:space-between;align-items:flex-start;font-size:18px;font-weight:700;margin-bottom:8px;gap:8px}
+#dayBoard .dl-box .bt small{display:block;width:fit-content;margin-top:5px;font-weight:600;font-size:13.5px;color:var(--ink);line-height:1.3;border-radius:6px;padding:2px 9px;background:color-mix(in srgb,var(--bc,#888) 18%,transparent)}
+#dayBoard .dl-box .bt>div{line-height:1.25}
+#dayBoard .dl-box .bt b{font-weight:700;font-size:15px;border-radius:12px;padding:1px 11px;color:#fff;flex:none}
+#dayBoard .dl-mix{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink2,#555);margin:0 0 8px}
+#dayBoard .dl-mx{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#dayBoard .dl-mx i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#dayBoard .dl-mx b{font-weight:700;color:var(--ink);background:none;padding:0;font-size:12.5px}
+#dayBoard .dl-sum .dl-mx{margin:0 6px 0 2px}
+#dayBoard .dl-box .bc{display:flex;flex-wrap:wrap;gap:4px}
+#dayBoard .dl-card{font-size:11px;line-height:1.25;font-weight:600;padding:3px 7px;border:1px solid var(--ring);border-left:4px solid #888;border-radius:6px;background:var(--surface);cursor:grab;user-select:none}
+#dayBoard .dl-card i{font-style:normal;font-weight:400;color:var(--muted);display:block;white-space:nowrap}
+#dayBoard .dl-card.pick{outline:2px solid var(--brand)}
+#dayBoard .dl-card.dirty{background:rgba(248,199,18,.18)}
+#dayBoard .dl-r{display:flex;align-items:center;gap:6px;position:relative}
+#dayBoard .dl-3{border:0;background:transparent;color:var(--ink2,#666);font-size:18px;line-height:1;cursor:pointer;padding:0 4px;border-radius:6px}
+#dayBoard .dl-3:hover{background:var(--panel-2,#eef0f4)}
+#dayBoard .dl-dots{position:relative}
+#dayBoard .dl-menu{position:absolute;right:0;top:100%;z-index:20;background:var(--surface);border:1px solid var(--ring);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;min-width:170px;padding:4px}
+#dayBoard .dl-menu button{font:inherit;font-size:12.5px;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 10px;border-radius:6px;cursor:pointer}
+#dayBoard .dl-menu button:hover{background:var(--panel-2,#eef0f4)}
+#dayBoard .dl-ed{margin-left:6px;font-weight:400;opacity:.55;cursor:pointer}
+#dayBoard .dl-add{display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:12.5px;flex-wrap:wrap}
 </style>
 
 <!-- ======================= THE SHELL =======================
@@ -1195,6 +1264,8 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 <section id="pgMap" role="tabpanel" hidden>
   <div class="tiles" id="mTiles"></div>
 
+  <div id="dayBar1"></div>
+  <div id="dayBoard" hidden></div>
   <h2>Where everything is</h2>
   <p class="cap">Each ring is one location: the mix of machines standing there and how many.
   Hired machines carry a grey ring.</p>
@@ -1693,7 +1764,7 @@ let drawLeads = ()=>{};
     return `<g transform="translate(${tx} ${ty}) scale(${sx} ${sy})">
       <path d="${s.d}" fill="${isUAE?'var(--uae)':'var(--land)'}"
         stroke="${isUAE?'var(--uae-line)':'var(--rule)'}"
-        stroke-width="${(isUAE?lw:lw*0.55)/sx}" stroke-linejoin="round"/></g>`;
+        stroke-width="${(isUAE?lw:lw*0.55)/sx}" stroke-linejoin="round"/>${isUAE&&window.GEO.emirates?`<path d="${window.GEO.emirates}" fill="none" stroke="var(--uae-line)" stroke-width="${lw*0.4/sx}" opacity=".55"/>`:''}</g>`;
   }).join('');
 
   let g = `<rect x="0" y="0" width="${W}" height="${H}" fill="var(--sea)"/>`;
@@ -1703,13 +1774,11 @@ let drawLeads = ()=>{};
     <rect x="0" y="0" width="${bar50/2}" height="4" fill="var(--muted)"/>
     <text x="0" y="18">0</text><text x="${bar50}" y="18" text-anchor="end">50 km</text>
     <text x="0" y="36" font-size="11">Borders: Natural Earth 10m</text></g>`;
-  g += `<image href="${D.art.truck}" x="20" y="${H-236}" width="200" class="art"/>`;
-  g += `<image href="${D.art.equip}" x="243" y="${H-176}" width="146" class="art"/>`;
 
   // a site with coordinates but nothing standing there still belongs on the map —
   // it is a place you use, just empty today
-  const emptySites = D.sites.filter(s=>s.lat!=null && !s.n && s.kind!=='archive');
-  const cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));
+  let emptySites = [];
+  let cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));
   if(cluster.length){
     const bx=u2x(INS.ux0), by=u2y(INS.uy0),
           bw=u2x(ux(INS.lon1))-bx, bh=u2y(uy(INS.lat0))-by;
@@ -1764,6 +1833,7 @@ let drawLeads = ()=>{};
       font-weight="500"> +${h} hired</tspan>`:''}</text></g>`;
   };
   let emptyG = '';
+  function buildEmpty(){ emptyG = '';
   for(const s of emptySites){
     const [x,y] = inInset(s) ? [i2x(s.lon), i2y(s.lat)]
                              : [u2x(ux(s.lon)), u2y(uy(s.lat))];
@@ -1773,7 +1843,8 @@ let drawLeads = ()=>{};
       <text x="${x+9}" y="${y+(labelDy.get(s.name)||4)}" font-size="12"
         fill="var(--muted)" paint-order="stroke" stroke="var(--sea)"
         stroke-width="3.5">${esc(s.name)}</text></g>`;
-  }
+  } }
+  buildEmpty();
   /* The coastline, the inset and the empty pins never change; only the live
      pins carry a count that moves with the filter, so only those are redrawn. */
   const gBase = g;
@@ -1850,7 +1921,7 @@ let drawLeads = ()=>{};
     // a place with nothing of this kind keeps its pin, but quietly
     const on = new Set(live.map(([s])=>s.name));
     document.querySelectorAll('#pgMap .pin').forEach(pn=>{
-      pn.setAttribute('opacity', on.has(pn.dataset.site) ? '1' : '.22');
+      pn.setAttribute('opacity', '1'); pn.style.display = on.has(pn.dataset.site) ? '' : 'none';
     });
     bindRings();
   }
@@ -2025,7 +2096,7 @@ let drawLeads = ()=>{};
         data-own="${w}" aria-pressed="${OWN===w}">${sw}${label} <b>${ownN(w)}</b></button>`;
     /* 1 Dec 2026: two groups, Trucks (3XL, Six Wheel, Trailer) and Others (the rest,
        equipment and hired machines included). The group button shows that group only. */
-    const TRK = ['3XL Truck','Six Wheel','Trailer'].filter(c=>CLS.includes(c));
+    const TRK = ['3XL Truck','Six Wheel'].filter(c=>CLS.includes(c));
     const GRPS = [['Trucks', TRK], ['Others', CLS.filter(c=>!TRK.includes(c))]];
     const chip = c=>`<button type="button" class="fchip${FILT.has(c)?' on':''}"
          data-cls="${esc(c)}" aria-pressed="${FILT.has(c)}"><span class="sw"
@@ -2061,6 +2132,69 @@ let drawLeads = ()=>{};
     renderFlags(); renderNoCoord(); renderDetail();
     requestAnimationFrame(drawLeads);
   }
+  /* TEST: the real map follows the daily boxes. map = { plate: place name }. Hired machines and anything not in the map stay where the board has them. */
+  FILT.add('3XL Truck'); FILT.add('Six Wheel'); OWN = 'ours';
+  const MD = {};
+  window.MAPDAY = { set(map){
+    if(!MD.orig){
+      MD.orig = D.sites.map(s => ({ s, own: s.v.filter(v => !v.hired), hired: s.v.filter(v => v.hired) }));
+      MD.un = (D.unplaced || []).slice();
+    }
+    const byName = new Map(D.sites.map(s => [s.name, s]));
+    D.sites.forEach(s => { const o = MD.orig.find(x => x.s === s); s.v = o.hired.slice(); });
+    D.unplaced = [];
+    const put = (v, home) => {
+      if(Object.prototype.hasOwnProperty.call(map, v.plate)){ const t0 = byName.get(map[v.plate]); if(t0 && t0.kind !== 'archive') t0.v.push(v); return; }
+      let t = home;
+      if(t) t.v.push(v); else D.unplaced.push(v);
+    };
+    MD.orig.forEach(o => o.own.forEach(v => put(v, o.s)));
+    MD.un.forEach(v => put(v, null));
+    D.sites.forEach(s => { s.n = flat(s.v).length; });
+    placedSites = D.sites.filter(s2 => s2.lat != null && s2.n > 0);
+    emptySites = [];
+    cluster = placedSites.filter(inInset); far = placedSites.filter(s => !inInset(s));
+    buildEmpty();
+    apply();
+  },
+  filter(classes){ FILT.clear(); classes.forEach(c => FILT.add(c)); OWN = classes.length ? 'ours' : 'all'; apply(); } };
+
+  /* TEST: zoom in/out, drag to move, and the view starts on the places that hold what is shown */
+  const ZM = { VB: { x: 0, y: 0, w: W, h: H } };
+  const zsvg = document.getElementById('uae');
+  function zset(){ zsvg.setAttribute('viewBox', ZM.VB.x + ' ' + ZM.VB.y + ' ' + ZM.VB.w + ' ' + ZM.VB.h); requestAnimationFrame(drawLeads); }
+  function zfit(){
+    const pins = Array.from(zsvg.querySelectorAll('.pin')).filter(pn => pn.style.display !== 'none');
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = false;
+    pins.forEach(pn => { try{ const bb = pn.getBBox(); if(bb.width || bb.height){ ok = true; x0 = Math.min(x0, bb.x); y0 = Math.min(y0, bb.y); x1 = Math.max(x1, bb.x + bb.width); y1 = Math.max(y1, bb.y + bb.height); } }catch(x){} });
+    if(!ok){ ZM.VB = { x: 0, y: 0, w: W, h: H }; return zset(); }
+    if(cluster.length){ x0 = Math.min(x0, INS.x); y0 = Math.min(y0, INS.y); x1 = Math.max(x1, INS.x + INS.w); y1 = Math.max(y1, INS.y + INS.h); }
+    let w = (x1 - x0) * 1.18 + 40, h = (y1 - y0) * 1.18 + 40; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    w = Math.min(w, W); h = Math.min(Math.max(h, w * 0.42), H);
+    ZM.VB = { x: Math.max(0, Math.min(W - w, cx - w / 2)), y: Math.max(0, Math.min(H - h, cy - h / 2)), w, h }; zset();
+  }
+  function zoomBy(f, fx, fy){
+    const V = ZM.VB, nw = Math.max(W / 12, Math.min(W, V.w * f)), nh = Math.min(H, nw * V.h / V.w);
+    const px = fx == null ? V.x + V.w / 2 : fx, py = fy == null ? V.y + V.h / 2 : fy;
+    const rx = (px - V.x) / V.w, ry = (py - V.y) / V.h;
+    ZM.VB = { x: Math.max(0, Math.min(W - nw, px - rx * nw)), y: Math.max(0, Math.min(H - nh, py - ry * nh)), w: nw, h: nh }; zset();
+  }
+  (function(){
+    const mb = zsvg.parentNode; const z = document.createElement('div'); z.className = 'mapzoom';
+    z.innerHTML = '<button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="fit" aria-label="Show the places with vehicles" style="font-size:12px">Fit</button>';
+    z.onclick = ev => { const t = ev.target.closest('button'); if(!t) return; if(t.dataset.z === 'in') zoomBy(0.6); else if(t.dataset.z === 'out') zoomBy(1 / 0.6); else zfit(); };
+    mb.appendChild(z);
+    const pt = ev => { const r = zsvg.getBoundingClientRect(); return [ZM.VB.x + (ev.clientX - r.left) / r.width * ZM.VB.w, ZM.VB.y + (ev.clientY - r.top) / r.height * ZM.VB.h]; };
+    zsvg.addEventListener('wheel', ev => { ev.preventDefault(); const p = pt(ev); zoomBy(ev.deltaY < 0 ? 0.8 : 1.25, p[0], p[1]); }, { passive: false });
+    let drag = null;
+    zsvg.addEventListener('pointerdown', ev => { drag = { cx: ev.clientX, cy: ev.clientY, vb: Object.assign({}, ZM.VB) }; zsvg.setPointerCapture(ev.pointerId); });
+    zsvg.addEventListener('pointermove', ev => { if(!drag) return; const r = zsvg.getBoundingClientRect(), V = drag.vb;
+      ZM.VB = { x: Math.max(0, Math.min(W - V.w, V.x - (ev.clientX - drag.cx) / r.width * V.w)), y: Math.max(0, Math.min(H - V.h, V.y - (ev.clientY - drag.cy) / r.height * V.h)), w: V.w, h: V.h }; zset(); });
+    zsvg.addEventListener('pointerup', () => { drag = null; });
+  })();
+  const apply0 = apply; apply = function(){ apply0(); zfit(); };
+  window.MAPFIT = zfit;
+  zfit();
   apply();
 
   el('peopleBox').innerHTML = D.unresolved.length ? `<div class="banner plain">
@@ -5892,6 +6026,278 @@ document.addEventListener('click', e => {
   e.preventDefault(); location.hash = pre + encodeURIComponent(n.dataset.plate); scrollTo({top: 0, behavior: 'smooth'});
 });
 
+/* ===================== Daily locations on the Map page (TEST VERSION) =====================
+   A month calendar next to the real map, then one box per site or task. Every truck is a small card
+   (plate and driver). Cards start where they were yesterday; drag any card to any other box.
+   The real map follows the boxes. Every record is written with env 'test'. */
+(function(){
+  const ENV = 'live';
+  const CHIPS = [['trucks', 'Trucks', ['3XL Truck', 'Six Wheel']], ['equipment', 'Equipment', ['Equipment']], ['other', 'Other vehicle', ['Other Vehicle']], ['car', 'Car', ['Car / Light Vehicle']]];
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const CLS_COL = { '3XL Truck': '#2f52a8', 'Six Wheel': '#4aa8e0', 'Equipment': '#a81f1f', 'Trailer': '#ef7d1a', 'Other Vehicle': '#ffd21e', 'Car / Light Vehicle': '#2e9e4f' };
+  const CLS_SHORT = { '3XL Truck': '3XL', 'Six Wheel': 'Six Wheel', 'Equipment': 'Equipment', 'Trailer': 'Trailer', 'Other Vehicle': 'Other', 'Car / Light Vehicle': 'Car' };
+  const mixHtml = list => { const m = {}; list.forEach(x => { m[x.v.cls] = (m[x.v.cls] || 0) + 1; });
+    return Object.keys(m).map(c => `<span class="dl-mx"><i style="background:${CLS_COL[c] || '#888780'}"></i>${e(CLS_SHORT[c] || c)} <b>${m[c]}</b></span>`).join(''); };
+  const PALETTE = ['#7F77DD','#5DCAA5','#EF9F27','#85B7EB','#D4537E','#97C459','#D85A30','#F09595','#B4B2A9','#378ADD','#1D9E75','#BA7517'];
+  const STATUS_COL = { Maintenance: '#E24B4A', Service: '#EF7D1A', 'Day OFF': '#888780', 'Rented Out': '#888780' };
+  const TYPES = [['Project', '#378ADD'], ['Material trading', '#1D9E75'], ['Our yard', '#7F77DD'], ['Maintenance', '#E24B4A'], ['Service', '#EF7D1A'], ['Other', '#888780']];
+  const TYPE_COL = Object.fromEntries(TYPES);
+  const todayD = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+  const addD = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  const ord = n => (n % 10 === 1 && n !== 11) ? 'st' : (n % 10 === 2 && n !== 12) ? 'nd' : (n % 10 === 3 && n !== 13) ? 'rd' : 'th';
+  const longD = d => { const n = +d.slice(8); return n + ord(n) + ' ' + MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4); };
+  const shortD = d => (+d.slice(8)) + ' ' + MON[+d.slice(5, 7) - 1];
+  const e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const nat = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
+  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mode: 'view', tmap: {}, rm: '', edit: null, menu: '', bedit: '', bdel: '', calOpen: '', clr: false, note: '', ready: false };
+  S.cm = S.day.slice(0, 7);
+  const role = () => window.MYROLE || '';
+  const isAdmin = () => role() === 'admin';
+  const scopeOf = chip => chip === 'trucks' ? 'trucks' : 'others';
+  const canEdit = chip => isAdmin() || (scopeOf(chip) === 'others' && role() === 'loc_editor');
+  const chipDef = () => CHIPS.find(c => c[0] === S.chip) || CHIPS[0];
+  const boardHost = () => document.getElementById('dayBoard');
+  const barHosts = () => [['dayBar1', 'map']].map(x => [document.getElementById(x[0]), x[1]]).filter(x => x[0]);
+
+  const vehicles = chip => { const cl = (CHIPS.find(c => c[0] === chip) || CHIPS[0])[2]; return Object.values(window.APPDATA.F.vehicles).filter(v => cl.includes(v.cls) && v.fleet !== 'Out of fleet'); };
+  const allVehicles = () => CHIPS.flatMap(c => vehicles(c[0]));
+  const byId = {}; const vById = id => { if(!byId[id]) Object.values(window.APPDATA.F.vehicles).forEach(v => { byId[v._id] = v; }); return byId[id]; };
+  const rowOf = (day, vid) => (S.days[day] || {})[vid] || null;
+  const carried = vid => { const ds = Object.keys(S.days).filter(d => d < S.day).sort().reverse(); for(const d of ds){ const r = (S.days[d] || {})[vid]; if(r && r.status) return r; } return null; };
+  const effective = vid => { const sv = rowOf(S.day, vid), base = sv || carried(vid); return S.draft[vid] ? Object.assign({}, base || {}, S.draft[vid]) : base; };
+  const optOf = (kind, name) => S.opts[kind].find(o => o.name === name);
+  const colorOfBox = (kind, name) => { if(kind === 'status') return STATUS_COL[name] || '#888780'; const o = optOf(kind === 'site' ? 'place' : kind, name); return TYPE_COL[S.tmap[name] || (o && o.type) || 'Other'] || '#888780'; };
+  const boxKey = r => {
+    if(!r || !r.status) return 'pool';
+    if(r.status !== 'Active') return optOf('status', r.status) ? 'status|' + r.status : 'pool';
+    return r.place ? 'site|' + r.place + '|' + (r.activity || '') : 'pool';
+  };
+  const parseKey = k => { const t = k.split('|'); return { kind: t[0], a: t[1] || '', b: t.slice(2).join('|') }; };
+  const siteBoxKeys = () => {
+    const set = new Set(S.extra);
+    allVehicles().forEach(v => { const k = boxKey(effective(v._id)); if(k.startsWith('site|')) set.add(k); });
+    return [...set].sort((x, y) => { const a = parseKey(x), c = parseKey(y); return placeIdx(a.a) - placeIdx(c.a) || nat(a.a, c.a) || nat(a.b, c.b); });
+  };
+  const rank = r => !r || !r.status ? 4 : r.status === 'Active' ? 0 : r.status === 'Day OFF' ? 1 : r.status === 'Rented Out' ? 3 : 2;
+  const placeIdx = n => { const i = S.opts.place.findIndex(p => p.name === n); return i < 0 ? 99 : i; };
+
+  async function fetchOpts(){
+    const { data, error } = await sb.from('loc_options').select('*').order('sort');
+    if(error) throw error;
+    S.opts = { place: [], status: [], activity: [] };
+    data.filter(o => o.active && S.opts[o.kind]).forEach(o => S.opts[o.kind].push(o));
+  }
+  async function fetchDays(){
+    const ms = S.cm + '-01', from = ms < addD(S.day, -31) ? ms : addD(S.day, -31), me = addD(ms.slice(0, 7) === S.day.slice(0, 7) ? S.day : ms, 0);
+    const to = todayD(); let all = [], f = 0;
+    for(;;){
+      const { data, error } = await sb.from('loc_days').select('*').eq('env', ENV).gte('day', from).lte('day', to).range(f, f + 999);
+      if(error) throw error; all = all.concat(data); if(data.length < 1000) break; f += 1000;
+    }
+    S.days = {}; all.forEach(r => { (S.days[r.day] = S.days[r.day] || {})[r.vehicle_id] = r; });
+  }
+  async function reload(){
+    S.busy = true; paint();
+    try{ if(!S.ready){ await fetchOpts(); S.ready = true; } await fetchDays(); S.err = ''; }
+    catch(x){ S.err = 'Could not load: ' + (x.message || x); }
+    S.busy = false; paint();
+  }
+
+  function sortedRows(chip){
+    return vehicles(chip).map(v => ({ v, r: effective(v._id) })).sort((a, b) => (a.v.cls < b.v.cls ? -1 : a.v.cls > b.v.cls ? 1 : 0) || rank(a.r) - rank(b.r) || placeIdx(a.r && a.r.place) - placeIdx(b.r && b.r.place) || nat(a.v.plate, b.v.plate));
+  }
+  const shortName = n => { const t = String(n || '').trim().split(/\s+/); return t.length > 2 ? t.slice(0, 2).join(' ') : t.join(' '); };
+
+  function calendar(){
+    const [y, m] = S.cm.split('-').map(Number), first = new Date(Date.UTC(y, m - 1, 1)), lead = (first.getUTCDay() + 6) % 7, dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const tod = todayD(); let cells = '';
+    for(let i = 0; i < lead; i++) cells += '<span></span>';
+    for(let d = 1; d <= dim; d++){
+      const ds = S.cm + '-' + String(d).padStart(2, '0'), fut = ds > tod, rows = S.days[ds] ? Object.values(S.days[ds]) : [];
+      const dot = rows.length ? (rows.some(r => r.locked) ? 'sv' : 'dr') : '';
+      cells += `<button type="button" class="dc ${ds === tod ? 'today' : ''} ${ds === S.day ? 'pick' : ''} ${fut ? 'fut' : ''}" data-a="day" data-d="${ds}" ${fut ? 'disabled' : ''} aria-label="${longD(ds)}">${d}${dot ? '<i class="' + dot + '"></i>' : ''}</button>`;
+    }
+    return `<div class="dl-pop"><div class="dh"><button type="button" class="dn" data-a="mprev" aria-label="Previous month">&#8249;</button><b>${MONL[m - 1]} ${y}</b><button type="button" class="dn" data-a="mnext" aria-label="Next month">&#8250;</button></div>
+      <div class="dg">${['M','T','W','T','F','S','S'].map(x => '<em>' + x + '</em>').join('')}${cells}</div>
+      <div class="dl-sm" style="margin-top:6px"><i class="sv" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#1D9E75"></i> saved &nbsp; <i class="dr" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#EF9F27"></i> not locked</div></div>`;
+  }
+
+  function cardHtml(v, r, can){
+    const sv = rowOf(S.day, v._id), lk = sv && sv.locked, drag = can && (!lk || isAdmin());
+    const col = CLS_COL[v.cls] || '#888780';
+    const tip = v.plate + (v.driver ? ' · ' + v.driver : '') + ((v.kids && v.kids.length) ? ' · pulling ' + v.kids.join(', ') : '') + (r && r.activity ? ' · ' + r.activity : '') + (lk ? ' · saved' : '');
+    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i>${(r && (r.status === 'Maintenance' || r.status === 'Service') && drag) ? '<b class="dl-ed" data-a="editc" data-vid="' + v._id + '" title="Where and what">&#9998;</b>' : ''}</div>`;
+  }
+  const boxRows = key => sortedRows(S.chip).filter(x => boxKey(x.r) === key);
+  function boxEditHtml(){ const q = parseKey(S.bedit);
+    return `<div class="dl-note"><b>Edit box</b><label for="dlBs">Site:</label><input id="dlBs" type="text" maxlength="60" value="${e(q.a)}"><label for="dlBt">Task:</label><input id="dlBt" type="text" maxlength="120" value="${e(q.b)}"><label for="dlBy">Type:</label><select id="dlBy">${TYPES.map(t => '<option' + ((S.tmap[q.a] || (optOf('place', q.a) || {}).type || 'Other') === t[0] ? ' selected' : '') + '>' + t[0] + '</option>').join('')}</select><button class="dl-b" data-a="boxeditok">OK</button><button class="dl-b" data-a="boxeditno">Cancel</button></div>`; }
+  function boxDelHtml(){ const q = parseKey(S.bdel), n = boxRows(S.bdel).length;
+    return n ? `<div class="dl-note"><b>${e(q.a)}${q.b ? ' / ' + e(q.b) : ''}</b> still has ${n} truck${n === 1 ? '' : 's'}. Move them to another box first.<button class="dl-b" data-a="boxdelno">OK</button></div>`
+      : `<div class="dl-note"><b>Delete ${e(q.a)}${q.b ? ' / ' + e(q.b) : ''}?</b><button class="dl-b" data-a="boxdelyes">Yes, delete</button><button class="dl-b" data-a="boxdelno">Cancel</button></div>`; }
+  function editHtml(){
+    const v = allVehicles().find(x => x._id === S.edit), r = effective(S.edit) || {}; if(!v) return '';
+    return `<div class="dl-note"><b>${e(v.plate)} · ${e(r.status || '')}</b><label for="dlEp">Where:</label><input id="dlEp" type="text" maxlength="60" value="${e(r.place || '')}" placeholder="e.g. Fala Yard Jabel Ali, Sajaa Garage"><label for="dlEa">What:</label><input id="dlEa" type="text" maxlength="120" value="${e(r.activity || '')}" placeholder="e.g. Brake repair"><button class="dl-b" data-a="editok">OK</button><button class="dl-b" data-a="editno">Cancel</button></div>`;
+  }
+  function boxHtml(key, rows, can, cls){
+    const mine = rows.filter(x => boxKey(x.r) === key), q = parseKey(key);
+    const col = key === 'pool' ? '#888780' : colorOfBox(q.kind, q.a);
+    const title = key === 'pool' ? 'Not placed yet' : e(q.a), sub = q.kind === 'site' && q.b ? '<small>' + e(q.b) + '</small>' : '';
+    const dots = (q.kind === 'site' && can) ? `<span class="dl-dots"><button type="button" class="dl-3" data-a="boxmenu" data-k="${e(key)}" aria-label="Box options">&#8943;</button>${S.menu === key ? `<span class="dl-menu"><button type="button" data-a="boxedit" data-k="${e(key)}">Edit site and task</button><button type="button" data-a="boxdel" data-k="${e(key)}">Delete box</button></span>` : ''}</span>` : '';
+    return `<div class="dl-box ${cls || ''}" data-k="${e(key)}" style="--bc:${col}"><div class="bt"><div>${title}${sub}</div><span class="dl-r"><b style="background:${col}">${mine.length}</b>${dots}</span></div>${mine.length ? '<div class="dl-mix">' + mixHtml(mine) + '</div>' : ''}<div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
+  }
+
+  function status(){
+    const rows = sortedRows(S.chip), unsaved = rows.filter(x => !rowOf(S.day, x.v._id)).length, savedN = rows.length - unsaved, lockedAny = rows.some(x => { const s = rowOf(S.day, x.v._id); return s && s.locked; });
+    return !unsaved && lockedAny ? '<span class="dl-tag ok">Saved and locked</span>' : savedN ? `<span class="dl-tag warn">Saved, ${unsaved} not saved yet</span>` : '<span class="dl-tag warn">Not saved yet</span>';
+  }
+  function paintBars(){
+    barHosts().forEach(([h, w]) => {
+      if(!S.ready){ h.innerHTML = ''; return; }
+      const can = canEdit(S.chip), setup = S.mode === 'setup';
+      const chips = setup ? CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('') : '';
+      const right = setup
+        ? status() + '<button class="dl-b" data-a="xl">Download Excel</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
+        : '<span class="dl-sm">Viewing only</span> ' + status() + '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
+      h.innerHTML = `<div class="dl-tool"><button type="button" class="dl-date" data-a="calt" data-w="${w}" aria-haspopup="true">${longD(S.day)} &#9662;</button><button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips : ''}<span class="dl-sp"></span>
+        ${right}
+        ${S.calOpen === w ? calendar() : ''}</div>
+        ${ENV === 'test' ? `<div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && setup ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>` : ''}`;
+    });
+  }
+  function applyMode(){
+    const pg = document.getElementById('pgMap'), b = boardHost(); if(!pg || !b) return;
+    const setup = S.mode === 'setup';
+    Array.from(pg.children).forEach(c => { if(c.id === 'dayBar1') return; if(c === b){ c.hidden = !setup; return; } if(setup) c.setAttribute('data-dlh', '1'), c.hidden = true; else if(c.getAttribute('data-dlh')){ c.removeAttribute('data-dlh'); c.hidden = false; } });
+  }
+
+  function paintBoard(){
+    const host = boardHost(); if(!host) return;
+    if(!S.ready){ host.innerHTML = '<p class="cap">' + (S.err ? e(S.err) : 'Loading the daily locations…') + '</p>'; return; }
+    if(S.mode !== 'setup') return;
+    const can = canEdit(S.chip), rows = sortedRows(S.chip), unit = S.chip === 'trucks' ? 'trucks' : 'vehicles';
+    const lockedDirty = Object.keys(S.draft).some(id => { const r = rowOf(S.day, +id); return r && r.locked; });
+    const dirty = Object.keys(S.draft).length, pool = rows.filter(x => boxKey(x.r) === 'pool').length;
+    host.innerHTML = `
+      <div class="dl-sum">${rows.length} ${unit} (${mixHtml(rows)}), ${rows.length - pool} placed${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}. Every card starts where it was yesterday. Drag a card to another box, or tap a card and then a box.</div>
+      ${S.err ? '<div class="dl-msg bad">' + e(S.err) + '</div>' : ''}${S.msg ? '<div class="dl-msg ok">' + e(S.msg) + '</div>' : ''}
+      ${lockedDirty ? `<div class="dl-note"><label for="dlNote"><b>This day is saved.</b> Write why you are changing it (kept in the log):</label><input id="dlNote" type="text" value="${e(S.note)}" maxlength="200"></div>` : ''}
+      ${S.edit ? editHtml() : ''}${S.bedit ? boxEditHtml() : ''}${S.bdel ? boxDelHtml() : ''}
+      ${pool ? boxHtml('pool', rows, can, 'pool') : ''}
+      <div class="dl-hd">Sites and tasks</div>
+      <div class="dl-grid">${siteBoxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
+      <div class="dl-hd">Not at a site</div>
+      <div class="dl-grid">${S.opts.status.filter(o => o.name !== 'Active').map(o => boxHtml('status|' + o.name, rows, can, 'tk')).join('')}</div>
+      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Site, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Task"><button class="dl-b" data-a="newbox">Add box</button></div>` : ''}`;
+  }
+
+  function syncMap(){
+    if(!window.MAPDAY) return;
+    const m = {};
+    allVehicles().forEach(v => { const r = effective(v._id); if(r && r.status) m[v.plate] = r.place || ''; });
+    try{ window.MAPDAY.set(m); }catch(x){ console.warn('map', x); }
+  }
+  function mapClasses(c){ return c === 'all' ? [] : (CHIPS.find(x => x[0] === c) || CHIPS[0])[2]; }
+  function paint(){ applyMode(); paintBars(); paintBoard(); if(S.ready) syncMap(); }
+
+  function move(vid, key){
+    const cur = effective(vid) || {}; if(boxKey(cur) === key) return;
+    const q = parseKey(key);
+    { const ok = boxKey(cur); if(ok.startsWith('site|') && !S.extra.includes(ok)) S.extra.push(ok); }
+    if(q.kind === 'site') S.draft[vid] = { status: 'Active', place: q.a, activity: q.b };
+    else if(q.kind === 'status') S.draft[vid] = { status: q.a, place: cur.place || '', activity: '' };
+    else return;
+    S.msg = ''; S.pick = null; S.edit = (q.kind === 'status' && (q.a === 'Maintenance' || q.a === 'Service')) ? vid : null; paint();
+  }
+
+  function collect(){
+    const ids = new Set(Object.keys(S.draft).map(Number));
+    vehicles(S.chip).forEach(v => { if(!rowOf(S.day, v._id) && effective(v._id) && effective(v._id).status) ids.add(v._id); });
+    const out = [];
+    ids.forEach(vid => { const r = effective(vid); if(r && r.status) out.push({ vehicle_id: vid, status: r.status, place: r.place || '', activity: r.activity || '' }); });
+    return out;
+  }
+  async function save(){
+    const rows = collect(), note = (document.getElementById('dlNote') || {}).value || S.note || '';
+    S.note = note; S.msg = ''; S.err = '';
+    if(!rows.length){ S.err = 'There is nothing to save.'; return paint(); }
+    S.busy = true; paint();
+    try{
+      const r = await sb.rpc('loc_save', { p_env: ENV, p_day: S.day, p_rows: rows, p_note: note || null }); if(r.error) throw r.error;
+      const l = await sb.rpc('loc_lock', { p_env: ENV, p_day: S.day, p_scope: scopeOf(S.chip) }); if(l.error) throw l.error;
+      for(const nm of Object.keys(S.tmap)) await sb.rpc('loc_set_type', { p_name: nm, p_type: S.tmap[nm] });
+      await fetchOpts();
+      S.draft = {}; S.note = ''; await fetchDays();
+      S.msg = `Saved. ${r.data.added} added, ${r.data.changed} changed, day locked.`;
+    }catch(x){ S.err = x.message || String(x); }
+    S.busy = false; paint();
+  }
+  async function download(){
+    const rows = sortedRows(S.chip).filter(x => x.r && x.r.status);
+    if(!rows.length){ S.err = 'There is nothing to download for this day.'; return paint(); }
+    const run = async () => {
+      const tab = { name: shortD(S.day), title: 'FALA FLEET LOCATIONS ' + longD(S.day), rows: rows.map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: v.driver || 'No driver', status: r.status, place: r.place || '', activity: r.activity || '', accident: /accident/i.test(r.activity || '') })) };
+      const bytes = await window.FalaLoc.make({ tabs: [tab] });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = 'Truck Tracker ' + S.day + (S.chip === 'trucks' ? '' : ' ' + S.chip) + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    };
+    if(window.FalaLoc) return run();
+    const s = document.createElement('script'); s.src = 'xlloc.js'; s.onload = run; s.onerror = () => { S.err = 'Could not load the Excel maker.'; paint(); }; document.head.appendChild(s);
+  }
+  async function act(a, t){
+    if(a === 'calt'){ S.calOpen = S.calOpen === t.dataset.w ? '' : t.dataset.w; return paint(); }
+    if(a === 'boxmenu'){ S.menu = S.menu === t.dataset.k ? '' : t.dataset.k; return paintBoard(); }
+    if(a === 'boxedit'){ S.bedit = t.dataset.k; S.menu = ''; S.bdel = ''; return paintBoard(); }
+    if(a === 'boxeditno'){ S.bedit = ''; return paintBoard(); }
+    if(a === 'boxeditok'){ const pl = ((document.getElementById('dlBs') || {}).value || '').trim(), ac = ((document.getElementById('dlBt') || {}).value || '').trim();
+      if(!pl){ S.err = 'Type the site.'; return paintBoard(); } S.err = '';
+      const ty = (document.getElementById('dlBy') || {}).value || 'Other'; S.tmap[pl] = ty; if(optOf('place', pl)) sb.rpc('loc_set_type', { p_name: pl, p_type: ty }).then(() => fetchOpts().then(() => paint()));
+      const old = S.bedit; boxRows(old).forEach(x => { S.draft[x.v._id] = { status: 'Active', place: pl, activity: ac }; });
+      S.extra = S.extra.filter(k => k !== old); S.extra.push('site|' + pl + '|' + ac); S.bedit = ''; return paint(); }
+    if(a === 'boxdel'){ S.bdel = t.dataset.k; S.menu = ''; S.bedit = ''; return paintBoard(); }
+    if(a === 'boxdelno'){ S.bdel = ''; return paintBoard(); }
+    if(a === 'boxdelyes'){ const k = S.bdel; S.extra = S.extra.filter(x => x !== k); S.bdel = ''; return paint(); }
+    if(a === 'editc'){ S.edit = +t.dataset.vid; S.pick = null; return paintBoard(); }
+    if(a === 'editno'){ S.edit = null; return paintBoard(); }
+    if(a === 'editok'){ const cur = effective(S.edit) || {}, pl = ((document.getElementById('dlEp') || {}).value || '').trim(), ac = ((document.getElementById('dlEa') || {}).value || '').trim();
+      S.draft[S.edit] = { status: cur.status, place: pl, activity: ac }; S.edit = null; return paint(); }
+    if(a === 'mode'){ S.mode = t.dataset.m; S.calOpen = ''; S.msg = ''; S.err = ''; S.rm = ''; return paint(); }
+    if(a === 'day'){ S.calOpen = ''; S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.edit = null; S.menu = ''; S.bedit = ''; S.bdel = ''; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'mprev' || a === 'mnext'){ const [y, m] = S.cm.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + (a === 'mprev' ? -1 : 1), 1)); S.cm = d.toISOString().slice(0, 7); return reload(); }
+    if(a === 'chip'){ S.chip = t.dataset.c; S.pick = null; S.msg = ''; return paint(); }
+    if(a === 'newbox'){ const pl = ((document.getElementById('dlNs') || {}).value || '').trim(), ac = ((document.getElementById('dlNt') || {}).value || '').trim(); if(pl){ S.extra.push('site|' + pl + '|' + ac); S.msg = 'Box added. Drag a truck into it.'; } return paint(); }
+    if(a === 'save') return save();
+    if(a === 'xl') return download();
+    if(a === 'clear'){ S.clr = true; return paint(); }
+    if(a === 'clearno'){ S.clr = false; return paint(); }
+    if(a === 'clearyes'){ S.clr = false; const r = await sb.rpc('loc_test_clear'); if(r.error) S.err = r.error.message; else { S.msg = 'Test days cleared.'; S.draft = {}; await fetchDays(); } return paint(); }
+    if(a === 'rm'){ S.rm = (document.getElementById('dlRm') || {}).value || ''; return paint(); }
+    if(a === 'rmno'){ S.rm = ''; return paint(); }
+    if(a === 'rmyes'){ const [k, nm] = S.rm.split('|'); S.rm = ''; const r = await sb.rpc('loc_remove_option', { p_kind: k, p_name: nm }); if(r.error){ S.err = r.error.message; return paint(); } S.err = ''; S.extra = S.extra.filter(x => !x.split('|').includes(nm)); S.msg = nm + ' removed from the lists. Saved days keep it.'; await fetchOpts(); return paint(); }
+    if(a === 'addbox'){ const nm = (document.getElementById('dlNew') || {}).value || '', k = (document.getElementById('dlNewK') || {}).value || 'place';
+      if(!nm.trim()){ S.err = 'Type the name of the box.'; return paint(); }
+      const col = PALETTE[S.opts[k].length % PALETTE.length]; const r = await sb.rpc('loc_add_option', { p_kind: k, p_name: nm, p_color: col });
+      if(r.error){ S.err = r.error.message; return paint(); } S.err = ''; S.msg = nm.trim() + ' added.'; await fetchOpts(); return paint(); }
+  }
+  const inside = el => { const b = boardHost(); return (b && b.contains(el)) || barHosts().some(x => x[0].contains(el)); };
+  document.addEventListener('click', ev => {
+    if(S.calOpen && !ev.target.closest('.dl-pop') && !ev.target.closest('[data-a=calt]')){ S.calOpen = ''; paintBars(); }
+    if(S.menu && !ev.target.closest('.dl-dots')){ S.menu = ''; paintBoard(); }
+    if(!inside(ev.target)) return;
+    const b = ev.target.closest('[data-a]'); if(b){ ev.preventDefault(); act(b.dataset.a, b); return; }
+    const c = ev.target.closest('.dl-card'); if(c){ const id = +c.dataset.vid; if(canEdit(S.chip)){ S.pick = S.pick === id ? null : id; paintBoard(); } return; }
+    const bx = ev.target.closest('.dl-box'); if(bx && S.pick != null && canEdit(S.chip)) move(S.pick, bx.dataset.k);
+  });
+  document.addEventListener('dragstart', ev => { const c = ev.target.closest && ev.target.closest('.dl-card'); if(c && inside(c)) ev.dataTransfer.setData('text/plain', c.dataset.vid); });
+  document.addEventListener('dragover', ev => { const bx = ev.target.closest && ev.target.closest('.dl-box'); if(bx && inside(bx)){ ev.preventDefault(); bx.classList.add('over'); } });
+  document.addEventListener('dragleave', ev => { const bx = ev.target.closest && ev.target.closest('.dl-box'); if(bx) bx.classList.remove('over'); });
+  document.addEventListener('drop', ev => { const bx = ev.target.closest && ev.target.closest('.dl-box'); if(!bx || !inside(bx)) return; ev.preventDefault(); bx.classList.remove('over');
+    const id = +ev.dataTransfer.getData('text/plain'); if(id && canEdit(S.chip)) move(id, bx.dataset.k); });
+  document.addEventListener('input', ev => { if(ev.target.id === 'dlNote') S.note = ev.target.value; });
+  window.openDaily = function(){ reload(); };
+})();
+
 el('cntRenew').textContent = renewFlagged;
 el('cntMap').textContent = M.fleet;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
@@ -5918,7 +6324,7 @@ function show(name, push){
   }
   document.body.classList.toggle('lv', name==='lists');
   if(push && route() !== name) history.replaceState(null,'','#'+name);
-  if(name==='map') requestAnimationFrame(drawLeads);
+  if(name==='map'){ requestAnimationFrame(drawLeads); if(window.openDaily) openDaily(); if(window.MAPFIT) requestAnimationFrame(MAPFIT); }
 }
 function route(){ return decodeURIComponent(location.hash.slice(1)); }
 

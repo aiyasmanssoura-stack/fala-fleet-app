@@ -3,7 +3,7 @@
    (plate and driver). Cards start where they were yesterday; drag any card to any other box.
    The real map follows the boxes. Every record is written with env 'test'. */
 (function(){
-  const ENV = 'test';
+  const ENV = '__ENV__';
   const CHIPS = [['trucks', 'Trucks', ['3XL Truck', 'Six Wheel']], ['equipment', 'Equipment', ['Equipment']], ['other', 'Other vehicle', ['Other Vehicle']], ['car', 'Car', ['Car / Light Vehicle']]];
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -134,7 +134,7 @@
       h.innerHTML = `<div class="dl-tool"><button type="button" class="dl-date" data-a="calt" data-w="${w}" aria-haspopup="true">${longD(S.day)} &#9662;</button><button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips : ''}<span class="dl-sp"></span>
         ${right}
         ${S.calOpen === w ? calendar() : ''}</div>
-        <div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && setup ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>`;
+        ${ENV === 'test' ? `<div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && setup ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>` : ''}`;
     });
   }
   function applyMode(){
