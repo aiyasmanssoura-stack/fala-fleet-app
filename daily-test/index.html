@@ -1049,7 +1049,10 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 #pgRenew a.rlink{color:inherit;text-decoration:none;cursor:pointer}#pgRenew a.rlink:hover{text-decoration:underline}
 
 #dayBar1,#dayBar2{margin:0 0 10px}
-#pgMap .mapbox{max-width:none}
+#pgMap .mapzoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px;z-index:5}
+#pgMap .mapzoom button{width:32px;height:32px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;font:inherit;font-size:18px;font-weight:600;cursor:pointer;line-height:1}
+#pgMap .mapzoom button:hover{border-color:var(--brand)}
+#pgMap .uae{cursor:grab;touch-action:none}
 .dl-tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;position:relative}
 .dl-tool .dl-gap{width:6px}.dl-tool .dl-sp{flex:1}
 .dl-tool .dl-date{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
@@ -2128,8 +2131,8 @@ let drawLeads = ()=>{};
     D.sites.forEach(s => { const o = MD.orig.find(x => x.s === s); s.v = o.hired.slice(); });
     D.unplaced = [];
     const put = (v, home) => {
-      const nm = map[v.plate]; let t = nm ? byName.get(nm) : null;
-      if(!t || t.kind === 'archive') t = home;
+      if(Object.prototype.hasOwnProperty.call(map, v.plate)){ const t0 = byName.get(map[v.plate]); if(t0 && t0.kind !== 'archive') t0.v.push(v); return; }
+      let t = home;
       if(t) t.v.push(v); else D.unplaced.push(v);
     };
     MD.orig.forEach(o => o.own.forEach(v => put(v, o.s)));
@@ -2142,6 +2145,43 @@ let drawLeads = ()=>{};
     apply();
   },
   filter(classes){ FILT.clear(); classes.forEach(c => FILT.add(c)); OWN = classes.length ? 'ours' : 'all'; apply(); } };
+
+  /* TEST: zoom in/out, drag to move, and the view starts on the places that hold what is shown */
+  const ZM = { VB: { x: 0, y: 0, w: W, h: H } };
+  const zsvg = document.getElementById('uae');
+  function zset(){ zsvg.setAttribute('viewBox', ZM.VB.x + ' ' + ZM.VB.y + ' ' + ZM.VB.w + ' ' + ZM.VB.h); requestAnimationFrame(drawLeads); }
+  function zfit(){
+    const pins = Array.from(zsvg.querySelectorAll('.pin')).filter(pn => pn.style.display !== 'none');
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = false;
+    pins.forEach(pn => { try{ const bb = pn.getBBox(); if(bb.width || bb.height){ ok = true; x0 = Math.min(x0, bb.x); y0 = Math.min(y0, bb.y); x1 = Math.max(x1, bb.x + bb.width); y1 = Math.max(y1, bb.y + bb.height); } }catch(x){} });
+    if(!ok){ ZM.VB = { x: 0, y: 0, w: W, h: H }; return zset(); }
+    if(cluster.length){ x0 = Math.min(x0, INS.x); y0 = Math.min(y0, INS.y); x1 = Math.max(x1, INS.x + INS.w); y1 = Math.max(y1, INS.y + INS.h); }
+    let w = (x1 - x0) * 1.18 + 40, h = (y1 - y0) * 1.18 + 40; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    w = Math.min(w, W); h = Math.min(Math.max(h, w * 0.42), H);
+    ZM.VB = { x: Math.max(0, Math.min(W - w, cx - w / 2)), y: Math.max(0, Math.min(H - h, cy - h / 2)), w, h }; zset();
+  }
+  function zoomBy(f, fx, fy){
+    const V = ZM.VB, nw = Math.max(W / 12, Math.min(W, V.w * f)), nh = Math.min(H, nw * V.h / V.w);
+    const px = fx == null ? V.x + V.w / 2 : fx, py = fy == null ? V.y + V.h / 2 : fy;
+    const rx = (px - V.x) / V.w, ry = (py - V.y) / V.h;
+    ZM.VB = { x: Math.max(0, Math.min(W - nw, px - rx * nw)), y: Math.max(0, Math.min(H - nh, py - ry * nh)), w: nw, h: nh }; zset();
+  }
+  (function(){
+    const mb = zsvg.parentNode; const z = document.createElement('div'); z.className = 'mapzoom';
+    z.innerHTML = '<button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="fit" aria-label="Show the places with vehicles" style="font-size:12px">Fit</button>';
+    z.onclick = ev => { const t = ev.target.closest('button'); if(!t) return; if(t.dataset.z === 'in') zoomBy(0.6); else if(t.dataset.z === 'out') zoomBy(1 / 0.6); else zfit(); };
+    mb.appendChild(z);
+    const pt = ev => { const r = zsvg.getBoundingClientRect(); return [ZM.VB.x + (ev.clientX - r.left) / r.width * ZM.VB.w, ZM.VB.y + (ev.clientY - r.top) / r.height * ZM.VB.h]; };
+    zsvg.addEventListener('wheel', ev => { ev.preventDefault(); const p = pt(ev); zoomBy(ev.deltaY < 0 ? 0.8 : 1.25, p[0], p[1]); }, { passive: false });
+    let drag = null;
+    zsvg.addEventListener('pointerdown', ev => { drag = { cx: ev.clientX, cy: ev.clientY, vb: Object.assign({}, ZM.VB) }; zsvg.setPointerCapture(ev.pointerId); });
+    zsvg.addEventListener('pointermove', ev => { if(!drag) return; const r = zsvg.getBoundingClientRect(), V = drag.vb;
+      ZM.VB = { x: Math.max(0, Math.min(W - V.w, V.x - (ev.clientX - drag.cx) / r.width * V.w)), y: Math.max(0, Math.min(H - V.h, V.y - (ev.clientY - drag.cy) / r.height * V.h)), w: V.w, h: V.h }; zset(); });
+    zsvg.addEventListener('pointerup', () => { drag = null; });
+  })();
+  const apply0 = apply; apply = function(){ apply0(); zfit(); };
+  window.MAPFIT = zfit;
+  zfit();
   apply();
 
   el('peopleBox').innerHTML = D.unresolved.length ? `<div class="banner plain">
@@ -6125,7 +6165,7 @@ document.addEventListener('click', e => {
   function syncMap(){
     if(!window.MAPDAY) return;
     const m = {};
-    allVehicles().forEach(v => { const r = effective(v._id); if(r && r.status && r.place) m[v.plate] = r.place; });
+    allVehicles().forEach(v => { const r = effective(v._id); if(r && r.status) m[v.plate] = r.place || ''; });
     try{ window.MAPDAY.set(m); }catch(x){ console.warn('map', x); }
   }
   function mapClasses(c){ return c === 'all' ? [] : (CHIPS.find(x => x[0] === c) || CHIPS[0])[2]; }
@@ -6237,7 +6277,7 @@ function show(name, push){
   }
   document.body.classList.toggle('lv', name==='lists');
   if(push && route() !== name) history.replaceState(null,'','#'+name);
-  if(name==='map'){ requestAnimationFrame(drawLeads); if(window.openDaily) openDaily(); }
+  if(name==='map'){ requestAnimationFrame(drawLeads); if(window.openDaily) openDaily(); if(window.MAPFIT) requestAnimationFrame(MAPFIT); }
 }
 function route(){ return decodeURIComponent(location.hash.slice(1)); }
 

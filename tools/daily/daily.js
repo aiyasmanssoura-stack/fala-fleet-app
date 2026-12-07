@@ -150,7 +150,7 @@
   function syncMap(){
     if(!window.MAPDAY) return;
     const m = {};
-    allVehicles().forEach(v => { const r = effective(v._id); if(r && r.status && r.place) m[v.plate] = r.place; });
+    allVehicles().forEach(v => { const r = effective(v._id); if(r && r.status) m[v.plate] = r.place || ''; });
     try{ window.MAPDAY.set(m); }catch(x){ console.warn('map', x); }
   }
   function mapClasses(c){ return c === 'all' ? [] : (CHIPS.find(x => x[0] === c) || CHIPS[0])[2]; }
