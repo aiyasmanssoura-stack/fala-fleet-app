@@ -1049,7 +1049,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 #pgRenew a.rlink{color:inherit;text-decoration:none;cursor:pointer}#pgRenew a.rlink:hover{text-decoration:underline}
 
 #dayBar1,#dayBar2{margin:0 0 10px}
-#pgMap .mapbox{max-width:620px}
+#pgMap .mapbox{max-width:none}
 .dl-tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;position:relative}
 .dl-tool .dl-gap{width:6px}.dl-tool .dl-sp{flex:1}
 .dl-tool .dl-date{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
@@ -1748,7 +1748,7 @@ let drawLeads = ()=>{};
     return `<g transform="translate(${tx} ${ty}) scale(${sx} ${sy})">
       <path d="${s.d}" fill="${isUAE?'var(--uae)':'var(--land)'}"
         stroke="${isUAE?'var(--uae-line)':'var(--rule)'}"
-        stroke-width="${(isUAE?lw:lw*0.55)/sx}" stroke-linejoin="round"/>${isUAE&&window.GEO.emirates?`<path d="${window.GEO.emirates}" fill="none" stroke="var(--uae-line)" stroke-width="${lw*0.4/sx}" stroke-dasharray="${4/sx} ${3/sx}" opacity=".6"/>`:''}</g>`;
+        stroke-width="${(isUAE?lw:lw*0.55)/sx}" stroke-linejoin="round"/>${isUAE&&window.GEO.emirates?`<path d="${window.GEO.emirates}" fill="none" stroke="var(--uae-line)" stroke-width="${lw*0.4/sx}" opacity=".55"/>`:''}</g>`;
   }).join('');
 
   let g = `<rect x="0" y="0" width="${W}" height="${H}" fill="var(--sea)"/>`;
@@ -1761,7 +1761,7 @@ let drawLeads = ()=>{};
 
   // a site with coordinates but nothing standing there still belongs on the map —
   // it is a place you use, just empty today
-  let emptySites = D.sites.filter(s=>s.lat!=null && !s.n && s.kind!=='archive');
+  let emptySites = [];
   let cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));
   if(cluster.length){
     const bx=u2x(INS.ux0), by=u2y(INS.uy0),
@@ -1905,7 +1905,7 @@ let drawLeads = ()=>{};
     // a place with nothing of this kind keeps its pin, but quietly
     const on = new Set(live.map(([s])=>s.name));
     document.querySelectorAll('#pgMap .pin').forEach(pn=>{
-      pn.setAttribute('opacity', on.has(pn.dataset.site) ? '1' : '.22');
+      pn.setAttribute('opacity', '1'); pn.style.display = on.has(pn.dataset.site) ? '' : 'none';
     });
     bindRings();
   }
@@ -2080,7 +2080,7 @@ let drawLeads = ()=>{};
         data-own="${w}" aria-pressed="${OWN===w}">${sw}${label} <b>${ownN(w)}</b></button>`;
     /* 1 Dec 2026: two groups, Trucks (3XL, Six Wheel, Trailer) and Others (the rest,
        equipment and hired machines included). The group button shows that group only. */
-    const TRK = ['3XL Truck','Six Wheel','Trailer'].filter(c=>CLS.includes(c));
+    const TRK = ['3XL Truck','Six Wheel'].filter(c=>CLS.includes(c));
     const GRPS = [['Trucks', TRK], ['Others', CLS.filter(c=>!TRK.includes(c))]];
     const chip = c=>`<button type="button" class="fchip${FILT.has(c)?' on':''}"
          data-cls="${esc(c)}" aria-pressed="${FILT.has(c)}"><span class="sw"
@@ -2117,6 +2117,7 @@ let drawLeads = ()=>{};
     requestAnimationFrame(drawLeads);
   }
   /* TEST: the real map follows the daily boxes. map = { plate: place name }. Hired machines and anything not in the map stay where the board has them. */
+  FILT.add('3XL Truck'); FILT.add('Six Wheel'); OWN = 'ours';
   const MD = {};
   window.MAPDAY = { set(map){
     if(!MD.orig){
@@ -2135,7 +2136,7 @@ let drawLeads = ()=>{};
     MD.un.forEach(v => put(v, null));
     D.sites.forEach(s => { s.n = flat(s.v).length; });
     placedSites = D.sites.filter(s2 => s2.lat != null && s2.n > 0);
-    emptySites = D.sites.filter(s => s.lat != null && !s.n && s.kind !== 'archive');
+    emptySites = [];
     cluster = placedSites.filter(inInset); far = placedSites.filter(s => !inInset(s));
     buildEmpty();
     apply();

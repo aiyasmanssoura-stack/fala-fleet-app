@@ -9,7 +9,7 @@ assert '</script' not in js
 
 CSS = """
 #dayBar1,#dayBar2{margin:0 0 10px}
-#pgMap .mapbox{max-width:620px}
+#pgMap .mapbox{max-width:none}
 .dl-tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;position:relative}
 .dl-tool .dl-gap{width:6px}.dl-tool .dl-sp{flex:1}
 .dl-tool .dl-date{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
@@ -88,7 +88,7 @@ MAPDAY = """  /* TEST: the real map follows the daily boxes. map = { plate: plac
     MD.un.forEach(v => put(v, null));
     D.sites.forEach(s => { s.n = flat(s.v).length; });
     placedSites = D.sites.filter(s2 => s2.lat != null && s2.n > 0);
-    emptySites = D.sites.filter(s => s.lat != null && !s.n && s.kind !== 'archive');
+    emptySites = [];
     cluster = placedSites.filter(inInset); far = placedSites.filter(s => !inInset(s));
     buildEmpty();
     apply();
@@ -106,7 +106,7 @@ s = rep(s, '<title>FALA Fleet Registry</title>', '<title>FALA Fleet Registry (TE
 s = rep(s, '#pgRenew a.rlink:hover{text-decoration:underline}\n</style>', '#pgRenew a.rlink:hover{text-decoration:underline}\n' + CSS + '</style>')
 s = rep(s, '  <h2>Where everything is</h2>', '  <div id="dayBar1"></div>\n  <div id="dayBoard" hidden></div>\n  <h2>Where everything is</h2>')
 s = rep(s, "const cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));", "let cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));")
-s = rep(s, "const emptySites = D.sites.filter(s=>s.lat!=null && !s.n && s.kind!=='archive');", "let emptySites = D.sites.filter(s=>s.lat!=null && !s.n && s.kind!=='archive');")
+s = rep(s, "const emptySites = D.sites.filter(s=>s.lat!=null && !s.n && s.kind!=='archive');", "let emptySites = [];")
 s = rep(s, "  let emptyG = '';\n  for(const s of emptySites){", "  let emptyG = '';\n  function buildEmpty(){ emptyG = '';\n  for(const s of emptySites){")
 s = rep(s, "  }\n  /* The coastline, the inset and the empty pins never change", "  } }\n  buildEmpty();\n  /* The coastline, the inset and the empty pins never change")
 s = rep(s, "  apply();\n\n  el('peopleBox').innerHTML", MAPDAY + "  apply();\n\n  el('peopleBox').innerHTML")
@@ -115,7 +115,10 @@ s = rep(s, "if(name==='map') requestAnimationFrame(drawLeads);", "if(name==='map
 
 s = rep(s, "  g += `<image href=\"${D.art.truck}\" x=\"20\" y=\"${H-236}\" width=\"200\" class=\"art\"/>`;\n", "")
 s = rep(s, "  g += `<image href=\"${D.art.equip}\" x=\"243\" y=\"${H-176}\" width=\"146\" class=\"art\"/>`;\n", "")
-s = rep(s, "stroke-width=\"${(isUAE?lw:lw*0.55)/sx}\" stroke-linejoin=\"round\"/></g>`;", "stroke-width=\"${(isUAE?lw:lw*0.55)/sx}\" stroke-linejoin=\"round\"/>${isUAE&&window.GEO.emirates?`<path d=\"${window.GEO.emirates}\" fill=\"none\" stroke=\"var(--uae-line)\" stroke-width=\"${lw*0.4/sx}\" stroke-dasharray=\"${4/sx} ${3/sx}\" opacity=\".6\"/>`:''}</g>`;")
+s = rep(s, "stroke-width=\"${(isUAE?lw:lw*0.55)/sx}\" stroke-linejoin=\"round\"/></g>`;", "stroke-width=\"${(isUAE?lw:lw*0.55)/sx}\" stroke-linejoin=\"round\"/>${isUAE&&window.GEO.emirates?`<path d=\"${window.GEO.emirates}\" fill=\"none\" stroke=\"var(--uae-line)\" stroke-width=\"${lw*0.4/sx}\" opacity=\".55\"/>`:''}</g>`;")
+s = rep(s, "const TRK = ['3XL Truck','Six Wheel','Trailer'].filter(c=>CLS.includes(c));", "const TRK = ['3XL Truck','Six Wheel'].filter(c=>CLS.includes(c));")
+s = rep(s, "  const MD = {};", "  FILT.add('3XL Truck'); FILT.add('Six Wheel'); OWN = 'ours';\n  const MD = {};")
+s = rep(s, "pn.setAttribute('opacity', on.has(pn.dataset.site) ? '1' : '.22');", "pn.setAttribute('opacity', '1'); pn.style.display = on.has(pn.dataset.site) ? '' : 'none';")
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 for f in ['geo.js', 'icons.js', 'appdata.js', 'xlexport.js', 'xlsx.js', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest']:
