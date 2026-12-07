@@ -118,7 +118,7 @@
     const pool = rows.filter(x => boxKey(x.r) === 'pool').length;
     const chips = CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('');
     host.innerHTML = `
-      <div class="dl-test"><b>TEST VERSION.</b> Days saved here are test records, kept apart from the real app. Nothing here changes the fleet.
+      <div class="dl-test"><b>TEST VERSION.</b> Test records only. Nothing here changes the fleet.
         ${isAdmin() ? (S.clr ? '<button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : '<button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>
       <h2>Daily locations, ${longD(S.day)}</h2>
       <p class="cap">Every ${S.chip === 'trucks' ? 'truck' : 'vehicle'} starts where it was yesterday. Drag a card to another box, or tap a card and then a box. The map above follows the boxes.</p>

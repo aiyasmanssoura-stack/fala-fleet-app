@@ -8,9 +8,15 @@ js = open(os.path.join(root, 'tools/daily/daily.js'), encoding='utf-8').read()
 assert '</script' not in js
 
 CSS = """
-#pgMap .dl-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-#pgMap .dl-calcol{flex:none;width:224px}
-#pgMap .dl-mapcol{flex:1;min-width:300px}
+#pgMap .dl-split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+#pgMap .dl-right{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:2px}
+#pgMap .dl-right h2{margin-top:0}
+#pgMap .dl-right .mapwrap{display:flex;flex-direction:column;gap:10px}
+#pgMap .dl-right .mapwrap .mapbox{order:-1}
+#pgMap .dl-right .leads{display:none}
+#pgMap .dl-right .rings{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pgMap .dl-calcol{float:left;width:224px;margin:0 14px 8px 0}
+@media(max-width:1100px){#pgMap .dl-split{grid-template-columns:1fr}#pgMap .dl-right{position:static;max-height:none;overflow:visible}}
 #pgMap .dl-cal2{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:10px}
 #pgMap .dl-cal2 .dh{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
 #pgMap .dl-cal2 .dn{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:0 6px;border-radius:6px}
@@ -59,13 +65,19 @@ CSS = """
 #dayBoard .dl-add{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:12.5px}
 """
 
-MAPWRAP_OLD = """  <div class="mapwrap">
+MAPWRAP_OLD = """  <h2>Where everything is</h2>
+  <p class="cap">Each ring is one location: the mix of machines standing there and how many.
+  Hired machines carry a grey ring.</p>
+
+  <div class="filters" id="filters" role="group" aria-label="Show only these kinds"></div>
+
+  <div class="mapwrap">
     <div class="rings" id="rings"></div>
     <div class="mapbox"><svg class="uae" id="uae"></svg></div>
     <svg class="leads" id="leads"></svg>
   </div>
 """
-MAPWRAP_NEW = '  <div class="dl-top"><div id="dayCal" class="dl-calcol"></div><div class="dl-mapcol">\n' + MAPWRAP_OLD + '  </div></div>\n  <div id="dayBoard"></div>\n'
+MAPWRAP_NEW = '  <div class="dl-split"><div class="dl-left"><div id="dayCal" class="dl-calcol"></div><div id="dayBoard"></div></div>\n  <div class="dl-right">\n' + MAPWRAP_OLD + '  </div></div>\n'
 
 MAPDAY = """  /* TEST: the real map follows the daily boxes. map = { plate: place name }. Hired machines and anything not in the map stay where the board has them. */
   const MD = {};

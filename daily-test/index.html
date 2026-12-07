@@ -1048,9 +1048,15 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 #pgFleet .gpsbox .linkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #pgRenew a.rlink{color:inherit;text-decoration:none;cursor:pointer}#pgRenew a.rlink:hover{text-decoration:underline}
 
-#pgMap .dl-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-#pgMap .dl-calcol{flex:none;width:224px}
-#pgMap .dl-mapcol{flex:1;min-width:300px}
+#pgMap .dl-split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+#pgMap .dl-right{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:2px}
+#pgMap .dl-right h2{margin-top:0}
+#pgMap .dl-right .mapwrap{display:flex;flex-direction:column;gap:10px}
+#pgMap .dl-right .mapwrap .mapbox{order:-1}
+#pgMap .dl-right .leads{display:none}
+#pgMap .dl-right .rings{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pgMap .dl-calcol{float:left;width:224px;margin:0 14px 8px 0}
+@media(max-width:1100px){#pgMap .dl-split{grid-template-columns:1fr}#pgMap .dl-right{position:static;max-height:none;overflow:visible}}
 #pgMap .dl-cal2{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:10px}
 #pgMap .dl-cal2 .dh{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
 #pgMap .dl-cal2 .dn{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:0 6px;border-radius:6px}
@@ -1245,20 +1251,20 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 <section id="pgMap" role="tabpanel" hidden>
   <div class="tiles" id="mTiles"></div>
 
+  <div class="dl-split"><div class="dl-left"><div id="dayCal" class="dl-calcol"></div><div id="dayBoard"></div></div>
+  <div class="dl-right">
   <h2>Where everything is</h2>
   <p class="cap">Each ring is one location: the mix of machines standing there and how many.
   Hired machines carry a grey ring.</p>
 
   <div class="filters" id="filters" role="group" aria-label="Show only these kinds"></div>
 
-  <div class="dl-top"><div id="dayCal" class="dl-calcol"></div><div class="dl-mapcol">
   <div class="mapwrap">
     <div class="rings" id="rings"></div>
     <div class="mapbox"><svg class="uae" id="uae"></svg></div>
     <svg class="leads" id="leads"></svg>
   </div>
   </div></div>
-  <div id="dayBoard"></div>
 
   <div id="nocoordBox"></div>
   <div id="fleetBox"></div>
@@ -6092,7 +6098,7 @@ document.addEventListener('click', e => {
     const pool = rows.filter(x => boxKey(x.r) === 'pool').length;
     const chips = CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('');
     host.innerHTML = `
-      <div class="dl-test"><b>TEST VERSION.</b> Days saved here are test records, kept apart from the real app. Nothing here changes the fleet.
+      <div class="dl-test"><b>TEST VERSION.</b> Test records only. Nothing here changes the fleet.
         ${isAdmin() ? (S.clr ? '<button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : '<button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>
       <h2>Daily locations, ${longD(S.day)}</h2>
       <p class="cap">Every ${S.chip === 'trucks' ? 'truck' : 'vehicle'} starts where it was yesterday. Drag a card to another box, or tap a card and then a box. The map above follows the boxes.</p>
