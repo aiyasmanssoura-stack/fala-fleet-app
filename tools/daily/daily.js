@@ -16,7 +16,7 @@
   const shortD = d => (+d.slice(8)) + ' ' + MON[+d.slice(5, 7) - 1];
   const e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nat = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
-  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, clr: false, note: '', ready: false };
+  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mapChip: '', clr: false, note: '', ready: false };
   S.cm = S.day.slice(0, 7);
   const role = () => window.MYROLE || '';
   const isAdmin = () => role() === 'admin';
@@ -32,13 +32,19 @@
   const carried = vid => { const ds = Object.keys(S.days).filter(d => d < S.day).sort().reverse(); for(const d of ds){ const r = (S.days[d] || {})[vid]; if(r && r.status) return r; } return null; };
   const effective = vid => { const sv = rowOf(S.day, vid), base = sv || carried(vid); return S.draft[vid] ? Object.assign({}, base || {}, S.draft[vid]) : base; };
   const optOf = (kind, name) => S.opts[kind].find(o => o.name === name);
-  const colorOfBox = (kind, name) => { const o = optOf(kind, name); return (o && o.color) || (kind === 'status' && STATUS_COL[name]) || (kind === 'activity' ? '#534AB7' : '#888780'); };
-  const boxOf = r => {
-    if(!r || !r.status) return ['pool', ''];
-    if(r.status !== 'Active') return optOf('status', r.status) ? ['status', r.status] : ['pool', ''];
-    if(r.activity && optOf('activity', r.activity)) return ['activity', r.activity];
-    if(r.place && optOf('place', r.place)) return ['place', r.place];
-    return ['pool', ''];
+  const colorOfBox = (kind, name) => { const o = optOf(kind === 'site' ? 'place' : kind, name); return (o && o.color) || (kind === 'status' && STATUS_COL[name]) || '#888780'; };
+  const boxKey = r => {
+    if(!r || !r.status) return 'pool';
+    if(r.status !== 'Active') return optOf('status', r.status) ? 'status|' + r.status : 'pool';
+    return r.place ? 'site|' + r.place + '|' + (r.activity || '') : 'pool';
+  };
+  const parseKey = k => { const t = k.split('|'); return { kind: t[0], a: t[1] || '', b: t.slice(2).join('|') }; };
+  const siteBoxKeys = () => {
+    const set = new Set(S.extra);
+    Object.values(S.days).forEach(day => Object.values(day).forEach(r => { if(r.status === 'Active' && r.place) set.add('site|' + r.place + '|' + (r.activity || '')); }));
+    allVehicles().forEach(v => { const k = boxKey(effective(v._id)); if(k.startsWith('site|')) set.add(k); });
+    S.opts.place.forEach(o => { if(![...set].some(k => k.startsWith('site|' + o.name + '|'))) set.add('site|' + o.name + '|'); });
+    return [...set].sort((x, y) => { const a = parseKey(x), c = parseKey(y); return placeIdx(a.a) - placeIdx(c.a) || nat(a.a, c.a) || nat(a.b, c.b); });
   };
   const rank = r => !r || !r.status ? 4 : r.status === 'Active' ? 0 : r.status === 'Day OFF' ? 1 : r.status === 'Rented Out' ? 3 : 2;
   const placeIdx = n => { const i = S.opts.place.findIndex(p => p.name === n); return i < 0 ? 99 : i; };
@@ -86,15 +92,16 @@
   }
 
   function cardHtml(v, r, can){
-    const kind = boxOf(r), sv = rowOf(S.day, v._id), lk = sv && sv.locked, drag = can && (!lk || isAdmin());
-    const col = r && r.status ? (r.status !== 'Active' ? colorOfBox('status', r.status) : r.place ? colorOfBox('place', r.place) : '#888780') : '#B4B2A9';
+    const sv = rowOf(S.day, v._id), lk = sv && sv.locked, drag = can && (!lk || isAdmin());
+    const col = r && r.status ? (r.status !== 'Active' ? colorOfBox('status', r.status) : r.place ? colorOfBox('site', r.place) : '#888780') : '#B4B2A9';
     const tip = v.plate + (v.driver ? ' · ' + v.driver : '') + ((v.kids && v.kids.length) ? ' · pulling ' + v.kids.join(', ') : '') + (r && r.activity ? ' · ' + r.activity : '') + (lk ? ' · saved' : '');
     return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i></div>`;
   }
-  function boxHtml(kind, name, rows, can, cls){
-    const mine = rows.filter(x => { const b = boxOf(x.r); return b[0] === kind && b[1] === name; });
-    const col = kind === 'pool' ? '#888780' : colorOfBox(kind, name);
-    return `<div class="dl-box ${cls || ''}" data-k="${kind}" data-n="${e(name)}"><div class="bt"><span>${kind === 'pool' ? 'Not placed yet' : e(name)}</span><b style="background:${col}">${mine.length}</b></div><div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
+  function boxHtml(key, rows, can, cls){
+    const mine = rows.filter(x => boxKey(x.r) === key), q = parseKey(key);
+    const col = key === 'pool' ? '#888780' : colorOfBox(q.kind, q.a);
+    const title = key === 'pool' ? 'Not placed yet' : e(q.a), sub = q.kind === 'site' && q.b ? '<small>' + e(q.b) + '</small>' : '';
+    return `<div class="dl-box ${cls || ''}" data-k="${e(key)}"><div class="bt"><div>${title}${sub}</div><b style="background:${col}">${mine.length}</b></div><div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
   }
 
   function paintCal(){ const h = calHost(); if(h) h.innerHTML = calendar(); }
@@ -108,7 +115,7 @@
     const lockedDirty = Object.keys(S.draft).some(id => { const r = rowOf(S.day, +id); return r && r.locked; });
     const dirty = Object.keys(S.draft).length;
     const tag = !unsaved && lockedAny ? '<span class="dl-tag ok">Saved and locked</span>' : savedN ? `<span class="dl-tag warn">Saved, ${unsaved} not saved yet</span>` : '<span class="dl-tag warn">Not saved yet</span>';
-    const pool = rows.filter(x => boxOf(x.r)[0] === 'pool').length;
+    const pool = rows.filter(x => boxKey(x.r) === 'pool').length;
     const chips = CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('');
     host.innerHTML = `
       <div class="dl-test"><b>TEST VERSION.</b> Days saved here are test records, kept apart from the real app. Nothing here changes the fleet.
@@ -121,12 +128,13 @@
         <button class="dl-b" data-a="xl">Download Excel</button>
         ${can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : ''}</div>
       ${lockedDirty ? `<div class="dl-note"><label for="dlNote"><b>This day is saved.</b> Write why you are changing it (kept in the log):</label><input id="dlNote" type="text" value="${e(S.note)}" maxlength="200"></div>` : ''}
-      ${pool ? boxHtml('pool', '', rows, can, 'pool') : ''}
-      <div class="dl-hd">Sites</div>
-      <div class="dl-grid">${S.opts.place.map(o => boxHtml('place', o.name, rows, can)).join('')}</div>
-      <div class="dl-hd">Tasks and activities</div>
-      <div class="dl-grid">${S.opts.status.filter(o => o.name !== 'Active').map(o => boxHtml('status', o.name, rows, can, 'tk')).join('')}${S.opts.activity.map(o => boxHtml('activity', o.name, rows, can, 'tk')).join('')}</div>
-      ${isAdmin() ? `<div class="dl-add"><label for="dlNew">New box:</label><input id="dlNew" type="text" maxlength="60" placeholder="e.g. Fujairah"><select id="dlNewK"><option value="place">Site</option><option value="activity">Task</option></select><button class="dl-b" data-a="addbox">Add</button></div>` : ''}`;
+      ${pool ? boxHtml('pool', rows, can, 'pool') : ''}
+      <div class="dl-hd">Sites and tasks</div>
+      <div class="dl-grid">${siteBoxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
+      <div class="dl-hd">Not at a site</div>
+      <div class="dl-grid">${S.opts.status.filter(o => o.name !== 'Active').map(o => boxHtml('status|' + o.name, rows, can, 'tk')).join('')}</div>
+      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><select id="dlNs">${S.opts.place.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><select id="dlNt"><option value="">No task</option>${S.opts.activity.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><button class="dl-b" data-a="newbox">Add box</button></div>
+      <div class="dl-add"><label for="dlNew">New site or task:</label><input id="dlNew" type="text" maxlength="60" placeholder="e.g. Fujairah"><select id="dlNewK"><option value="place">Site</option><option value="activity">Task</option></select><button class="dl-b" data-a="addbox">Add to the list</button></div>` : ''}`;
   }
 
   function syncMap(){
@@ -135,14 +143,13 @@
     allVehicles().forEach(v => { const r = effective(v._id); if(r && r.status && r.place) m[v.plate] = r.place; });
     try{ window.MAPDAY.set(m); }catch(x){ console.warn('map', x); }
   }
-  function paint(){ paintCal(); paintBoard(); if(S.ready) syncMap(); }
+  function paint(){ paintCal(); paintBoard(); if(S.ready){ if(S.mapChip !== S.chip && window.MAPDAY && window.MAPDAY.filter){ S.mapChip = S.chip; window.MAPDAY.filter(chipDef()[2]); } syncMap(); } }
 
-  function move(vid, kind, name){
-    const cur = effective(vid) || {}, was = boxOf(cur);
-    if(was[0] === kind && was[1] === name) return;
-    if(kind === 'place') S.draft[vid] = { status: 'Active', place: name, activity: '' };
-    else if(kind === 'status') S.draft[vid] = { status: name, place: cur.place || '', activity: '' };
-    else if(kind === 'activity') S.draft[vid] = { status: 'Active', place: cur.place || '', activity: name };
+  function move(vid, key){
+    const cur = effective(vid) || {}; if(boxKey(cur) === key) return;
+    const q = parseKey(key);
+    if(q.kind === 'site') S.draft[vid] = { status: 'Active', place: q.a, activity: q.b };
+    else if(q.kind === 'status') S.draft[vid] = { status: q.a, place: cur.place || '', activity: '' };
     else return;
     S.msg = ''; S.pick = null; paint();
   }
@@ -184,6 +191,7 @@
     if(a === 'today'){ S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
     if(a === 'mprev' || a === 'mnext'){ const [y, m] = S.cm.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + (a === 'mprev' ? -1 : 1), 1)); S.cm = d.toISOString().slice(0, 7); return reload(); }
     if(a === 'chip'){ S.chip = t.dataset.c; S.pick = null; S.msg = ''; return paint(); }
+    if(a === 'newbox'){ const pl = (document.getElementById('dlNs') || {}).value || '', ac = (document.getElementById('dlNt') || {}).value || ''; if(pl){ S.extra.push('site|' + pl + '|' + ac); S.msg = 'Box added. Drag a truck into it.'; } return paint(); }
     if(a === 'save') return save();
     if(a === 'xl') return download();
     if(a === 'clear'){ S.clr = true; return paint(); }
@@ -199,13 +207,13 @@
     if(!inside(ev.target)) return;
     const b = ev.target.closest('[data-a]'); if(b){ ev.preventDefault(); act(b.dataset.a, b); return; }
     const c = ev.target.closest('.dl-card'); if(c){ const id = +c.dataset.vid; if(canEdit(S.chip)){ S.pick = S.pick === id ? null : id; paintBoard(); } return; }
-    const bx = ev.target.closest('.dl-box'); if(bx && S.pick != null && canEdit(S.chip)) move(S.pick, bx.dataset.k, bx.dataset.n);
+    const bx = ev.target.closest('.dl-box'); if(bx && S.pick != null && canEdit(S.chip)) move(S.pick, bx.dataset.k);
   });
   document.addEventListener('dragstart', ev => { const c = ev.target.closest && ev.target.closest('.dl-card'); if(c && inside(c)) ev.dataTransfer.setData('text/plain', c.dataset.vid); });
   document.addEventListener('dragover', ev => { const bx = ev.target.closest && ev.target.closest('.dl-box'); if(bx && inside(bx)){ ev.preventDefault(); bx.classList.add('over'); } });
   document.addEventListener('dragleave', ev => { const bx = ev.target.closest && ev.target.closest('.dl-box'); if(bx) bx.classList.remove('over'); });
   document.addEventListener('drop', ev => { const bx = ev.target.closest && ev.target.closest('.dl-box'); if(!bx || !inside(bx)) return; ev.preventDefault(); bx.classList.remove('over');
-    const id = +ev.dataTransfer.getData('text/plain'); if(id && canEdit(S.chip)) move(id, bx.dataset.k, bx.dataset.n); });
+    const id = +ev.dataTransfer.getData('text/plain'); if(id && canEdit(S.chip)) move(id, bx.dataset.k); });
   document.addEventListener('input', ev => { if(ev.target.id === 'dlNote') S.note = ev.target.value; });
   window.openDaily = function(){ reload(); };
 })();

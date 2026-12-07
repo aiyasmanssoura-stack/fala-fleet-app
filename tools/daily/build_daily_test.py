@@ -49,6 +49,8 @@ CSS = """
 #dayBoard .dl-box.over{outline:2px dashed var(--brand);background:rgba(37,58,137,.06)}
 #dayBoard .dl-box .bt{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;margin-bottom:6px;gap:6px}
 #dayBoard .dl-box .bt b{font-weight:600;font-size:12px;border-radius:10px;padding:1px 8px;color:#fff;flex:none}
+#dayBoard .dl-box .bt small{display:block;font-weight:400;font-size:11px;color:var(--muted);line-height:1.3}
+#dayBoard .dl-box .bt>div{line-height:1.25}
 #dayBoard .dl-box .bc{display:flex;flex-wrap:wrap;gap:4px}
 #dayBoard .dl-card{font-size:11px;line-height:1.25;font-weight:600;padding:3px 7px;border:1px solid var(--ring);border-left:4px solid #888;border-radius:6px;background:var(--surface);cursor:grab;user-select:none}
 #dayBoard .dl-card i{font-style:normal;font-weight:400;color:var(--muted);display:block;white-space:nowrap}
@@ -88,7 +90,8 @@ MAPDAY = """  /* TEST: the real map follows the daily boxes. map = { plate: plac
     cluster = placedSites.filter(inInset); far = placedSites.filter(s => !inInset(s));
     buildEmpty();
     apply();
-  } };
+  },
+  filter(classes){ FILT.clear(); classes.forEach(c => FILT.add(c)); OWN = classes.length ? 'ours' : 'all'; apply(); } };
 """
 
 def rep(s, a, b, count=1):
