@@ -5575,7 +5575,6 @@ function renderHome(){
       ${tile('Fines', FINES.tally.n, 'on record')}
       ${tile('Changes in the log', log.length, log.length >= 500 ? 'latest 500 shown' : 'made in the app')}
     </div>
-    ${homeMapHtml()}
     ${homeRequests(false)}
     ${homeChanges(log)}`;
   el('homeXl').onclick = homeExcel;
