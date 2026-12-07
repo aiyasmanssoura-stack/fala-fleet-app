@@ -1049,6 +1049,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 #pgRenew a.rlink{color:inherit;text-decoration:none;cursor:pointer}#pgRenew a.rlink:hover{text-decoration:underline}
 
 #dayBar1,#dayBar2{margin:0 0 10px}
+#pgMap .mapbox{max-width:620px}
 .dl-tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;position:relative}
 .dl-tool .dl-gap{width:6px}.dl-tool .dl-sp{flex:1}
 .dl-tool .dl-date{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
@@ -1147,10 +1148,6 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
       <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
         stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 15s5-4.6 5-8a5 5 0 1 0-10 0c0 3.4 5 8 5 8z"/><circle cx="8.5" cy="7" r="1.9"/></svg>
       Map <span class="cnt" id="cntMap"></span></button>
-    <button role="tab" id="tabDaily" aria-selected="false" aria-controls="pgDaily">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
-        stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="13" height="12" rx="2"/><path d="M2 7h13M6 1.5v3M11 1.5v3M5.5 10h2M9.5 10h2"/></svg>
-      Daily setup <span class="cnt">TEST</span></button>
     <button role="tab" id="tabPeople" aria-selected="false" aria-controls="pgPeople">
       <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
         stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="5.5" r="3"/><path d="M2.5 15a6 6 0 0 1 12 0"/></svg>
@@ -1252,6 +1249,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
   <div class="tiles" id="mTiles"></div>
 
   <div id="dayBar1"></div>
+  <div id="dayBoard" hidden></div>
   <h2>Where everything is</h2>
   <p class="cap">Each ring is one location: the mix of machines standing there and how many.
   Hired machines carry a grey ring.</p>
@@ -1277,8 +1275,6 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
   <div id="unplacedBox"></div>
   <div id="peopleBox"></div>
 </section>
-
-<section id="pgDaily" role="tabpanel" hidden><h2>Daily setup</h2><div id="dayBar2"></div><div id="dayBoard"></div></section>
 
 <section id="pgPeople" role="tabpanel" hidden>
   <!-- ---------------- HOME: the team by what they run ---------------- -->
@@ -1752,7 +1748,7 @@ let drawLeads = ()=>{};
     return `<g transform="translate(${tx} ${ty}) scale(${sx} ${sy})">
       <path d="${s.d}" fill="${isUAE?'var(--uae)':'var(--land)'}"
         stroke="${isUAE?'var(--uae-line)':'var(--rule)'}"
-        stroke-width="${(isUAE?lw:lw*0.55)/sx}" stroke-linejoin="round"/></g>`;
+        stroke-width="${(isUAE?lw:lw*0.55)/sx}" stroke-linejoin="round"/>${isUAE&&window.GEO.emirates?`<path d="${window.GEO.emirates}" fill="none" stroke="var(--uae-line)" stroke-width="${lw*0.4/sx}" stroke-dasharray="${4/sx} ${3/sx}" opacity=".6"/>`:''}</g>`;
   }).join('');
 
   let g = `<rect x="0" y="0" width="${W}" height="${H}" fill="var(--sea)"/>`;
@@ -1762,8 +1758,6 @@ let drawLeads = ()=>{};
     <rect x="0" y="0" width="${bar50/2}" height="4" fill="var(--muted)"/>
     <text x="0" y="18">0</text><text x="${bar50}" y="18" text-anchor="end">50 km</text>
     <text x="0" y="36" font-size="11">Borders: Natural Earth 10m</text></g>`;
-  g += `<image href="${D.art.truck}" x="20" y="${H-236}" width="200" class="art"/>`;
-  g += `<image href="${D.art.equip}" x="243" y="${H-176}" width="146" class="art"/>`;
 
   // a site with coordinates but nothing standing there still belongs on the map —
   // it is a place you use, just empty today
@@ -5996,7 +5990,7 @@ document.addEventListener('click', e => {
   const shortD = d => (+d.slice(8)) + ' ' + MON[+d.slice(5, 7) - 1];
   const e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nat = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
-  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mapChip: '', mchip: 'trucks', calOpen: '', clr: false, note: '', ready: false };
+  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mode: 'view', rm: '', calOpen: '', clr: false, note: '', ready: false };
   S.cm = S.day.slice(0, 7);
   const role = () => window.MYROLE || '';
   const isAdmin = () => role() === 'admin';
@@ -6004,7 +5998,7 @@ document.addEventListener('click', e => {
   const canEdit = chip => isAdmin() || (scopeOf(chip) === 'others' && role() === 'loc_editor');
   const chipDef = () => CHIPS.find(c => c[0] === S.chip) || CHIPS[0];
   const boardHost = () => document.getElementById('dayBoard');
-  const barHosts = () => [['dayBar1', 'map'], ['dayBar2', 'setup']].map(x => [document.getElementById(x[0]), x[1]]).filter(x => x[0]);
+  const barHosts = () => [['dayBar1', 'map']].map(x => [document.getElementById(x[0]), x[1]]).filter(x => x[0]);
 
   const vehicles = chip => { const cl = (CHIPS.find(c => c[0] === chip) || CHIPS[0])[2]; return Object.values(window.APPDATA.F.vehicles).filter(v => cl.includes(v.cls) && v.fleet !== 'Out of fleet'); };
   const allVehicles = () => CHIPS.flatMap(c => vehicles(c[0]));
@@ -6022,9 +6016,7 @@ document.addEventListener('click', e => {
   const parseKey = k => { const t = k.split('|'); return { kind: t[0], a: t[1] || '', b: t.slice(2).join('|') }; };
   const siteBoxKeys = () => {
     const set = new Set(S.extra);
-    Object.values(S.days).forEach(day => Object.values(day).forEach(r => { if(r.status === 'Active' && r.place) set.add('site|' + r.place + '|' + (r.activity || '')); }));
     allVehicles().forEach(v => { const k = boxKey(effective(v._id)); if(k.startsWith('site|')) set.add(k); });
-    S.opts.place.forEach(o => { if(![...set].some(k => k.startsWith('site|' + o.name + '|'))) set.add('site|' + o.name + '|'); });
     return [...set].sort((x, y) => { const a = parseKey(x), c = parseKey(y); return placeIdx(a.a) - placeIdx(c.a) || nat(a.a, c.a) || nat(a.b, c.b); });
   };
   const rank = r => !r || !r.status ? 4 : r.status === 'Active' ? 0 : r.status === 'Day OFF' ? 1 : r.status === 'Rented Out' ? 3 : 2;
@@ -6091,18 +6083,27 @@ document.addEventListener('click', e => {
   function paintBars(){
     barHosts().forEach(([h, w]) => {
       if(!S.ready){ h.innerHTML = ''; return; }
-      const can = canEdit(S.chip), isMap = w === 'map', cur = isMap ? S.mchip : S.chip;
-      const chips = (isMap ? CHIPS.concat([['all', 'Everything']]) : CHIPS).map(c => `<button type="button" class="dl-p ${cur === c[0] ? 'on' : ''}" data-a="${isMap ? 'mchip' : 'chip'}" data-c="${c[0]}">${c[1]}</button>`).join('');
-      h.innerHTML = `<div class="dl-tool"><button type="button" class="dl-date" data-a="calt" data-w="${w}" aria-haspopup="true">${longD(S.day)} &#9662;</button><button type="button" class="dl-p" data-a="today">Today</button><span class="dl-gap"></span>${chips}<span class="dl-sp"></span>
-        ${isMap ? '<span class="dl-sm">Viewing only</span> ' + status() : status() + '<button class="dl-b" data-a="xl">Download Excel</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '')}
+      const can = canEdit(S.chip), setup = S.mode === 'setup';
+      const chips = setup ? CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('') : '';
+      const right = setup
+        ? status() + '<button class="dl-b" data-a="xl">Download Excel</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
+        : '<span class="dl-sm">Viewing only</span> ' + status() + '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
+      h.innerHTML = `<div class="dl-tool"><button type="button" class="dl-date" data-a="calt" data-w="${w}" aria-haspopup="true">${longD(S.day)} &#9662;</button><button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips : ''}<span class="dl-sp"></span>
+        ${right}
         ${S.calOpen === w ? calendar() : ''}</div>
-        <div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && !isMap ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>`;
+        <div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && setup ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>`;
     });
+  }
+  function applyMode(){
+    const pg = document.getElementById('pgMap'), b = boardHost(); if(!pg || !b) return;
+    const setup = S.mode === 'setup';
+    Array.from(pg.children).forEach(c => { if(c.id === 'dayBar1') return; if(c === b){ c.hidden = !setup; return; } if(setup) c.setAttribute('data-dlh', '1'), c.hidden = true; else if(c.getAttribute('data-dlh')){ c.removeAttribute('data-dlh'); c.hidden = false; } });
   }
 
   function paintBoard(){
     const host = boardHost(); if(!host) return;
     if(!S.ready){ host.innerHTML = '<p class="cap">' + (S.err ? e(S.err) : 'Loading the daily locations…') + '</p>'; return; }
+    if(S.mode !== 'setup') return;
     const can = canEdit(S.chip), rows = sortedRows(S.chip), unit = S.chip === 'trucks' ? 'trucks' : 'vehicles';
     const lockedDirty = Object.keys(S.draft).some(id => { const r = rowOf(S.day, +id); return r && r.locked; });
     const dirty = Object.keys(S.draft).length, pool = rows.filter(x => boxKey(x.r) === 'pool').length;
@@ -6115,8 +6116,9 @@ document.addEventListener('click', e => {
       <div class="dl-grid">${siteBoxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
       <div class="dl-hd">Not at a site</div>
       <div class="dl-grid">${S.opts.status.filter(o => o.name !== 'Active').map(o => boxHtml('status|' + o.name, rows, can, 'tk')).join('')}</div>
-      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><select id="dlNs">${S.opts.place.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><select id="dlNt"><option value="">No task</option>${S.opts.activity.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><button class="dl-b" data-a="newbox">Add box</button></div>
-      <div class="dl-add"><label for="dlNew">New site or task:</label><input id="dlNew" type="text" maxlength="60" placeholder="e.g. Fujairah"><select id="dlNewK"><option value="place">Site</option><option value="activity">Task</option></select><button class="dl-b" data-a="addbox">Add to the list</button></div>` : ''}`;
+      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><select id="dlNs">${S.opts.place.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><select id="dlNt">${S.opts.activity.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><button class="dl-b" data-a="newbox">Add box</button></div>
+      <div class="dl-add"><label for="dlNew">New site or task:</label><input id="dlNew" type="text" maxlength="60" placeholder="e.g. Fujairah"><select id="dlNewK"><option value="place">Site</option><option value="activity">Task</option></select><button class="dl-b" data-a="addbox">Add to the list</button></div>
+      <div class="dl-add"><label for="dlRm">Remove a site or task:</label><select id="dlRm">${S.opts.place.map(o => '<option value="place|' + e(o.name) + '">Site: ' + e(o.name) + '</option>').join('')}${S.opts.activity.map(o => '<option value="activity|' + e(o.name) + '">Task: ' + e(o.name) + '</option>').join('')}</select>${S.rm ? '<b>Remove ' + e(S.rm.split('|')[1]) + '?</b> <button class="dl-b" data-a="rmyes">Yes, remove</button> <button class="dl-b" data-a="rmno">Cancel</button>' : '<button class="dl-b" data-a="rm">Remove</button>'}</div>` : ''}`;
   }
 
   function syncMap(){
@@ -6126,11 +6128,12 @@ document.addEventListener('click', e => {
     try{ window.MAPDAY.set(m); }catch(x){ console.warn('map', x); }
   }
   function mapClasses(c){ return c === 'all' ? [] : (CHIPS.find(x => x[0] === c) || CHIPS[0])[2]; }
-  function paint(){ paintBars(); paintBoard(); if(S.ready){ if(S.mapChip !== S.mchip && window.MAPDAY && window.MAPDAY.filter){ S.mapChip = S.mchip; window.MAPDAY.filter(mapClasses(S.mchip)); } syncMap(); } }
+  function paint(){ applyMode(); paintBars(); paintBoard(); if(S.ready) syncMap(); }
 
   function move(vid, key){
     const cur = effective(vid) || {}; if(boxKey(cur) === key) return;
     const q = parseKey(key);
+    { const ok = boxKey(cur); if(ok.startsWith('site|') && !S.extra.includes(ok)) S.extra.push(ok); }
     if(q.kind === 'site') S.draft[vid] = { status: 'Active', place: q.a, activity: q.b };
     else if(q.kind === 'status') S.draft[vid] = { status: q.a, place: cur.place || '', activity: '' };
     else return;
@@ -6171,9 +6174,9 @@ document.addEventListener('click', e => {
   }
   async function act(a, t){
     if(a === 'calt'){ S.calOpen = S.calOpen === t.dataset.w ? '' : t.dataset.w; return paint(); }
-    if(a === 'mchip'){ S.mchip = t.dataset.c; return paint(); }
-    if(a === 'day'){ S.calOpen = ''; S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
-    if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'mode'){ S.mode = t.dataset.m; S.calOpen = ''; S.msg = ''; S.err = ''; S.rm = ''; return paint(); }
+    if(a === 'day'){ S.calOpen = ''; S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.pick = null; S.msg = ''; return reload(); }
     if(a === 'mprev' || a === 'mnext'){ const [y, m] = S.cm.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + (a === 'mprev' ? -1 : 1), 1)); S.cm = d.toISOString().slice(0, 7); return reload(); }
     if(a === 'chip'){ S.chip = t.dataset.c; S.pick = null; S.msg = ''; return paint(); }
     if(a === 'newbox'){ const pl = (document.getElementById('dlNs') || {}).value || '', ac = (document.getElementById('dlNt') || {}).value || ''; if(pl){ S.extra.push('site|' + pl + '|' + ac); S.msg = 'Box added. Drag a truck into it.'; } return paint(); }
@@ -6182,6 +6185,9 @@ document.addEventListener('click', e => {
     if(a === 'clear'){ S.clr = true; return paint(); }
     if(a === 'clearno'){ S.clr = false; return paint(); }
     if(a === 'clearyes'){ S.clr = false; const r = await sb.rpc('loc_test_clear'); if(r.error) S.err = r.error.message; else { S.msg = 'Test days cleared.'; S.draft = {}; await fetchDays(); } return paint(); }
+    if(a === 'rm'){ S.rm = (document.getElementById('dlRm') || {}).value || ''; return paint(); }
+    if(a === 'rmno'){ S.rm = ''; return paint(); }
+    if(a === 'rmyes'){ const [k, nm] = S.rm.split('|'); S.rm = ''; const r = await sb.rpc('loc_remove_option', { p_kind: k, p_name: nm }); if(r.error){ S.err = r.error.message; return paint(); } S.err = ''; S.extra = S.extra.filter(x => !x.split('|').includes(nm)); S.msg = nm + ' removed from the lists. Saved days keep it.'; await fetchOpts(); return paint(); }
     if(a === 'addbox'){ const nm = (document.getElementById('dlNew') || {}).value || '', k = (document.getElementById('dlNewK') || {}).value || 'place';
       if(!nm.trim()){ S.err = 'Type the name of the box.'; return paint(); }
       const col = PALETTE[S.opts[k].length % PALETTE.length]; const r = await sb.rpc('loc_add_option', { p_kind: k, p_name: nm, p_color: col });
@@ -6209,7 +6215,7 @@ el('cntMap').textContent = M.fleet;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
                map:['tabMap','pgMap'], people:['tabPeople','pgPeople'],
                hired:['tabHired','pgHired'], fines:['tabFines','pgFines'],
-               daily:['tabDaily','pgDaily'], lists:['tabLists','pgLists'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
+               lists:['tabLists','pgLists'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
 /* One router. The hash carries the tab AND, on the Fleet tab, which view
    inside it — so a plate can be linked to directly:
        #fleet            the category home
@@ -6238,7 +6244,6 @@ function apply(hash){
   const h = decodeURIComponent(hash || '');
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); return; }
   if((h === '' || h === 'home') && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
-  if(h === 'daily'){ show('daily', false); openDaily(); return; }
   if(h === 'lists' || h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
   if(h.startsWith('p/')){ show('fleet', false); openFleet('person', h.slice(2)); return; }
@@ -6259,7 +6264,6 @@ el('tabMap').onclick   = ()=>{ location.hash='#map';      show('map', true); };
 el('tabPeople').onclick= ()=>{ location.hash='#people';   show('people', true); openPeople('home'); };
 el('tabHired').onclick = ()=>{ location.hash='#hired';    show('hired', true);  openHired('home'); };
 el('tabFines').onclick = ()=>{ location.hash='#fines';    show('fines', true); };
-el('tabDaily').onclick = ()=>{ location.hash='#daily'; show('daily', true); openDaily(); };
 el('tabLists').onclick = ()=>{ location.hash='#lists';    show('lists', true); openLists(''); };
 addEventListener('hashchange', ()=>apply(location.hash.slice(1)));
 apply(location.hash.slice(1));

@@ -9,6 +9,7 @@ assert '</script' not in js
 
 CSS = """
 #dayBar1,#dayBar2{margin:0 0 10px}
+#pgMap .mapbox{max-width:620px}
 .dl-tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;position:relative}
 .dl-tool .dl-gap{width:6px}.dl-tool .dl-sp{flex:1}
 .dl-tool .dl-date{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
@@ -103,12 +104,7 @@ def rep(s, a, b, count=1):
 s = src
 s = rep(s, '<title>FALA Fleet Registry</title>', '<title>FALA Fleet Registry (TEST: daily locations)</title>')
 s = rep(s, '#pgRenew a.rlink:hover{text-decoration:underline}\n</style>', '#pgRenew a.rlink:hover{text-decoration:underline}\n' + CSS + '</style>')
-s = rep(s, '  <h2>Where everything is</h2>', '  <div id="dayBar1"></div>\n  <h2>Where everything is</h2>')
-s = rep(s, 'Map <span class="cnt" id="cntMap"></span></button>', 'Map <span class="cnt" id="cntMap"></span></button>' + TAB)
-s = rep(s, '<section id="pgPeople" role="tabpanel" hidden>', SECTION + '<section id="pgPeople" role="tabpanel" hidden>')
-s = rep(s, "lists:['tabLists','pgLists'], home:", "daily:['tabDaily','pgDaily'], lists:['tabLists','pgLists'], home:")
-s = rep(s, "  if(h === 'lists' || h.startsWith('lists/')){", "  if(h === 'daily'){ show('daily', false); openDaily(); return; }\n  if(h === 'lists' || h.startsWith('lists/')){")
-s = rep(s, "el('tabLists').onclick = ", "el('tabDaily').onclick = ()=>{ location.hash='#daily'; show('daily', true); openDaily(); };\nel('tabLists').onclick = ")
+s = rep(s, '  <h2>Where everything is</h2>', '  <div id="dayBar1"></div>\n  <div id="dayBoard" hidden></div>\n  <h2>Where everything is</h2>')
 s = rep(s, "const cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));", "let cluster = placedSites.filter(inInset), far = placedSites.filter(s=>!inInset(s));")
 s = rep(s, "const emptySites = D.sites.filter(s=>s.lat!=null && !s.n && s.kind!=='archive');", "let emptySites = D.sites.filter(s=>s.lat!=null && !s.n && s.kind!=='archive');")
 s = rep(s, "  let emptyG = '';\n  for(const s of emptySites){", "  let emptyG = '';\n  function buildEmpty(){ emptyG = '';\n  for(const s of emptySites){")
@@ -117,10 +113,15 @@ s = rep(s, "  apply();\n\n  el('peopleBox').innerHTML", MAPDAY + "  apply();\n\n
 s = rep(s, "el('cntRenew').textContent = renewFlagged;", js + "\nel('cntRenew').textContent = renewFlagged;")
 s = rep(s, "if(name==='map') requestAnimationFrame(drawLeads);", "if(name==='map'){ requestAnimationFrame(drawLeads); if(window.openDaily) openDaily(); }")
 
+s = rep(s, "  g += `<image href=\"${D.art.truck}\" x=\"20\" y=\"${H-236}\" width=\"200\" class=\"art\"/>`;\n", "")
+s = rep(s, "  g += `<image href=\"${D.art.equip}\" x=\"243\" y=\"${H-176}\" width=\"146\" class=\"art\"/>`;\n", "")
+s = rep(s, "stroke-width=\"${(isUAE?lw:lw*0.55)/sx}\" stroke-linejoin=\"round\"/></g>`;", "stroke-width=\"${(isUAE?lw:lw*0.55)/sx}\" stroke-linejoin=\"round\"/>${isUAE&&window.GEO.emirates?`<path d=\"${window.GEO.emirates}\" fill=\"none\" stroke=\"var(--uae-line)\" stroke-width=\"${lw*0.4/sx}\" stroke-dasharray=\"${4/sx} ${3/sx}\" opacity=\".6\"/>`:''}</g>`;")
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
 for f in ['geo.js', 'icons.js', 'appdata.js', 'xlexport.js', 'xlsx.js', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest']:
     shutil.copy(os.path.join(root, f), os.path.join(out, f))
 shutil.copy(os.path.join(root, 'tools/daily/xlloc.js'), os.path.join(out, 'xlloc.js'))
+em = open(os.path.join(root, 'tools/daily/emirates_d.txt')).read().strip()
+open(os.path.join(out, 'geo.js'), 'a').write('\nwindow.GEO.emirates=' + __import__('json').dumps(em) + ';\n')
 shutil.copytree(os.path.join(root, 'assets'), os.path.join(out, 'assets'), dirs_exist_ok=True)
 print('built', out, len(s))

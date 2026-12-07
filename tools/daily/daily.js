@@ -16,7 +16,7 @@
   const shortD = d => (+d.slice(8)) + ' ' + MON[+d.slice(5, 7) - 1];
   const e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nat = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
-  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mapChip: '', mchip: 'trucks', calOpen: '', clr: false, note: '', ready: false };
+  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mode: 'view', rm: '', calOpen: '', clr: false, note: '', ready: false };
   S.cm = S.day.slice(0, 7);
   const role = () => window.MYROLE || '';
   const isAdmin = () => role() === 'admin';
@@ -24,7 +24,7 @@
   const canEdit = chip => isAdmin() || (scopeOf(chip) === 'others' && role() === 'loc_editor');
   const chipDef = () => CHIPS.find(c => c[0] === S.chip) || CHIPS[0];
   const boardHost = () => document.getElementById('dayBoard');
-  const barHosts = () => [['dayBar1', 'map'], ['dayBar2', 'setup']].map(x => [document.getElementById(x[0]), x[1]]).filter(x => x[0]);
+  const barHosts = () => [['dayBar1', 'map']].map(x => [document.getElementById(x[0]), x[1]]).filter(x => x[0]);
 
   const vehicles = chip => { const cl = (CHIPS.find(c => c[0] === chip) || CHIPS[0])[2]; return Object.values(window.APPDATA.F.vehicles).filter(v => cl.includes(v.cls) && v.fleet !== 'Out of fleet'); };
   const allVehicles = () => CHIPS.flatMap(c => vehicles(c[0]));
@@ -42,9 +42,7 @@
   const parseKey = k => { const t = k.split('|'); return { kind: t[0], a: t[1] || '', b: t.slice(2).join('|') }; };
   const siteBoxKeys = () => {
     const set = new Set(S.extra);
-    Object.values(S.days).forEach(day => Object.values(day).forEach(r => { if(r.status === 'Active' && r.place) set.add('site|' + r.place + '|' + (r.activity || '')); }));
     allVehicles().forEach(v => { const k = boxKey(effective(v._id)); if(k.startsWith('site|')) set.add(k); });
-    S.opts.place.forEach(o => { if(![...set].some(k => k.startsWith('site|' + o.name + '|'))) set.add('site|' + o.name + '|'); });
     return [...set].sort((x, y) => { const a = parseKey(x), c = parseKey(y); return placeIdx(a.a) - placeIdx(c.a) || nat(a.a, c.a) || nat(a.b, c.b); });
   };
   const rank = r => !r || !r.status ? 4 : r.status === 'Active' ? 0 : r.status === 'Day OFF' ? 1 : r.status === 'Rented Out' ? 3 : 2;
@@ -111,18 +109,27 @@
   function paintBars(){
     barHosts().forEach(([h, w]) => {
       if(!S.ready){ h.innerHTML = ''; return; }
-      const can = canEdit(S.chip), isMap = w === 'map', cur = isMap ? S.mchip : S.chip;
-      const chips = (isMap ? CHIPS.concat([['all', 'Everything']]) : CHIPS).map(c => `<button type="button" class="dl-p ${cur === c[0] ? 'on' : ''}" data-a="${isMap ? 'mchip' : 'chip'}" data-c="${c[0]}">${c[1]}</button>`).join('');
-      h.innerHTML = `<div class="dl-tool"><button type="button" class="dl-date" data-a="calt" data-w="${w}" aria-haspopup="true">${longD(S.day)} &#9662;</button><button type="button" class="dl-p" data-a="today">Today</button><span class="dl-gap"></span>${chips}<span class="dl-sp"></span>
-        ${isMap ? '<span class="dl-sm">Viewing only</span> ' + status() : status() + '<button class="dl-b" data-a="xl">Download Excel</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '')}
+      const can = canEdit(S.chip), setup = S.mode === 'setup';
+      const chips = setup ? CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('') : '';
+      const right = setup
+        ? status() + '<button class="dl-b" data-a="xl">Download Excel</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
+        : '<span class="dl-sm">Viewing only</span> ' + status() + '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
+      h.innerHTML = `<div class="dl-tool"><button type="button" class="dl-date" data-a="calt" data-w="${w}" aria-haspopup="true">${longD(S.day)} &#9662;</button><button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips : ''}<span class="dl-sp"></span>
+        ${right}
         ${S.calOpen === w ? calendar() : ''}</div>
-        <div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && !isMap ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>`;
+        <div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && setup ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>`;
     });
+  }
+  function applyMode(){
+    const pg = document.getElementById('pgMap'), b = boardHost(); if(!pg || !b) return;
+    const setup = S.mode === 'setup';
+    Array.from(pg.children).forEach(c => { if(c.id === 'dayBar1') return; if(c === b){ c.hidden = !setup; return; } if(setup) c.setAttribute('data-dlh', '1'), c.hidden = true; else if(c.getAttribute('data-dlh')){ c.removeAttribute('data-dlh'); c.hidden = false; } });
   }
 
   function paintBoard(){
     const host = boardHost(); if(!host) return;
     if(!S.ready){ host.innerHTML = '<p class="cap">' + (S.err ? e(S.err) : 'Loading the daily locations…') + '</p>'; return; }
+    if(S.mode !== 'setup') return;
     const can = canEdit(S.chip), rows = sortedRows(S.chip), unit = S.chip === 'trucks' ? 'trucks' : 'vehicles';
     const lockedDirty = Object.keys(S.draft).some(id => { const r = rowOf(S.day, +id); return r && r.locked; });
     const dirty = Object.keys(S.draft).length, pool = rows.filter(x => boxKey(x.r) === 'pool').length;
@@ -135,8 +142,9 @@
       <div class="dl-grid">${siteBoxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
       <div class="dl-hd">Not at a site</div>
       <div class="dl-grid">${S.opts.status.filter(o => o.name !== 'Active').map(o => boxHtml('status|' + o.name, rows, can, 'tk')).join('')}</div>
-      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><select id="dlNs">${S.opts.place.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><select id="dlNt"><option value="">No task</option>${S.opts.activity.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><button class="dl-b" data-a="newbox">Add box</button></div>
-      <div class="dl-add"><label for="dlNew">New site or task:</label><input id="dlNew" type="text" maxlength="60" placeholder="e.g. Fujairah"><select id="dlNewK"><option value="place">Site</option><option value="activity">Task</option></select><button class="dl-b" data-a="addbox">Add to the list</button></div>` : ''}`;
+      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><select id="dlNs">${S.opts.place.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><select id="dlNt">${S.opts.activity.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><button class="dl-b" data-a="newbox">Add box</button></div>
+      <div class="dl-add"><label for="dlNew">New site or task:</label><input id="dlNew" type="text" maxlength="60" placeholder="e.g. Fujairah"><select id="dlNewK"><option value="place">Site</option><option value="activity">Task</option></select><button class="dl-b" data-a="addbox">Add to the list</button></div>
+      <div class="dl-add"><label for="dlRm">Remove a site or task:</label><select id="dlRm">${S.opts.place.map(o => '<option value="place|' + e(o.name) + '">Site: ' + e(o.name) + '</option>').join('')}${S.opts.activity.map(o => '<option value="activity|' + e(o.name) + '">Task: ' + e(o.name) + '</option>').join('')}</select>${S.rm ? '<b>Remove ' + e(S.rm.split('|')[1]) + '?</b> <button class="dl-b" data-a="rmyes">Yes, remove</button> <button class="dl-b" data-a="rmno">Cancel</button>' : '<button class="dl-b" data-a="rm">Remove</button>'}</div>` : ''}`;
   }
 
   function syncMap(){
@@ -146,11 +154,12 @@
     try{ window.MAPDAY.set(m); }catch(x){ console.warn('map', x); }
   }
   function mapClasses(c){ return c === 'all' ? [] : (CHIPS.find(x => x[0] === c) || CHIPS[0])[2]; }
-  function paint(){ paintBars(); paintBoard(); if(S.ready){ if(S.mapChip !== S.mchip && window.MAPDAY && window.MAPDAY.filter){ S.mapChip = S.mchip; window.MAPDAY.filter(mapClasses(S.mchip)); } syncMap(); } }
+  function paint(){ applyMode(); paintBars(); paintBoard(); if(S.ready) syncMap(); }
 
   function move(vid, key){
     const cur = effective(vid) || {}; if(boxKey(cur) === key) return;
     const q = parseKey(key);
+    { const ok = boxKey(cur); if(ok.startsWith('site|') && !S.extra.includes(ok)) S.extra.push(ok); }
     if(q.kind === 'site') S.draft[vid] = { status: 'Active', place: q.a, activity: q.b };
     else if(q.kind === 'status') S.draft[vid] = { status: q.a, place: cur.place || '', activity: '' };
     else return;
@@ -191,9 +200,9 @@
   }
   async function act(a, t){
     if(a === 'calt'){ S.calOpen = S.calOpen === t.dataset.w ? '' : t.dataset.w; return paint(); }
-    if(a === 'mchip'){ S.mchip = t.dataset.c; return paint(); }
-    if(a === 'day'){ S.calOpen = ''; S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
-    if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'mode'){ S.mode = t.dataset.m; S.calOpen = ''; S.msg = ''; S.err = ''; S.rm = ''; return paint(); }
+    if(a === 'day'){ S.calOpen = ''; S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.pick = null; S.msg = ''; return reload(); }
     if(a === 'mprev' || a === 'mnext'){ const [y, m] = S.cm.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + (a === 'mprev' ? -1 : 1), 1)); S.cm = d.toISOString().slice(0, 7); return reload(); }
     if(a === 'chip'){ S.chip = t.dataset.c; S.pick = null; S.msg = ''; return paint(); }
     if(a === 'newbox'){ const pl = (document.getElementById('dlNs') || {}).value || '', ac = (document.getElementById('dlNt') || {}).value || ''; if(pl){ S.extra.push('site|' + pl + '|' + ac); S.msg = 'Box added. Drag a truck into it.'; } return paint(); }
@@ -202,6 +211,9 @@
     if(a === 'clear'){ S.clr = true; return paint(); }
     if(a === 'clearno'){ S.clr = false; return paint(); }
     if(a === 'clearyes'){ S.clr = false; const r = await sb.rpc('loc_test_clear'); if(r.error) S.err = r.error.message; else { S.msg = 'Test days cleared.'; S.draft = {}; await fetchDays(); } return paint(); }
+    if(a === 'rm'){ S.rm = (document.getElementById('dlRm') || {}).value || ''; return paint(); }
+    if(a === 'rmno'){ S.rm = ''; return paint(); }
+    if(a === 'rmyes'){ const [k, nm] = S.rm.split('|'); S.rm = ''; const r = await sb.rpc('loc_remove_option', { p_kind: k, p_name: nm }); if(r.error){ S.err = r.error.message; return paint(); } S.err = ''; S.extra = S.extra.filter(x => !x.split('|').includes(nm)); S.msg = nm + ' removed from the lists. Saved days keep it.'; await fetchOpts(); return paint(); }
     if(a === 'addbox'){ const nm = (document.getElementById('dlNew') || {}).value || '', k = (document.getElementById('dlNewK') || {}).value || 'place';
       if(!nm.trim()){ S.err = 'Type the name of the box.'; return paint(); }
       const col = PALETTE[S.opts[k].length % PALETTE.length]; const r = await sb.rpc('loc_add_option', { p_kind: k, p_name: nm, p_color: col });
