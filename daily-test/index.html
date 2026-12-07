@@ -1048,61 +1048,57 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 #pgFleet .gpsbox .linkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #pgRenew a.rlink{color:inherit;text-decoration:none;cursor:pointer}#pgRenew a.rlink:hover{text-decoration:underline}
 
-#pgMap .dl-split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
-#pgMap .dl-right{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:2px}
-#pgMap .dl-right h2{margin-top:0}
-#pgMap .dl-right .mapwrap{display:flex;flex-direction:column;gap:10px}
-#pgMap .dl-right .mapwrap .mapbox{order:-1}
-#pgMap .dl-right .leads{display:none}
-#pgMap .dl-right .rings{grid-template-columns:repeat(2,minmax(0,1fr))}
-#pgMap .dl-calcol{float:left;width:224px;margin:0 14px 8px 0}
-@media(max-width:1100px){#pgMap .dl-split{grid-template-columns:1fr}#pgMap .dl-right{position:static;max-height:none;overflow:visible}}
-#pgMap .dl-cal2{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:10px}
-#pgMap .dl-cal2 .dh{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
-#pgMap .dl-cal2 .dn{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:0 6px;border-radius:6px}
-#pgMap .dl-cal2 .dn:hover{background:var(--panel-2,#eef0f4)}
-#pgMap .dl-cal2 .dg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
-#pgMap .dl-cal2 .dg em{font-style:normal;font-size:10.5px;color:var(--muted);padding:2px 0}
-#pgMap .dl-cal2 .dc{position:relative;font:inherit;font-size:11.5px;border:0;background:transparent;color:var(--ink);border-radius:7px;padding:5px 0;cursor:pointer}
-#pgMap .dl-cal2 .dc:hover:not([disabled]){background:var(--panel-2,#eef0f4)}
-#pgMap .dl-cal2 .dc.fut{color:var(--muted);opacity:.45;cursor:default}
-#pgMap .dl-cal2 .dc.today{background:#F8C712;color:#253A89;font-weight:700}
-#pgMap .dl-cal2 .dc.pick{outline:2px solid var(--brand);outline-offset:-2px}
-#pgMap .dl-cal2 .dc i{position:absolute;left:50%;bottom:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%}
-#pgMap .dl-cal2 .dc i.sv{background:#1D9E75}#pgMap .dl-cal2 .dc i.dr{background:#EF9F27}
-#dayBoard{margin-top:6px}
-#dayBoard .dl-test{background:#fff3cd;color:#664d03;border:1px solid #f1d98b;border-radius:10px;padding:9px 14px;font-size:13px;margin:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#dayBoard .dl-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
-#dayBoard .dl-sp{flex:1}
-#dayBoard .dl-b,#dayBoard .dl-p,#pgMap .dl-b{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
-#dayBoard .dl-b:hover,#dayBoard .dl-p:hover,#pgMap .dl-b:hover{border-color:var(--brand)}
-#dayBoard .dl-b[disabled],#dayBoard .dl-p[disabled]{opacity:.45;cursor:default}
-#dayBoard .dl-p.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-#dayBoard .dl-add input,#dayBoard .dl-add select,#dayBoard .dl-note input{font:inherit;font-size:12.5px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 9px}
-#dayBoard .dl-tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--panel-2,#eef0f4);color:var(--ink2)}
-#dayBoard .dl-tag.ok{background:#e6f4ec;color:#1d6b3f}#dayBoard .dl-tag.warn{background:#fff3cd;color:#664d03}
-#pgMap .dl-sm,#dayBoard .dl-sm{font-size:11px;color:var(--muted);font-weight:400}
+#dayBar1,#dayBar2{margin:0 0 10px}
+.dl-tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;position:relative}
+.dl-tool .dl-gap{width:6px}.dl-tool .dl-sp{flex:1}
+.dl-tool .dl-date{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
+.dl-tool .dl-date:hover{border-color:var(--brand)}
+.dl-p,.dl-b{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer}
+.dl-b{border-radius:8px;padding:5px 12px}
+.dl-p:hover,.dl-b:hover{border-color:var(--brand)}
+.dl-p[disabled],.dl-b[disabled]{opacity:.45;cursor:default}
+.dl-p.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.dl-tool .dl-p.on[data-a=save]{background:var(--brand);border-color:var(--brand);color:#fff;border-radius:8px}
+.dl-pop{position:absolute;top:100%;left:8px;margin-top:6px;z-index:30;width:236px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.dl-pop .dh{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
+.dl-pop .dn{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:0 8px;border-radius:6px}
+.dl-pop .dn:hover{background:var(--panel-2,#eef0f4)}
+.dl-pop .dg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dl-pop .dg em{font-style:normal;font-size:10.5px;color:var(--muted);padding:2px 0}
+.dl-pop .dc{position:relative;font:inherit;font-size:11.5px;border:0;background:transparent;color:var(--ink);border-radius:7px;padding:6px 0;cursor:pointer}
+.dl-pop .dc:hover:not([disabled]){background:var(--panel-2,#eef0f4)}
+.dl-pop .dc.fut{color:var(--muted);opacity:.45;cursor:default}
+.dl-pop .dc.today{background:#F8C712;color:#253A89;font-weight:700}
+.dl-pop .dc.pick{outline:2px solid var(--brand);outline-offset:-2px}
+.dl-pop .dc i{position:absolute;left:50%;bottom:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%}
+.dl-pop .dc i.sv{background:#1D9E75}.dl-pop .dc i.dr{background:#EF9F27}
+.dl-testline{font-size:11.5px;color:var(--muted);margin:6px 4px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dl-sm{font-size:11.5px;color:var(--muted);font-weight:400}
+.dl-tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--panel-2,#eef0f4);color:var(--ink2)}
+.dl-tag.ok{background:#e6f4ec;color:#1d6b3f}.dl-tag.warn{background:#fff3cd;color:#664d03}
+#dayBoard .dl-sum{font-size:12.5px;color:var(--ink2);margin:0 4px 10px}
 #dayBoard .dl-msg{border-radius:10px;padding:9px 14px;font-size:13px;margin:0 0 10px}
 #dayBoard .dl-msg.ok{background:#e6f4ec;color:#1d6b3f;border:1px solid #b9dfc8}
 #dayBoard .dl-msg.bad{background:#fdecea;color:#8a1c14;border:1px solid #f3c1bc}
 #dayBoard .dl-note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff3cd;color:#664d03;border-radius:10px;padding:9px 14px;font-size:13px;margin:0 0 10px}
 #dayBoard .dl-note input{flex:1;min-width:220px}
-#dayBoard .dl-hd{font-size:12px;color:var(--muted);margin:14px 0 6px}
-#dayBoard .dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-#dayBoard .dl-box{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:8px;min-height:64px}
+#dayBoard .dl-add input,#dayBoard .dl-add select,#dayBoard .dl-note input{font:inherit;font-size:12.5px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 9px}
+#dayBoard .dl-hd{font-size:12px;color:var(--muted);margin:14px 4px 6px}
+#dayBoard .dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+#dayBoard .dl-box{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:9px 10px;min-height:70px}
 #dayBoard .dl-box.pool{margin-bottom:6px;border-style:dashed}
 #dayBoard .dl-box.tk{background:var(--panel-2,#f6f7f9)}
 #dayBoard .dl-box.over{outline:2px dashed var(--brand);background:rgba(37,58,137,.06)}
-#dayBoard .dl-box .bt{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;margin-bottom:6px;gap:6px}
-#dayBoard .dl-box .bt b{font-weight:600;font-size:12px;border-radius:10px;padding:1px 8px;color:#fff;flex:none}
+#dayBoard .dl-box .bt{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;font-weight:600;margin-bottom:6px;gap:6px}
 #dayBoard .dl-box .bt small{display:block;font-weight:400;font-size:11px;color:var(--muted);line-height:1.3}
 #dayBoard .dl-box .bt>div{line-height:1.25}
+#dayBoard .dl-box .bt b{font-weight:600;font-size:12px;border-radius:10px;padding:1px 8px;color:#fff;flex:none}
 #dayBoard .dl-box .bc{display:flex;flex-wrap:wrap;gap:4px}
 #dayBoard .dl-card{font-size:11px;line-height:1.25;font-weight:600;padding:3px 7px;border:1px solid var(--ring);border-left:4px solid #888;border-radius:6px;background:var(--surface);cursor:grab;user-select:none}
 #dayBoard .dl-card i{font-style:normal;font-weight:400;color:var(--muted);display:block;white-space:nowrap}
 #dayBoard .dl-card.pick{outline:2px solid var(--brand)}
 #dayBoard .dl-card.dirty{background:rgba(248,199,18,.18)}
-#dayBoard .dl-add{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:12.5px}
+#dayBoard .dl-add{display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:12.5px;flex-wrap:wrap}
 </style>
 
 <!-- ======================= THE SHELL =======================
@@ -1151,6 +1147,10 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
       <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
         stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 15s5-4.6 5-8a5 5 0 1 0-10 0c0 3.4 5 8 5 8z"/><circle cx="8.5" cy="7" r="1.9"/></svg>
       Map <span class="cnt" id="cntMap"></span></button>
+    <button role="tab" id="tabDaily" aria-selected="false" aria-controls="pgDaily">
+      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
+        stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="13" height="12" rx="2"/><path d="M2 7h13M6 1.5v3M11 1.5v3M5.5 10h2M9.5 10h2"/></svg>
+      Daily setup <span class="cnt">TEST</span></button>
     <button role="tab" id="tabPeople" aria-selected="false" aria-controls="pgPeople">
       <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
         stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="5.5" r="3"/><path d="M2.5 15a6 6 0 0 1 12 0"/></svg>
@@ -1251,8 +1251,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 <section id="pgMap" role="tabpanel" hidden>
   <div class="tiles" id="mTiles"></div>
 
-  <div class="dl-split"><div class="dl-left"><div id="dayCal" class="dl-calcol"></div><div id="dayBoard"></div></div>
-  <div class="dl-right">
+  <div id="dayBar1"></div>
   <h2>Where everything is</h2>
   <p class="cap">Each ring is one location: the mix of machines standing there and how many.
   Hired machines carry a grey ring.</p>
@@ -1264,7 +1263,6 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     <div class="mapbox"><svg class="uae" id="uae"></svg></div>
     <svg class="leads" id="leads"></svg>
   </div>
-  </div></div>
 
   <div id="nocoordBox"></div>
   <div id="fleetBox"></div>
@@ -1279,6 +1277,8 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
   <div id="unplacedBox"></div>
   <div id="peopleBox"></div>
 </section>
+
+<section id="pgDaily" role="tabpanel" hidden><h2>Daily setup</h2><div id="dayBar2"></div><div id="dayBoard"></div></section>
 
 <section id="pgPeople" role="tabpanel" hidden>
   <!-- ---------------- HOME: the team by what they run ---------------- -->
@@ -5996,14 +5996,15 @@ document.addEventListener('click', e => {
   const shortD = d => (+d.slice(8)) + ' ' + MON[+d.slice(5, 7) - 1];
   const e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nat = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
-  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mapChip: '', clr: false, note: '', ready: false };
+  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mapChip: '', mchip: 'trucks', calOpen: '', clr: false, note: '', ready: false };
   S.cm = S.day.slice(0, 7);
   const role = () => window.MYROLE || '';
   const isAdmin = () => role() === 'admin';
   const scopeOf = chip => chip === 'trucks' ? 'trucks' : 'others';
   const canEdit = chip => isAdmin() || (scopeOf(chip) === 'others' && role() === 'loc_editor');
   const chipDef = () => CHIPS.find(c => c[0] === S.chip) || CHIPS[0];
-  const calHost = () => document.getElementById('dayCal'), boardHost = () => document.getElementById('dayBoard');
+  const boardHost = () => document.getElementById('dayBoard');
+  const barHosts = () => [['dayBar1', 'map'], ['dayBar2', 'setup']].map(x => [document.getElementById(x[0]), x[1]]).filter(x => x[0]);
 
   const vehicles = chip => { const cl = (CHIPS.find(c => c[0] === chip) || CHIPS[0])[2]; return Object.values(window.APPDATA.F.vehicles).filter(v => cl.includes(v.cls) && v.fleet !== 'Out of fleet'); };
   const allVehicles = () => CHIPS.flatMap(c => vehicles(c[0]));
@@ -6065,10 +6066,9 @@ document.addEventListener('click', e => {
       const dot = rows.length ? (rows.some(r => r.locked) ? 'sv' : 'dr') : '';
       cells += `<button type="button" class="dc ${ds === tod ? 'today' : ''} ${ds === S.day ? 'pick' : ''} ${fut ? 'fut' : ''}" data-a="day" data-d="${ds}" ${fut ? 'disabled' : ''} aria-label="${longD(ds)}">${d}${dot ? '<i class="' + dot + '"></i>' : ''}</button>`;
     }
-    return `<div class="dl-cal2"><div class="dh"><button type="button" class="dn" data-a="mprev" aria-label="Previous month">&#8249;</button><b>${MONL[m - 1]} ${y}</b><button type="button" class="dn" data-a="mnext" aria-label="Next month">&#8250;</button></div>
+    return `<div class="dl-pop"><div class="dh"><button type="button" class="dn" data-a="mprev" aria-label="Previous month">&#8249;</button><b>${MONL[m - 1]} ${y}</b><button type="button" class="dn" data-a="mnext" aria-label="Next month">&#8250;</button></div>
       <div class="dg">${['M','T','W','T','F','S','S'].map(x => '<em>' + x + '</em>').join('')}${cells}</div>
-      <div class="dl-sm" style="margin-top:6px"><i class="sv" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#1D9E75"></i> saved &nbsp; <i class="dr" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#EF9F27"></i> not locked</div>
-      <button type="button" class="dl-b" data-a="today" style="margin-top:8px;width:100%">Today</button></div>`;
+      <div class="dl-sm" style="margin-top:6px"><i class="sv" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#1D9E75"></i> saved &nbsp; <i class="dr" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#EF9F27"></i> not locked</div></div>`;
   }
 
   function cardHtml(v, r, can){
@@ -6084,29 +6084,31 @@ document.addEventListener('click', e => {
     return `<div class="dl-box ${cls || ''}" data-k="${e(key)}"><div class="bt"><div>${title}${sub}</div><b style="background:${col}">${mine.length}</b></div><div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
   }
 
-  function paintCal(){ const h = calHost(); if(h) h.innerHTML = calendar(); }
+  function status(){
+    const rows = sortedRows(S.chip), unsaved = rows.filter(x => !rowOf(S.day, x.v._id)).length, savedN = rows.length - unsaved, lockedAny = rows.some(x => { const s = rowOf(S.day, x.v._id); return s && s.locked; });
+    return !unsaved && lockedAny ? '<span class="dl-tag ok">Saved and locked</span>' : savedN ? `<span class="dl-tag warn">Saved, ${unsaved} not saved yet</span>` : '<span class="dl-tag warn">Not saved yet</span>';
+  }
+  function paintBars(){
+    barHosts().forEach(([h, w]) => {
+      if(!S.ready){ h.innerHTML = ''; return; }
+      const can = canEdit(S.chip), isMap = w === 'map', cur = isMap ? S.mchip : S.chip;
+      const chips = (isMap ? CHIPS.concat([['all', 'Everything']]) : CHIPS).map(c => `<button type="button" class="dl-p ${cur === c[0] ? 'on' : ''}" data-a="${isMap ? 'mchip' : 'chip'}" data-c="${c[0]}">${c[1]}</button>`).join('');
+      h.innerHTML = `<div class="dl-tool"><button type="button" class="dl-date" data-a="calt" data-w="${w}" aria-haspopup="true">${longD(S.day)} &#9662;</button><button type="button" class="dl-p" data-a="today">Today</button><span class="dl-gap"></span>${chips}<span class="dl-sp"></span>
+        ${isMap ? '<span class="dl-sm">Viewing only</span> ' + status() : status() + '<button class="dl-b" data-a="xl">Download Excel</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '')}
+        ${S.calOpen === w ? calendar() : ''}</div>
+        <div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && !isMap ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>`;
+    });
+  }
 
   function paintBoard(){
     const host = boardHost(); if(!host) return;
     if(!S.ready){ host.innerHTML = '<p class="cap">' + (S.err ? e(S.err) : 'Loading the daily locations…') + '</p>'; return; }
     const can = canEdit(S.chip), rows = sortedRows(S.chip), unit = S.chip === 'trucks' ? 'trucks' : 'vehicles';
-    const unsaved = rows.filter(x => !rowOf(S.day, x.v._id)).length, savedN = rows.length - unsaved;
-    const lockedAny = rows.some(x => { const s = rowOf(S.day, x.v._id); return s && s.locked; });
     const lockedDirty = Object.keys(S.draft).some(id => { const r = rowOf(S.day, +id); return r && r.locked; });
-    const dirty = Object.keys(S.draft).length;
-    const tag = !unsaved && lockedAny ? '<span class="dl-tag ok">Saved and locked</span>' : savedN ? `<span class="dl-tag warn">Saved, ${unsaved} not saved yet</span>` : '<span class="dl-tag warn">Not saved yet</span>';
-    const pool = rows.filter(x => boxKey(x.r) === 'pool').length;
-    const chips = CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('');
+    const dirty = Object.keys(S.draft).length, pool = rows.filter(x => boxKey(x.r) === 'pool').length;
     host.innerHTML = `
-      <div class="dl-test"><b>TEST VERSION.</b> Test records only. Nothing here changes the fleet.
-        ${isAdmin() ? (S.clr ? '<button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : '<button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>
-      <h2>Daily locations, ${longD(S.day)}</h2>
-      <p class="cap">Every ${S.chip === 'trucks' ? 'truck' : 'vehicle'} starts where it was yesterday. Drag a card to another box, or tap a card and then a box. The map above follows the boxes.</p>
-      <div class="dl-bar">${chips}<span class="dl-sp"></span>${tag}</div>
+      <div class="dl-sum">${rows.length} ${unit}, ${rows.length - pool} placed${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}. Every card starts where it was yesterday. Drag a card to another box, or tap a card and then a box.</div>
       ${S.err ? '<div class="dl-msg bad">' + e(S.err) + '</div>' : ''}${S.msg ? '<div class="dl-msg ok">' + e(S.msg) + '</div>' : ''}
-      <div class="dl-bar"><span class="dl-sm">${rows.length} ${unit}${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}</span><span class="dl-sp"></span>
-        <button class="dl-b" data-a="xl">Download Excel</button>
-        ${can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : ''}</div>
       ${lockedDirty ? `<div class="dl-note"><label for="dlNote"><b>This day is saved.</b> Write why you are changing it (kept in the log):</label><input id="dlNote" type="text" value="${e(S.note)}" maxlength="200"></div>` : ''}
       ${pool ? boxHtml('pool', rows, can, 'pool') : ''}
       <div class="dl-hd">Sites and tasks</div>
@@ -6123,7 +6125,8 @@ document.addEventListener('click', e => {
     allVehicles().forEach(v => { const r = effective(v._id); if(r && r.status && r.place) m[v.plate] = r.place; });
     try{ window.MAPDAY.set(m); }catch(x){ console.warn('map', x); }
   }
-  function paint(){ paintCal(); paintBoard(); if(S.ready){ if(S.mapChip !== S.chip && window.MAPDAY && window.MAPDAY.filter){ S.mapChip = S.chip; window.MAPDAY.filter(chipDef()[2]); } syncMap(); } }
+  function mapClasses(c){ return c === 'all' ? [] : (CHIPS.find(x => x[0] === c) || CHIPS[0])[2]; }
+  function paint(){ paintBars(); paintBoard(); if(S.ready){ if(S.mapChip !== S.mchip && window.MAPDAY && window.MAPDAY.filter){ S.mapChip = S.mchip; window.MAPDAY.filter(mapClasses(S.mchip)); } syncMap(); } }
 
   function move(vid, key){
     const cur = effective(vid) || {}; if(boxKey(cur) === key) return;
@@ -6167,8 +6170,10 @@ document.addEventListener('click', e => {
     const s = document.createElement('script'); s.src = 'xlloc.js'; s.onload = run; s.onerror = () => { S.err = 'Could not load the Excel maker.'; paint(); }; document.head.appendChild(s);
   }
   async function act(a, t){
-    if(a === 'day'){ S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
-    if(a === 'today'){ S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'calt'){ S.calOpen = S.calOpen === t.dataset.w ? '' : t.dataset.w; return paint(); }
+    if(a === 'mchip'){ S.mchip = t.dataset.c; return paint(); }
+    if(a === 'day'){ S.calOpen = ''; S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
     if(a === 'mprev' || a === 'mnext'){ const [y, m] = S.cm.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + (a === 'mprev' ? -1 : 1), 1)); S.cm = d.toISOString().slice(0, 7); return reload(); }
     if(a === 'chip'){ S.chip = t.dataset.c; S.pick = null; S.msg = ''; return paint(); }
     if(a === 'newbox'){ const pl = (document.getElementById('dlNs') || {}).value || '', ac = (document.getElementById('dlNt') || {}).value || ''; if(pl){ S.extra.push('site|' + pl + '|' + ac); S.msg = 'Box added. Drag a truck into it.'; } return paint(); }
@@ -6182,8 +6187,9 @@ document.addEventListener('click', e => {
       const col = PALETTE[S.opts[k].length % PALETTE.length]; const r = await sb.rpc('loc_add_option', { p_kind: k, p_name: nm, p_color: col });
       if(r.error){ S.err = r.error.message; return paint(); } S.err = ''; S.msg = nm.trim() + ' added.'; await fetchOpts(); return paint(); }
   }
-  const inside = el => { const a = calHost(), b = boardHost(); return (a && a.contains(el)) || (b && b.contains(el)); };
+  const inside = el => { const b = boardHost(); return (b && b.contains(el)) || barHosts().some(x => x[0].contains(el)); };
   document.addEventListener('click', ev => {
+    if(S.calOpen && !ev.target.closest('.dl-pop') && !ev.target.closest('[data-a=calt]')){ S.calOpen = ''; paintBars(); }
     if(!inside(ev.target)) return;
     const b = ev.target.closest('[data-a]'); if(b){ ev.preventDefault(); act(b.dataset.a, b); return; }
     const c = ev.target.closest('.dl-card'); if(c){ const id = +c.dataset.vid; if(canEdit(S.chip)){ S.pick = S.pick === id ? null : id; paintBoard(); } return; }
@@ -6203,7 +6209,7 @@ el('cntMap').textContent = M.fleet;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
                map:['tabMap','pgMap'], people:['tabPeople','pgPeople'],
                hired:['tabHired','pgHired'], fines:['tabFines','pgFines'],
-               lists:['tabLists','pgLists'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
+               daily:['tabDaily','pgDaily'], lists:['tabLists','pgLists'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
 /* One router. The hash carries the tab AND, on the Fleet tab, which view
    inside it — so a plate can be linked to directly:
        #fleet            the category home
@@ -6232,6 +6238,7 @@ function apply(hash){
   const h = decodeURIComponent(hash || '');
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); return; }
   if((h === '' || h === 'home') && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
+  if(h === 'daily'){ show('daily', false); openDaily(); return; }
   if(h === 'lists' || h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
   if(h.startsWith('p/')){ show('fleet', false); openFleet('person', h.slice(2)); return; }
@@ -6252,6 +6259,7 @@ el('tabMap').onclick   = ()=>{ location.hash='#map';      show('map', true); };
 el('tabPeople').onclick= ()=>{ location.hash='#people';   show('people', true); openPeople('home'); };
 el('tabHired').onclick = ()=>{ location.hash='#hired';    show('hired', true);  openHired('home'); };
 el('tabFines').onclick = ()=>{ location.hash='#fines';    show('fines', true); };
+el('tabDaily').onclick = ()=>{ location.hash='#daily'; show('daily', true); openDaily(); };
 el('tabLists').onclick = ()=>{ location.hash='#lists';    show('lists', true); openLists(''); };
 addEventListener('hashchange', ()=>apply(location.hash.slice(1)));
 apply(location.hash.slice(1));

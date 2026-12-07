@@ -16,14 +16,15 @@
   const shortD = d => (+d.slice(8)) + ' ' + MON[+d.slice(5, 7) - 1];
   const e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nat = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
-  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mapChip: '', clr: false, note: '', ready: false };
+  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mapChip: '', mchip: 'trucks', calOpen: '', clr: false, note: '', ready: false };
   S.cm = S.day.slice(0, 7);
   const role = () => window.MYROLE || '';
   const isAdmin = () => role() === 'admin';
   const scopeOf = chip => chip === 'trucks' ? 'trucks' : 'others';
   const canEdit = chip => isAdmin() || (scopeOf(chip) === 'others' && role() === 'loc_editor');
   const chipDef = () => CHIPS.find(c => c[0] === S.chip) || CHIPS[0];
-  const calHost = () => document.getElementById('dayCal'), boardHost = () => document.getElementById('dayBoard');
+  const boardHost = () => document.getElementById('dayBoard');
+  const barHosts = () => [['dayBar1', 'map'], ['dayBar2', 'setup']].map(x => [document.getElementById(x[0]), x[1]]).filter(x => x[0]);
 
   const vehicles = chip => { const cl = (CHIPS.find(c => c[0] === chip) || CHIPS[0])[2]; return Object.values(window.APPDATA.F.vehicles).filter(v => cl.includes(v.cls) && v.fleet !== 'Out of fleet'); };
   const allVehicles = () => CHIPS.flatMap(c => vehicles(c[0]));
@@ -85,10 +86,9 @@
       const dot = rows.length ? (rows.some(r => r.locked) ? 'sv' : 'dr') : '';
       cells += `<button type="button" class="dc ${ds === tod ? 'today' : ''} ${ds === S.day ? 'pick' : ''} ${fut ? 'fut' : ''}" data-a="day" data-d="${ds}" ${fut ? 'disabled' : ''} aria-label="${longD(ds)}">${d}${dot ? '<i class="' + dot + '"></i>' : ''}</button>`;
     }
-    return `<div class="dl-cal2"><div class="dh"><button type="button" class="dn" data-a="mprev" aria-label="Previous month">&#8249;</button><b>${MONL[m - 1]} ${y}</b><button type="button" class="dn" data-a="mnext" aria-label="Next month">&#8250;</button></div>
+    return `<div class="dl-pop"><div class="dh"><button type="button" class="dn" data-a="mprev" aria-label="Previous month">&#8249;</button><b>${MONL[m - 1]} ${y}</b><button type="button" class="dn" data-a="mnext" aria-label="Next month">&#8250;</button></div>
       <div class="dg">${['M','T','W','T','F','S','S'].map(x => '<em>' + x + '</em>').join('')}${cells}</div>
-      <div class="dl-sm" style="margin-top:6px"><i class="sv" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#1D9E75"></i> saved &nbsp; <i class="dr" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#EF9F27"></i> not locked</div>
-      <button type="button" class="dl-b" data-a="today" style="margin-top:8px;width:100%">Today</button></div>`;
+      <div class="dl-sm" style="margin-top:6px"><i class="sv" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#1D9E75"></i> saved &nbsp; <i class="dr" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#EF9F27"></i> not locked</div></div>`;
   }
 
   function cardHtml(v, r, can){
@@ -104,29 +104,31 @@
     return `<div class="dl-box ${cls || ''}" data-k="${e(key)}"><div class="bt"><div>${title}${sub}</div><b style="background:${col}">${mine.length}</b></div><div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
   }
 
-  function paintCal(){ const h = calHost(); if(h) h.innerHTML = calendar(); }
+  function status(){
+    const rows = sortedRows(S.chip), unsaved = rows.filter(x => !rowOf(S.day, x.v._id)).length, savedN = rows.length - unsaved, lockedAny = rows.some(x => { const s = rowOf(S.day, x.v._id); return s && s.locked; });
+    return !unsaved && lockedAny ? '<span class="dl-tag ok">Saved and locked</span>' : savedN ? `<span class="dl-tag warn">Saved, ${unsaved} not saved yet</span>` : '<span class="dl-tag warn">Not saved yet</span>';
+  }
+  function paintBars(){
+    barHosts().forEach(([h, w]) => {
+      if(!S.ready){ h.innerHTML = ''; return; }
+      const can = canEdit(S.chip), isMap = w === 'map', cur = isMap ? S.mchip : S.chip;
+      const chips = (isMap ? CHIPS.concat([['all', 'Everything']]) : CHIPS).map(c => `<button type="button" class="dl-p ${cur === c[0] ? 'on' : ''}" data-a="${isMap ? 'mchip' : 'chip'}" data-c="${c[0]}">${c[1]}</button>`).join('');
+      h.innerHTML = `<div class="dl-tool"><button type="button" class="dl-date" data-a="calt" data-w="${w}" aria-haspopup="true">${longD(S.day)} &#9662;</button><button type="button" class="dl-p" data-a="today">Today</button><span class="dl-gap"></span>${chips}<span class="dl-sp"></span>
+        ${isMap ? '<span class="dl-sm">Viewing only</span> ' + status() : status() + '<button class="dl-b" data-a="xl">Download Excel</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '')}
+        ${S.calOpen === w ? calendar() : ''}</div>
+        <div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && !isMap ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>`;
+    });
+  }
 
   function paintBoard(){
     const host = boardHost(); if(!host) return;
     if(!S.ready){ host.innerHTML = '<p class="cap">' + (S.err ? e(S.err) : 'Loading the daily locations…') + '</p>'; return; }
     const can = canEdit(S.chip), rows = sortedRows(S.chip), unit = S.chip === 'trucks' ? 'trucks' : 'vehicles';
-    const unsaved = rows.filter(x => !rowOf(S.day, x.v._id)).length, savedN = rows.length - unsaved;
-    const lockedAny = rows.some(x => { const s = rowOf(S.day, x.v._id); return s && s.locked; });
     const lockedDirty = Object.keys(S.draft).some(id => { const r = rowOf(S.day, +id); return r && r.locked; });
-    const dirty = Object.keys(S.draft).length;
-    const tag = !unsaved && lockedAny ? '<span class="dl-tag ok">Saved and locked</span>' : savedN ? `<span class="dl-tag warn">Saved, ${unsaved} not saved yet</span>` : '<span class="dl-tag warn">Not saved yet</span>';
-    const pool = rows.filter(x => boxKey(x.r) === 'pool').length;
-    const chips = CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('');
+    const dirty = Object.keys(S.draft).length, pool = rows.filter(x => boxKey(x.r) === 'pool').length;
     host.innerHTML = `
-      <div class="dl-test"><b>TEST VERSION.</b> Test records only. Nothing here changes the fleet.
-        ${isAdmin() ? (S.clr ? '<button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : '<button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>
-      <h2>Daily locations, ${longD(S.day)}</h2>
-      <p class="cap">Every ${S.chip === 'trucks' ? 'truck' : 'vehicle'} starts where it was yesterday. Drag a card to another box, or tap a card and then a box. The map above follows the boxes.</p>
-      <div class="dl-bar">${chips}<span class="dl-sp"></span>${tag}</div>
+      <div class="dl-sum">${rows.length} ${unit}, ${rows.length - pool} placed${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}. Every card starts where it was yesterday. Drag a card to another box, or tap a card and then a box.</div>
       ${S.err ? '<div class="dl-msg bad">' + e(S.err) + '</div>' : ''}${S.msg ? '<div class="dl-msg ok">' + e(S.msg) + '</div>' : ''}
-      <div class="dl-bar"><span class="dl-sm">${rows.length} ${unit}${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}</span><span class="dl-sp"></span>
-        <button class="dl-b" data-a="xl">Download Excel</button>
-        ${can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : ''}</div>
       ${lockedDirty ? `<div class="dl-note"><label for="dlNote"><b>This day is saved.</b> Write why you are changing it (kept in the log):</label><input id="dlNote" type="text" value="${e(S.note)}" maxlength="200"></div>` : ''}
       ${pool ? boxHtml('pool', rows, can, 'pool') : ''}
       <div class="dl-hd">Sites and tasks</div>
@@ -143,7 +145,8 @@
     allVehicles().forEach(v => { const r = effective(v._id); if(r && r.status && r.place) m[v.plate] = r.place; });
     try{ window.MAPDAY.set(m); }catch(x){ console.warn('map', x); }
   }
-  function paint(){ paintCal(); paintBoard(); if(S.ready){ if(S.mapChip !== S.chip && window.MAPDAY && window.MAPDAY.filter){ S.mapChip = S.chip; window.MAPDAY.filter(chipDef()[2]); } syncMap(); } }
+  function mapClasses(c){ return c === 'all' ? [] : (CHIPS.find(x => x[0] === c) || CHIPS[0])[2]; }
+  function paint(){ paintBars(); paintBoard(); if(S.ready){ if(S.mapChip !== S.mchip && window.MAPDAY && window.MAPDAY.filter){ S.mapChip = S.mchip; window.MAPDAY.filter(mapClasses(S.mchip)); } syncMap(); } }
 
   function move(vid, key){
     const cur = effective(vid) || {}; if(boxKey(cur) === key) return;
@@ -187,8 +190,10 @@
     const s = document.createElement('script'); s.src = 'xlloc.js'; s.onload = run; s.onerror = () => { S.err = 'Could not load the Excel maker.'; paint(); }; document.head.appendChild(s);
   }
   async function act(a, t){
-    if(a === 'day'){ S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
-    if(a === 'today'){ S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'calt'){ S.calOpen = S.calOpen === t.dataset.w ? '' : t.dataset.w; return paint(); }
+    if(a === 'mchip'){ S.mchip = t.dataset.c; return paint(); }
+    if(a === 'day'){ S.calOpen = ''; S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.pick = null; S.msg = ''; return reload(); }
     if(a === 'mprev' || a === 'mnext'){ const [y, m] = S.cm.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + (a === 'mprev' ? -1 : 1), 1)); S.cm = d.toISOString().slice(0, 7); return reload(); }
     if(a === 'chip'){ S.chip = t.dataset.c; S.pick = null; S.msg = ''; return paint(); }
     if(a === 'newbox'){ const pl = (document.getElementById('dlNs') || {}).value || '', ac = (document.getElementById('dlNt') || {}).value || ''; if(pl){ S.extra.push('site|' + pl + '|' + ac); S.msg = 'Box added. Drag a truck into it.'; } return paint(); }
@@ -202,8 +207,9 @@
       const col = PALETTE[S.opts[k].length % PALETTE.length]; const r = await sb.rpc('loc_add_option', { p_kind: k, p_name: nm, p_color: col });
       if(r.error){ S.err = r.error.message; return paint(); } S.err = ''; S.msg = nm.trim() + ' added.'; await fetchOpts(); return paint(); }
   }
-  const inside = el => { const a = calHost(), b = boardHost(); return (a && a.contains(el)) || (b && b.contains(el)); };
+  const inside = el => { const b = boardHost(); return (b && b.contains(el)) || barHosts().some(x => x[0].contains(el)); };
   document.addEventListener('click', ev => {
+    if(S.calOpen && !ev.target.closest('.dl-pop') && !ev.target.closest('[data-a=calt]')){ S.calOpen = ''; paintBars(); }
     if(!inside(ev.target)) return;
     const b = ev.target.closest('[data-a]'); if(b){ ev.preventDefault(); act(b.dataset.a, b); return; }
     const c = ev.target.closest('.dl-card'); if(c){ const id = +c.dataset.vid; if(canEdit(S.chip)){ S.pick = S.pick === id ? null : id; paintBoard(); } return; }
