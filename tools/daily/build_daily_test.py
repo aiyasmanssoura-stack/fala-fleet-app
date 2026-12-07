@@ -49,19 +49,32 @@ CSS = """
 #dayBoard .dl-add input,#dayBoard .dl-add select,#dayBoard .dl-note input{font:inherit;font-size:12.5px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 9px}
 #dayBoard .dl-hd{font-size:12px;color:var(--muted);margin:14px 4px 6px}
 #dayBoard .dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-#dayBoard .dl-box{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:9px 10px;min-height:70px}
+#dayBoard .dl-box{background:var(--surface);border:1px solid var(--ring);border-top:5px solid var(--bc,var(--ring));border-radius:12px;padding:10px 11px;min-height:70px}
 #dayBoard .dl-box.pool{margin-bottom:6px;border-style:dashed}
 #dayBoard .dl-box.tk{background:var(--panel-2,#f6f7f9)}
 #dayBoard .dl-box.over{outline:2px dashed var(--brand);background:rgba(37,58,137,.06)}
-#dayBoard .dl-box .bt{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;font-weight:600;margin-bottom:6px;gap:6px}
-#dayBoard .dl-box .bt small{display:block;font-weight:400;font-size:11px;color:var(--muted);line-height:1.3}
+#dayBoard .dl-box .bt{display:flex;justify-content:space-between;align-items:flex-start;font-size:18px;font-weight:700;margin-bottom:8px;gap:8px}
+#dayBoard .dl-box .bt small{display:block;width:fit-content;margin-top:5px;font-weight:600;font-size:13.5px;color:var(--ink);line-height:1.3;border-radius:6px;padding:2px 9px;background:color-mix(in srgb,var(--bc,#888) 18%,transparent)}
 #dayBoard .dl-box .bt>div{line-height:1.25}
-#dayBoard .dl-box .bt b{font-weight:600;font-size:12px;border-radius:10px;padding:1px 8px;color:#fff;flex:none}
+#dayBoard .dl-box .bt b{font-weight:700;font-size:15px;border-radius:12px;padding:1px 11px;color:#fff;flex:none}
+#dayBoard .dl-mix{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink2,#555);margin:0 0 8px}
+#dayBoard .dl-mx{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#dayBoard .dl-mx i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#dayBoard .dl-mx b{font-weight:700;color:var(--ink);background:none;padding:0;font-size:12.5px}
+#dayBoard .dl-sum .dl-mx{margin:0 6px 0 2px}
 #dayBoard .dl-box .bc{display:flex;flex-wrap:wrap;gap:4px}
 #dayBoard .dl-card{font-size:11px;line-height:1.25;font-weight:600;padding:3px 7px;border:1px solid var(--ring);border-left:4px solid #888;border-radius:6px;background:var(--surface);cursor:grab;user-select:none}
 #dayBoard .dl-card i{font-style:normal;font-weight:400;color:var(--muted);display:block;white-space:nowrap}
 #dayBoard .dl-card.pick{outline:2px solid var(--brand)}
 #dayBoard .dl-card.dirty{background:rgba(248,199,18,.18)}
+#dayBoard .dl-r{display:flex;align-items:center;gap:6px;position:relative}
+#dayBoard .dl-3{border:0;background:transparent;color:var(--ink2,#666);font-size:18px;line-height:1;cursor:pointer;padding:0 4px;border-radius:6px}
+#dayBoard .dl-3:hover{background:var(--panel-2,#eef0f4)}
+#dayBoard .dl-dots{position:relative}
+#dayBoard .dl-menu{position:absolute;right:0;top:100%;z-index:20;background:var(--surface);border:1px solid var(--ring);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;min-width:170px;padding:4px}
+#dayBoard .dl-menu button{font:inherit;font-size:12.5px;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 10px;border-radius:6px;cursor:pointer}
+#dayBoard .dl-menu button:hover{background:var(--panel-2,#eef0f4)}
+#dayBoard .dl-ed{margin-left:6px;font-weight:400;opacity:.55;cursor:pointer}
 #dayBoard .dl-add{display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:12.5px;flex-wrap:wrap}
 """
 

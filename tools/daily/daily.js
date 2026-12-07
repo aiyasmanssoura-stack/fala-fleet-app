@@ -7,8 +7,14 @@
   const CHIPS = [['trucks', 'Trucks', ['3XL Truck', 'Six Wheel']], ['equipment', 'Equipment', ['Equipment']], ['other', 'Other vehicle', ['Other Vehicle']], ['car', 'Car', ['Car / Light Vehicle']]];
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const CLS_COL = { '3XL Truck': '#2f52a8', 'Six Wheel': '#4aa8e0', 'Equipment': '#a81f1f', 'Trailer': '#ef7d1a', 'Other Vehicle': '#ffd21e', 'Car / Light Vehicle': '#2e9e4f' };
+  const CLS_SHORT = { '3XL Truck': '3XL', 'Six Wheel': 'Six Wheel', 'Equipment': 'Equipment', 'Trailer': 'Trailer', 'Other Vehicle': 'Other', 'Car / Light Vehicle': 'Car' };
+  const mixHtml = list => { const m = {}; list.forEach(x => { m[x.v.cls] = (m[x.v.cls] || 0) + 1; });
+    return Object.keys(m).map(c => `<span class="dl-mx"><i style="background:${CLS_COL[c] || '#888780'}"></i>${e(CLS_SHORT[c] || c)} <b>${m[c]}</b></span>`).join(''); };
   const PALETTE = ['#7F77DD','#5DCAA5','#EF9F27','#85B7EB','#D4537E','#97C459','#D85A30','#F09595','#B4B2A9','#378ADD','#1D9E75','#BA7517'];
-  const STATUS_COL = { Maintenance: '#A32D2D', Service: '#993556', 'Day OFF': '#5F5E5A', 'Rented Out': '#854F0B' };
+  const STATUS_COL = { Maintenance: '#E24B4A', Service: '#EF7D1A', 'Day OFF': '#888780', 'Rented Out': '#888780' };
+  const TYPES = [['Project', '#378ADD'], ['Material trading', '#1D9E75'], ['Our yard', '#7F77DD'], ['Maintenance', '#E24B4A'], ['Service', '#EF7D1A'], ['Other', '#888780']];
+  const TYPE_COL = Object.fromEntries(TYPES);
   const todayD = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
   const addD = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
   const ord = n => (n % 10 === 1 && n !== 11) ? 'st' : (n % 10 === 2 && n !== 12) ? 'nd' : (n % 10 === 3 && n !== 13) ? 'rd' : 'th';
@@ -16,7 +22,7 @@
   const shortD = d => (+d.slice(8)) + ' ' + MON[+d.slice(5, 7) - 1];
   const e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nat = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
-  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mode: 'view', rm: '', calOpen: '', clr: false, note: '', ready: false };
+  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mode: 'view', tmap: {}, rm: '', edit: null, menu: '', bedit: '', bdel: '', calOpen: '', clr: false, note: '', ready: false };
   S.cm = S.day.slice(0, 7);
   const role = () => window.MYROLE || '';
   const isAdmin = () => role() === 'admin';
@@ -33,7 +39,7 @@
   const carried = vid => { const ds = Object.keys(S.days).filter(d => d < S.day).sort().reverse(); for(const d of ds){ const r = (S.days[d] || {})[vid]; if(r && r.status) return r; } return null; };
   const effective = vid => { const sv = rowOf(S.day, vid), base = sv || carried(vid); return S.draft[vid] ? Object.assign({}, base || {}, S.draft[vid]) : base; };
   const optOf = (kind, name) => S.opts[kind].find(o => o.name === name);
-  const colorOfBox = (kind, name) => { const o = optOf(kind === 'site' ? 'place' : kind, name); return (o && o.color) || (kind === 'status' && STATUS_COL[name]) || '#888780'; };
+  const colorOfBox = (kind, name) => { if(kind === 'status') return STATUS_COL[name] || '#888780'; const o = optOf(kind === 'site' ? 'place' : kind, name); return TYPE_COL[S.tmap[name] || (o && o.type) || 'Other'] || '#888780'; };
   const boxKey = r => {
     if(!r || !r.status) return 'pool';
     if(r.status !== 'Active') return optOf('status', r.status) ? 'status|' + r.status : 'pool';
@@ -91,15 +97,26 @@
 
   function cardHtml(v, r, can){
     const sv = rowOf(S.day, v._id), lk = sv && sv.locked, drag = can && (!lk || isAdmin());
-    const col = r && r.status ? (r.status !== 'Active' ? colorOfBox('status', r.status) : r.place ? colorOfBox('site', r.place) : '#888780') : '#B4B2A9';
+    const col = CLS_COL[v.cls] || '#888780';
     const tip = v.plate + (v.driver ? ' · ' + v.driver : '') + ((v.kids && v.kids.length) ? ' · pulling ' + v.kids.join(', ') : '') + (r && r.activity ? ' · ' + r.activity : '') + (lk ? ' · saved' : '');
-    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i></div>`;
+    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i>${(r && (r.status === 'Maintenance' || r.status === 'Service') && drag) ? '<b class="dl-ed" data-a="editc" data-vid="' + v._id + '" title="Where and what">&#9998;</b>' : ''}</div>`;
+  }
+  const boxRows = key => sortedRows(S.chip).filter(x => boxKey(x.r) === key);
+  function boxEditHtml(){ const q = parseKey(S.bedit);
+    return `<div class="dl-note"><b>Edit box</b><label for="dlBs">Site:</label><input id="dlBs" type="text" maxlength="60" value="${e(q.a)}"><label for="dlBt">Task:</label><input id="dlBt" type="text" maxlength="120" value="${e(q.b)}"><label for="dlBy">Type:</label><select id="dlBy">${TYPES.map(t => '<option' + ((S.tmap[q.a] || (optOf('place', q.a) || {}).type || 'Other') === t[0] ? ' selected' : '') + '>' + t[0] + '</option>').join('')}</select><button class="dl-b" data-a="boxeditok">OK</button><button class="dl-b" data-a="boxeditno">Cancel</button></div>`; }
+  function boxDelHtml(){ const q = parseKey(S.bdel), n = boxRows(S.bdel).length;
+    return n ? `<div class="dl-note"><b>${e(q.a)}${q.b ? ' / ' + e(q.b) : ''}</b> still has ${n} truck${n === 1 ? '' : 's'}. Move them to another box first.<button class="dl-b" data-a="boxdelno">OK</button></div>`
+      : `<div class="dl-note"><b>Delete ${e(q.a)}${q.b ? ' / ' + e(q.b) : ''}?</b><button class="dl-b" data-a="boxdelyes">Yes, delete</button><button class="dl-b" data-a="boxdelno">Cancel</button></div>`; }
+  function editHtml(){
+    const v = allVehicles().find(x => x._id === S.edit), r = effective(S.edit) || {}; if(!v) return '';
+    return `<div class="dl-note"><b>${e(v.plate)} · ${e(r.status || '')}</b><label for="dlEp">Where:</label><input id="dlEp" type="text" maxlength="60" value="${e(r.place || '')}" placeholder="e.g. Fala Yard Jabel Ali, Sajaa Garage"><label for="dlEa">What:</label><input id="dlEa" type="text" maxlength="120" value="${e(r.activity || '')}" placeholder="e.g. Brake repair"><button class="dl-b" data-a="editok">OK</button><button class="dl-b" data-a="editno">Cancel</button></div>`;
   }
   function boxHtml(key, rows, can, cls){
     const mine = rows.filter(x => boxKey(x.r) === key), q = parseKey(key);
     const col = key === 'pool' ? '#888780' : colorOfBox(q.kind, q.a);
     const title = key === 'pool' ? 'Not placed yet' : e(q.a), sub = q.kind === 'site' && q.b ? '<small>' + e(q.b) + '</small>' : '';
-    return `<div class="dl-box ${cls || ''}" data-k="${e(key)}"><div class="bt"><div>${title}${sub}</div><b style="background:${col}">${mine.length}</b></div><div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
+    const dots = (q.kind === 'site' && can) ? `<span class="dl-dots"><button type="button" class="dl-3" data-a="boxmenu" data-k="${e(key)}" aria-label="Box options">&#8943;</button>${S.menu === key ? `<span class="dl-menu"><button type="button" data-a="boxedit" data-k="${e(key)}">Edit site and task</button><button type="button" data-a="boxdel" data-k="${e(key)}">Delete box</button></span>` : ''}</span>` : '';
+    return `<div class="dl-box ${cls || ''}" data-k="${e(key)}" style="--bc:${col}"><div class="bt"><div>${title}${sub}</div><span class="dl-r"><b style="background:${col}">${mine.length}</b>${dots}</span></div>${mine.length ? '<div class="dl-mix">' + mixHtml(mine) + '</div>' : ''}<div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
   }
 
   function status(){
@@ -134,17 +151,16 @@
     const lockedDirty = Object.keys(S.draft).some(id => { const r = rowOf(S.day, +id); return r && r.locked; });
     const dirty = Object.keys(S.draft).length, pool = rows.filter(x => boxKey(x.r) === 'pool').length;
     host.innerHTML = `
-      <div class="dl-sum">${rows.length} ${unit}, ${rows.length - pool} placed${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}. Every card starts where it was yesterday. Drag a card to another box, or tap a card and then a box.</div>
+      <div class="dl-sum">${rows.length} ${unit} (${mixHtml(rows)}), ${rows.length - pool} placed${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}. Every card starts where it was yesterday. Drag a card to another box, or tap a card and then a box.</div>
       ${S.err ? '<div class="dl-msg bad">' + e(S.err) + '</div>' : ''}${S.msg ? '<div class="dl-msg ok">' + e(S.msg) + '</div>' : ''}
       ${lockedDirty ? `<div class="dl-note"><label for="dlNote"><b>This day is saved.</b> Write why you are changing it (kept in the log):</label><input id="dlNote" type="text" value="${e(S.note)}" maxlength="200"></div>` : ''}
+      ${S.edit ? editHtml() : ''}${S.bedit ? boxEditHtml() : ''}${S.bdel ? boxDelHtml() : ''}
       ${pool ? boxHtml('pool', rows, can, 'pool') : ''}
       <div class="dl-hd">Sites and tasks</div>
       <div class="dl-grid">${siteBoxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
       <div class="dl-hd">Not at a site</div>
       <div class="dl-grid">${S.opts.status.filter(o => o.name !== 'Active').map(o => boxHtml('status|' + o.name, rows, can, 'tk')).join('')}</div>
-      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><select id="dlNs">${S.opts.place.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><select id="dlNt">${S.opts.activity.map(o => '<option>' + e(o.name) + '</option>').join('')}</select><button class="dl-b" data-a="newbox">Add box</button></div>
-      <div class="dl-add"><label for="dlNew">New site or task:</label><input id="dlNew" type="text" maxlength="60" placeholder="e.g. Fujairah"><select id="dlNewK"><option value="place">Site</option><option value="activity">Task</option></select><button class="dl-b" data-a="addbox">Add to the list</button></div>
-      <div class="dl-add"><label for="dlRm">Remove a site or task:</label><select id="dlRm">${S.opts.place.map(o => '<option value="place|' + e(o.name) + '">Site: ' + e(o.name) + '</option>').join('')}${S.opts.activity.map(o => '<option value="activity|' + e(o.name) + '">Task: ' + e(o.name) + '</option>').join('')}</select>${S.rm ? '<b>Remove ' + e(S.rm.split('|')[1]) + '?</b> <button class="dl-b" data-a="rmyes">Yes, remove</button> <button class="dl-b" data-a="rmno">Cancel</button>' : '<button class="dl-b" data-a="rm">Remove</button>'}</div>` : ''}`;
+      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Site, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Task"><button class="dl-b" data-a="newbox">Add box</button></div>` : ''}`;
   }
 
   function syncMap(){
@@ -163,7 +179,7 @@
     if(q.kind === 'site') S.draft[vid] = { status: 'Active', place: q.a, activity: q.b };
     else if(q.kind === 'status') S.draft[vid] = { status: q.a, place: cur.place || '', activity: '' };
     else return;
-    S.msg = ''; S.pick = null; paint();
+    S.msg = ''; S.pick = null; S.edit = (q.kind === 'status' && (q.a === 'Maintenance' || q.a === 'Service')) ? vid : null; paint();
   }
 
   function collect(){
@@ -181,6 +197,8 @@
     try{
       const r = await sb.rpc('loc_save', { p_env: ENV, p_day: S.day, p_rows: rows, p_note: note || null }); if(r.error) throw r.error;
       const l = await sb.rpc('loc_lock', { p_env: ENV, p_day: S.day, p_scope: scopeOf(S.chip) }); if(l.error) throw l.error;
+      for(const nm of Object.keys(S.tmap)) await sb.rpc('loc_set_type', { p_name: nm, p_type: S.tmap[nm] });
+      await fetchOpts();
       S.draft = {}; S.note = ''; await fetchDays();
       S.msg = `Saved. ${r.data.added} added, ${r.data.changed} changed, day locked.`;
     }catch(x){ S.err = x.message || String(x); }
@@ -200,12 +218,27 @@
   }
   async function act(a, t){
     if(a === 'calt'){ S.calOpen = S.calOpen === t.dataset.w ? '' : t.dataset.w; return paint(); }
+    if(a === 'boxmenu'){ S.menu = S.menu === t.dataset.k ? '' : t.dataset.k; return paintBoard(); }
+    if(a === 'boxedit'){ S.bedit = t.dataset.k; S.menu = ''; S.bdel = ''; return paintBoard(); }
+    if(a === 'boxeditno'){ S.bedit = ''; return paintBoard(); }
+    if(a === 'boxeditok'){ const pl = ((document.getElementById('dlBs') || {}).value || '').trim(), ac = ((document.getElementById('dlBt') || {}).value || '').trim();
+      if(!pl){ S.err = 'Type the site.'; return paintBoard(); } S.err = '';
+      const ty = (document.getElementById('dlBy') || {}).value || 'Other'; S.tmap[pl] = ty; if(optOf('place', pl)) sb.rpc('loc_set_type', { p_name: pl, p_type: ty }).then(() => fetchOpts().then(() => paint()));
+      const old = S.bedit; boxRows(old).forEach(x => { S.draft[x.v._id] = { status: 'Active', place: pl, activity: ac }; });
+      S.extra = S.extra.filter(k => k !== old); S.extra.push('site|' + pl + '|' + ac); S.bedit = ''; return paint(); }
+    if(a === 'boxdel'){ S.bdel = t.dataset.k; S.menu = ''; S.bedit = ''; return paintBoard(); }
+    if(a === 'boxdelno'){ S.bdel = ''; return paintBoard(); }
+    if(a === 'boxdelyes'){ const k = S.bdel; S.extra = S.extra.filter(x => x !== k); S.bdel = ''; return paint(); }
+    if(a === 'editc'){ S.edit = +t.dataset.vid; S.pick = null; return paintBoard(); }
+    if(a === 'editno'){ S.edit = null; return paintBoard(); }
+    if(a === 'editok'){ const cur = effective(S.edit) || {}, pl = ((document.getElementById('dlEp') || {}).value || '').trim(), ac = ((document.getElementById('dlEa') || {}).value || '').trim();
+      S.draft[S.edit] = { status: cur.status, place: pl, activity: ac }; S.edit = null; return paint(); }
     if(a === 'mode'){ S.mode = t.dataset.m; S.calOpen = ''; S.msg = ''; S.err = ''; S.rm = ''; return paint(); }
-    if(a === 'day'){ S.calOpen = ''; S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.pick = null; S.msg = ''; return reload(); }
+    if(a === 'day'){ S.calOpen = ''; S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.edit = null; S.menu = ''; S.bedit = ''; S.bdel = ''; S.pick = null; S.msg = ''; return reload(); }
     if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.pick = null; S.msg = ''; return reload(); }
     if(a === 'mprev' || a === 'mnext'){ const [y, m] = S.cm.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + (a === 'mprev' ? -1 : 1), 1)); S.cm = d.toISOString().slice(0, 7); return reload(); }
     if(a === 'chip'){ S.chip = t.dataset.c; S.pick = null; S.msg = ''; return paint(); }
-    if(a === 'newbox'){ const pl = (document.getElementById('dlNs') || {}).value || '', ac = (document.getElementById('dlNt') || {}).value || ''; if(pl){ S.extra.push('site|' + pl + '|' + ac); S.msg = 'Box added. Drag a truck into it.'; } return paint(); }
+    if(a === 'newbox'){ const pl = ((document.getElementById('dlNs') || {}).value || '').trim(), ac = ((document.getElementById('dlNt') || {}).value || '').trim(); if(pl){ S.extra.push('site|' + pl + '|' + ac); S.msg = 'Box added. Drag a truck into it.'; } return paint(); }
     if(a === 'save') return save();
     if(a === 'xl') return download();
     if(a === 'clear'){ S.clr = true; return paint(); }
@@ -222,6 +255,7 @@
   const inside = el => { const b = boardHost(); return (b && b.contains(el)) || barHosts().some(x => x[0].contains(el)); };
   document.addEventListener('click', ev => {
     if(S.calOpen && !ev.target.closest('.dl-pop') && !ev.target.closest('[data-a=calt]')){ S.calOpen = ''; paintBars(); }
+    if(S.menu && !ev.target.closest('.dl-dots')){ S.menu = ''; paintBoard(); }
     if(!inside(ev.target)) return;
     const b = ev.target.closest('[data-a]'); if(b){ ev.preventDefault(); act(b.dataset.a, b); return; }
     const c = ev.target.closest('.dl-card'); if(c){ const id = +c.dataset.vid; if(canEdit(S.chip)){ S.pick = S.pick === id ? null : id; paintBoard(); } return; }

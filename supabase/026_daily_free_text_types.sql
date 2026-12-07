@@ -1,0 +1,2 @@
+-- Applied 8 Dec 2026 (test): loc_remove_option, free-text places in loc_save, location types, sites Abu Dhabi/Al Ain/KIZAD/Sajaa Garage.
+-- See migrations 026, 027, 028 in the Supabase project for the exact statements.
