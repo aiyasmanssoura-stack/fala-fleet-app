@@ -5556,7 +5556,9 @@ function homeWhen(t){
     d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 }
 function renderHome(){
-  const log = window.APPLOG || [], last = log[0];
+  const log = window.APPLOG || [];
+  let last = log[0]; const LL = window.LOCLAST;
+  if(LL && (!last || new Date(LL.at) > new Date(last.at))) last = {at: LL.at, by_email: LL.by || 'daily locations'};
   const inFleet = Object.values(F.vehicles).filter(v=>v.fleet==='In fleet').length;
   const tile = (l,n,note)=>`<div class="tile"><div class="lbl">${l}</div><div class="val">${n}</div><div class="note">${note}</div></div>`;
   el('homeBody').innerHTML = `
@@ -5621,11 +5623,15 @@ document.addEventListener('click', async e => {
 /* Read the change log again every time Home opens, so changes made by others (or after this page loaded) show up. */
 async function homeRefreshLog(){
   try{
+    const ll = await sb.from('loc_days').select('saved_at,saved_by').eq('env','live').not('saved_at','is',null).order('saved_at',{ascending:false}).limit(1);
+    const llNew = !ll.error && ll.data && ll.data[0] ? {at: ll.data[0].saved_at, by: ll.data[0].saved_by} : null;
+    const llChanged = JSON.stringify(llNew) !== JSON.stringify(window.LOCLAST || null);
+    window.LOCLAST = llNew;
     const r = await sb.from('change_log').select('*').order('id',{ascending:false}).limit(500);
     if(r.error) return;
     const old = window.APPLOG || [];
     const sig = a => a.map(x => x.id + (x.seen_at ? 's' : 'u')).join(',');
-    if(sig(r.data) !== sig(old)){
+    if(llChanged || sig(r.data) !== sig(old)){
       window.APPLOG = r.data;
       if(el('homeBody')) renderHome();
     }
