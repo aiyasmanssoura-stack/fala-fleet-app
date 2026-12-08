@@ -12,8 +12,8 @@
   const mixHtml = list => { const m = {}; list.forEach(x => { m[x.v.cls] = (m[x.v.cls] || 0) + 1; });
     return Object.keys(m).map(c => `<span class="dl-mx"><i style="background:${CLS_COL[c] || '#888780'}"></i>${e(CLS_SHORT[c] || c)} <b>${m[c]}</b></span>`).join(''); };
   const PALETTE = ['#7F77DD','#5DCAA5','#EF9F27','#85B7EB','#D4537E','#97C459','#D85A30','#F09595','#B4B2A9','#378ADD','#1D9E75','#BA7517'];
-  const STATUS_COL = { Maintenance: '#E24B4A', Service: '#EF7D1A', 'Day OFF': '#888780', 'Rented Out': '#888780', 'Transportation Only': '#8B5A2B' };
-  const STATUS_WORDS = ['Maintenance', 'Service', 'Day OFF', 'Transportation Only', 'Rented Out'];
+  const STATUS_COL = { Maintenance: '#E24B4A', Service: '#EF7D1A', 'Day OFF': '#888780', 'Rented Out': '#888780', 'Transportation Only': '#8B5A2B', 'Driver Issue': '#E24B4A' };
+  const STATUS_WORDS = ['Maintenance', 'Service', 'Day OFF', 'Transportation Only', 'Rented Out', 'Driver Issue'];
   const statusOf = act => { const t = String(act || '').trim().toLowerCase().replace(/\s+/g, ' '); return STATUS_WORDS.find(w => w.toLowerCase() === t) || 'Active'; };
   const TYPES = [['Project', '#378ADD'], ['Material trading', '#1D9E75'], ['Our yard', '#7F77DD'], ['Maintenance', '#E24B4A'], ['Service', '#EF7D1A'], ['Other', '#888780']];
   const TYPE_COL = Object.fromEntries(TYPES);
@@ -45,7 +45,7 @@
   const colorOfKey = key => { const q = parseKey(key), p = S.prefs[key], o = optOf('place', q.a), t = (p && p.c) || (q.st === 'Active' && o && o.type) || ''; return t ? (TYPE_COL[t] || '#888780') : (STATUS_COL[q.st] || '#888780'); };
   const typeOfKey = key => { const q = parseKey(key), p = S.prefs[key], o = optOf('place', q.a); return (p && p.c) || (q.st === 'Active' && o && o.type) || ''; };
   const boxKey = r => (!r || !r.status || !optOf('status', r.status)) ? 'pool' : 'b|' + r.status + '|' + (r.place || '') + '|' + (r.activity || '');
-  const stRank = x => x === 'Active' ? 0 : x === 'Maintenance' ? 2 : x === 'Service' ? 3 : x === 'Day OFF' ? 4 : x === 'Transportation Only' ? 5 : 6;
+  const stRank = x => x === 'Active' ? 0 : x === 'Maintenance' ? 2 : x === 'Service' ? 3 : x === 'Day OFF' ? 4 : x === 'Transportation Only' ? 5 : x === 'Driver Issue' ? 6 : 7;
   const boxKeys = () => {
     const set = new Set(S.extra);
     allVehicles().forEach(v => { const k = boxKey(effective(v._id)); if(k !== 'pool') set.add(k); });
@@ -108,7 +108,7 @@
   const boxRows = key => sortedRows(S.chip).filter(x => boxKey(x.r) === key);
   const colorPick = (name, cur) => '<span class="dl-cols">' + TYPES.map(t => `<label title="${t[0]}"><input type="radio" name="${name}" value="${t[0]}"${cur === t[0] ? ' checked' : ''}><i style="background:${t[1]}"></i></label>`).join('') + '</span>';
   function boxEditHtml(){ const q = parseKey(S.bedit);
-    return `<div class="dl-note"><b>Edit box</b><label for="dlBs">Location:</label><input id="dlBs" type="text" maxlength="60" value="${e(q.a)}"><label for="dlBt">Activity:</label><input id="dlBt" type="text" maxlength="120" value="${e(q.b)}" placeholder="Activity (Maintenance, Service, Day OFF, Transportation Only, Rented Out set the status)"><label>Colour:</label>${colorPick('dlBc', typeOfKey(S.bedit))}<button class="dl-b" data-a="boxeditok">OK</button><button class="dl-b" data-a="boxeditno">Cancel</button></div>`; }
+    return `<div class="dl-note"><b>Edit box</b><label for="dlBs">Location:</label><input id="dlBs" type="text" maxlength="60" value="${e(q.a)}"><label for="dlBt">Activity:</label><input id="dlBt" type="text" maxlength="120" value="${e(q.b)}" placeholder="Activity (Maintenance, Service, Day OFF, Transportation Only, Rented Out, Driver Issue set the status)"><label>Colour:</label>${colorPick('dlBc', typeOfKey(S.bedit))}<button class="dl-b" data-a="boxeditok">OK</button><button class="dl-b" data-a="boxeditno">Cancel</button></div>`; }
   function boxDelHtml(){ const q = parseKey(S.bdel), n = boxRows(S.bdel).length, nm = q.a || q.st;
     return n ? `<div class="dl-note"><b>${e(nm)}${q.b ? ' / ' + e(q.b) : ''}</b> still has ${n} truck${n === 1 ? '' : 's'}. Move them to another box first.<button class="dl-b" data-a="boxdelno">OK</button></div>`
       : `<div class="dl-note"><b>Delete ${e(nm)}${q.b ? ' / ' + e(q.b) : ''}?</b><button class="dl-b" data-a="boxdelyes">Yes, delete</button><button class="dl-b" data-a="boxdelno">Cancel</button></div>`; }
