@@ -42,7 +42,7 @@ function xf(o) {   // {font, fill (rgb|null), border (0|1), h ('center'|'left')}
 xf({ font: 0, fill: null, border: 0 });   // 0 default
 
 const GREY = 'E7E6E6';
-const STATUS = { 'Active': ['00B050', 2], 'Maintenance': ['F4B183', 1], 'Service': ['F4B183', 1], 'Rented Out': ['FFFF99', 0], 'Day OFF': ['7F7F7F', 2], 'Driver Issue': ['F4B183', 1] };
+const STATUS = { 'Active': ['00B050', 2], 'Maintenance': ['FF0000', 2], 'Service': ['ED7D31', 2], 'Rented Out': ['FFFF99', 0], 'Day OFF': ['7F7F7F', 2], 'Driver Issue': ['ED7D31', 2] };
 const colL = n => String.fromCharCode(65 + n);
 const WIDTHS = [2.1, 4.5, 9.3, 10.8, 8.4, 32.8, 11.2, 16.1, 24.8, 30];
 
