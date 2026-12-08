@@ -44,7 +44,8 @@
   const parseKey = k => { const t = k.split('|'); return { st: t[1] || '', a: t[2] || '', b: t.slice(3).join('|') }; };
   const colorOfKey = key => { const q = parseKey(key), p = S.prefs[key], o = optOf('place', q.a), t = (p && p.c) || (q.st === 'Active' && o && o.type) || ''; return t ? (TYPE_COL[t] || '#888780') : (STATUS_COL[q.st] || '#888780'); };
   const typeOfKey = key => { const q = parseKey(key), p = S.prefs[key], o = optOf('place', q.a); return (p && p.c) || (q.st === 'Active' && o && o.type) || ''; };
-  const boxKey = r => (!r || !r.status || !optOf('status', r.status)) ? 'pool' : 'b|' + r.status + '|' + (r.place || '') + '|' + (r.activity || '');
+  const stOf = r => { const w = statusOf(r && r.activity); return w !== 'Active' ? w : (r && r.status); };
+  const boxKey = r => (!r || !r.status || !optOf('status', stOf(r))) ? 'pool' : 'b|' + stOf(r) + '|' + (r.place || '') + '|' + (r.activity || '');
   const stRank = x => x === 'Active' ? 0 : x === 'Maintenance' ? 2 : x === 'Service' ? 3 : x === 'Day OFF' ? 4 : x === 'Transportation Only' ? 5 : x === 'Driver Issue' ? 6 : 7;
   const boxKeys = () => {
     const set = new Set(S.extra);
@@ -54,7 +55,7 @@
       const a = parseKey(x), c = parseKey(y); return stRank(a.st) - stRank(c.st) || placeIdx(a.a) - placeIdx(c.a) || nat(a.a, c.a) || nat(a.b, c.b); });
   };
   const persistPrefs = () => sb.rpc('loc_set_boxes', { p_rows: Object.entries(S.prefs).map(([k, v]) => ({ k, s: v.s || 0, c: v.c || '' })) }).then(r => { if(r.error){ S.err = r.error.message; paintBoard(); } });
-  const rank = r => !r || !r.status ? 4 : r.status === 'Active' ? 0 : r.status === 'Day OFF' ? 1 : r.status === 'Rented Out' ? 3 : 2;
+  const rank = r => { const t = r && stOf(r); return !r || !t ? 4 : t === 'Active' ? 0 : t === 'Day OFF' ? 1 : t === 'Rented Out' ? 3 : 2; };
   const placeIdx = n => { const i = S.opts.place.findIndex(p => p.name === n); return i < 0 ? 99 : i; };
 
   async function fetchOpts(){
@@ -194,7 +195,7 @@
     const ids = new Set(Object.keys(S.draft).map(Number));
     vehicles(S.chip).forEach(v => { if(!rowOf(S.day, v._id) && effective(v._id) && effective(v._id).status) ids.add(v._id); });
     const out = [];
-    ids.forEach(vid => { const r = effective(vid); if(r && r.status) out.push({ vehicle_id: vid, status: r.status, place: r.place || '', activity: r.activity || '', note: r.note || '' }); });
+    ids.forEach(vid => { const r = effective(vid); if(r && r.status) out.push({ vehicle_id: vid, status: stOf(r), place: r.place || '', activity: r.activity || '', note: r.note || '' }); });
     return out;
   }
   async function save(){
@@ -228,7 +229,7 @@
     if(!keys.length){ S.err = which === 'month' ? 'Nothing is saved this month yet.' : 'Today is not saved yet.'; return paint(); }
     const tabs = keys.map(d => ({ name: shortD(d), title: 'FALA FLEET LOCATIONS ' + longD(d),
       rows: days[d].sort((a, b) => (a.v.cls < b.v.cls ? -1 : a.v.cls > b.v.cls ? 1 : 0) || rank(a.r) - rank(b.r) || placeIdx(a.r.place) - placeIdx(b.r.place) || nat(a.v.plate, b.v.plate))
-        .map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: r.status, place: r.place || '', activity: r.activity || '', note: r.note || '', accident: /accident/i.test(r.activity || '') })) }));
+        .map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: stOf(r), place: r.place || '', activity: r.activity || '', note: r.note || '', accident: /accident/i.test(r.activity || '') })) }));
     const run = async () => {
       const bytes = await window.FalaLoc.make({ tabs });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
