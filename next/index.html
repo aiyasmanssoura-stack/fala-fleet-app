@@ -6163,7 +6163,7 @@ document.addEventListener('click', e => {
   function boxHtml(key, rows, can, cls){
     const mine = rows.filter(x => boxKey(x.r) === key), q = parseKey(key), pool = key === 'pool';
     const col = pool ? '#888780' : colorOfKey(key);
-    const title = pool ? 'Not placed yet' : e(q.a || q.b || q.st), sub = pool || !q.a ? '' : (q.st !== 'Active' && q.st.toLowerCase() !== q.b.toLowerCase() ? '<small>' + e(q.st) + '</small>' : '') + (q.b ? '<small>' + e(q.b) + '</small>' : '');
+    const title = pool ? 'Not placed yet' : e(q.b || q.a || q.st), sub = pool || !(q.b && q.a) ? '' : '<small>' + e(q.a) + '</small>';
     const adm = !pool && isAdmin();
     const dots = adm ? `<span class="dl-dots"><button type="button" class="dl-3" data-a="boxmenu" data-k="${e(key)}" aria-label="Box options">&#8943;</button>${S.menu === key ? `<span class="dl-menu"><button type="button" data-a="boxedit" data-k="${e(key)}">Edit location and activity</button><span class="dl-cols">${TYPES.map(t => `<button type="button" class="dl-cb${typeOfKey(key) === t[0] ? ' on' : ''}" data-a="boxcol" data-k="${e(key)}" data-t="${t[0]}" title="${t[0]}" style="background:${t[1]}"></button>`).join('')}</span><button type="button" data-a="boxdel" data-k="${e(key)}">Delete box</button></span>` : ''}</span>` : '';
     return `<div class="dl-box ${cls || ''}" data-k="${e(key)}" style="--bc:${col}"><div class="bt"${adm ? ` draggable="true" data-bd="${e(key)}" title="Drag to move this box"` : ''}><div>${title}${sub}</div><span class="dl-r"><b style="background:${col}">${mine.length}</b>${dots}</span></div>${mine.length ? '<div class="dl-mix">' + mixHtml(mine) + '</div>' : ''}<div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
