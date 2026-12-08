@@ -1,0 +1,2 @@
+-- Applied through the Supabase tool. loc_days.note (per truck, per day); loc_save takes a note per row.
+-- The texts "Accident 29th Nov", "Break Fixed", "Tyre Replacement" and "Motor Mounts" were moved from activity to note (activity = Maintenance or Service).

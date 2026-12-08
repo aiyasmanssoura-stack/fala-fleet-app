@@ -87,6 +87,7 @@ CSS = """
 #dayBoard .dl-cb.on{outline:2px solid var(--ink);outline-offset:2px}
 #dayBoard .bt[draggable=true]{cursor:grab}
 #dayBoard .dl-ed{margin-left:6px;font-weight:400;opacity:.55;cursor:pointer}
+#dayBoard .dl-card i.dl-nt{white-space:normal;font-size:10px;color:var(--ink);opacity:.8;margin-top:1px}
 #dayBoard .dl-add{display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:12.5px;flex-wrap:wrap}
 """
 

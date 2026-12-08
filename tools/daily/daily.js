@@ -103,7 +103,7 @@
     const sv = rowOf(S.day, v._id), lk = sv && sv.locked, drag = can && (!lk || isAdmin());
     const col = CLS_COL[v.cls] || '#888780';
     const tip = v.plate + (v.driver ? ' · ' + v.driver : '') + ((v.kids && v.kids.length) ? ' · pulling ' + v.kids.join(', ') : '') + (r && r.activity ? ' · ' + r.activity : '') + (lk ? ' · saved' : '');
-    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i></div>`;
+    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}${drag ? '<b class="dl-ed" data-a="editc" data-vid="' + v._id + '" title="Note">&#9998;</b>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i>${r && r.note ? '<i class="dl-nt">' + e(r.note) + '</i>' : ''}</div>`;
   }
   const boxRows = key => sortedRows(S.chip).filter(x => boxKey(x.r) === key);
   const colorPick = (name, cur) => '<span class="dl-cols">' + TYPES.map(t => `<label title="${t[0]}"><input type="radio" name="${name}" value="${t[0]}"${cur === t[0] ? ' checked' : ''}><i style="background:${t[1]}"></i></label>`).join('') + '</span>';
@@ -114,7 +114,7 @@
       : `<div class="dl-note"><b>Delete ${e(nm)}${q.b ? ' / ' + e(q.b) : ''}?</b><button class="dl-b" data-a="boxdelyes">Yes, delete</button><button class="dl-b" data-a="boxdelno">Cancel</button></div>`; }
   function editHtml(){
     const v = allVehicles().find(x => x._id === S.edit), r = effective(S.edit) || {}; if(!v) return '';
-    return `<div class="dl-note"><b>${e(v.plate)} · ${e(r.status || '')}</b><label for="dlEp">Where:</label><input id="dlEp" type="text" maxlength="60" value="${e(r.place || '')}" placeholder="e.g. Fala Yard Jabel Ali, Sajaa Garage"><label for="dlEa">What:</label><input id="dlEa" type="text" maxlength="120" value="${e(r.activity || '')}" placeholder="e.g. Brake repair"><button class="dl-b" data-a="editok">OK</button><button class="dl-b" data-a="editno">Cancel</button></div>`;
+    return `<div class="dl-note"><b>${e(v.plate)} · note</b><label for="dlEn">Note:</label><input id="dlEn" type="text" maxlength="200" value="${e(r.note || '')}" placeholder="e.g. Accident 29th Nov"><button class="dl-b" data-a="editok">OK</button><button class="dl-b" data-a="editno">Cancel</button></div>`;
   }
   function boxHtml(key, rows, can, cls){
     const mine = rows.filter(x => boxKey(x.r) === key), q = parseKey(key), pool = key === 'pool';
@@ -194,7 +194,7 @@
     const ids = new Set(Object.keys(S.draft).map(Number));
     vehicles(S.chip).forEach(v => { if(!rowOf(S.day, v._id) && effective(v._id) && effective(v._id).status) ids.add(v._id); });
     const out = [];
-    ids.forEach(vid => { const r = effective(vid); if(r && r.status) out.push({ vehicle_id: vid, status: r.status, place: r.place || '', activity: r.activity || '' }); });
+    ids.forEach(vid => { const r = effective(vid); if(r && r.status) out.push({ vehicle_id: vid, status: r.status, place: r.place || '', activity: r.activity || '', note: r.note || '' }); });
     return out;
   }
   async function save(){
@@ -228,7 +228,7 @@
     if(!keys.length){ S.err = which === 'month' ? 'Nothing is saved this month yet.' : 'Today is not saved yet.'; return paint(); }
     const tabs = keys.map(d => ({ name: shortD(d), title: 'FALA FLEET LOCATIONS ' + longD(d),
       rows: days[d].sort((a, b) => (a.v.cls < b.v.cls ? -1 : a.v.cls > b.v.cls ? 1 : 0) || rank(a.r) - rank(b.r) || placeIdx(a.r.place) - placeIdx(b.r.place) || nat(a.v.plate, b.v.plate))
-        .map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: r.status, place: r.place || '', activity: r.activity || '', accident: /accident/i.test(r.activity || '') })) }));
+        .map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: r.status, place: r.place || '', activity: r.activity || '', note: r.note || '', accident: /accident/i.test(r.activity || '') })) }));
     const run = async () => {
       const bytes = await window.FalaLoc.make({ tabs });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
@@ -256,8 +256,7 @@
     if(a === 'boxdelyes'){ const k = S.bdel; S.extra = S.extra.filter(x => x !== k); delete S.prefs[k]; persistPrefs(); S.bdel = ''; return paint(); }
     if(a === 'editc'){ S.edit = +t.dataset.vid; S.pick = null; return paintBoard(); }
     if(a === 'editno'){ S.edit = null; return paintBoard(); }
-    if(a === 'editok'){ const cur = effective(S.edit) || {}, pl = ((document.getElementById('dlEp') || {}).value || '').trim(), ac = ((document.getElementById('dlEa') || {}).value || '').trim();
-      S.draft[S.edit] = { status: cur.status, place: pl, activity: ac }; S.edit = null; return paint(); }
+    if(a === 'editok'){ const nt = ((document.getElementById('dlEn') || {}).value || '').trim(); S.draft[S.edit] = Object.assign({}, S.draft[S.edit], { note: nt }); S.edit = null; return paint(); }
     if(a === 'mode'){ S.mode = t.dataset.m; S.calOpen = ''; S.msg = ''; S.err = ''; S.rm = ''; return paint(); }
     if(a === 'day'){ S.calOpen = ''; S.day = t.dataset.d; S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.edit = null; S.menu = ''; S.bedit = ''; S.bdel = ''; S.pick = null; S.msg = ''; return reload(); }
     if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.pick = null; S.msg = ''; return reload(); }

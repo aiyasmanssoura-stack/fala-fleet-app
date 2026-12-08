@@ -1,5 +1,5 @@
 /* xlloc.js - the daily locations Excel, in the same layout as the Truck_Tracker sheet (one tab per day).
-   FalaLoc.make({ tabs:[{ name:'4 Dec', title:'FALA FLEET LOCATIONS 4th Dec 2026', rows:[{plate,type,make,driver,status,place,activity,accident}] }] }) -> Promise<Uint8Array>
+   FalaLoc.make({ tabs:[{ name:'4 Dec', title:'FALA FLEET LOCATIONS 4th Dec 2026', rows:[{plate,type,make,driver,status,place,activity,note,accident}] }] }) -> Promise<Uint8Array>
    Values only, no formulas. Writes the Excel XML and a stored zip itself, no library. */
 (function (root) {
 'use strict';
@@ -44,7 +44,7 @@ xf({ font: 0, fill: null, border: 0 });   // 0 default
 const GREY = 'E7E6E6';
 const STATUS = { 'Active': ['00B050', 2], 'Maintenance': ['F4B183', 1], 'Service': ['F4B183', 1], 'Rented Out': ['FFFF99', 0], 'Day OFF': ['7F7F7F', 2] };
 const colL = n => String.fromCharCode(65 + n);
-const WIDTHS = [2.1, 4.5, 9.3, 10.8, 8.4, 32.8, 11.2, 16.1, 24.8];
+const WIDTHS = [2.1, 4.5, 9.3, 10.8, 8.4, 32.8, 11.2, 16.1, 24.8, 30];
 
 function sheetXml(tab) {
   const cell = (c, r, v, s) => '<c r="' + colL(c) + r + '" s="' + s + '"' + (typeof v === 'number' ? '><v>' + v + '</v></c>' : ' t="inlineStr"><is><t xml:space="preserve">' + xe(v) + '</t></is></c>');
@@ -52,10 +52,10 @@ function sheetXml(tab) {
   const rows = [];
   const tS = xf({ font: 3, fill: GREY, border: 0 });
   let t = '<row r="2" ht="23.4" customHeight="1">' + blank(0, 2, 0) + cell(1, 2, tab.title, tS);
-  for (let c = 2; c <= 8; c++) t += blank(c, 2, tS);
+  for (let c = 2; c <= 9; c++) t += blank(c, 2, tS);
   rows.push(t + '</row>');
   const hS = xf({ font: 1, fill: GREY, border: 1 });
-  const heads = ['#', 'Plate No', 'Type', 'Make', 'Driver', 'STATUS', 'Location', 'Activity'];
+  const heads = ['#', 'Plate No', 'Type', 'Make', 'Driver', 'STATUS', 'Location', 'Activity', 'Notes'];
   rows.push('<row r="3">' + blank(0, 3, 0) + heads.map((h, i) => cell(i + 1, 3, h, hS)).join('') + '</row>');
   tab.rows.forEach((x, i) => {
     const r = 4 + i, st = STATUS[x.status] || [null, 0];
@@ -65,11 +65,11 @@ function sheetXml(tab) {
     const sCenter = xf({ font: 0, fill: null, border: 1 }), sBold = xf({ font: 1, fill: null, border: 1 }), sLeft = xf({ font: 0, fill: null, border: 1, h: 'left' });
     const sSt = xf({ font: fnt, fill: fill, border: 1 });
     rows.push('<row r="' + r + '">' + blank(0, r, 0) + cell(1, r, i + 1, sCenter) + cell(2, r, x.plate, sBold) + cell(3, r, x.type || '', sCenter) + cell(4, r, x.make || '', sCenter)
-      + cell(5, r, x.driver || '', sLeft) + cell(6, r, x.status || '', sSt) + cell(7, r, x.place || '', sCenter) + cell(8, r, x.activity || '', sCenter) + '</row>');
+      + cell(5, r, x.driver || '', sLeft) + cell(6, r, x.status || '', sSt) + cell(7, r, x.place || '', sCenter) + cell(8, r, x.activity || '', sCenter) + cell(9, r, x.note || '', sLeft) + '</row>');
   });
   const last = 3 + tab.rows.length;
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'
-    + WIDTHS.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' + rows.join('') + '</sheetData><mergeCells count="1"><mergeCell ref="B2:I2"/></mergeCells><pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="portrait" fitToHeight="0"/></worksheet>';
+    + WIDTHS.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' + rows.join('') + '</sheetData><mergeCells count="1"><mergeCell ref="B2:J2"/></mergeCells><pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="portrait" fitToHeight="0"/></worksheet>';
 }
 
 async function make(ctx) {
