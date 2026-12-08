@@ -6162,7 +6162,7 @@ document.addEventListener('click', e => {
       const can = canEdit(S.chip), setup = S.mode === 'setup';
       const chips = setup ? CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('') : '';
       const right = setup
-        ? status() + '<button class="dl-b" data-a="xl">Download Excel</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
+        ? status() + (S.xl ? '<button class="dl-b" data-a="xltoday">Today</button><button class="dl-b" data-a="xlmonth">This month</button><button class="dl-b" data-a="xl">Cancel</button>' : '<button class="dl-b" data-a="xl">Download Excel</button>') + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
         : '<span class="dl-sm">Viewing only</span> ' + status() + '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
       h.innerHTML = `<div class="dl-tool"><button type="button" class="dl-date" data-a="calt" data-w="${w}" aria-haspopup="true">${longD(S.day)} &#9662;</button><button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips : ''}<span class="dl-sp"></span>
         ${right}
@@ -6237,17 +6237,31 @@ document.addEventListener('click', e => {
     }catch(x){ S.err = x.message || String(x); }
     S.busy = false; paint();
   }
-  async function download(){
-    const rows = sortedRows(S.chip).filter(x => x.r && x.r.status);
-    if(!rows.length){ S.err = 'There is nothing to download for this day.'; return paint(); }
+  async function download(which){
+    S.xl = false;
+    const to = todayD(), from = which === 'month' ? to.slice(0, 7) + '-01' : to;
+    let all = [], f = 0;
+    try{
+      for(;;){
+        const { data, error } = await sb.from('loc_days').select('*').eq('env', ENV).gte('day', from).lte('day', to).range(f, f + 999);
+        if(error) throw error; all = all.concat(data); if(data.length < 1000) break; f += 1000;
+      }
+    }catch(x){ S.err = 'Could not load: ' + (x.message || x); return paint(); }
+    const vs = vehicles(S.chip), byId = {}; vs.forEach(v => { byId[v._id] = v; });
+    const days = {}; all.forEach(r => { if(byId[r.vehicle_id] && r.status) (days[r.day] = days[r.day] || []).push({ v: byId[r.vehicle_id], r }); });
+    const keys = Object.keys(days).sort();
+    if(!keys.length){ S.err = which === 'month' ? 'Nothing is saved this month yet.' : 'Today is not saved yet.'; return paint(); }
+    const tabs = keys.map(d => ({ name: shortD(d), title: 'FALA FLEET LOCATIONS ' + longD(d),
+      rows: days[d].sort((a, b) => (a.v.cls < b.v.cls ? -1 : a.v.cls > b.v.cls ? 1 : 0) || rank(a.r) - rank(b.r) || placeIdx(a.r.place) - placeIdx(b.r.place) || nat(a.v.plate, b.v.plate))
+        .map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: r.status, place: r.place || '', activity: r.activity || '', accident: /accident/i.test(r.activity || '') })) }));
     const run = async () => {
-      const tab = { name: shortD(S.day), title: 'FALA FLEET LOCATIONS ' + longD(S.day), rows: rows.map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: v.driver || 'No driver', status: r.status, place: r.place || '', activity: r.activity || '', accident: /accident/i.test(r.activity || '') })) };
-      const bytes = await window.FalaLoc.make({ tabs: [tab] });
+      const bytes = await window.FalaLoc.make({ tabs });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-      a.download = 'Truck Tracker ' + S.day + (S.chip === 'trucks' ? '' : ' ' + S.chip) + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      a.download = 'Truck Tracker ' + (which === 'month' ? from + ' to ' + to : to) + (S.chip === 'trucks' ? '' : ' ' + S.chip) + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      paint();
     };
     if(window.FalaLoc) return run();
-    const s = document.createElement('script'); s.src = 'xlloc.js'; s.onload = run; s.onerror = () => { S.err = 'Could not load the Excel maker.'; paint(); }; document.head.appendChild(s);
+    const sc = document.createElement('script'); sc.src = 'xlloc.js'; sc.onload = run; sc.onerror = () => { S.err = 'Could not load the Excel maker.'; paint(); }; document.head.appendChild(sc);
   }
   async function act(a, t){
     if(a === 'calt'){ S.calOpen = S.calOpen === t.dataset.w ? '' : t.dataset.w; return paint(); }
@@ -6273,7 +6287,9 @@ document.addEventListener('click', e => {
     if(a === 'chip'){ S.chip = t.dataset.c; S.pick = null; S.msg = ''; return paint(); }
     if(a === 'newbox'){ const pl = ((document.getElementById('dlNs') || {}).value || '').trim(), ac = ((document.getElementById('dlNt') || {}).value || '').trim(); if(pl){ S.extra.push('site|' + pl + '|' + ac); S.msg = 'Box added. Drag a truck into it.'; } return paint(); }
     if(a === 'save') return save();
-    if(a === 'xl') return download();
+    if(a === 'xl'){ S.xl = !S.xl; return paint(); }
+    if(a === 'xltoday') return download('today');
+    if(a === 'xlmonth') return download('month');
     if(a === 'clear'){ S.clr = true; return paint(); }
     if(a === 'clearno'){ S.clr = false; return paint(); }
     if(a === 'clearyes'){ S.clr = false; const r = await sb.rpc('loc_test_clear'); if(r.error) S.err = r.error.message; else { S.msg = 'Test days cleared.'; S.draft = {}; await fetchDays(); } return paint(); }
