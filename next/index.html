@@ -1114,6 +1114,16 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 #dayBoard .dl-menu{position:absolute;right:0;top:100%;z-index:20;background:var(--surface);border:1px solid var(--ring);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;min-width:170px;padding:4px}
 #dayBoard .dl-menu button{font:inherit;font-size:12.5px;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 10px;border-radius:6px;cursor:pointer}
 #dayBoard .dl-menu button:hover{background:var(--panel-2,#eef0f4)}
+#dayBoard .dl-cols{display:inline-flex;gap:7px;align-items:center;padding:4px 10px}
+#dayBoard .dl-note .dl-cols{padding:0 4px}
+#dayBoard .dl-cols label{cursor:pointer;display:inline-flex}
+#dayBoard .dl-cols input{position:absolute;opacity:0;width:0;height:0}
+#dayBoard .dl-cols label i{width:20px;height:20px;border-radius:50%;display:inline-block}
+#dayBoard .dl-cols input:checked+i{outline:2px solid var(--ink);outline-offset:2px}
+#dayBoard .dl-cb{width:18px;height:18px;border-radius:50%;border:0;padding:0;cursor:pointer;flex:none}
+#dayBoard .dl-menu .dl-cb:hover{filter:brightness(.9);background:inherit}
+#dayBoard .dl-cb.on{outline:2px solid var(--ink);outline-offset:2px}
+#dayBoard .bt[draggable=true]{cursor:grab}
 #dayBoard .dl-ed{margin-left:6px;font-weight:400;opacity:.55;cursor:pointer}
 #dayBoard .dl-add{display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:12.5px;flex-wrap:wrap}
 </style>
@@ -6055,7 +6065,7 @@ document.addEventListener('click', e => {
   const shortD = d => (+d.slice(8)) + ' ' + MON[+d.slice(5, 7) - 1];
   const e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nat = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
-  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mode: 'view', tmap: {}, rm: '', edit: null, menu: '', bedit: '', bdel: '', calOpen: '', clr: false, note: '', ready: false };
+  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mode: 'view', tmap: {}, prefs: {}, rm: '', edit: null, menu: '', bedit: '', bdel: '', calOpen: '', clr: false, note: '', ready: false };
   S.cm = S.day.slice(0, 7);
   const role = () => window.MYROLE || '';
   const isAdmin = () => role() === 'admin';
@@ -6072,18 +6082,19 @@ document.addEventListener('click', e => {
   const carried = vid => { const ds = Object.keys(S.days).filter(d => d < S.day).sort().reverse(); for(const d of ds){ const r = (S.days[d] || {})[vid]; if(r && r.status) return r; } return null; };
   const effective = vid => { const sv = rowOf(S.day, vid), base = sv || carried(vid); return S.draft[vid] ? Object.assign({}, base || {}, S.draft[vid]) : base; };
   const optOf = (kind, name) => S.opts[kind].find(o => o.name === name);
-  const colorOfBox = (kind, name) => { if(kind === 'status') return STATUS_COL[name] || '#888780'; const o = optOf(kind === 'site' ? 'place' : kind, name); return TYPE_COL[S.tmap[name] || (o && o.type) || 'Other'] || '#888780'; };
-  const boxKey = r => {
-    if(!r || !r.status) return 'pool';
-    if(r.status !== 'Active') return optOf('status', r.status) ? 'status|' + r.status : 'pool';
-    return r.place ? 'site|' + r.place + '|' + (r.activity || '') : 'pool';
-  };
-  const parseKey = k => { const t = k.split('|'); return { kind: t[0], a: t[1] || '', b: t.slice(2).join('|') }; };
-  const siteBoxKeys = () => {
+  const parseKey = k => { const t = k.split('|'); return { st: t[1] || '', a: t[2] || '', b: t.slice(3).join('|') }; };
+  const colorOfKey = key => { const q = parseKey(key), p = S.prefs[key], o = optOf('place', q.a), t = (p && p.c) || (o && o.type); return t ? (TYPE_COL[t] || '#888780') : (STATUS_COL[q.st] || '#888780'); };
+  const typeOfKey = key => { const q = parseKey(key), p = S.prefs[key], o = optOf('place', q.a); return (p && p.c) || (o && o.type) || ''; };
+  const boxKey = r => (!r || !r.status || !optOf('status', r.status)) ? 'pool' : 'b|' + r.status + '|' + (r.place || '') + '|' + (r.activity || '');
+  const stRank = x => x === 'Active' ? 0 : x === 'Maintenance' ? 2 : x === 'Service' ? 3 : x === 'Day OFF' ? 4 : 5;
+  const boxKeys = () => {
     const set = new Set(S.extra);
-    allVehicles().forEach(v => { const k = boxKey(effective(v._id)); if(k.startsWith('site|')) set.add(k); });
-    return [...set].sort((x, y) => { const a = parseKey(x), c = parseKey(y); return placeIdx(a.a) - placeIdx(c.a) || nat(a.a, c.a) || nat(a.b, c.b); });
+    allVehicles().forEach(v => { const k = boxKey(effective(v._id)); if(k !== 'pool') set.add(k); });
+    return [...set].sort((x, y) => { const px = S.prefs[x], py = S.prefs[y], sx = px && px.s > 0, sy = py && py.s > 0;
+      if(sx && sy) return px.s - py.s; if(sx) return -1; if(sy) return 1;
+      const a = parseKey(x), c = parseKey(y); return stRank(a.st) - stRank(c.st) || placeIdx(a.a) - placeIdx(c.a) || nat(a.a, c.a) || nat(a.b, c.b); });
   };
+  const persistPrefs = () => sb.rpc('loc_set_boxes', { p_rows: Object.entries(S.prefs).map(([k, v]) => ({ k, s: v.s || 0, c: v.c || '' })) }).then(r => { if(r.error){ S.err = r.error.message; paintBoard(); } });
   const rank = r => !r || !r.status ? 4 : r.status === 'Active' ? 0 : r.status === 'Day OFF' ? 1 : r.status === 'Rented Out' ? 3 : 2;
   const placeIdx = n => { const i = S.opts.place.findIndex(p => p.name === n); return i < 0 ? 99 : i; };
 
@@ -6092,6 +6103,7 @@ document.addEventListener('click', e => {
     if(error) throw error;
     S.opts = { place: [], status: [], activity: [] };
     data.filter(o => o.active && S.opts[o.kind]).forEach(o => S.opts[o.kind].push(o));
+    const bx = await sb.from('loc_boxes').select('*'); S.prefs = {}; (bx.data || []).forEach(r => { S.prefs[r.box_key] = { s: r.sort || 0, c: r.ctype || '' }; });
   }
   async function fetchDays(){
     const ms = S.cm + '-01', from = ms < addD(S.day, -31) ? ms : addD(S.day, -31), me = addD(ms.slice(0, 7) === S.day.slice(0, 7) ? S.day : ms, 0);
@@ -6132,24 +6144,27 @@ document.addEventListener('click', e => {
     const sv = rowOf(S.day, v._id), lk = sv && sv.locked, drag = can && (!lk || isAdmin());
     const col = CLS_COL[v.cls] || '#888780';
     const tip = v.plate + (v.driver ? ' · ' + v.driver : '') + ((v.kids && v.kids.length) ? ' · pulling ' + v.kids.join(', ') : '') + (r && r.activity ? ' · ' + r.activity : '') + (lk ? ' · saved' : '');
-    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i>${(r && (r.status === 'Maintenance' || r.status === 'Service') && drag) ? '<b class="dl-ed" data-a="editc" data-vid="' + v._id + '" title="Where and what">&#9998;</b>' : ''}</div>`;
+    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i></div>`;
   }
   const boxRows = key => sortedRows(S.chip).filter(x => boxKey(x.r) === key);
+  const colorPick = (name, cur) => '<span class="dl-cols">' + TYPES.map(t => `<label title="${t[0]}"><input type="radio" name="${name}" value="${t[0]}"${cur === t[0] ? ' checked' : ''}><i style="background:${t[1]}"></i></label>`).join('') + '</span>';
+  const statusSel = (id, cur) => `<select id="${id}">${S.opts.status.map(o => '<option' + (o.name === cur ? ' selected' : '') + '>' + e(o.name) + '</option>').join('')}</select>`;
   function boxEditHtml(){ const q = parseKey(S.bedit);
-    return `<div class="dl-note"><b>Edit box</b><label for="dlBs">Site:</label><input id="dlBs" type="text" maxlength="60" value="${e(q.a)}"><label for="dlBt">Task:</label><input id="dlBt" type="text" maxlength="120" value="${e(q.b)}"><label for="dlBy">Type:</label><select id="dlBy">${TYPES.map(t => '<option' + ((S.tmap[q.a] || (optOf('place', q.a) || {}).type || 'Other') === t[0] ? ' selected' : '') + '>' + t[0] + '</option>').join('')}</select><button class="dl-b" data-a="boxeditok">OK</button><button class="dl-b" data-a="boxeditno">Cancel</button></div>`; }
-  function boxDelHtml(){ const q = parseKey(S.bdel), n = boxRows(S.bdel).length;
-    return n ? `<div class="dl-note"><b>${e(q.a)}${q.b ? ' / ' + e(q.b) : ''}</b> still has ${n} truck${n === 1 ? '' : 's'}. Move them to another box first.<button class="dl-b" data-a="boxdelno">OK</button></div>`
-      : `<div class="dl-note"><b>Delete ${e(q.a)}${q.b ? ' / ' + e(q.b) : ''}?</b><button class="dl-b" data-a="boxdelyes">Yes, delete</button><button class="dl-b" data-a="boxdelno">Cancel</button></div>`; }
+    return `<div class="dl-note"><b>Edit box</b><label for="dlBs">Site:</label><input id="dlBs" type="text" maxlength="60" value="${e(q.a)}"><label for="dlBt">Task:</label><input id="dlBt" type="text" maxlength="120" value="${e(q.b)}"><label for="dlBst">Status:</label>${statusSel('dlBst', q.st)}<label>Colour:</label>${colorPick('dlBc', typeOfKey(S.bedit))}<button class="dl-b" data-a="boxeditok">OK</button><button class="dl-b" data-a="boxeditno">Cancel</button></div>`; }
+  function boxDelHtml(){ const q = parseKey(S.bdel), n = boxRows(S.bdel).length, nm = q.a || q.st;
+    return n ? `<div class="dl-note"><b>${e(nm)}${q.b ? ' / ' + e(q.b) : ''}</b> still has ${n} truck${n === 1 ? '' : 's'}. Move them to another box first.<button class="dl-b" data-a="boxdelno">OK</button></div>`
+      : `<div class="dl-note"><b>Delete ${e(nm)}${q.b ? ' / ' + e(q.b) : ''}?</b><button class="dl-b" data-a="boxdelyes">Yes, delete</button><button class="dl-b" data-a="boxdelno">Cancel</button></div>`; }
   function editHtml(){
     const v = allVehicles().find(x => x._id === S.edit), r = effective(S.edit) || {}; if(!v) return '';
     return `<div class="dl-note"><b>${e(v.plate)} · ${e(r.status || '')}</b><label for="dlEp">Where:</label><input id="dlEp" type="text" maxlength="60" value="${e(r.place || '')}" placeholder="e.g. Fala Yard Jabel Ali, Sajaa Garage"><label for="dlEa">What:</label><input id="dlEa" type="text" maxlength="120" value="${e(r.activity || '')}" placeholder="e.g. Brake repair"><button class="dl-b" data-a="editok">OK</button><button class="dl-b" data-a="editno">Cancel</button></div>`;
   }
   function boxHtml(key, rows, can, cls){
-    const mine = rows.filter(x => boxKey(x.r) === key), q = parseKey(key);
-    const col = key === 'pool' ? '#888780' : colorOfBox(q.kind, q.a);
-    const title = key === 'pool' ? 'Not placed yet' : e(q.a), sub = q.kind === 'site' && q.b ? '<small>' + e(q.b) + '</small>' : '';
-    const dots = (q.kind === 'site' && can) ? `<span class="dl-dots"><button type="button" class="dl-3" data-a="boxmenu" data-k="${e(key)}" aria-label="Box options">&#8943;</button>${S.menu === key ? `<span class="dl-menu"><button type="button" data-a="boxedit" data-k="${e(key)}">Edit site and task</button><button type="button" data-a="boxdel" data-k="${e(key)}">Delete box</button></span>` : ''}</span>` : '';
-    return `<div class="dl-box ${cls || ''}" data-k="${e(key)}" style="--bc:${col}"><div class="bt"><div>${title}${sub}</div><span class="dl-r"><b style="background:${col}">${mine.length}</b>${dots}</span></div>${mine.length ? '<div class="dl-mix">' + mixHtml(mine) + '</div>' : ''}<div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
+    const mine = rows.filter(x => boxKey(x.r) === key), q = parseKey(key), pool = key === 'pool';
+    const col = pool ? '#888780' : colorOfKey(key);
+    const title = pool ? 'Not placed yet' : e(q.a || q.st), sub = pool ? '' : (q.a && q.st !== 'Active' ? '<small>' + e(q.st) + '</small>' : '') + (q.b ? '<small>' + e(q.b) + '</small>' : '');
+    const adm = !pool && isAdmin();
+    const dots = adm ? `<span class="dl-dots"><button type="button" class="dl-3" data-a="boxmenu" data-k="${e(key)}" aria-label="Box options">&#8943;</button>${S.menu === key ? `<span class="dl-menu"><button type="button" data-a="boxedit" data-k="${e(key)}">Edit site, task, status</button><span class="dl-cols">${TYPES.map(t => `<button type="button" class="dl-cb${typeOfKey(key) === t[0] ? ' on' : ''}" data-a="boxcol" data-k="${e(key)}" data-t="${t[0]}" title="${t[0]}" style="background:${t[1]}"></button>`).join('')}</span><button type="button" data-a="boxdel" data-k="${e(key)}">Delete box</button></span>` : ''}</span>` : '';
+    return `<div class="dl-box ${cls || ''}" data-k="${e(key)}" style="--bc:${col}"><div class="bt"${adm ? ` draggable="true" data-bd="${e(key)}" title="Drag to move this box"` : ''}><div>${title}${sub}</div><span class="dl-r"><b style="background:${col}">${mine.length}</b>${dots}</span></div>${mine.length ? '<div class="dl-mix">' + mixHtml(mine) + '</div>' : ''}<div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
   }
 
   function status(){
@@ -6189,11 +6204,9 @@ document.addEventListener('click', e => {
       ${lockedDirty ? `<div class="dl-note"><label for="dlNote"><b>This day is saved.</b> Write why you are changing it (kept in the log):</label><input id="dlNote" type="text" value="${e(S.note)}" maxlength="200"></div>` : ''}
       ${S.edit ? editHtml() : ''}${S.bedit ? boxEditHtml() : ''}${S.bdel ? boxDelHtml() : ''}
       ${pool ? boxHtml('pool', rows, can, 'pool') : ''}
-      <div class="dl-hd">Sites and tasks</div>
-      <div class="dl-grid">${siteBoxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
-      <div class="dl-hd">Not at a site</div>
-      <div class="dl-grid">${S.opts.status.filter(o => o.name !== 'Active').map(o => boxHtml('status|' + o.name, rows, can, 'tk')).join('')}</div>
-      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Site, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Task"><button class="dl-b" data-a="newbox">Add box</button></div>` : ''}`;
+      <div class="dl-hd">Boxes</div>
+      <div class="dl-grid">${boxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
+      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Site, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Task"><label>Colour:</label>${colorPick('dlNc', '')}<label for="dlNst">Status:</label>${statusSel('dlNst', 'Active')}<button class="dl-b" data-a="newbox">Add box</button></div>` : ''}`;
   }
 
   function syncMap(){
@@ -6206,13 +6219,17 @@ document.addEventListener('click', e => {
   function paint(){ applyMode(); paintBars(); paintBoard(); if(S.ready) syncMap(); }
 
   function move(vid, key){
-    const cur = effective(vid) || {}; if(boxKey(cur) === key) return;
+    const cur = effective(vid) || {}; if(boxKey(cur) === key || key === 'pool') return;
     const q = parseKey(key);
-    { const ok = boxKey(cur); if(ok.startsWith('site|') && !S.extra.includes(ok)) S.extra.push(ok); }
-    if(q.kind === 'site') S.draft[vid] = { status: 'Active', place: q.a, activity: q.b };
-    else if(q.kind === 'status') S.draft[vid] = { status: q.a, place: cur.place || '', activity: '' };
-    else return;
-    S.msg = ''; S.pick = null; S.edit = (q.kind === 'status' && (q.a === 'Maintenance' || q.a === 'Service')) ? vid : null; paint();
+    { const ok = boxKey(cur); if(ok !== 'pool' && !S.extra.includes(ok)) S.extra.push(ok); }
+    S.draft[vid] = { status: q.st, place: q.a, activity: q.b };
+    S.msg = ''; S.pick = null; S.edit = null; paint();
+  }
+  function reorder(from, to){
+    if(from === to) return; const keys = boxKeys(), i = keys.indexOf(from), j = keys.indexOf(to); if(i < 0 || j < 0) return;
+    keys.splice(i, 1); keys.splice(j, 0, from);
+    keys.forEach((k, n) => { S.prefs[k] = Object.assign({ c: '' }, S.prefs[k], { s: n + 1 }); });
+    persistPrefs(); paintBoard();
   }
 
   function collect(){
@@ -6268,14 +6285,17 @@ document.addEventListener('click', e => {
     if(a === 'boxmenu'){ S.menu = S.menu === t.dataset.k ? '' : t.dataset.k; return paintBoard(); }
     if(a === 'boxedit'){ S.bedit = t.dataset.k; S.menu = ''; S.bdel = ''; return paintBoard(); }
     if(a === 'boxeditno'){ S.bedit = ''; return paintBoard(); }
-    if(a === 'boxeditok'){ const pl = ((document.getElementById('dlBs') || {}).value || '').trim(), ac = ((document.getElementById('dlBt') || {}).value || '').trim();
-      if(!pl){ S.err = 'Type the site.'; return paintBoard(); } S.err = '';
-      const ty = (document.getElementById('dlBy') || {}).value || 'Other'; S.tmap[pl] = ty; if(optOf('place', pl)) sb.rpc('loc_set_type', { p_name: pl, p_type: ty }).then(() => fetchOpts().then(() => paint()));
-      const old = S.bedit; boxRows(old).forEach(x => { S.draft[x.v._id] = { status: 'Active', place: pl, activity: ac }; });
-      S.extra = S.extra.filter(k => k !== old); S.extra.push('site|' + pl + '|' + ac); S.bedit = ''; return paint(); }
+    if(a === 'boxeditok'){ const old = S.bedit, pl = ((document.getElementById('dlBs') || {}).value || '').trim(), ac = ((document.getElementById('dlBt') || {}).value || '').trim(), st = (document.getElementById('dlBst') || {}).value || 'Active';
+      const ck = document.querySelector('input[name=dlBc]:checked'), ct = ck ? ck.value : '';
+      if(!pl && st === 'Active'){ S.err = 'Type the site.'; return paintBoard(); } S.err = '';
+      const nk = 'b|' + st + '|' + pl + '|' + ac, po = S.prefs[old];
+      if(nk !== old){ boxRows(old).forEach(x => { S.draft[x.v._id] = { status: st, place: pl, activity: ac }; }); S.extra = S.extra.filter(k => k !== old); S.extra.push(nk); delete S.prefs[old]; }
+      S.prefs[nk] = { s: po ? po.s : 0, c: ct || (po && po.c) || '' }; persistPrefs();
+      S.bedit = ''; return paint(); }
+    if(a === 'boxcol'){ const k = t.dataset.k; S.prefs[k] = Object.assign({ s: 0 }, S.prefs[k], { c: t.dataset.t }); persistPrefs(); S.menu = ''; return paintBoard(); }
     if(a === 'boxdel'){ S.bdel = t.dataset.k; S.menu = ''; S.bedit = ''; return paintBoard(); }
     if(a === 'boxdelno'){ S.bdel = ''; return paintBoard(); }
-    if(a === 'boxdelyes'){ const k = S.bdel; S.extra = S.extra.filter(x => x !== k); S.bdel = ''; return paint(); }
+    if(a === 'boxdelyes'){ const k = S.bdel; S.extra = S.extra.filter(x => x !== k); delete S.prefs[k]; persistPrefs(); S.bdel = ''; return paint(); }
     if(a === 'editc'){ S.edit = +t.dataset.vid; S.pick = null; return paintBoard(); }
     if(a === 'editno'){ S.edit = null; return paintBoard(); }
     if(a === 'editok'){ const cur = effective(S.edit) || {}, pl = ((document.getElementById('dlEp') || {}).value || '').trim(), ac = ((document.getElementById('dlEa') || {}).value || '').trim();
@@ -6285,7 +6305,11 @@ document.addEventListener('click', e => {
     if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.pick = null; S.msg = ''; return reload(); }
     if(a === 'mprev' || a === 'mnext'){ const [y, m] = S.cm.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + (a === 'mprev' ? -1 : 1), 1)); S.cm = d.toISOString().slice(0, 7); return reload(); }
     if(a === 'chip'){ S.chip = t.dataset.c; S.pick = null; S.msg = ''; return paint(); }
-    if(a === 'newbox'){ const pl = ((document.getElementById('dlNs') || {}).value || '').trim(), ac = ((document.getElementById('dlNt') || {}).value || '').trim(); if(pl){ S.extra.push('site|' + pl + '|' + ac); S.msg = 'Box added. Drag a truck into it.'; } return paint(); }
+    if(a === 'newbox'){ const pl = ((document.getElementById('dlNs') || {}).value || '').trim(), ac = ((document.getElementById('dlNt') || {}).value || '').trim(), st = (document.getElementById('dlNst') || {}).value || 'Active', ck = document.querySelector('input[name=dlNc]:checked');
+      if(!pl && st === 'Active'){ S.err = 'Type the site.'; return paint(); } S.err = '';
+      const k = 'b|' + st + '|' + pl + '|' + ac; if(!S.extra.includes(k)) S.extra.push(k);
+      if(ck){ S.prefs[k] = Object.assign({ s: 0 }, S.prefs[k], { c: ck.value }); persistPrefs(); }
+      S.msg = 'Box added. Drag a truck into it.'; return paint(); }
     if(a === 'save') return save();
     if(a === 'xl'){ S.xl = !S.xl; return paint(); }
     if(a === 'xltoday') return download('today');
@@ -6310,11 +6334,12 @@ document.addEventListener('click', e => {
     const c = ev.target.closest('.dl-card'); if(c){ const id = +c.dataset.vid; if(canEdit(S.chip)){ S.pick = S.pick === id ? null : id; paintBoard(); } return; }
     const bx = ev.target.closest('.dl-box'); if(bx && S.pick != null && canEdit(S.chip)) move(S.pick, bx.dataset.k);
   });
-  document.addEventListener('dragstart', ev => { const c = ev.target.closest && ev.target.closest('.dl-card'); if(c && inside(c)) ev.dataTransfer.setData('text/plain', c.dataset.vid); });
+  document.addEventListener('dragstart', ev => { const c = ev.target.closest && ev.target.closest('.dl-card'); if(c && inside(c)){ ev.dataTransfer.setData('text/plain', c.dataset.vid); return; } const h = ev.target.closest && ev.target.closest('.bt[data-bd]'); if(h && inside(h)) ev.dataTransfer.setData('text/plain', 'box:' + h.dataset.bd); });
   document.addEventListener('dragover', ev => { const bx = ev.target.closest && ev.target.closest('.dl-box'); if(bx && inside(bx)){ ev.preventDefault(); bx.classList.add('over'); } });
   document.addEventListener('dragleave', ev => { const bx = ev.target.closest && ev.target.closest('.dl-box'); if(bx) bx.classList.remove('over'); });
   document.addEventListener('drop', ev => { const bx = ev.target.closest && ev.target.closest('.dl-box'); if(!bx || !inside(bx)) return; ev.preventDefault(); bx.classList.remove('over');
-    const id = +ev.dataTransfer.getData('text/plain'); if(id && canEdit(S.chip)) move(id, bx.dataset.k); });
+    const d = ev.dataTransfer.getData('text/plain'); if(d.startsWith('box:')){ if(isAdmin()) reorder(d.slice(4), bx.dataset.k); return; }
+    const id = +d; if(id && canEdit(S.chip)) move(id, bx.dataset.k); });
   document.addEventListener('input', ev => { if(ev.target.id === 'dlNote') S.note = ev.target.value; });
   window.openDaily = function(){ reload(); };
 })();

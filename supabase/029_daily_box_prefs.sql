@@ -1,0 +1,3 @@
+-- Applied through the Supabase tool. Box order and colour for the daily locations boxes.
+-- table loc_boxes(box_key text primary key, sort int, ctype text), read by signed-in users;
+-- function loc_set_boxes(p_rows jsonb): Admin only, replaces all rows.

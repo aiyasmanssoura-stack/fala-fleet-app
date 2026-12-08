@@ -76,6 +76,16 @@ CSS = """
 #dayBoard .dl-menu{position:absolute;right:0;top:100%;z-index:20;background:var(--surface);border:1px solid var(--ring);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;min-width:170px;padding:4px}
 #dayBoard .dl-menu button{font:inherit;font-size:12.5px;text-align:left;border:0;background:transparent;color:var(--ink);padding:7px 10px;border-radius:6px;cursor:pointer}
 #dayBoard .dl-menu button:hover{background:var(--panel-2,#eef0f4)}
+#dayBoard .dl-cols{display:inline-flex;gap:7px;align-items:center;padding:4px 10px}
+#dayBoard .dl-note .dl-cols{padding:0 4px}
+#dayBoard .dl-cols label{cursor:pointer;display:inline-flex}
+#dayBoard .dl-cols input{position:absolute;opacity:0;width:0;height:0}
+#dayBoard .dl-cols label i{width:20px;height:20px;border-radius:50%;display:inline-block}
+#dayBoard .dl-cols input:checked+i{outline:2px solid var(--ink);outline-offset:2px}
+#dayBoard .dl-cb{width:18px;height:18px;border-radius:50%;border:0;padding:0;cursor:pointer;flex:none}
+#dayBoard .dl-menu .dl-cb:hover{filter:brightness(.9);background:inherit}
+#dayBoard .dl-cb.on{outline:2px solid var(--ink);outline-offset:2px}
+#dayBoard .bt[draggable=true]{cursor:grab}
 #dayBoard .dl-ed{margin-left:6px;font-weight:400;opacity:.55;cursor:pointer}
 #dayBoard .dl-add{display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:12.5px;flex-wrap:wrap}
 """
