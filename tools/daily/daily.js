@@ -12,7 +12,9 @@
   const mixHtml = list => { const m = {}; list.forEach(x => { m[x.v.cls] = (m[x.v.cls] || 0) + 1; });
     return Object.keys(m).map(c => `<span class="dl-mx"><i style="background:${CLS_COL[c] || '#888780'}"></i>${e(CLS_SHORT[c] || c)} <b>${m[c]}</b></span>`).join(''); };
   const PALETTE = ['#7F77DD','#5DCAA5','#EF9F27','#85B7EB','#D4537E','#97C459','#D85A30','#F09595','#B4B2A9','#378ADD','#1D9E75','#BA7517'];
-  const STATUS_COL = { Maintenance: '#E24B4A', Service: '#EF7D1A', 'Day OFF': '#888780', 'Rented Out': '#888780' };
+  const STATUS_COL = { Maintenance: '#E24B4A', Service: '#EF7D1A', 'Day OFF': '#888780', 'Rented Out': '#888780', 'Transportation Only': '#8B5A2B' };
+  const STATUS_WORDS = ['Maintenance', 'Service', 'Day OFF', 'Transportation Only', 'Rented Out'];
+  const statusOf = act => { const t = String(act || '').trim().toLowerCase().replace(/\s+/g, ' '); return STATUS_WORDS.find(w => w.toLowerCase() === t) || 'Active'; };
   const TYPES = [['Project', '#378ADD'], ['Material trading', '#1D9E75'], ['Our yard', '#7F77DD'], ['Maintenance', '#E24B4A'], ['Service', '#EF7D1A'], ['Other', '#888780']];
   const TYPE_COL = Object.fromEntries(TYPES);
   const todayD = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
@@ -40,10 +42,10 @@
   const effective = vid => { const sv = rowOf(S.day, vid), base = sv || carried(vid); return S.draft[vid] ? Object.assign({}, base || {}, S.draft[vid]) : base; };
   const optOf = (kind, name) => S.opts[kind].find(o => o.name === name);
   const parseKey = k => { const t = k.split('|'); return { st: t[1] || '', a: t[2] || '', b: t.slice(3).join('|') }; };
-  const colorOfKey = key => { const q = parseKey(key), p = S.prefs[key], o = optOf('place', q.a), t = (p && p.c) || (o && o.type); return t ? (TYPE_COL[t] || '#888780') : (STATUS_COL[q.st] || '#888780'); };
-  const typeOfKey = key => { const q = parseKey(key), p = S.prefs[key], o = optOf('place', q.a); return (p && p.c) || (o && o.type) || ''; };
+  const colorOfKey = key => { const q = parseKey(key), p = S.prefs[key], o = optOf('place', q.a), t = (p && p.c) || (q.st === 'Active' && o && o.type) || ''; return t ? (TYPE_COL[t] || '#888780') : (STATUS_COL[q.st] || '#888780'); };
+  const typeOfKey = key => { const q = parseKey(key), p = S.prefs[key], o = optOf('place', q.a); return (p && p.c) || (q.st === 'Active' && o && o.type) || ''; };
   const boxKey = r => (!r || !r.status || !optOf('status', r.status)) ? 'pool' : 'b|' + r.status + '|' + (r.place || '') + '|' + (r.activity || '');
-  const stRank = x => x === 'Active' ? 0 : x === 'Maintenance' ? 2 : x === 'Service' ? 3 : x === 'Day OFF' ? 4 : 5;
+  const stRank = x => x === 'Active' ? 0 : x === 'Maintenance' ? 2 : x === 'Service' ? 3 : x === 'Day OFF' ? 4 : x === 'Transportation Only' ? 5 : 6;
   const boxKeys = () => {
     const set = new Set(S.extra);
     allVehicles().forEach(v => { const k = boxKey(effective(v._id)); if(k !== 'pool') set.add(k); });
@@ -105,9 +107,8 @@
   }
   const boxRows = key => sortedRows(S.chip).filter(x => boxKey(x.r) === key);
   const colorPick = (name, cur) => '<span class="dl-cols">' + TYPES.map(t => `<label title="${t[0]}"><input type="radio" name="${name}" value="${t[0]}"${cur === t[0] ? ' checked' : ''}><i style="background:${t[1]}"></i></label>`).join('') + '</span>';
-  const statusSel = (id, cur) => `<select id="${id}">${S.opts.status.map(o => '<option' + (o.name === cur ? ' selected' : '') + '>' + e(o.name) + '</option>').join('')}</select>`;
   function boxEditHtml(){ const q = parseKey(S.bedit);
-    return `<div class="dl-note"><b>Edit box</b><label for="dlBs">Site:</label><input id="dlBs" type="text" maxlength="60" value="${e(q.a)}"><label for="dlBt">Task:</label><input id="dlBt" type="text" maxlength="120" value="${e(q.b)}"><label for="dlBst">Status:</label>${statusSel('dlBst', q.st)}<label>Colour:</label>${colorPick('dlBc', typeOfKey(S.bedit))}<button class="dl-b" data-a="boxeditok">OK</button><button class="dl-b" data-a="boxeditno">Cancel</button></div>`; }
+    return `<div class="dl-note"><b>Edit box</b><label for="dlBs">Location:</label><input id="dlBs" type="text" maxlength="60" value="${e(q.a)}"><label for="dlBt">Activity:</label><input id="dlBt" type="text" maxlength="120" value="${e(q.b)}" placeholder="Activity (Maintenance, Service, Day OFF, Transportation Only, Rented Out set the status)"><label>Colour:</label>${colorPick('dlBc', typeOfKey(S.bedit))}<button class="dl-b" data-a="boxeditok">OK</button><button class="dl-b" data-a="boxeditno">Cancel</button></div>`; }
   function boxDelHtml(){ const q = parseKey(S.bdel), n = boxRows(S.bdel).length, nm = q.a || q.st;
     return n ? `<div class="dl-note"><b>${e(nm)}${q.b ? ' / ' + e(q.b) : ''}</b> still has ${n} truck${n === 1 ? '' : 's'}. Move them to another box first.<button class="dl-b" data-a="boxdelno">OK</button></div>`
       : `<div class="dl-note"><b>Delete ${e(nm)}${q.b ? ' / ' + e(q.b) : ''}?</b><button class="dl-b" data-a="boxdelyes">Yes, delete</button><button class="dl-b" data-a="boxdelno">Cancel</button></div>`; }
@@ -118,9 +119,9 @@
   function boxHtml(key, rows, can, cls){
     const mine = rows.filter(x => boxKey(x.r) === key), q = parseKey(key), pool = key === 'pool';
     const col = pool ? '#888780' : colorOfKey(key);
-    const title = pool ? 'Not placed yet' : e(q.a || q.st), sub = pool ? '' : (q.a && q.st !== 'Active' ? '<small>' + e(q.st) + '</small>' : '') + (q.b ? '<small>' + e(q.b) + '</small>' : '');
+    const title = pool ? 'Not placed yet' : e(q.a || q.b || q.st), sub = pool || !q.a ? '' : (q.st !== 'Active' && q.st.toLowerCase() !== q.b.toLowerCase() ? '<small>' + e(q.st) + '</small>' : '') + (q.b ? '<small>' + e(q.b) + '</small>' : '');
     const adm = !pool && isAdmin();
-    const dots = adm ? `<span class="dl-dots"><button type="button" class="dl-3" data-a="boxmenu" data-k="${e(key)}" aria-label="Box options">&#8943;</button>${S.menu === key ? `<span class="dl-menu"><button type="button" data-a="boxedit" data-k="${e(key)}">Edit site, task, status</button><span class="dl-cols">${TYPES.map(t => `<button type="button" class="dl-cb${typeOfKey(key) === t[0] ? ' on' : ''}" data-a="boxcol" data-k="${e(key)}" data-t="${t[0]}" title="${t[0]}" style="background:${t[1]}"></button>`).join('')}</span><button type="button" data-a="boxdel" data-k="${e(key)}">Delete box</button></span>` : ''}</span>` : '';
+    const dots = adm ? `<span class="dl-dots"><button type="button" class="dl-3" data-a="boxmenu" data-k="${e(key)}" aria-label="Box options">&#8943;</button>${S.menu === key ? `<span class="dl-menu"><button type="button" data-a="boxedit" data-k="${e(key)}">Edit location and activity</button><span class="dl-cols">${TYPES.map(t => `<button type="button" class="dl-cb${typeOfKey(key) === t[0] ? ' on' : ''}" data-a="boxcol" data-k="${e(key)}" data-t="${t[0]}" title="${t[0]}" style="background:${t[1]}"></button>`).join('')}</span><button type="button" data-a="boxdel" data-k="${e(key)}">Delete box</button></span>` : ''}</span>` : '';
     return `<div class="dl-box ${cls || ''}" data-k="${e(key)}" style="--bc:${col}"><div class="bt"${adm ? ` draggable="true" data-bd="${e(key)}" title="Drag to move this box"` : ''}><div>${title}${sub}</div><span class="dl-r"><b style="background:${col}">${mine.length}</b>${dots}</span></div>${mine.length ? '<div class="dl-mix">' + mixHtml(mine) + '</div>' : ''}<div class="bc">${mine.map(x => cardHtml(x.v, x.r, can)).join('')}</div></div>`;
   }
 
@@ -163,7 +164,7 @@
       ${pool ? boxHtml('pool', rows, can, 'pool') : ''}
       <div class="dl-hd">Boxes</div>
       <div class="dl-grid">${boxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
-      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Site, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Task"><label>Colour:</label>${colorPick('dlNc', '')}<label for="dlNst">Status:</label>${statusSel('dlNst', 'Active')}<button class="dl-b" data-a="newbox">Add box</button></div>` : ''}`;
+      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Location, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Activity"><label>Colour:</label>${colorPick('dlNc', '')}<button class="dl-b" data-a="newbox">Add box</button></div>` : ''}`;
   }
 
   function syncMap(){
@@ -242,9 +243,9 @@
     if(a === 'boxmenu'){ S.menu = S.menu === t.dataset.k ? '' : t.dataset.k; return paintBoard(); }
     if(a === 'boxedit'){ S.bedit = t.dataset.k; S.menu = ''; S.bdel = ''; return paintBoard(); }
     if(a === 'boxeditno'){ S.bedit = ''; return paintBoard(); }
-    if(a === 'boxeditok'){ const old = S.bedit, pl = ((document.getElementById('dlBs') || {}).value || '').trim(), ac = ((document.getElementById('dlBt') || {}).value || '').trim(), st = (document.getElementById('dlBst') || {}).value || 'Active';
+    if(a === 'boxeditok'){ let old = S.bedit, q0 = parseKey(old), pl = ((document.getElementById('dlBs') || {}).value || '').trim(), ac = ((document.getElementById('dlBt') || {}).value || '').trim(), st = ac === q0.b ? q0.st : statusOf(ac); if(ac !== q0.b && st !== 'Active') ac = st;
       const ck = document.querySelector('input[name=dlBc]:checked'), ct = ck ? ck.value : '';
-      if(!pl && st === 'Active'){ S.err = 'Type the site.'; return paintBoard(); } S.err = '';
+      if(!pl && st === 'Active'){ S.err = 'Type the location.'; return paintBoard(); } S.err = '';
       const nk = 'b|' + st + '|' + pl + '|' + ac, po = S.prefs[old];
       if(nk !== old){ boxRows(old).forEach(x => { S.draft[x.v._id] = { status: st, place: pl, activity: ac }; }); S.extra = S.extra.filter(k => k !== old); S.extra.push(nk); delete S.prefs[old]; }
       S.prefs[nk] = { s: po ? po.s : 0, c: ct || (po && po.c) || '' }; persistPrefs();
@@ -262,8 +263,8 @@
     if(a === 'today'){ S.calOpen = ''; S.day = todayD(); S.cm = S.day.slice(0, 7); S.draft = {}; S.extra = []; S.pick = null; S.msg = ''; return reload(); }
     if(a === 'mprev' || a === 'mnext'){ const [y, m] = S.cm.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + (a === 'mprev' ? -1 : 1), 1)); S.cm = d.toISOString().slice(0, 7); return reload(); }
     if(a === 'chip'){ S.chip = t.dataset.c; S.pick = null; S.msg = ''; return paint(); }
-    if(a === 'newbox'){ const pl = ((document.getElementById('dlNs') || {}).value || '').trim(), ac = ((document.getElementById('dlNt') || {}).value || '').trim(), st = (document.getElementById('dlNst') || {}).value || 'Active', ck = document.querySelector('input[name=dlNc]:checked');
-      if(!pl && st === 'Active'){ S.err = 'Type the site.'; return paint(); } S.err = '';
+    if(a === 'newbox'){ let pl = ((document.getElementById('dlNs') || {}).value || '').trim(), ac = ((document.getElementById('dlNt') || {}).value || '').trim(), st = statusOf(ac), ck = document.querySelector('input[name=dlNc]:checked'); if(st !== 'Active') ac = st;
+      if(!pl && st === 'Active'){ S.err = 'Type the location.'; return paint(); } S.err = '';
       const k = 'b|' + st + '|' + pl + '|' + ac; if(!S.extra.includes(k)) S.extra.push(k);
       if(ck){ S.prefs[k] = Object.assign({ s: 0 }, S.prefs[k], { c: ck.value }); persistPrefs(); }
       S.msg = 'Box added. Drag a truck into it.'; return paint(); }
