@@ -12,7 +12,7 @@
   const mixHtml = list => { const m = {}; list.forEach(x => { m[x.v.cls] = (m[x.v.cls] || 0) + 1; });
     return Object.keys(m).map(c => `<span class="dl-mx"><i style="background:${CLS_COL[c] || '#888780'}"></i>${e(CLS_SHORT[c] || c)} <b>${m[c]}</b></span>`).join(''); };
   const PALETTE = ['#7F77DD','#5DCAA5','#EF9F27','#85B7EB','#D4537E','#97C459','#D85A30','#F09595','#B4B2A9','#378ADD','#1D9E75','#BA7517'];
-  const STATUS_COL = { Maintenance: '#E24B4A', Service: '#EF7D1A', 'Day OFF': '#888780', 'Rented Out': '#888780', 'Transportation Only': '#8B5A2B', 'Driver Issue': '#E24B4A' };
+  const STATUS_COL = { Maintenance: '#E24B4A', Service: '#EF7D1A', 'Day OFF': '#888780', 'Rented Out': '#888780', 'Transportation Only': '#8B5A2B', 'Driver Issue': '#EF7D1A' };
   const STATUS_WORDS = ['Maintenance', 'Service', 'Day OFF', 'Transportation Only', 'Rented Out', 'Driver Issue'];
   const statusOf = act => { const t = String(act || '').trim().toLowerCase().replace(/\s+/g, ' '); return STATUS_WORDS.find(w => w.toLowerCase() === t) || 'Active'; };
   const TYPES = [['Project', '#378ADD'], ['Material trading', '#1D9E75'], ['Our yard', '#7F77DD'], ['Maintenance', '#E24B4A'], ['Service', '#EF7D1A'], ['Other', '#888780']];
