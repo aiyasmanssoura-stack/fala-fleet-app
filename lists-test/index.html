@@ -7151,7 +7151,7 @@ function paintDlg(){
     <div class="fl">Include (plate is always there)</div>
     ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>').join('')}
     ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
-    <button class="go" type="button" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download '+(S.fmt==='pdf'?'PDF':'Excel')}</button>`;
+    <button class="go" type="button" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download '+(S.fmt==='pdf'?'PDF':'Excel')}</button><div class="fl" style="text-align:center;margin:8px 0 0">version 2 · wide PDF on several pages</div>`;
 }
 function open(){
   if(ov) return; S.err = ''; S.busy = false; S.classes = new Set([window.FLEETDL.cur()]);
