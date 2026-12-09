@@ -23,6 +23,22 @@ function loadDaily(n){
       }
       const m = {}; all.forEach(r=>{ if(!m[r.vehicle_id]) m[r.vehicle_id] = r; });
       window.DAYSITE = m;
+      try{
+        const NM = ['Equipment Pass','Airside Vehicle Pass','Registered Trailer'];
+        const pt = await sb.from('paper_types').select('id,name').in('name', NM); if(pt.error) throw pt.error;
+        const nameOf = {}; pt.data.forEach(t=>{ nameOf[t.id] = t.name; });
+        const ids = Object.keys(nameOf).map(Number), ex = {}; let g = 0;
+        for(;;){
+          const r = await sb.from('papers').select('vehicle_id,paper_type_id,state,expiry,note').eq('is_current', true).in('paper_type_id', ids).not('vehicle_id','is',null).range(g, g+999);
+          if(r.error) throw r.error;
+          r.data.forEach(p=>{ const nm = nameOf[p.paper_type_id]; if(!nm) return;
+            const note = String(p.note==null?'':p.note).replace(/\s+/g,' ').trim();
+            const d = (p.state==='Date' && p.expiry) ? {st:'date', v:String(p.expiry).slice(0,10)} : p.state==='NA' ? {st:'na', v:'NA'} : p.state==='TASK' ? {st:'task', v:note||'TASK'} : (p.state==='Note' && note) ? {st:'note', v:note} : {st:'blank', v:''};
+            d.k = nm; d.thr = 30; (ex[p.vehicle_id] = ex[p.vehicle_id] || {})[nm] = d; });
+          if(r.data.length < 1000) break; g += 1000;
+        }
+        window.EXTRAP = ex;
+      }catch(x){ console.warn('extra papers', x); }
       if(window.FLEETDL && window.FLEETDL.repaint) window.FLEETDL.repaint();
     }catch(x){ console.warn('daily site', x); }
   })();
@@ -66,6 +82,14 @@ const INC = [
   ['ins',   'Insurance',    [['ins','Insurance expiry']]],
   ['fnrc',  'FNRC',         [['fnrc','FNRC expiry'],['fnrcno','FNRC tag no.']]],
   ['masar', 'Masar',        [['masar','Masar no.']]],
+  ['amia',  'AMIA pass',    [['amia','AMIA pass expiry']]],
+  ['fuj',   'Fujairah permit', [['fuj','Fujairah permit expiry']]],
+  ['equip', 'Equipment pass', [['equip','Equipment pass expiry']]],
+  ['airside','Airside pass',  [['airside','Airside pass expiry']]],
+  ['aber',  'Aber',         [['aber','Aber registered']]],
+  ['tahseel','Tahseel',     [['tahseel','Tahseel Sharjah']]],
+  ['rta',   'RTA Sharjah',  [['rta','Sharjah RTA reg']]],
+  ['rtrailer','Registered trailer', [['rtrailer','Registered trailer']]],
 ];
 
 /* ---------- small helpers ---------- */

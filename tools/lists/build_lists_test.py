@@ -39,13 +39,13 @@ s = rep(s, """      if(Object.prototype.hasOwnProperty.call(map, v.plate)){ cons
 
 # 1. the list: four new columns after Papers
 s = rep(s, '<th>Driver / operator</th><th>Papers</th><th>Updated</th></tr></thead>\n      <tbody id="fListBody">',
-           '<th>Driver / operator</th><th>Papers</th><th>Registration</th><th>Insurance</th><th>FNRC</th><th>Masar</th><th>Updated</th></tr></thead>\n      <tbody id="fListBody">')
+           '<th>Driver / operator</th><th>Papers</th><th>Registration</th><th>Insurance</th><th>FNRC</th><th>Masar</th><th>AMIA pass</th><th>Fujairah permit</th><th>Equipment pass</th><th>Airside pass</th><th>Aber</th><th>Tahseel</th><th>RTA Sharjah</th><th>Reg. trailer</th><th>Updated</th></tr></thead>\n      <tbody id="fListBody">')
 s = rep(s, '''        <td><span class="pill ${pc}">${txt}</span></td>
         <td class="sm">${uk==='none'?'<span class="dash">never</span>':esc(uw)}</td></tr>`;
     }).join('') : `<tr><td colspan="8" ''', '''        <td><span class="pill ${pc}">${txt}</span></td>
         ${papCells(v)}
         <td class="sm">${uk==='none'?'<span class="dash">never</span>':esc(uw)}</td></tr>`;
-    }).join('') : `<tr><td colspan="12" ''')
+    }).join('') : `<tr><td colspan="20" ''')
 s = rep(s, "<td>${v.site?esc(v.site):'<span class=\"dash\">not set</span>'}</td>\n        <td>${v.driver?esc(v.driver):(v.trailer", "<td>${siteCell(v)}</td>\n        <td>${v.driver?esc(v.driver):(v.trailer")
 s = rep(s, "${v.site?esc(v.site):'<span class=\"dash\">no site</span>'}${\n            v.driver", "${siteOf(v)?esc(siteOf(v)):'<span class=\"dash\">no site</span>'}${\n            v.driver")
 
@@ -60,8 +60,8 @@ HELP = r"""  /* ---- list details: the Site that follows the daily map (3XL and 
   const siteCell = v => { const t = siteOf(v); return t ? esc(t) : '<span class="dash">not set</span>'; };
   const tagOf = (v,k)=>{ const t=(v.tags||[]).find(x=>x.k===k); return t ? String(t.v==null?'':t.v).trim() : ''; };
   const realTag = s => !!s && !['NA','N/A','NO','NONE','-','—'].includes(s.toUpperCase());
-  function pcell(v, key){   // {t, iso, s}
-    const d = (v.dates||[]).find(x=>x.k===key);
+  function pcell(v, key, d0){   // {t, iso, s}
+    const d = d0 || (v.dates||[]).find(x=>x.k===key);
     if(!d) return {t:'', iso:null, s:''};
     if(d.st==='date' && !d.v) return {t:'not recorded', iso:null, s:'blank'};
     const s = state(d);
@@ -73,11 +73,24 @@ HELP = r"""  /* ---- list details: the Site that follows the daily map (3XL and 
   }
   const dHtml = c => !c.t ? '<span class="dash">—</span>' : c.s==='ex' ? `<span class="pill p-crit">${esc(c.t)}</span>` : c.s==='so' ? `<span class="pill p-warn">${esc(c.t)}</span>`
     : (c.s==='na'||c.s==='blank'||c.s==='task'||c.s==='note') ? `<span class="dash">${esc(c.t)}</span>` : esc(c.t);
+  const XC = [['AMIA pass','d','AMIA landside pass','amia'],['Fujairah permit','d','Fujaira permit','fuj'],
+    ['Equipment pass','x','Equipment Pass','equip'],['Airside pass','x','Airside Vehicle Pass','airside'],
+    ['Aber','t','Aber Registered','aber'],['Tahseel','t','Tahseel Sharjah','tahseel'],['RTA Sharjah','t','Sharjah RTA Reg','rta'],
+    ['Reg. trailer','xn','Registered Trailer','rtrailer']];
+  const xdoc = (v,name) => { const e = window.EXTRAP && window.EXTRAP[v._id]; return e ? e[name] : null; };
+  function xval(v,c){
+    if(c[1]==='d') return pcell(v,c[2]);
+    if(c[1]==='x') return pcell(v,c[2],xdoc(v,c[2]));
+    if(c[1]==='t') return tagOf(v,c[2]);
+    const d = xdoc(v,c[2]); return d && d.st==='note' ? String(d.v||'').trim() : '';
+  }
+  const xHtml = x => typeof x==='object' ? `<td class="sm">${dHtml(x)}</td>` : `<td class="sm">${realTag(x)?esc(x):'<span class="dash">—</span>'}</td>`;
   function papCells(v){
     const f = pcell(v,'FNRC WB tag'), no = tagOf(v,'FNRC Tag No.'), mz = tagOf(v,'Masar Sharjah');
     return `<td class="sm">${dHtml(pcell(v,'Registration'))}</td><td class="sm">${dHtml(pcell(v,'Insurance'))}</td>`
       + `<td class="sm">${dHtml(f)}${realTag(no)?' <span class="sm">'+esc(no)+'</span>':''}</td>`
-      + `<td class="sm">${realTag(mz)?esc(mz):'<span class="dash">—</span>'}</td>`;
+      + `<td class="sm">${realTag(mz)?esc(mz):'<span class="dash">—</span>'}</td>`
+      + XC.map(c=>xHtml(xval(v,c))).join('');
   }
   const DL_ORDER = () => D.cats.map(c=>c.name);
   window.FLEETDL = {
@@ -88,9 +101,11 @@ HELP = r"""  /* ---- list details: the Site that follows the daily map (3XL and 
         .sort((a,b)=>ord.indexOf(a.cls)-ord.indexOf(b.cls)).map(v=>{
           const f = pcell(v,'FNRC WB tag'), no = tagOf(v,'FNRC Tag No.'), mz = tagOf(v,'Masar Sharjah');
           const wrap = c => c.t ? c : {t:'', iso:null, s:''};
-          return {cls:v.cls, plate:v.plate, type:v.type||'', make:(window.makeOf?window.makeOf(v.model):'')||'', site:siteOf(v),
+          const o = {cls:v.cls, plate:v.plate, type:v.type||'', make:(window.makeOf?window.makeOf(v.model):'')||'', site:siteOf(v),
             driver: v.driver || (v.trailer ? 'pulled by '+v.trailer : ''),
             reg: wrap(pcell(v,'Registration')), ins: wrap(pcell(v,'Insurance')), fnrc: wrap(f), fnrcno: realTag(no)?no:'', masar: realTag(mz)?mz:''};
+          XC.forEach(c=>{ const x = xval(v,c); o[c[3]] = typeof x==='object' ? wrap(x) : (realTag(x)?x:''); });
+          return o;
         }); },
     repaint: () => { if(listCls) paint(el('fFind').value.trim().toLowerCase()); }
   };
@@ -102,10 +117,12 @@ s = rep(s, "\n  function paint(q){\n    const mine", "\n" + HELP + "\n    const 
 s = rep(s, """  const getHidden = k => { try{ let raw = localStorage.getItem('fala.cols.'+k);
       if(raw == null && k.includes('¦Make')) raw = localStorage.getItem('fala.cols.'+k.replace('¦Make',''));
       const a = JSON.parse(raw); return Array.isArray(a)?a:[]; }catch(e){ return []; } };""",
-"""  const NEWC = ['Registration','Insurance','FNRC','Masar'], DEFOFF = ['Code','Updated'].concat(NEWC);
+"""  const XH = ['AMIA pass', 'Fujairah permit', 'Equipment pass', 'Airside pass', 'Aber', 'Tahseel', 'RTA Sharjah', 'Reg. trailer'], NEWC = ['Registration','Insurance','FNRC','Masar'].concat(XH), DEFOFF = ['Code','Updated'].concat(NEWC);
   const isFleetKey = k => k.indexOf('pgFleet|') === 0 && k.indexOf('¦Registration¦Insurance¦FNRC¦Masar¦') > 0;
   const getHidden = k => { try{ let raw = localStorage.getItem('fala.cols.'+k);
-      if(raw == null && isFleetKey(k)){ const old = localStorage.getItem('fala.cols.'+k.replace('¦Registration¦Insurance¦FNRC¦Masar','')); if(old == null) return DEFOFF.slice();
+      if(raw == null && isFleetKey(k)){ const k12 = XH.reduce((a,h)=>a.split('¦'+h).join(''),k), r12 = localStorage.getItem('fala.cols.'+k12);
+        if(r12 != null){ const a1 = JSON.parse(r12); return (Array.isArray(a1)?a1:[]).concat(XH.filter(x=>!(Array.isArray(a1)&&a1.includes(x)))); }
+        const old = localStorage.getItem('fala.cols.'+k12.replace('¦Registration¦Insurance¦FNRC¦Masar','')); if(old == null) return DEFOFF.slice();
         const a0 = JSON.parse(old); return (Array.isArray(a0)?a0:[]).concat(NEWC.filter(x=>!(Array.isArray(a0)&&a0.includes(x)))); }
       if(raw == null && k.includes('¦Make')) raw = localStorage.getItem('fala.cols.'+k.replace('¦Make',''));
       const a = JSON.parse(raw); return Array.isArray(a)?a:[]; }catch(e){ return []; } };""")
