@@ -7037,10 +7037,16 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
   const W = 842, H = 595, M = 28, FS = 8, RH = 15, HEADH = 50;
   const cv = document.createElement('canvas').getContext('2d');
   const meas = (s, bold) => { cv.font = (bold?'bold ':'') + FS + 'px Helvetica, Arial, sans-serif'; return cv.measureText(s).width; };
-  const cols = o.cols, avail = W - 2*M;
-  let widths = cols.map(c=>{ let m = meas(c[1], true); o.rows.forEach(r=>{ m = Math.max(m, meas(textOf(r,c[0]))); }); return m + 10; });
-  const tot = widths.reduce((a,b)=>a+b,0);
-  if(tot > avail){ const k = avail / tot; widths = widths.map(w=>w*k); }
+  const avail = W - 2*M;
+  const nat = o.cols.map(c=>{ let m = meas(c[1], true); o.rows.forEach(r=>{ m = Math.max(m, meas(textOf(r,c[0]))); }); return Math.min(m + 12, 190); });
+  // too wide for one page: the columns go in groups, each group on its own pages, the plate repeated at the left
+  const groups = []; { let g = {c:[o.cols[0]], w:[nat[0]]}, sum = nat[0];
+    for(let i=1;i<o.cols.length;i++){
+      if(g.c.length > 1 && sum + nat[i] > avail){ groups.push(g); g = {c:[o.cols[0]], w:[nat[0]]}; sum = nat[0]; }
+      g.c.push(o.cols[i]); g.w.push(nat[i]); sum += nat[i]; }
+    groups.push(g); }
+  groups.forEach(g=>{ const t = g.w.reduce((a,b)=>a+b,0), k = avail / t; g.w = g.w.map(w=>w*k); });
+  let cols = groups[0].c, widths = groups[0].w;
   const fit = (s, w, bold) => { s = String(s); if(meas(s,bold) <= w-8) return s; while(s.length > 1 && meas(s+'...',bold) > w-8) s = s.slice(0,-1); return s + '...'; };
   const lat = s => { let t = ''; for(const ch of String(s)){ const c = ch.charCodeAt(0); t += c < 256 ? ch : '?'; } return t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); };
   const f2 = n => (Math.round(n*100)/100).toString();
@@ -7058,7 +7064,8 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
     let x = M; cols.forEach((c,i)=>{ cur.push('BT /F2 '+FS+' Tf 1 1 1 rg '+f2(x+4)+' '+f2(y-RH+5)+' Td ('+lat(fit(c[1],widths[i],true))+') Tj ET'); x += widths[i]; });
     y -= RH;
   };
-  newPage(true);
+  groups.forEach((g,gi)=>{
+  cols = g.c; widths = g.w; newPage(gi === 0);
   o.rows.forEach((r,ri)=>{
     if(y - RH < M + 14) newPage(false);
     if(ri % 2) cur.push('0.965 0.973 0.984 rg '+M+' '+f2(y-RH)+' '+f2(avail)+' '+RH+' re f');
@@ -7071,6 +7078,7 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
     });
     cur.push('0.882 0.902 0.925 RG 0.4 w '+M+' '+f2(y-RH)+' m '+f2(M+avail)+' '+f2(y-RH)+' l S');
     y -= RH;
+  });
   });
   const objs = []; const add = s => { objs.push(s); return objs.length; };
   const enc = new TextEncoder();
