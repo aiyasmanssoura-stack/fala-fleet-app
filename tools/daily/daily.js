@@ -181,7 +181,7 @@
     const cur = effective(vid) || {}; if(boxKey(cur) === key || key === 'pool') return;
     const q = parseKey(key);
     { const ok = boxKey(cur); if(ok !== 'pool' && !S.extra.includes(ok)) S.extra.push(ok); }
-    S.draft[vid] = { status: q.st, place: q.a, activity: q.b };
+    S.draft[vid] = { status: q.st, place: q.a, activity: q.b, note: '' };
     S.msg = ''; S.pick = null; S.edit = null; paint();
   }
   function reorder(from, to){
