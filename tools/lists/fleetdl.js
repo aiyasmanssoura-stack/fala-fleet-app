@@ -170,12 +170,13 @@ async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row],
   const widths = cols.map((c,i)=>{ let m = c[1].length; o.rows.forEach(r=>{ m = Math.max(m, textOf(r,c[0]).length + 2); }); return Math.min(Math.max(m+2, 11), 38); });
   const lastRef = colL(cols.length-1) + (HR + o.rows.length);
   const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
     + '<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="'+HR+'" topLeftCell="A'+(HR+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
     + '<sheetFormatPr defaultRowHeight="15"/>'
     + '<cols>' + widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('') + '</cols>'
     + '<sheetData>' + rowsX + '</sheetData>'
     + '<autoFilter ref="A'+HR+':'+lastRef+'"/>'
-    + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToHeight="0"/>'
+    + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
     + (o.logo ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
   const files = [
     {name:'[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + (o.logo ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '</Types>')},
@@ -199,48 +200,47 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
   const W = 842, H = 595, M = 28, FS = 8, RH = 15, HEADH = 50;
   const cv = document.createElement('canvas').getContext('2d');
   const meas = (s, bold) => { cv.font = (bold?'bold ':'') + FS + 'px Helvetica, Arial, sans-serif'; return cv.measureText(s).width; };
-  const avail = W - 2*M;
-  const nat = o.cols.map(c=>{ let m = meas(c[1], true); o.rows.forEach(r=>{ m = Math.max(m, meas(textOf(r,c[0]))); }); return Math.min(m + 12, 190); });
-  // too wide for one page: the columns go in groups, each group on its own pages, the plate repeated at the left
-  const groups = []; { let g = {c:[o.cols[0]], w:[nat[0]]}, sum = nat[0];
-    for(let i=1;i<o.cols.length;i++){
-      if(g.c.length > 1 && sum + nat[i] > avail){ groups.push(g); g = {c:[o.cols[0]], w:[nat[0]]}; sum = nat[0]; }
-      g.c.push(o.cols[i]); g.w.push(nat[i]); sum += nat[i]; }
-    groups.push(g); }
-  groups.forEach(g=>{ const t = g.w.reduce((a,b)=>a+b,0), k = avail / t; g.w = g.w.map(w=>w*k); });
-  let cols = groups[0].c, widths = groups[0].w;
+  const avail = W - 2*M, LFS = 6.5, CH = 23;
+  const lmeas = s => { cv.font = 'bold ' + LFS + 'px Helvetica, Arial, sans-serif'; return cv.measureText(s).width; };
+  const nat = c => { let m = lmeas(c[1]); o.rows.forEach(r=>{ m = Math.max(m, meas(textOf(r,c[0]))); }); return Math.min(m + 14, 200); };
+  // all the details of one vehicle stay together in one block: the plate at the left, the other details in rows right under each other,
+  // every value with its small heading above it
+  const first = o.cols[0], rest = o.cols.slice(1), fw = Math.max(nat(first), 52);
+  const lines = []; { let cur0 = [], sum = fw;
+    rest.forEach(c=>{ const w = nat(c); if(cur0.length && sum + w > avail){ lines.push(cur0); cur0 = []; sum = fw; } cur0.push([c, w]); sum += w; });
+    if(cur0.length) lines.push(cur0); }
+  lines.forEach(ln=>{ const tw = ln.reduce((a,x)=>a+x[1],0), k = (avail - fw) / tw; ln.forEach(x=>{ x[1] *= k; }); });
+  const R = lines.length, BH = R * CH + 4;
   const fit = (s, w, bold) => { s = String(s); if(meas(s,bold) <= w-8) return s; while(s.length > 1 && meas(s+'...',bold) > w-8) s = s.slice(0,-1); return s + '...'; };
   const lat = s => { let t = ''; for(const ch of String(s)){ const c = ch.charCodeAt(0); t += c < 256 ? ch : '?'; } return t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); };
   const f2 = n => (Math.round(n*100)/100).toString();
   const pages = []; let cur = null, y = 0;
-  const per = Math.floor((H - M - 24 - HEADH - RH) / RH);
-  const newPage = first => { cur = []; pages.push(cur); y = H - M;
-    if(first){
+  const newPage = isFirst => { cur = []; pages.push(cur); y = H - M;
+    if(isFirst){
       if(jpeg) cur.push('q 36 0 0 36 '+M+' '+f2(y-36)+' cm /Im1 Do Q');
       cur.push('BT /F2 18 Tf 0.086 0.188 0.361 rg '+(M+46)+' '+f2(y-17)+' Td ('+lat(o.title)+') Tj ET');
       cur.push('BT /F1 9 Tf 0.37 0.37 0.35 rg '+(M+46)+' '+f2(y-32)+' Td ('+lat(o.sub)+') Tj ET');
       y -= HEADH;
     }
-    // table head
-    cur.push('0.086 0.188 0.361 rg '+M+' '+f2(y-RH)+' '+f2(avail)+' '+RH+' re f');
-    let x = M; cols.forEach((c,i)=>{ cur.push('BT /F2 '+FS+' Tf 1 1 1 rg '+f2(x+4)+' '+f2(y-RH+5)+' Td ('+lat(fit(c[1],widths[i],true))+') Tj ET'); x += widths[i]; });
-    y -= RH;
   };
-  groups.forEach((g,gi)=>{
-  cols = g.c; widths = g.w; newPage(gi === 0);
+  newPage(true);
+  const colOf = s => s==='ex' ? '0.753 0.224 0.169' : s==='so' ? '0.478 0.353 0.024' : (s==='na'||s==='blank'||s==='task'||s==='note') ? '0.37 0.37 0.35' : '0.078 0.094 0.114';
   o.rows.forEach((r,ri)=>{
-    if(y - RH < M + 14) newPage(false);
-    if(ri % 2) cur.push('0.965 0.973 0.984 rg '+M+' '+f2(y-RH)+' '+f2(avail)+' '+RH+' re f');
-    let x = M;
-    cols.forEach((c,i)=>{
-      const v = r[c[0]], t = textOf(r,c[0]), s = v && typeof v === 'object' ? v.s : '';
-      const hot = s==='ex' || s==='so', col = s==='ex' ? '0.753 0.224 0.169' : s==='so' ? '0.478 0.353 0.024' : (s==='na'||s==='blank'||s==='task'||s==='note') ? '0.37 0.37 0.35' : '0.078 0.094 0.114';
-      if(t) cur.push('BT /F'+(hot?'2':'1')+' '+FS+' Tf '+col+' rg '+f2(x+4)+' '+f2(y-RH+5)+' Td ('+lat(fit(t,widths[i],hot))+') Tj ET');
-      x += widths[i];
+    if(y - BH < M + 14) newPage(false);
+    cur.push(ri % 2 ? '0.965 0.973 0.984 rg '+M+' '+f2(y-BH)+' '+f2(avail)+' '+BH+' re f' : '1 1 1 rg');
+    cur.push('0.086 0.188 0.361 rg '+M+' '+f2(y-BH)+' 3 '+BH+' re f');   // navy edge marks where one vehicle starts
+    cur.push('BT /F2 9 Tf 0.078 0.094 0.114 rg '+f2(M+8)+' '+f2(y-CH+6)+' Td ('+lat(fit(textOf(r,first[0]),fw,true))+') Tj ET');
+    lines.forEach((ln,k)=>{
+      let x = M + fw; const top = y - 2 - k*CH;
+      ln.forEach(([c,w])=>{
+        const v = r[c[0]], t = textOf(r,c[0]), s = v && typeof v === 'object' ? v.s : '', hot = s==='ex' || s==='so';
+        cur.push('BT /F1 '+LFS+' Tf 0.5 0.5 0.48 rg '+f2(x+4)+' '+f2(top-8)+' Td ('+lat(fit(c[1],w,false))+') Tj ET');
+        if(t) cur.push('BT /F'+(hot?'2':'1')+' '+FS+' Tf '+colOf(s)+' rg '+f2(x+4)+' '+f2(top-18)+' Td ('+lat(fit(t,w,hot))+') Tj ET');
+        x += w;
+      });
     });
-    cur.push('0.882 0.902 0.925 RG 0.4 w '+M+' '+f2(y-RH)+' m '+f2(M+avail)+' '+f2(y-RH)+' l S');
-    y -= RH;
-  });
+    cur.push('0.882 0.902 0.925 RG 0.4 w '+M+' '+f2(y-BH)+' m '+f2(M+avail)+' '+f2(y-BH)+' l S');
+    y -= BH;
   });
   const objs = []; const add = s => { objs.push(s); return objs.length; };
   const enc = new TextEncoder();
@@ -313,7 +313,7 @@ function paintDlg(){
     <div class="fl">Include (plate is always there)</div>
     ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>').join('')}
     ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
-    <button class="go" type="button" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download '+(S.fmt==='pdf'?'PDF':'Excel')}</button><div class="fl" style="text-align:center;margin:8px 0 0">version 2 · wide PDF on several pages</div>`;
+    <button class="go" type="button" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download '+(S.fmt==='pdf'?'PDF':'Excel')}</button><div class="fl" style="text-align:center;margin:8px 0 0">version 3 · one block per vehicle</div>`;
 }
 function open(){
   if(ov) return; S.err = ''; S.busy = false; S.classes = new Set([window.FLEETDL.cur()]);
