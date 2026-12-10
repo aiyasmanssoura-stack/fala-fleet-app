@@ -18,6 +18,11 @@ s = rep(s, "el('kC').textContent = cats.reduce((s,c)=>s+c.task+c.note,0);", "el(
 s = rep(s, "chase: {lab:'To chase',      pick:i=>i.st==='task'||i.st==='note'},", "chase: {lab:'To chase',      pick:i=>i.st==='task'},")
 s = rep(s, '<div class="note">marked TASK or carrying a note</div>', '<div class="note">marked TASK</div>')
 
+# 0c. our two yards (DIC Yard, Fala Yard Jabel Ali) get a GOLD RING on the map pin and on their card (his word, 10 Dec: only the gold ring, nothing else)
+s = rep(s, """    <circle class="halo" cx="${x}" cy="${y}" r="9" fill="var(--brand)" opacity=".15"/>""", """    <circle class="halo" cx="${x}" cy="${y}" r="9" fill="var(--brand)" opacity=".15"/>${/^(DIC Yard|Fala Yard Jabel Ali)$/.test(s.name)?`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#d9a400" stroke-width="2.5"/>`:''}""")
+s = rep(s, """<div class="rc" data-site="${esc(s.name)}" title=""", """<div class="rc${/^(DIC Yard|Fala Yard Jabel Ali)$/.test(s.name)?' yard':''}" data-site="${esc(s.name)}" title=""")
+s = rep(s, "#pgMap .rc svg{flex:none}", "#pgMap .rc svg{flex:none}\n#pgMap .rc.yard{border-color:#d9a400;box-shadow:0 0 0 2px #d9a400}")
+
 # 0b. map: places typed in the daily entry are matched to the Places list (his words, 9 Dec): DIC Yard and Fala Yard Jabel Ali are our yards,
 # Expo = Expo Dubai (several projects), RMC = The Valley, Agency / Sajaa are not on the map; a place the map does not know leaves the truck at its board site.
 s = rep(s, """      if(Object.prototype.hasOwnProperty.call(map, v.plate)){ const t0 = byName.get(map[v.plate]); if(t0 && t0.kind !== 'archive') t0.v.push(v); return; }

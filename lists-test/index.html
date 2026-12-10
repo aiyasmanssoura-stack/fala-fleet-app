@@ -733,6 +733,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
   transition:border-color .12s,box-shadow .12s;min-width:0}
 #pgMap .rc:hover,#pgMap .rc.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
 #pgMap .rc svg{flex:none}
+#pgMap .rc.yard{border-color:#d9a400;box-shadow:0 0 0 2px #d9a400}
 #pgMap .rc .nm{font-size:13px;font-weight:650;line-height:1.2}
 #pgMap .rc .wh{font-size:10.5px;color:var(--muted);margin-bottom:3px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1837,7 +1838,7 @@ let drawLeads = ()=>{};
        leaves the label telling the truth about what is being shown. */
     const h = hiredAt(s.name).filter(keep).length;
     return `<g class="pin" data-site="${esc(s.name)}">
-    <circle class="halo" cx="${x}" cy="${y}" r="9" fill="var(--brand)" opacity=".15"/>
+    <circle class="halo" cx="${x}" cy="${y}" r="9" fill="var(--brand)" opacity=".15"/>${/^(DIC Yard|Fala Yard Jabel Ali)$/.test(s.name)?`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#d9a400" stroke-width="2.5"/>`:''}
     <circle cx="${x}" cy="${y}" r="5" fill="var(--brand)" stroke="var(--surface)" stroke-width="2"/>
     <text x="${x+9}" y="${y+(labelDy.get(s.name)||4)}" font-size="12" font-weight="600"
       fill="var(--ink)" paint-order="stroke" stroke="var(--sea)"
@@ -1921,7 +1922,7 @@ let drawLeads = ()=>{};
   function renderRings(){
     const live = placedSites.map(s=>[s, tally(s.v)]).filter(([,t])=>t.n>0);
     el('rings').innerHTML = live.map(([s,t])=>`
-      <div class="rc" data-site="${esc(s.name)}" title="${esc(s.what||s.name)}">
+      <div class="rc${/^(DIC Yard|Fala Yard Jabel Ali)$/.test(s.name)?' yard':''}" data-site="${esc(s.name)}" title="${esc(s.what||s.name)}">
         ${ring(t)}
         <div class="rcx"><div class="nm">${esc(s.name)}</div>
           <div class="wh">${esc(s.what||'')}${t.drivers?` · ${t.drivers} driver${t.drivers===1?'':'s'}`:''}</div>
