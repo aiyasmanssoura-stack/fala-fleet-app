@@ -733,6 +733,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
   transition:border-color .12s,box-shadow .12s;min-width:0}
 #pgMap .rc:hover,#pgMap .rc.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
 #pgMap .rc svg{flex:none}
+#pgMap .rc.yard{border-color:#d9a400;box-shadow:0 0 0 2px #d9a400}
 #pgMap .rc .nm{font-size:13px;font-weight:650;line-height:1.2}
 #pgMap .rc .wh{font-size:10.5px;color:var(--muted);margin-bottom:3px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1232,7 +1233,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     </div>
     <div id="fTable" class="scroll"><table>
       <thead><tr><th>Plate</th><th>Type</th><th>Make</th><th>Code</th><th>Site</th>
-        <th>Driver / operator</th><th>Papers</th><th>Updated</th></tr></thead>
+        <th>Driver / operator</th><th>Papers</th><th>Registration</th><th>Insurance</th><th>FNRC</th><th>Masar</th><th>AMIA pass</th><th>Fujairah permit</th><th>Equipment pass</th><th>Airside pass</th><th>Aber</th><th>Tahseel</th><th>RTA Sharjah</th><th>Reg. trailer</th><th>Updated</th></tr></thead>
       <tbody id="fListBody"></tbody></table></div>
     <div id="fGrid" class="vgrid" hidden></div>
   </div>
@@ -1249,7 +1250,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     <button class="tile t-crit hit" type="button" data-r="e"><div class="lbl">Expired</div><div class="val" id="kE">0</div><div class="note">past the expiry date</div></button>
     <button class="tile t-warn hit" type="button" data-r="so"><div class="lbl">Due soon</div><div class="val" id="kS">0</div><div class="note">inside its warning window</div></button>
     <button class="tile hit" type="button" data-r="blank"><div class="lbl">Not recorded</div><div class="val" id="kB">0</div><div class="note">no date on file</div></button>
-    <button class="tile t-task hit" type="button" data-r="chase"><div class="lbl">To chase</div><div class="val" id="kC">0</div><div class="note">marked TASK or carrying a note</div></button>
+    <button class="tile t-task hit" type="button" data-r="chase"><div class="lbl">To chase</div><div class="val" id="kC">0</div><div class="note">marked TASK</div></button>
     <button class="tile hit" type="button" data-r="dated"><div class="lbl">Tracked</div><div class="val" id="kT">0</div><div class="note">dated items being watched</div></button>
   </div>
 
@@ -1515,7 +1516,7 @@ let renewFlagged = 0;
   el('kE').textContent = flag.filter(i=>i.d<0).length;
   el('kS').textContent = flag.filter(i=>i.d>=0).length;
   el('kB').textContent = cats.reduce((s,c)=>s+c.blank,0);
-  el('kC').textContent = cats.reduce((s,c)=>s+c.task+c.note,0);
+  el('kC').textContent = cats.reduce((s,c)=>s+c.task,0);
   // items carries the undated states too now — Tracked means dated only,
   // and must agree with what the Tracked tile opens below
   el('kT').textContent = D.items.filter(i=>['e','so','ok'].includes(i.st)).length;
@@ -1593,7 +1594,7 @@ let renewFlagged = 0;
     blank: {lab:'Not recorded',  pick:i=>i.st==='blank'},
     task:  {lab:'To chase',      pick:i=>i.st==='task'},
     note:  {lab:'Noted',         pick:i=>i.st==='note'},
-    chase: {lab:'To chase',      pick:i=>i.st==='task'||i.st==='note'},
+    chase: {lab:'To chase',      pick:i=>i.st==='task'},
     need:  {lab:'Needing action',pick:i=>i.st==='e'||i.st==='so'},
     dated: {lab:'Tracked',       pick:i=>['e','so','ok'].includes(i.st)},
     all:   {lab:'Everything',    pick:()=>true},
@@ -1837,7 +1838,7 @@ let drawLeads = ()=>{};
        leaves the label telling the truth about what is being shown. */
     const h = hiredAt(s.name).filter(keep).length;
     return `<g class="pin" data-site="${esc(s.name)}">
-    <circle class="halo" cx="${x}" cy="${y}" r="9" fill="var(--brand)" opacity=".15"/>
+    <circle class="halo" cx="${x}" cy="${y}" r="9" fill="var(--brand)" opacity=".15"/>${/^(DIC Yard|Fala Yard Jabel Ali)$/.test(s.name)?`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#d9a400" stroke-width="2.5"/>`:''}
     <circle cx="${x}" cy="${y}" r="5" fill="var(--brand)" stroke="var(--surface)" stroke-width="2"/>
     <text x="${x+9}" y="${y+(labelDy.get(s.name)||4)}" font-size="12" font-weight="600"
       fill="var(--ink)" paint-order="stroke" stroke="var(--sea)"
@@ -1921,7 +1922,7 @@ let drawLeads = ()=>{};
   function renderRings(){
     const live = placedSites.map(s=>[s, tally(s.v)]).filter(([,t])=>t.n>0);
     el('rings').innerHTML = live.map(([s,t])=>`
-      <div class="rc" data-site="${esc(s.name)}" title="${esc(s.what||s.name)}">
+      <div class="rc${/^(DIC Yard|Fala Yard Jabel Ali)$/.test(s.name)?' yard':''}" data-site="${esc(s.name)}" title="${esc(s.what||s.name)}">
         ${ring(t)}
         <div class="rcx"><div class="nm">${esc(s.name)}</div>
           <div class="wh">${esc(s.what||'')}${t.drivers?` · ${t.drivers} driver${t.drivers===1?'':'s'}`:''}</div>
@@ -2156,7 +2157,20 @@ let drawLeads = ()=>{};
     D.sites.forEach(s => { const o = MD.orig.find(x => x.s === s); s.v = o.hired.slice(); });
     D.unplaced = [];
     const put = (v, home) => {
-      if(Object.prototype.hasOwnProperty.call(map, v.plate)){ const t0 = byName.get(map[v.plate]); if(t0 && t0.kind !== 'archive') t0.v.push(v); return; }
+      if(Object.prototype.hasOwnProperty.call(map, v.plate)){
+        const nm = String(map[v.plate] || '').trim();
+        if(!nm) return;                                    // no place (Day OFF and the like): not on the map
+        let t0 = byName.get(nm);
+        if(!t0){
+          /* several places in one entry ("DIC / Expo / RMC"): only the FIRST is on the map, the others are secondary */
+          const first = nm.split('/')[0].trim();
+          const AL = [[/^dic\b/i, 'DIC Yard'], [/^(jabel|jebel) ali/i, 'Fala Yard Jabel Ali'], [/^expo\b/i, 'Expo Dubai'], [/^oasis/i, 'Oasis Emaar'], [/^amia\b/i, 'AMIA'], [/^(rmc|ru[ck]e?n\s*mira)/i, 'The Valley'], [/^(agency|sajaa)/i, null]];
+          const a = AL.find(x => x[0].test(first));
+          if(a){ if(a[1] === null) return; t0 = byName.get(a[1]); }
+          else t0 = byName.get(first) || D.sites.find(s2 => first.toLowerCase().indexOf(s2.name.toLowerCase()) === 0);
+        }
+        if(t0){ if(t0.kind !== 'archive') t0.v.push(v); return; }
+      }
       let t = home;
       if(t) t.v.push(v); else D.unplaced.push(v);
     };
@@ -2490,6 +2504,67 @@ let drawLeads = ()=>{};
      one filtered array so they can never disagree. */
   let fleetView = 'list';
 
+  /* ---- list details: the Site that follows the daily map (3XL and Six Wheel), and the four paper columns ---- */
+  const DS_STATUS = ['Maintenance','Service','Day OFF','Transportation Only','Rented Out','Driver Issue'];
+  const dsStatus = r => { const t = String(r.activity||'').trim().toLowerCase().replace(/\s+/g,' '); return DS_STATUS.find(w=>w.toLowerCase()===t) || r.status; };
+  function siteOf(v){
+    const r = window.DAYSITE && (v.cls==='3XL Truck' || v.cls==='Six Wheel') ? window.DAYSITE[v._id] : null;
+    if(r){ const st = dsStatus(r); if(st && st!=='Active') return st; if(r.place) return r.place; }
+    return v.site || '';
+  }
+  const siteCell = v => { const t = siteOf(v); return t ? esc(t) : '<span class="dash">not set</span>'; };
+  const tagOf = (v,k)=>{ const t=(v.tags||[]).find(x=>x.k===k); return t ? String(t.v==null?'':t.v).trim() : ''; };
+  const realTag = s => !!s && !['NA','N/A','NO','NONE','-','—'].includes(s.toUpperCase());
+  function pcell(v, key, d0){   // {t, iso, s}
+    const d = d0 || (v.dates||[]).find(x=>x.k===key);
+    if(!d) return {t:'', iso:null, s:''};
+    if(d.st==='date' && !d.v) return {t:'not recorded', iso:null, s:'blank'};
+    const s = state(d);
+    if(d.st==='date') return {t:fmt.format(parse(d.v)), iso:d.v, s: s==='ex'?'ex':s==='so'?'so':'ok'};
+    if(s==='na') return {t:'NA', iso:null, s:'na'};
+    if(s==='blank') return {t:'not recorded', iso:null, s:'blank'};
+    if(s==='task') return {t:'to fill', iso:null, s:'task'};
+    return {t:String(d.v||'noted'), iso:null, s:'note'};
+  }
+  const dHtml = c => !c.t ? '<span class="dash">—</span>' : c.s==='ex' ? `<span class="pill p-crit">${esc(c.t)}</span>` : c.s==='so' ? `<span class="pill p-warn">${esc(c.t)}</span>`
+    : (c.s==='na'||c.s==='blank'||c.s==='task'||c.s==='note') ? `<span class="dash">${esc(c.t)}</span>` : esc(c.t);
+  const XC = [['AMIA pass','d','AMIA landside pass','amia'],['Fujairah permit','d','Fujaira permit','fuj'],
+    ['Equipment pass','x','Equipment Pass','equip'],['Airside pass','x','Airside Vehicle Pass','airside'],
+    ['Aber','t','Aber Registered','aber'],['Tahseel','t','Tahseel Sharjah','tahseel'],['RTA Sharjah','t','Sharjah RTA Reg','rta'],
+    ['Reg. trailer','xn','Registered Trailer','rtrailer']];
+  const xdoc = (v,name) => { const e = window.EXTRAP && window.EXTRAP[v._id]; return e ? e[name] : null; };
+  function xval(v,c){
+    if(c[1]==='d') return pcell(v,c[2]);
+    if(c[1]==='x') return pcell(v,c[2],xdoc(v,c[2]));
+    if(c[1]==='t') return tagOf(v,c[2]);
+    const d = xdoc(v,c[2]); return d && d.st==='note' ? String(d.v||'').trim() : '';
+  }
+  const xHtml = x => typeof x==='object' ? `<td class="sm">${dHtml(x)}</td>` : `<td class="sm">${realTag(x)?esc(x):'<span class="dash">—</span>'}</td>`;
+  function papCells(v){
+    const f = pcell(v,'FNRC WB tag'), no = tagOf(v,'FNRC Tag No.'), mz = tagOf(v,'Masar Sharjah');
+    return `<td class="sm">${dHtml(pcell(v,'Registration'))}</td><td class="sm">${dHtml(pcell(v,'Insurance'))}</td>`
+      + `<td class="sm">${dHtml(f)}${realTag(no)?' <span class="sm">'+esc(no)+'</span>':''}</td>`
+      + `<td class="sm">${realTag(mz)?esc(mz):'<span class="dash">—</span>'}</td>`
+      + XC.map(c=>xHtml(xval(v,c))).join('');
+  }
+  const DL_ORDER = () => D.cats.map(c=>c.name);
+  window.FLEETDL = {
+    cur: () => listCls,
+    classes: () => D.cats.map(c=>[c.name, D.order.map(p=>V[p]).filter(v=>v.cls===c.name && v.fleet!=='Out of fleet').length]).filter(c=>c[1]),
+    rows: names => { const set = new Set(names), ord = DL_ORDER();
+      return D.order.map(p=>V[p]).filter(v=>set.has(v.cls) && v.fleet!=='Out of fleet')
+        .sort((a,b)=>ord.indexOf(a.cls)-ord.indexOf(b.cls)).map(v=>{
+          const f = pcell(v,'FNRC WB tag'), no = tagOf(v,'FNRC Tag No.'), mz = tagOf(v,'Masar Sharjah');
+          const wrap = c => c.t ? c : {t:'', iso:null, s:''};
+          const o = {cls:v.cls, plate:v.plate, type:v.type||'', make:(window.makeOf?window.makeOf(v.model):'')||'', site:siteOf(v),
+            driver: v.driver || (v.trailer ? 'pulled by '+v.trailer : ''),
+            reg: wrap(pcell(v,'Registration')), ins: wrap(pcell(v,'Insurance')), fnrc: wrap(f), fnrcno: realTag(no)?no:'', masar: realTag(mz)?mz:''};
+          XC.forEach(c=>{ const x = xval(v,c); o[c[3]] = typeof x==='object' ? wrap(x) : (realTag(x)?x:''); });
+          return o;
+        }); },
+    repaint: () => { if(listCls) paint(el('fFind').value.trim().toLowerCase()); }
+  };
+
   function paint(q){
     const mine = D.order.map(p=>V[p]).filter(v=>v.cls===listCls).filter(v=>!q ||
       [v.plate,v.type,v.code,v.site,v.driver,v.driver2,v.model]
@@ -2507,12 +2582,13 @@ let drawLeads = ()=>{};
         <td>${esc(v.type)}</td>
         ${makeTd(v.model)}
         <td class="sm">${code?esc(v.code):'<span class="dash">—</span>'}</td>
-        <td>${v.site?esc(v.site):'<span class="dash">not set</span>'}</td>
+        <td>${siteCell(v)}</td>
         <td>${v.driver?esc(v.driver):(v.trailer
           ?`<span class="sm">pulled by ${esc(v.trailer)}</span>`:vacantTxt(v)?`<span class="dash">no driver · ${vacantTxt(v)}</span>`:'<span class="dash">—</span>')}</td>
         <td><span class="pill ${pc}">${txt}</span></td>
+        ${papCells(v)}
         <td class="sm">${uk==='none'?'<span class="dash">never</span>':esc(uw)}</td></tr>`;
-    }).join('') : `<tr><td colspan="8" class="sm" style="text-align:center;padding:22px">
+    }).join('') : `<tr><td colspan="20" class="sm" style="text-align:center;padding:22px">
       Nothing matches that.</td></tr>`;
 
     el('fGrid').innerHTML = mine.length ? mine.map(v=>{
@@ -2524,7 +2600,7 @@ let drawLeads = ()=>{};
           <span class="vpl"><span class="clsdot" style="background:${SCF[cix(v.cls)]}"></span>
             ${esc(v.plate)}${v.high?' <span class="tag t-high">HIGH</span>':''}</span>
           <span class="vmeta">${[v.type, v.model].filter(Boolean).map(esc).join(' · ')}</span>
-          <span class="vmeta">${v.site?esc(v.site):'<span class="dash">no site</span>'}${
+          <span class="vmeta">${siteOf(v)?esc(siteOf(v)):'<span class="dash">no site</span>'}${
             v.driver?' · '+esc(v.driver):(v.trailer?' · pulled by '+esc(v.trailer):'')}</span>
           <span class="vfoot"><span class="pill ${pc}">${txt}</span>${
             uk==='none'?'':`<span class="sm">${esc(uw)}</span>`}</span>
@@ -6422,7 +6498,13 @@ apply(location.hash.slice(1));
   const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
   const sorts = {};                                  // key -> {ci, dir}
   const lab = th => th.textContent.replace(/[▲▼]/g,'').replace(/\s+/g,' ').trim();
+  const XH = ['AMIA pass', 'Fujairah permit', 'Equipment pass', 'Airside pass', 'Aber', 'Tahseel', 'RTA Sharjah', 'Reg. trailer'], NEWC = ['Registration','Insurance','FNRC','Masar'].concat(XH), DEFOFF = ['Code','Updated'].concat(NEWC);
+  const isFleetKey = k => k.indexOf('pgFleet|') === 0 && k.indexOf('¦Registration¦Insurance¦FNRC¦Masar¦') > 0;
   const getHidden = k => { try{ let raw = localStorage.getItem('fala.cols.'+k);
+      if(raw == null && isFleetKey(k)){ const k12 = XH.reduce((a,h)=>a.split('¦'+h).join(''),k), r12 = localStorage.getItem('fala.cols.'+k12);
+        if(r12 != null){ const a1 = JSON.parse(r12); return (Array.isArray(a1)?a1:[]).concat(XH.filter(x=>!(Array.isArray(a1)&&a1.includes(x)))); }
+        const old = localStorage.getItem('fala.cols.'+k12.replace('¦Registration¦Insurance¦FNRC¦Masar','')); if(old == null) return DEFOFF.slice();
+        const a0 = JSON.parse(old); return (Array.isArray(a0)?a0:[]).concat(NEWC.filter(x=>!(Array.isArray(a0)&&a0.includes(x)))); }
       if(raw == null && k.includes('¦Make')) raw = localStorage.getItem('fala.cols.'+k.replace('¦Make',''));
       const a = JSON.parse(raw); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
   const setHidden = (k,a) => { try{ localStorage.setItem('fala.cols.'+k, JSON.stringify(a)); }catch(e){} };
@@ -6511,13 +6593,13 @@ apply(location.hash.slice(1));
           if(!(bar && bar.classList.contains('coltools') && bar.dataset.ck === key)){
             if(bar && bar.classList.contains('coltools')) bar.remove();
             bar = document.createElement('div'); bar.className = 'coltools'; bar.dataset.ck = key;
-            bar.innerHTML = '<button type="button" class="btn iconbtn" data-gear aria-expanded="false" title="Choose columns" aria-label="Choose columns">'+IC.gear+'</button><div class="colpop" hidden></div>';
+            bar.innerHTML = (isFleetKey(key) ? '<button type="button" class="dlbtn" data-fdl>Download</button>' : '') + '<button type="button" class="btn iconbtn" data-gear aria-expanded="false" title="Choose columns" aria-label="Choose columns">'+IC.gear+'</button><div class="colpop" hidden></div>';
             box.parentNode.insertBefore(bar, box);
           }
           const pop = bar.querySelector('.colpop'), sig = JSON.stringify(want);
           if(pop.dataset.sig !== sig){
             pop.dataset.sig = sig; const fx = nFixed(orig), mv = want.slice(fx).filter(oi=>orig[oi]);
-            pop.innerHTML = '<div class="cofix">'+(orig[fx-1]||'')+' stays first. Tick to show, drag or use the arrows to move.</div>'
+            pop.innerHTML = (isFleetKey(key) ? '<div class="cview"><button type="button" data-cview="def">Default view</button><button type="button" data-cview="all">All details</button></div>' : '') + '<div class="cofix">'+(orig[fx-1]||'')+' stays first. Tick to show, drag or use the arrows to move.</div>'
               + mv.map((oi,k)=>'<div class="corow" draggable="true" data-oi="'+oi+'"><span class="grip" aria-hidden="true">⋮⋮</span><label><input type="checkbox" data-cc="'+oi+'"> <span></span></label>'
                 + '<button type="button" class="cmv" data-cmv="-1" aria-label="Move left"'+(k===0?' disabled':'')+'>↑</button><button type="button" class="cmv" data-cmv="1" aria-label="Move right"'+(k===mv.length-1?' disabled':'')+'>↓</button></div>').join('')
               + '<button type="button" class="btn" data-creset>Reset</button>';
@@ -6527,6 +6609,8 @@ apply(location.hash.slice(1));
           keep.add(bar);
           bar.hidden = !!box.closest('[hidden]') || box.hidden;
           bar.querySelectorAll('input[data-cc]').forEach(cb=>{ cb.checked = !hid.includes(orig[+cb.dataset.cc]); });
+          if(isFleetKey(key)){ const isDef = DEFOFF.length === hid.length && DEFOFF.every(x=>hid.includes(x)), isAll = !hid.length;
+            bar.querySelectorAll('[data-cview]').forEach(b=>b.classList.toggle('on', b.dataset.cview==='all' ? isAll : isDef)); }
         }
       });
       document.querySelectorAll('.coltools').forEach(b=>{ if(!keep.has(b)) b.remove(); });
@@ -6546,7 +6630,9 @@ apply(location.hash.slice(1));
     document.querySelectorAll('.coltools .colpop').forEach(p=>{ if(!g || p.parentNode !== g.parentNode) p.hidden = true; });
     if(g){ const p = g.parentNode.querySelector('.colpop'); p.hidden = !p.hidden; g.setAttribute('aria-expanded', !p.hidden); return; }
     const rs = e.target.closest('[data-creset]');
-    if(rs){ const bar = rs.closest('.coltools'), k = bar.dataset.ck; setHidden(k, []); setOrder(k, null); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
+    const cv = e.target.closest('[data-cview]');
+    if(cv){ const bar = cv.closest('.coltools'), k = bar.dataset.ck; setHidden(k, cv.dataset.cview==='all' ? [] : DEFOFF.slice()); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
+    if(rs){ const bar = rs.closest('.coltools'), k = bar.dataset.ck; setHidden(k, isFleetKey(k) ? DEFOFF.slice() : []); setOrder(k, null); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
     const mvb = e.target.closest('[data-cmv]');
     if(mvb){ const bar = mvb.closest('.coltools'), rows = [...bar.querySelectorAll('.corow')], i = rows.indexOf(mvb.closest('.corow')), j = i + (+mvb.dataset.cmv);
       if(j < 0 || j >= rows.length) return; const ids = rows.map(r=>+r.dataset.oi); [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -6750,4 +6836,364 @@ sb.auth.getSession().then(({ data }) => { if (data.session) enter(); else showLo
 
 document.getElementById('signOutBtn').addEventListener('click', async () => { try { await sb.auth.signOut(); } catch (e) {} location.reload(); });
 </script>
+<script>
+/* Fleet list: Download (PDF or Excel) with a choice of vehicles and details, and the Site column that follows the daily map.
+   Needs window.FLEETDL (rows, classes, cur) which the page code sets up beside the list. Values only, no formulas, no library. */
+(function(){
+'use strict';
+const ENV = 'live';
+const NAVY = '#16305C';
+const TODAY = new Date(Date.now() + 4*3600e3);
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dLong = TODAY.getUTCDate() + ' ' + MON[TODAY.getUTCMonth()] + ' ' + TODAY.getUTCFullYear();
+const dIso = TODAY.toISOString().slice(0,10);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+/* ---------- the Site column follows the daily map (trucks only) ---------- */
+function loadDaily(n){
+  if(!window.APPDATA || typeof sb === 'undefined' || window.MYROLE === undefined){ if(n < 80) setTimeout(()=>loadDaily(n+1), 500); return; }
+  const from = new Date(Date.now() + 4*3600e3 - 60*86400e3).toISOString().slice(0,10);
+  (async ()=>{
+    try{
+      let all = [], f = 0;
+      for(;;){
+        const r = await sb.from('loc_days').select('vehicle_id,day,status,place,activity').eq('env', ENV).gte('day', from).lte('day', dIso).order('day', {ascending:false}).range(f, f+999);
+        if(r.error) throw r.error; all = all.concat(r.data); if(r.data.length < 1000) break; f += 1000;
+      }
+      const m = {}; all.forEach(r=>{ if(!m[r.vehicle_id]) m[r.vehicle_id] = r; });
+      window.DAYSITE = m;
+      try{
+        const NM = ['Equipment Pass','Airside Vehicle Pass','Registered Trailer'];
+        const pt = await sb.from('paper_types').select('id,name').in('name', NM); if(pt.error) throw pt.error;
+        const nameOf = {}; pt.data.forEach(t=>{ nameOf[t.id] = t.name; });
+        const ids = Object.keys(nameOf).map(Number), ex = {}; let g = 0;
+        for(;;){
+          const r = await sb.from('papers').select('vehicle_id,paper_type_id,state,expiry,note').eq('is_current', true).in('paper_type_id', ids).not('vehicle_id','is',null).range(g, g+999);
+          if(r.error) throw r.error;
+          r.data.forEach(p=>{ const nm = nameOf[p.paper_type_id]; if(!nm) return;
+            const note = String(p.note==null?'':p.note).replace(/\s+/g,' ').trim();
+            const d = (p.state==='Date' && p.expiry) ? {st:'date', v:String(p.expiry).slice(0,10)} : p.state==='NA' ? {st:'na', v:'NA'} : p.state==='TASK' ? {st:'task', v:note||'TASK'} : (p.state==='Note' && note) ? {st:'note', v:note} : {st:'blank', v:''};
+            d.k = nm; d.thr = 30; (ex[p.vehicle_id] = ex[p.vehicle_id] || {})[nm] = d; });
+          if(r.data.length < 1000) break; g += 1000;
+        }
+        window.EXTRAP = ex;
+      }catch(x){ console.warn('extra papers', x); }
+      if(window.FLEETDL && window.FLEETDL.repaint) window.FLEETDL.repaint();
+    }catch(x){ console.warn('daily site', x); }
+  })();
+}
+loadDaily(0);
+
+/* ---------- styles ---------- */
+const st = document.createElement('style');
+st.textContent = `
+.coltools{gap:8px;align-items:center}
+.coltools .dlbtn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.coltools .dlbtn:hover{border-color:var(--brand)}
+.colpop .cview{display:flex;gap:2px;background:var(--soft,#f1efe8);border-radius:8px;padding:2px;margin:2px 0 8px}
+.colpop .cview button{flex:1;font:inherit;font-size:12px;border:0;background:transparent;color:inherit;border-radius:6px;padding:5px 8px;cursor:pointer}
+.colpop .cview button.on{background:var(--surface);box-shadow:0 0 0 1px var(--ring);font-weight:600}
+.fdl-ov{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
+.fdl{background:var(--surface);color:var(--ink);border:1px solid var(--ring);border-radius:14px;width:min(400px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px 18px;font-size:13px}
+.fdl h3{margin:0;font-size:15px}
+.fdl .fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.fdl .fx{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;line-height:1}
+.fdl .fl{font-size:11.5px;color:var(--muted);margin:12px 0 6px}
+.fdl .seg{display:flex;gap:2px;background:var(--soft,#f1efe8);border-radius:8px;padding:2px}
+.fdl .seg button{flex:1;font:inherit;font-size:12.5px;border:0;background:transparent;color:inherit;border-radius:6px;padding:6px 8px;cursor:pointer}
+.fdl .seg button.on{background:var(--surface);box-shadow:0 0 0 1px var(--ring);font-weight:600}
+.fdl label.r{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ring);cursor:pointer}
+.fdl label.r .n{flex:1}
+.fdl label.r .c{color:var(--muted);font-size:12px}
+.fdl .cls{padding:4px 0 6px 24px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.fdl .cls label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px}
+.fdl .go{display:block;width:100%;margin-top:14px;border:0;border-radius:8px;padding:9px;background:${NAVY};color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.fdl .go[disabled]{opacity:.5;cursor:default}
+.fdl .er{color:var(--crit,#c0392b);font-size:12px;margin-top:8px}
+`;
+document.head.appendChild(st);
+
+/* ---------- what can be included ---------- */
+const INC = [
+  ['type',  'Type, make',   [['type','Type'],['make','Make']]],
+  ['where', 'Site, driver', [['site','Site'],['driver','Driver / operator']]],
+  ['reg',   'Registration', [['reg','Registration expiry']]],
+  ['ins',   'Insurance',    [['ins','Insurance expiry']]],
+  ['fnrc',  'FNRC',         [['fnrc','FNRC expiry'],['fnrcno','FNRC tag no.']]],
+  ['masar', 'Masar',        [['masar','Masar no.']]],
+  ['amia',  'AMIA pass',    [['amia','AMIA pass expiry']]],
+  ['fuj',   'Fujairah permit', [['fuj','Fujairah permit expiry']]],
+  ['equip', 'Equipment pass', [['equip','Equipment pass expiry']]],
+  ['airside','Airside pass',  [['airside','Airside pass expiry']]],
+  ['aber',  'Aber',         [['aber','Aber registered']]],
+  ['tahseel','Tahseel',     [['tahseel','Tahseel Sharjah']]],
+  ['rta',   'RTA Sharjah',  [['rta','Sharjah RTA reg']]],
+  ['rtrailer','Registered trailer', [['rtrailer','Registered trailer']]],
+];
+
+/* ---------- small helpers ---------- */
+function dateSerial(iso){ const p = iso.split('-'); return Math.round((Date.UTC(+p[0], +p[1]-1, +p[2]) - Date.UTC(1899,11,30)) / 86400000); }
+const dFmt = iso => { const p = iso.split('-'); return (+p[2]) + ' ' + MON[+p[1]-1] + ' ' + p[0].slice(2); };
+function cellOf(c){   // {t:text, iso:'2027-03-12'|null, s:'ok'|'so'|'ex'|''}
+  if(!c) return {t:'', iso:null, s:''};
+  return c;
+}
+function colsFor(inc){ const out = []; INC.forEach(g=>{ if(inc.includes(g[0])) g[2].forEach(c=>out.push(c)); }); return out; }
+function textOf(r, k){ const v = r[k]; return v && typeof v === 'object' ? v.t : (v || ''); }
+
+/* ---------- Excel ---------- */
+const CRC = (()=>{ const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320 ^ (c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+const crc32 = u8 => { let c = 0xFFFFFFFF; for(let i=0;i<u8.length;i++) c = CRC[(c^u8[i])&255] ^ (c>>>8); return (c^0xFFFFFFFF)>>>0; };
+function zip(files){
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const u16 = n=>[n&255,(n>>8)&255], u32 = n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+  for(const f of files){
+    const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+    const head = new Uint8Array([0x50,0x4B,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)]);
+    parts.push(head, name, data);
+    central.push(new Uint8Array([0x50,0x4B,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]), name);
+    off += head.length + name.length + data.length;
+  }
+  let cs = 0; central.forEach(c=>{ cs += c.length; });
+  const end = new Uint8Array([0x50,0x4B,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)]);
+  const all = parts.concat(central, [end]); let n = 0; all.forEach(p=>{ n += p.length; });
+  const out = new Uint8Array(n); let o = 0; all.forEach(p=>{ out.set(p,o); o += p.length; }); return out;
+}
+const xe = t => String(t==null?'':t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const colL = i => { let s = ''; i++; while(i>0){ const m = (i-1)%26; s = String.fromCharCode(65+m)+s; i = Math.floor((i-1)/26); } return s; };
+
+async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row], logo:Uint8Array|null}
+  const enc = new TextEncoder(), cols = o.cols;
+  // style ids: 0 normal, 1 title, 2 sub, 3 header, 4 body, 5 body red, 6 body amber, 7 date, 8 date red, 9 date amber, 10 body shaded? (not used)
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\ mmm\\ yyyy"/></numFmts>'
+    + '<fonts count="6">'
+    + '<font><sz val="10"/><color rgb="FF14181D"/><name val="Calibri"/></font>'
+    + '<font><b/><sz val="20"/><color rgb="FF16305C"/><name val="Calibri"/></font>'
+    + '<font><sz val="10"/><color rgb="FF5F5E5A"/><name val="Calibri"/></font>'
+    + '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
+    + '<font><b/><sz val="10"/><color rgb="FFC0392B"/><name val="Calibri"/></font>'
+    + '<font><b/><sz val="10"/><color rgb="FF7A5A06"/><name val="Calibri"/></font></fonts>'
+    + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF16305C"/><bgColor indexed="64"/></patternFill></fill></fills>'
+    + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFE1E6EC"/></bottom><diagonal/></border></borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + '<cellXfs count="10">'
+    + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+    + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+    + '<xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+    + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'
+    + '<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>'
+    + '<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>'
+    + '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left"/></xf>'
+    + '<xf numFmtId="164" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left"/></xf>'
+    + '<xf numFmtId="164" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left"/></xf>'
+    + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const strCell = (ref, s, t) => '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xe(t)+'</t></is></c>';
+  const HR = 4;   // header row
+  let rowsX = '';
+  rowsX += '<row r="1" ht="42" customHeight="1">' + strCell('B1', 1, o.title) + '</row>';
+  rowsX += '<row r="2" ht="16" customHeight="1">' + strCell('B2', 2, o.sub) + '</row>';
+  rowsX += '<row r="'+HR+'" ht="20" customHeight="1">' + cols.map((c,i)=>strCell(colL(i)+HR, 3, c[1])).join('') + '</row>';
+  o.rows.forEach((r,ri)=>{
+    const rn = HR + 1 + ri;
+    rowsX += '<row r="'+rn+'">' + cols.map((c,i)=>{
+      const ref = colL(i)+rn, v = r[c[0]];
+      if(v && typeof v === 'object'){
+        if(v.iso) return '<c r="'+ref+'" s="'+(v.s==='ex'?8:v.s==='so'?9:7)+'"><v>'+dateSerial(v.iso)+'</v></c>';
+        return strCell(ref, v.s==='ex'?5:v.s==='so'?6:4, v.t);
+      }
+      return v ? strCell(ref, 4, v) : '<c r="'+ref+'" s="4"/>';
+    }).join('') + '</row>';
+  });
+  const widths = cols.map((c,i)=>{ let m = c[1].length; o.rows.forEach(r=>{ m = Math.max(m, textOf(r,c[0]).length + 2); }); return Math.min(Math.max(m+2, 11), 38); });
+  const lastRef = colL(cols.length-1) + (HR + o.rows.length);
+  const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
+    + '<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="'+HR+'" topLeftCell="A'+(HR+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    + '<sheetFormatPr defaultRowHeight="15"/>'
+    + '<cols>' + widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('') + '</cols>'
+    + '<sheetData>' + rowsX + '</sheetData>'
+    + '<autoFilter ref="A'+HR+':'+lastRef+'"/>'
+    + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+    + (o.logo ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
+  const files = [
+    {name:'[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + (o.logo ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '</Types>')},
+    {name:'_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
+    {name:'xl/workbook.xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Fleet Registry" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'Fleet Registry\'!$A$'+HR+':$'+lastRef.replace(/(\d+)$/,'$$$1')+'</definedName></definedNames></workbook>')},
+    {name:'xl/_rels/workbook.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
+    {name:'xl/styles.xml', data: enc.encode(styles)},
+    {name:'xl/worksheets/sheet1.xml', data: enc.encode(sheet)},
+  ];
+  if(o.logo){
+    files.push({name:'xl/worksheets/_rels/sheet1.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>')});
+    files.push({name:'xl/drawings/drawing1.xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>60000</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>40000</xdr:rowOff></xdr:from><xdr:ext cx="480000" cy="480000"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="App logo" descr="Fleet Registry"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="480000" cy="480000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>')});
+    files.push({name:'xl/drawings/_rels/drawing1.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/></Relationships>')});
+    files.push({name:'xl/media/image1.png', data: o.logo});
+  }
+  return zip(files);
+}
+
+/* ---------- PDF (A4 landscape, Helvetica, the logo as a JPEG) ---------- */
+function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
+  const W = 842, H = 595, M = 28, FS = 8, RH = 15, HEADH = 50;
+  const cv = document.createElement('canvas').getContext('2d');
+  const meas = (s, bold) => { cv.font = (bold?'bold ':'') + FS + 'px Helvetica, Arial, sans-serif'; return cv.measureText(s).width; };
+  const avail = W - 2*M, LFS = 6.5, CH = 23;
+  const lmeas = s => { cv.font = 'bold ' + LFS + 'px Helvetica, Arial, sans-serif'; return cv.measureText(s).width; };
+  const nat = c => { let m = lmeas(c[1]); o.rows.forEach(r=>{ m = Math.max(m, meas(textOf(r,c[0]))); }); return Math.min(m + 14, 200); };
+  // all the details of one vehicle stay together in one block: the plate at the left, the other details in rows right under each other,
+  // every value with its small heading above it
+  const first = o.cols[0], rest = o.cols.slice(1), fw = Math.max(nat(first), 52);
+  const lines = []; { let cur0 = [], sum = fw;
+    rest.forEach(c=>{ const w = nat(c); if(cur0.length && sum + w > avail){ lines.push(cur0); cur0 = []; sum = fw; } cur0.push([c, w]); sum += w; });
+    if(cur0.length) lines.push(cur0); }
+  lines.forEach(ln=>{ const tw = ln.reduce((a,x)=>a+x[1],0), k = (avail - fw) / tw; ln.forEach(x=>{ x[1] *= k; }); });
+  const R = lines.length, BH = R * CH + 4;
+  const fit = (s, w, bold) => { s = String(s); if(meas(s,bold) <= w-8) return s; while(s.length > 1 && meas(s+'...',bold) > w-8) s = s.slice(0,-1); return s + '...'; };
+  const lat = s => { let t = ''; for(const ch of String(s)){ const c = ch.charCodeAt(0); t += c < 256 ? ch : '?'; } return t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); };
+  const f2 = n => (Math.round(n*100)/100).toString();
+  const pages = []; let cur = null, y = 0;
+  const newPage = isFirst => { cur = []; pages.push(cur); y = H - M;
+    if(isFirst){
+      if(jpeg) cur.push('q 36 0 0 36 '+M+' '+f2(y-36)+' cm /Im1 Do Q');
+      cur.push('BT /F2 18 Tf 0.086 0.188 0.361 rg '+(M+46)+' '+f2(y-17)+' Td ('+lat(o.title)+') Tj ET');
+      cur.push('BT /F1 9 Tf 0.37 0.37 0.35 rg '+(M+46)+' '+f2(y-32)+' Td ('+lat(o.sub)+') Tj ET');
+      y -= HEADH;
+    }
+  };
+  newPage(true);
+  const colOf = s => s==='ex' ? '0.753 0.224 0.169' : s==='so' ? '0.478 0.353 0.024' : (s==='na'||s==='blank'||s==='task'||s==='note') ? '0.37 0.37 0.35' : '0.078 0.094 0.114';
+  o.rows.forEach((r,ri)=>{
+    if(y - BH < M + 14) newPage(false);
+    cur.push(ri % 2 ? '0.965 0.973 0.984 rg '+M+' '+f2(y-BH)+' '+f2(avail)+' '+BH+' re f' : '1 1 1 rg');
+    cur.push('0.086 0.188 0.361 rg '+M+' '+f2(y-BH)+' 3 '+BH+' re f');   // navy edge marks where one vehicle starts
+    cur.push('BT /F2 9 Tf 0.078 0.094 0.114 rg '+f2(M+8)+' '+f2(y-CH+6)+' Td ('+lat(fit(textOf(r,first[0]),fw,true))+') Tj ET');
+    lines.forEach((ln,k)=>{
+      let x = M + fw; const top = y - 2 - k*CH;
+      ln.forEach(([c,w])=>{
+        const v = r[c[0]], t = textOf(r,c[0]), s = v && typeof v === 'object' ? v.s : '', hot = s==='ex' || s==='so';
+        cur.push('BT /F1 '+LFS+' Tf 0.5 0.5 0.48 rg '+f2(x+4)+' '+f2(top-8)+' Td ('+lat(fit(c[1],w,false))+') Tj ET');
+        if(t) cur.push('BT /F'+(hot?'2':'1')+' '+FS+' Tf '+colOf(s)+' rg '+f2(x+4)+' '+f2(top-18)+' Td ('+lat(fit(t,w,hot))+') Tj ET');
+        x += w;
+      });
+    });
+    cur.push('0.882 0.902 0.925 RG 0.4 w '+M+' '+f2(y-BH)+' m '+f2(M+avail)+' '+f2(y-BH)+' l S');
+    y -= BH;
+  });
+  const objs = []; const add = s => { objs.push(s); return objs.length; };
+  const enc = new TextEncoder();
+  const fontReg = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const fontBold = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  let imgObj = 0;
+  if(jpeg){ imgObj = objs.length + 1; objs.push({img:jpeg}); }
+  const pageIds = [], pagesId = objs.length + 1 + pages.length * 2 + 0;   // reserved: pages object is added last
+  const np = pages.length;
+  pages.forEach((p,i)=>{
+    const body = p.join('\n') + '\nBT /F1 7 Tf 0.37 0.37 0.35 rg '+M+' 16 Td (Fleet Registry - '+lat(dLong)+') Tj ET\nBT /F1 7 Tf 0.37 0.37 0.35 rg '+(W-M-50)+' 16 Td (Page '+(i+1)+' of '+np+') Tj ET';
+    const cid = add({stream: body});
+    pageIds.push(add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 '+W+' '+H+'] /Contents '+cid+' 0 R /Resources << /Font << /F1 '+fontReg+' 0 R /F2 '+fontBold+' 0 R >>'+(imgObj?' /XObject << /Im1 '+imgObj+' 0 R >>':'')+' >> >>'));
+  });
+  const pg = add('<< /Type /Pages /Kids [' + pageIds.map(i=>i+' 0 R').join(' ') + '] /Count ' + np + ' >>');
+  if(pg !== pagesId) throw new Error('pdf ids');
+  const cat = add('<< /Type /Catalog /Pages ' + pg + ' 0 R >>');
+  const info = add('<< /Title (' + lat(o.title) + ') /Producer (Fleet Registry app) >>');
+  const chunks = []; let len = 0; const offs = [];
+  const push = u8 => { chunks.push(u8); len += u8.length; };
+  const lt = s => { const u = new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i] = s.charCodeAt(i) & 255; return u; };
+  push(lt('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'));
+  objs.forEach((ob,i)=>{
+    offs.push(len); push(lt((i+1)+' 0 obj\n'));
+    if(typeof ob === 'string') push(lt(ob));
+    else if(ob.stream != null){ const b = lt(ob.stream); push(lt('<< /Length '+b.length+' >>\nstream\n')); push(b); push(lt('\nendstream')); }
+    else { push(lt('<< /Type /XObject /Subtype /Image /Width '+ob.img.w+' /Height '+ob.img.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+ob.img.bytes.length+' >>\nstream\n')); push(ob.img.bytes); push(lt('\nendstream')); }
+    push(lt('\nendobj\n'));
+  });
+  const xr = len;
+  push(lt('xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n' + offs.map(o2=>String(o2).padStart(10,'0')+' 00000 n \n').join('')));
+  push(lt('trailer\n<< /Size '+(objs.length+1)+' /Root '+cat+' 0 R /Info '+info+' 0 R >>\nstartxref\n'+xr+'\n%%EOF'));
+  const out = new Uint8Array(len); let p = 0; chunks.forEach(c=>{ out.set(c,p); p += c.length; }); return out;
+}
+
+/* ---------- the logo ---------- */
+async function logoBytes(){
+  try{ const r = await fetch('icon-192.png'); if(!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); }catch(x){ return null; }
+}
+async function logoJpeg(){
+  try{
+    const r = await fetch('icon-192.png'); if(!r.ok) return null;
+    const bmp = await createImageBitmap(await r.blob());
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bmp,0,0);
+    const b64 = c.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+    return {w:c.width, h:c.height, bytes:u};
+  }catch(x){ return null; }
+}
+
+/* ---------- the dialog ---------- */
+const S = {fmt:'pdf', scope:'list', classes:new Set(), inc:INC.map(g=>g[0]), err:'', busy:false};
+let ov = null;
+function close(){ if(ov){ ov.remove(); ov = null; } }
+function paintDlg(){
+  const F = window.FLEETDL; if(!F || !ov) return;
+  const cls = F.classes(), cur = F.cur();
+  const nList = F.rows([cur]).length, nAll = F.rows(cls.map(c=>c[0])).length;
+  const nSel = S.scope==='list' ? nList : S.scope==='all' ? nAll : F.rows([...S.classes]).length;
+  ov.querySelector('.fdl').innerHTML = `
+    <div class="fh"><h3>Download</h3><button class="fx" type="button" data-x aria-label="Close">&times;</button></div>
+    <div class="fl">Format</div>
+    <div class="seg"><button type="button" data-fmt="pdf" class="${S.fmt==='pdf'?'on':''}">PDF</button><button type="button" data-fmt="xlsx" class="${S.fmt==='xlsx'?'on':''}">Excel</button></div>
+    <div class="fl">Which vehicles</div>
+    <label class="r"><input type="radio" name="sc" value="list" ${S.scope==='list'?'checked':''}><span class="n">This list: ${esc(cur)}</span><span class="c">${nList}</span></label>
+    <label class="r"><input type="radio" name="sc" value="all" ${S.scope==='all'?'checked':''}><span class="n">Whole fleet</span><span class="c">${nAll}</span></label>
+    <label class="r"><input type="radio" name="sc" value="pick" ${S.scope==='pick'?'checked':''}><span class="n">Choose classes</span><span class="c">${S.scope==='pick'?nSel:''}</span></label>
+    ${S.scope==='pick' ? '<div class="cls">'+cls.map(c=>'<label><input type="checkbox" data-cl="'+esc(c[0])+'" '+(S.classes.has(c[0])?'checked':'')+'>'+esc(c[0])+' <span class="c">'+c[1]+'</span></label>').join('')+'</div>' : ''}
+    <div class="fl">Include (plate is always there)</div>
+    ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>').join('')}
+    ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
+    <button class="go" type="button" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download '+(S.fmt==='pdf'?'PDF':'Excel')}</button>`;
+}
+function open(){
+  if(ov) return; S.err = ''; S.busy = false; S.classes = new Set([window.FLEETDL.cur()]);
+  ov = document.createElement('div'); ov.className = 'fdl-ov'; ov.innerHTML = '<div class="fdl" role="dialog" aria-modal="true" aria-label="Download"></div>';
+  document.body.appendChild(ov); paintDlg();
+  ov.addEventListener('click', e=>{
+    if(e.target === ov || e.target.closest('[data-x]')){ close(); return; }
+    const f = e.target.closest('[data-fmt]'); if(f){ S.fmt = f.dataset.fmt; paintDlg(); return; }
+    if(e.target.closest('[data-go]')) go();
+  });
+  ov.addEventListener('change', e=>{
+    const r = e.target.closest('input[name=sc]'); if(r){ S.scope = r.value; S.err = ''; paintDlg(); return; }
+    const c = e.target.closest('[data-cl]'); if(c){ c.checked ? S.classes.add(c.dataset.cl) : S.classes.delete(c.dataset.cl); S.err = ''; paintDlg(); return; }
+    const i = e.target.closest('[data-inc]'); if(i){ const k = i.dataset.inc; S.inc = i.checked ? INC.map(g=>g[0]).filter(x=>S.inc.includes(x)||x===k) : S.inc.filter(x=>x!==k); paintDlg(); }
+  });
+  document.addEventListener('keydown', function esc1(e){ if(!ov){ document.removeEventListener('keydown', esc1); return; } if(e.key==='Escape'){ close(); document.removeEventListener('keydown', esc1); } });
+}
+function save(bytes, name, mime){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], {type:mime})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function go(){
+  const F = window.FLEETDL; let names;
+  if(S.scope==='list') names = [F.cur()]; else if(S.scope==='all') names = F.classes().map(c=>c[0]); else names = F.classes().map(c=>c[0]).filter(c=>S.classes.has(c));
+  if(!names.length){ S.err = 'Choose at least one class.'; paintDlg(); return; }
+  const rows = F.rows(names);
+  if(!rows.length){ S.err = 'No vehicles in that choice.'; paintDlg(); return; }
+  S.busy = true; S.err = ''; paintDlg();
+  try{
+    const cols = [['plate','Plate']]; if(names.length > 1) cols.push(['cls','Class']);
+    colsFor(S.inc).forEach(c=>cols.push(c));
+    const scopeName = S.scope==='all' ? 'Whole fleet' : names.length===1 ? names[0] : names.length + ' classes';
+    const o = {title:'Fleet Registry', sub: scopeName + ' · ' + rows.length + ' vehicle' + (rows.length===1?'':'s') + ' · ' + dLong, cols, rows};
+    const base = 'Fleet Registry ' + scopeName.replace(/[^A-Za-z0-9 ._-]/g,'') + ' ' + dIso;
+    if(S.fmt==='pdf'){ const j = await logoJpeg(); save(makePdf(o, j), base + '.pdf', 'application/pdf'); }
+    else { o.logo = await logoBytes(); save(await makeXlsx(o), base + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
+    close();
+  }catch(x){ console.error(x); S.busy = false; S.err = 'Could not make the file. Try again.'; paintDlg(); }
+}
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-fdl]'); if(b && window.FLEETDL){ e.preventDefault(); open(); } });
+window.FLEETDL_TEST = {makePdf, makeXlsx};
+})();
+
+</script>
