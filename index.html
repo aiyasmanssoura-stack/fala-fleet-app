@@ -1263,15 +1263,45 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 <section id="pgHome" role="tabpanel" hidden><div id="homeBody"></div></section>
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
 
+<style id="fleetview">
+/* Clean Sweep step 3: Fleet page, no tiles. Facts in one line, classes as a shelf */
+#pgFleet #fTiles.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;margin:0 0 10px}
+.fstrip .fs{font-size:13px;color:var(--ink2,#555);display:inline-flex;align-items:baseline;gap:6px}
+.fstrip .fs b{font-size:22px;font-weight:700;color:var(--ink,#111)}
+.fstrip .fs em{font-style:normal;font-size:12px;opacity:.8}
+.fstrip .fs-crit b{color:#b3261e}.fstrip .fs-warn b{color:#9a6a00}
+:root[data-theme="dark"] .fstrip .fs-crit b{color:#ff8a80}:root[data-theme="dark"] .fstrip .fs-warn b{color:#ffc94d}
+.fstrip .fs-sp{flex:1}
+.fstrip #vAdd{display:inline-block}.fstrip #vAdd .btn{margin:0!important}
+#pgFleet #fLow{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+#pgFleet #fLow #fGaps{flex:0 0 330px;max-width:100%}
+#pgFleet #fLow #fGaps:empty{display:none}
+#pgFleet #fLow #fGaps .soon{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#pgFleet #fLow #fOut{flex:1 1 460px;min-width:0}
+.plink{font-weight:700;color:var(--brand,#16315c);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+:root[data-theme="dark"] .plink{color:var(--ink)}
+.fbar{display:flex;width:140px;flex:none;height:10px;border-radius:5px;overflow:hidden;background:var(--line,#ddd)}.fbar i{display:block;height:100%}
+.shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;overflow:hidden}
+.shv{border:0;border-right:1px solid var(--line,#eee);background:transparent;color:inherit;font-family:inherit;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:0}
+.shv:last-child{border-right:0}.shv:hover{background:var(--soft,#f4f2ec)}
+.shv img{height:64px;max-width:92%;object-fit:contain}
+.shn{font-size:34px;font-weight:700;line-height:1.1}
+.shl{font-size:12px;letter-spacing:.07em;text-transform:uppercase;opacity:.8}
+.shbar{display:block;height:4px;width:62%;border-radius:3px;margin:6px 0 4px}
+.shp{display:flex;flex-direction:column;gap:4px;align-items:center;min-height:44px}
+@media (max-width:900px){
+  .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.shv:nth-child(3n){border-right:0}.shv{border-bottom:1px solid var(--line,#eee)}
+  .fbar{width:100%;order:9}
+}
+</style>
 <section id="pgFleet" role="tabpanel">
   <!-- ---------------- HOME: the fleet by category ---------------- -->
   <div id="fHome">
     <div class="tiles" id="fTiles"></div>
-    <div id="vAdd"></div><h2>The fleet by category</h2>
-    <p class="cap">Six classes. The bar under each count is the mix of types inside it.</p>
+    <div id="vAdd"></div>
     <div id="fCats"></div>
-    <div id="fGaps"></div>
-    <div id="fOut"></div>
+    <div id="fLow"><div id="fGaps"></div>
+    <div id="fOut"></div></div>
   </div>
 
   <!-- ---------------- a category, listed ---------------- -->
@@ -2485,14 +2515,20 @@ let drawLeads = ()=>{};
     all.forEach(v=>{const h=health(v); ex+=h.ex; so+=h.so; gap+=h.gap;});
     const inFleet = all.filter(v=>v.fleet==='In fleet').length;
     const noUpd = all.filter(v=>!updOf(v)).length;
-    el('fTiles').innerHTML = [
-      ['In the fleet', inFleet, `${all.length-inFleet} more rented out to Fala Road`, ''],
-      ['Expired papers', ex, 'across the whole fleet', ex?'t-crit':''],
-      ['Due within 30 days', so, 'see Renewals for the list', so?'t-warn':''],
-      ['Still to fill in', gap, 'blank or marked TASK', gap?'t-gap':''],
-      ['No change recorded', noUpd, 'nothing says when these last moved', noUpd?'t-gap':''],
-    ].map(([l,v,n,k])=>`<div class="tile ${k}"><div class="lbl">${l}</div>
-      <div class="val">${v}</div><div class="note">${n}</div></div>`).join('');
+    let fvExp=0, fvSoon=0; all.forEach(v=>{const h=health(v); if(h.ex) fvExp++; else if(h.so) fvSoon++;});
+    const fvOk = all.length - fvExp - fvSoon, fvPct = n => all.length ? (n/all.length*100).toFixed(2) : 0;
+    { const va = el('vAdd'); if(va && va.parentNode !== el('fHome')) el('fHome').insertBefore(va, el('fTiles').nextSibling); }
+    el('fTiles').className = 'fstrip';
+    el('fTiles').innerHTML = `
+      <span class="fs"><b>${inFleet}</b>in the fleet${all.length-inFleet?` <em>+${all.length-inFleet} rented out to Fala Road</em>`:''}</span>
+      <span class="fs ${ex?'fs-crit':''}"><b>${ex}</b>expired papers</span>
+      <span class="fs ${so?'fs-warn':''}"><b>${so}</b>due within 30 days</span>
+      <span class="fs"><b>${gap}</b>still to fill in</span>
+      <span class="fs"><b>${noUpd}</b>no change recorded</span>
+      <span class="fs-sp"></span>
+      <span class="fbar" title="${fvOk} vehicles with papers all valid, ${fvSoon} with something due soon, ${fvExp} with expired papers"><i style="width:${fvPct(fvOk)}%;background:#2e9e4f"></i><i style="width:${fvPct(fvSoon)}%;background:#e6a800"></i><i style="width:${fvPct(fvExp)}%;background:#b3261e"></i></span>
+      `;
+    el('fTiles').appendChild(el('vAdd'));
 
     const catCard = (c,i)=>{
       const mine = all.filter(v=>v.cls===c.name);
@@ -2518,17 +2554,14 @@ let drawLeads = ()=>{};
           ${!e&&!s?`<span class="pill p-ok">papers all valid</span>`:''}
         </div></button>`;
     };
-    const GROUPS = [['Trucks','3XL, Six Wheel and Trailers',['3XL Truck','Six Wheel','Trailer']],
-                    ['Others','Equipment, other vehicles and cars',null]];
-    const inTrucks = GROUPS[0][2];
-    el('fCats').innerHTML = GROUPS.map(([g,sub,list])=>{
-      const cs = D.cats.map((c,i)=>[c,i]).filter(([c])=> list ? list.includes(c.name) : !inTrucks.includes(c.name))
-                       .sort((x,y)=> list ? list.indexOf(x[0].name)-list.indexOf(y[0].name) : x[1]-y[1]);
-      const n = cs.reduce((t,[c])=>t+c.n,0);
-      return `<div class="catgrp"><span class="catgrp-name">${g}</span><span class="catgrp-n">${n}</span>
-        <span class="catgrp-sub">${sub}</span></div>
-        <div class="cats">${cs.map(([c,i])=>catCard(c,i)).join('')}</div>`;
-    }).join('');
+    const clsStat = c => { const mine = all.filter(v=>v.cls===c.name); let e=0,sn=0; mine.forEach(v=>{const h=health(v); if(h.ex) e++; else if(h.so) sn++;}); return [e,sn]; };
+    const pills = (e,sn) => `${e?`<span class="pill p-crit">${e} with expired papers</span>`:''}${sn?`<span class="pill p-warn">${sn} due soon</span>`:''}${!e&&!sn?`<span class="pill p-ok">papers all valid</span>`:''}`;
+        {
+      el('fCats').innerHTML = `<div class="shelf">${D.cats.map((c,i)=>{ const [e,sn]=clsStat(c), T=tints(i,c.types.length);
+        return `<button class="shv" type="button" data-f="list" data-cls="${esc(c.name)}">
+          <img src="${ARTOF(c.name)}" alt=""><span class="shn">${c.n}</span><span class="shl">${esc(c.name)}</span>
+          <span class="shbar" style="background:${T[0]}"></span><span class="shp">${pills(e,sn)}</span></button>`; }).join('')}</div>`;
+    }
 
     const noDriver = all.filter(v=>!v.driver && v.cls!=='Trailer' && v.fleet==='In fleet');
     const noSite   = all.filter(v=>!v.site);
@@ -2537,10 +2570,10 @@ let drawLeads = ()=>{};
       <div class="soon">
         ${noSite.length?`<div class="tile t-gap"><div class="lbl">No location</div>
           <div class="val">${noSite.length}</div><div class="note">${
-          noSite.map(v=>esc(v.plate)).join(' · ')}</div></div>`:''}
+          noSite.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a>`).join(' · ')}</div></div>`:''}
         ${noDriver.length?`<div class="tile"><div class="lbl">No driver named</div>
           <div class="val">${noDriver.length}</div>
-          <div class="note">in the fleet, nobody assigned on the board</div></div>`:''}
+          <div class="note">in the fleet, nobody assigned on the board:<br>${noDriver.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>`).join('<br>')}</div></div>`:''}
       </div>` : '';
     renderOut();
   }
