@@ -1283,6 +1283,9 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 #pgFleet #fLow #fRent .soon{display:grid;grid-template-columns:auto}
 #pgFleet #fLow #fOut:empty{display:none}
 #pgFleet #fLow #fOut .soon{display:grid;grid-template-columns:auto}
+.tboxes{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}.tboxes:empty{display:none}
+.tbox{min-width:120px;padding:10px 16px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:10px;display:flex;flex-direction:column;gap:2px}
+.tbox b{font-size:24px;line-height:1.1}.tbox span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2,#666)}
 .plink{font-weight:700;color:var(--brand,#16315c);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 :root[data-theme="dark"] .plink{color:var(--ink)}
 .fbar{display:flex;width:140px;flex:none;height:10px;border-radius:5px;overflow:hidden;background:var(--line,#ddd)}.fbar i{display:block;height:100%}
@@ -1315,6 +1318,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     <div class="crumb"><a data-f="home">Fleet</a><span>&rsaquo;</span><b id="fListName"></b></div>
     <h2 id="fListTitle"></h2>
     <p class="cap" id="fListCap"></p>
+    <div class="tboxes" id="fListTypes"></div>
     <div class="listbar">
       <div class="fsearch">
         <input id="fFind" type="search" placeholder="Filter by plate, type, driver or site"
@@ -2606,8 +2610,8 @@ let drawLeads = ()=>{};
     const c = D.cats.find(x=>x.name===cls) || {name:cls,n:0,what:'',types:[]};
     el('fListName').textContent = cls;
     el('fListTitle').innerHTML = esc(cls) + ` <span class="ver">${c.n}</span>`;
-    el('fListCap').textContent = c.what + (c.types.length
-      ? ' · ' + c.types.map(t=>`${t[0]} ${t[1]}`).join(' · ') : '');
+    el('fListCap').textContent = c.what;
+    el('fListTypes').innerHTML = c.types.length ? c.types.map(t=>`<div class="tbox"><b>${t[1]}</b><span>${esc(t[0])}</span></div>`).join('') : '';
     el('fFind').value = '';
     paint('');
     el('fFind').oninput = e => paint(e.target.value.trim().toLowerCase());
@@ -2745,8 +2749,8 @@ let drawLeads = ()=>{};
     const c = D.cats.find(x=>x.name===cls) || {name:cls,n:0,what:'',types:[]};
     el('fListName').textContent = cls;
     el('fListTitle').innerHTML = esc(cls) + ` <span class="ver">${c.n}</span>`;
-    el('fListCap').textContent = c.what + (c.types.length
-      ? ' · ' + c.types.map(t=>`${t[0]} ${t[1]}`).join(' · ') : '');
+    el('fListCap').textContent = c.what;
+    el('fListTypes').innerHTML = c.types.length ? c.types.map(t=>`<div class="tbox"><b>${t[1]}</b><span>${esc(t[0])}</span></div>`).join('') : '';
     el('fFind').value = '';
     paint('');
     el('fFind').oninput = e => paint(e.target.value.trim().toLowerCase());
