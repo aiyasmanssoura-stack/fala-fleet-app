@@ -1297,9 +1297,12 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
   #pgFleet #fList > #fTable,#pgFleet #fList > #fGrid{grid-column:1/-1;grid-row:6}
 }
 @media (max-width:900px){#pgFleet #fList .fhline{display:none}}
-.tboxes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.tboxes:empty{display:none}
-.tbox{min-width:84px;padding:6px 12px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:10px;display:flex;flex-direction:column;gap:2px}
-.tbox b{font-size:17px;line-height:1.1}.tbox span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2,#666)}
+.tboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;margin:0 0 12px;padding:8px 10px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px}.tboxes:empty{display:none}
+.trow{display:flex;align-items:center;gap:12px;padding:5px 12px 5px 10px;border:0;border-left:4px solid transparent;border-radius:4px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.trow:hover{background:var(--soft,#f4f2ec)}
+.trow img{width:64px;height:30px;object-fit:contain;flex:none}
+.trow b{font-size:20px;width:34px;text-align:right;flex:none}.trow span{font-size:15px}
+.trow.on{background:#fdf0cf;border-left-color:#d9a400;color:#222}
 .plink{font-weight:700;color:var(--brand,#16315c);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 :root[data-theme="dark"] .plink{color:var(--ink)}
 .fbar{display:flex;width:140px;flex:none;height:10px;border-radius:5px;overflow:hidden;background:var(--line,#ddd)}.fbar i{display:block;height:100%}
@@ -2619,14 +2622,22 @@ let drawLeads = ()=>{};
   }
 
   /* ---------------- A CATEGORY, LISTED ---------------- */
-  let listCls = null;
+  let listCls = null, typeSel = null;
   function renderList(cls){
     listCls = cls;
     const c = D.cats.find(x=>x.name===cls) || {name:cls,n:0,what:'',types:[]};
     el('fListName').textContent = cls;
     el('fListTitle').innerHTML = esc(cls) + ` <span class="ver">${c.n}</span>`;
     el('fListCap').textContent = c.what;
-    el('fListTypes').innerHTML = c.types.length ? c.types.map(t=>`<div class="tbox"><b>${t[1]}</b><span>${esc(t[0])}</span></div>`).join('') : '';
+    typeSel = null;
+    el('fListTypes').innerHTML = c.types.length ? c.types.map(t=>{
+      const rep = D.order.map(x=>V[x]).find(v=>v.cls===cls && v.type===t[0]);
+      return `<button type="button" class="trow" data-type="${esc(t[0])}"><img src="${rep?ARTFOR(rep):ARTOF(cls)}" alt=""><b>${t[1]}</b><span>${esc(t[0])}</span></button>`;
+    }).join('') : '';
+    el('fListTypes').onclick = e => { const b = e.target.closest('.trow'); if(!b) return;
+      typeSel = typeSel===b.dataset.type ? null : b.dataset.type;
+      el('fListTypes').querySelectorAll('.trow').forEach(x=>x.classList.toggle('on', x.dataset.type===typeSel));
+      paint(el('fFind').value.trim().toLowerCase()); };
     el('fFind').value = '';
     paint('');
     el('fFind').oninput = e => paint(e.target.value.trim().toLowerCase());
@@ -2707,11 +2718,11 @@ let drawLeads = ()=>{};
   };
 
   function paint(q){
-    const mine = D.order.map(p=>V[p]).filter(v=>v.cls===listCls).filter(v=>!q ||
+    const mine = D.order.map(p=>V[p]).filter(v=>v.cls===listCls).filter(v=>!typeSel || v.type===typeSel).filter(v=>!q ||
       [v.plate,v.type,v.code,v.site,v.driver,v.driver2,v.model]
         .some(x=>(x||'').toLowerCase().includes(q)));
-    el('fFound').textContent = q
-      ? `${mine.length} of ${D.cats.find(x=>x.name===listCls).n}` : '';
+    el('fFound').textContent = (q||typeSel)
+      ? `${mine.length} of ${D.cats.find(x=>x.name===listCls).n}` : typeSel ? `${mine.length} ${typeSel}` : '';
 
     el('fListBody').innerHTML = mine.length ? mine.map(v=>{
       const [pc,txt] = pillFor(v);
@@ -2765,7 +2776,15 @@ let drawLeads = ()=>{};
     el('fListName').textContent = cls;
     el('fListTitle').innerHTML = esc(cls) + ` <span class="ver">${c.n}</span>`;
     el('fListCap').textContent = c.what;
-    el('fListTypes').innerHTML = c.types.length ? c.types.map(t=>`<div class="tbox"><b>${t[1]}</b><span>${esc(t[0])}</span></div>`).join('') : '';
+    typeSel = null;
+    el('fListTypes').innerHTML = c.types.length ? c.types.map(t=>{
+      const rep = D.order.map(x=>V[x]).find(v=>v.cls===cls && v.type===t[0]);
+      return `<button type="button" class="trow" data-type="${esc(t[0])}"><img src="${rep?ARTFOR(rep):ARTOF(cls)}" alt=""><b>${t[1]}</b><span>${esc(t[0])}</span></button>`;
+    }).join('') : '';
+    el('fListTypes').onclick = e => { const b = e.target.closest('.trow'); if(!b) return;
+      typeSel = typeSel===b.dataset.type ? null : b.dataset.type;
+      el('fListTypes').querySelectorAll('.trow').forEach(x=>x.classList.toggle('on', x.dataset.type===typeSel));
+      paint(el('fFind').value.trim().toLowerCase()); };
     el('fFind').value = '';
     paint('');
     el('fFind').oninput = e => paint(e.target.value.trim().toLowerCase());
