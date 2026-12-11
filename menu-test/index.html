@@ -2630,13 +2630,13 @@ let drawLeads = ()=>{};
     el('fListTitle').innerHTML = esc(cls) + ` <span class="ver">${c.n}</span>`;
     el('fListCap').textContent = c.what;
     typeSel = null;
-    el('fListTypes').innerHTML = c.types.length ? c.types.map(t=>{
+    el('fListTypes').innerHTML = c.types.length ? `<button type="button" class="trow on" data-type=""><img src="${ARTOF(cls)}" alt=""><b>${c.n}</b><span>All</span></button>` + c.types.map(t=>{
       const rep = D.order.map(x=>V[x]).find(v=>v.cls===cls && v.type===t[0]);
       return `<button type="button" class="trow" data-type="${esc(t[0])}"><img src="${rep?ARTFOR(rep):ARTOF(cls)}" alt=""><b>${t[1]}</b><span>${esc(t[0])}</span></button>`;
     }).join('') : '';
     el('fListTypes').onclick = e => { const b = e.target.closest('.trow'); if(!b) return;
-      typeSel = typeSel===b.dataset.type ? null : b.dataset.type;
-      el('fListTypes').querySelectorAll('.trow').forEach(x=>x.classList.toggle('on', x.dataset.type===typeSel));
+      typeSel = (!b.dataset.type || typeSel===b.dataset.type) ? null : b.dataset.type;
+      el('fListTypes').querySelectorAll('.trow').forEach(x=>x.classList.toggle('on', x.dataset.type===(typeSel||'')));
       paint(el('fFind').value.trim().toLowerCase()); };
     el('fFind').value = '';
     paint('');
@@ -2777,13 +2777,13 @@ let drawLeads = ()=>{};
     el('fListTitle').innerHTML = esc(cls) + ` <span class="ver">${c.n}</span>`;
     el('fListCap').textContent = c.what;
     typeSel = null;
-    el('fListTypes').innerHTML = c.types.length ? c.types.map(t=>{
+    el('fListTypes').innerHTML = c.types.length ? `<button type="button" class="trow on" data-type=""><img src="${ARTOF(cls)}" alt=""><b>${c.n}</b><span>All</span></button>` + c.types.map(t=>{
       const rep = D.order.map(x=>V[x]).find(v=>v.cls===cls && v.type===t[0]);
       return `<button type="button" class="trow" data-type="${esc(t[0])}"><img src="${rep?ARTFOR(rep):ARTOF(cls)}" alt=""><b>${t[1]}</b><span>${esc(t[0])}</span></button>`;
     }).join('') : '';
     el('fListTypes').onclick = e => { const b = e.target.closest('.trow'); if(!b) return;
-      typeSel = typeSel===b.dataset.type ? null : b.dataset.type;
-      el('fListTypes').querySelectorAll('.trow').forEach(x=>x.classList.toggle('on', x.dataset.type===typeSel));
+      typeSel = (!b.dataset.type || typeSel===b.dataset.type) ? null : b.dataset.type;
+      el('fListTypes').querySelectorAll('.trow').forEach(x=>x.classList.toggle('on', x.dataset.type===(typeSel||'')));
       paint(el('fFind').value.trim().toLowerCase()); };
     el('fFind').value = '';
     paint('');
