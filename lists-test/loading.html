@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loading preview</title>
+<style>
+body{margin:0;background:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
+.ld{color:#8A94A6;font-size:15px;letter-spacing:.02em;text-align:center}
+.mk{position:relative;width:180px;height:113px;margin:0 auto 14px;animation:ldbob 1.6s ease-in-out infinite}
+.mk i{position:absolute;inset:0;background:#8A94A6;-webkit-mask:url(../assets/fleet-mark.png) center/contain no-repeat;mask:url(../assets/fleet-mark.png) center/contain no-repeat}
+.mk .t{clip-path:polygon(0 0,50.9% 0,50.9% 70%,100% 70%,100% 100%,0 100%)}
+.mk .b1{clip-path:inset(0 38.5% 30% 50.9%);animation:ldbar 1.6s linear infinite}
+.mk .b2{clip-path:inset(0 27.2% 30% 61.5%);animation:ldbar 1.6s linear infinite .4s}
+.mk .b3{clip-path:inset(0 14.8% 30% 72.8%);animation:ldbar 1.6s linear infinite .8s}
+.mk .b4{clip-path:inset(0 0 30% 85.2%);animation:ldbar 1.6s linear infinite 1.2s}
+@keyframes ldbar{0%,24%{opacity:.3}25%,100%{opacity:1}}
+@keyframes ldbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.mk,.mk i{animation:none}}
+</style></head><body><div class="ld"><div class="mk"><i class="t"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>Loading…</div></body></html>
