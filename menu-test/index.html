@@ -1272,6 +1272,8 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 .fstrip .fs-crit b{color:#b3261e}.fstrip .fs-warn b{color:#9a6a00}
 :root[data-theme="dark"] .fstrip .fs-crit b{color:#ff8a80}:root[data-theme="dark"] .fstrip .fs-warn b{color:#ffc94d}
 .fstrip .fs-sp{flex:1}
+.plink{font-weight:700;color:var(--brand,#16315c);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+:root[data-theme="dark"] .plink{color:var(--ink)}
 .fbar{display:flex;width:220px;height:10px;border-radius:5px;overflow:hidden;background:var(--line,#ddd)}.fbar i{display:block;height:100%}
 .fsw{display:inline-flex;border:1px solid var(--line,#ccc);border-radius:9px;overflow:hidden}
 .fsw button{border:0;background:transparent;color:inherit;font:600 12px inherit;font-family:inherit;padding:6px 12px;cursor:pointer}
@@ -2587,10 +2589,10 @@ let drawLeads = ()=>{};
       <div class="soon">
         ${noSite.length?`<div class="tile t-gap"><div class="lbl">No location</div>
           <div class="val">${noSite.length}</div><div class="note">${
-          noSite.map(v=>esc(v.plate)).join(' · ')}</div></div>`:''}
+          noSite.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a>`).join(' · ')}</div></div>`:''}
         ${noDriver.length?`<div class="tile"><div class="lbl">No driver named</div>
           <div class="val">${noDriver.length}</div>
-          <div class="note">in the fleet, nobody assigned on the board</div></div>`:''}
+          <div class="note">in the fleet, nobody assigned on the board:<br>${noDriver.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>`).join('<br>')}</div></div>`:''}
       </div>` : '';
     renderOut();
   }
