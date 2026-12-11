@@ -1273,6 +1273,11 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 :root[data-theme="dark"] .fstrip .fs-crit b{color:#ff8a80}:root[data-theme="dark"] .fstrip .fs-warn b{color:#ffc94d}
 .fstrip .fs-sp{flex:1}
 .fstrip #vAdd{display:inline-block}.fstrip #vAdd .btn{margin:0!important}
+#pgFleet #fLow{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+#pgFleet #fLow #fGaps{flex:0 0 330px;max-width:100%}
+#pgFleet #fLow #fGaps:empty{display:none}
+#pgFleet #fLow #fGaps .soon{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#pgFleet #fLow #fOut{flex:1 1 460px;min-width:0}
 .plink{font-weight:700;color:var(--brand,#16315c);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 :root[data-theme="dark"] .plink{color:var(--ink)}
 .fbar{display:flex;width:140px;flex:none;height:10px;border-radius:5px;overflow:hidden;background:var(--line,#ddd)}.fbar i{display:block;height:100%}
@@ -1295,8 +1300,8 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     <div class="tiles" id="fTiles"></div>
     <div id="vAdd"></div>
     <div id="fCats"></div>
-    <div id="fGaps"></div>
-    <div id="fOut"></div>
+    <div id="fLow"><div id="fGaps"></div>
+    <div id="fOut"></div></div>
   </div>
 
   <!-- ---------------- a category, listed ---------------- -->
