@@ -1548,8 +1548,9 @@ if (el('logo')) el('logo').src = LOGO;
 window.railUpd = function(){ try{
   const log = window.APPLOG || []; let last = log[0]; const LL = window.LOCLAST;
   if(LL && (!last || new Date(LL.at) > new Date(last.at))) last = {at: LL.at, by_email: LL.by || 'daily locations'};
-  el('upd2').innerHTML = last ? `<span class="rl">Last update</span><b>${esc(homeWhen(last.at))}</b><span class="rl">by ${esc(homeWho(last.by_email))}</span>` : '';
-  el('upd').innerHTML = last ? `Last update <b>${esc(homeWhen(last.at))}</b> by ${esc(homeWho(last.by_email))}` : '';
+  const adm = window.MYROLE === 'admin';
+  el('upd2').innerHTML = last ? `<span class="rl">Last update</span><b>${esc(homeWhen(last.at))}</b>${adm ? `<span class="rl">by ${esc(homeWho(last.by_email))}</span>` : ''}` : '';
+  el('upd').innerHTML = last ? `Last update <b>${esc(homeWhen(last.at))}</b>${adm ? ` by ${esc(homeWho(last.by_email))}` : ''}` : '';
 }catch(e){} };
 el('foot').textContent =
   `${M.fleet} vehicles, trailers and machines · ${R.items.length} dated items tracked · `
@@ -6905,8 +6906,10 @@ async function start() {
   window.APPGPS = {};
   try { const g = await sb.from(['admin','editor','manager'].includes(window.MYROLE||'') ? 'gps_positions' : 'gps_odometer').select('*'); if (!g.error) g.data.forEach(r => { window.APPGPS[r.vehicle_id] = r; }); } catch (e) {}
   if (window.MYROLE === 'admin') { try { const r = await sb.from('change_log').select('*').order('id', { ascending: false }).limit(500); if (!r.error) window.APPLOG = r.data; } catch (e) {} }
+  try { const ll = await sb.from('loc_days').select('saved_at,saved_by').eq('env','live').not('saved_at','is',null).order('saved_at',{ascending:false}).limit(1); window.LOCLAST = !ll.error && ll.data && ll.data[0] ? {at: ll.data[0].saved_at, by: ll.data[0].saved_by} : null; } catch (e) {}
   const s = document.createElement('script'); s.textContent = document.getElementById('pagejs').textContent;
   document.body.appendChild(s);
+  try { if (window.railUpd) window.railUpd(); } catch (e) {}
   { const g = document.getElementById('gate'); g.style.opacity = '0'; setTimeout(() => g.remove(), 280); }
   requestAnimationFrame(() => { try { drawLeads(); } catch (e) {} });
 }
