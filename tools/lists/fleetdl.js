@@ -89,7 +89,7 @@ const INC = [
   ['aber',  'Aber',         [['aber','Aber registered']]],
   ['tahseel','Tahseel',     [['tahseel','Tahseel Sharjah']]],
   ['rta',   'RTA Sharjah',  [['rta','Sharjah RTA reg']]],
-  ['rtrailer','Registered trailer', [['rtrailer','Registered trailer']]],
+  ['trailer','Coupled trailer', [['trplate','Trailer plate'],['trreg','Trailer registration expiry'],['trins','Trailer insurance expiry'],['trfuj','Trailer Fujairah permit expiry'],['trother','Trailer other papers']]],
 ];
 
 /* ---------- small helpers ---------- */
@@ -99,7 +99,7 @@ function cellOf(c){   // {t:text, iso:'2027-03-12'|null, s:'ok'|'so'|'ex'|''}
   if(!c) return {t:'', iso:null, s:''};
   return c;
 }
-function colsFor(inc){ const out = []; INC.forEach(g=>{ if(inc.includes(g[0])) g[2].forEach(c=>out.push(c)); }); return out; }
+function colsFor(inc){ const out = []; INC.forEach(g=>{ if(inc.includes(g[0])) g[2].forEach(c=>{ if(g[0]!=='trailer' || S.tsub.has(c[0])) out.push(c); }); }); return out; }
 function textOf(r, k){ const v = r[k]; return v && typeof v === 'object' ? v.t : (v || ''); }
 
 /* ---------- Excel ---------- */
@@ -293,7 +293,7 @@ async function logoJpeg(){
 }
 
 /* ---------- the dialog ---------- */
-const S = {fmt:'pdf', scope:'list', classes:new Set(), inc:INC.map(g=>g[0]), err:'', busy:false};
+const S = {fmt:'pdf', scope:'list', classes:new Set(), tsub:new Set(['trplate','trreg','trins','trfuj']), inc:INC.map(g=>g[0]), err:'', busy:false};
 let ov = null;
 function close(){ if(ov){ ov.remove(); ov = null; } }
 function paintDlg(){
@@ -311,9 +311,10 @@ function paintDlg(){
     <label class="r"><input type="radio" name="sc" value="pick" ${S.scope==='pick'?'checked':''}><span class="n">Choose classes</span><span class="c">${S.scope==='pick'?nSel:''}</span></label>
     ${S.scope==='pick' ? '<div class="cls">'+cls.map(c=>'<label><input type="checkbox" data-cl="'+esc(c[0])+'" '+(S.classes.has(c[0])?'checked':'')+'>'+esc(c[0])+' <span class="c">'+c[1]+'</span></label>').join('')+'</div>' : ''}
     <div class="fl">Include (plate is always there)</div>
-    ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>').join('')}
+    ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>'
+      + (g[0]==='trailer' && S.inc.includes('trailer') ? '<div class="cls">'+g[2].map(c=>'<label><input type="checkbox" data-tsub="'+c[0]+'" '+(S.tsub.has(c[0])?'checked':'')+'>'+esc(c[1].replace(' expiry',''))+'</label>').join('')+'</div>' : '')).join('')}
     ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
-    <button class="go" type="button" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download '+(S.fmt==='pdf'?'PDF':'Excel')}</button><div class="fl" style="text-align:center;margin:8px 0 0">version 3 · one block per vehicle</div>`;
+    <button class="go" type="button" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download '+(S.fmt==='pdf'?'PDF':'Excel')}</button><div class="fl" style="text-align:center;margin:8px 0 0">version 4 · coupled trailer</div>`;
 }
 function open(){
   if(ov) return; S.err = ''; S.busy = false; S.classes = new Set([window.FLEETDL.cur()]);
@@ -327,6 +328,7 @@ function open(){
   ov.addEventListener('change', e=>{
     const r = e.target.closest('input[name=sc]'); if(r){ S.scope = r.value; S.err = ''; paintDlg(); return; }
     const c = e.target.closest('[data-cl]'); if(c){ c.checked ? S.classes.add(c.dataset.cl) : S.classes.delete(c.dataset.cl); S.err = ''; paintDlg(); return; }
+    const ts = e.target.closest('[data-tsub]'); if(ts){ if(ts.checked) S.tsub.add(ts.dataset.tsub); else S.tsub.delete(ts.dataset.tsub); return; }
     const i = e.target.closest('[data-inc]'); if(i){ const k = i.dataset.inc; S.inc = i.checked ? INC.map(g=>g[0]).filter(x=>S.inc.includes(x)||x===k) : S.inc.filter(x=>x!==k); paintDlg(); }
   });
   document.addEventListener('keydown', function esc1(e){ if(!ov){ document.removeEventListener('keydown', esc1); return; } if(e.key==='Escape'){ close(); document.removeEventListener('keydown', esc1); } });

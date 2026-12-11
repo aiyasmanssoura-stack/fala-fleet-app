@@ -44,13 +44,13 @@ s = rep(s, """      if(Object.prototype.hasOwnProperty.call(map, v.plate)){ cons
 
 # 1. the list: four new columns after Papers
 s = rep(s, '<th>Driver / operator</th><th>Papers</th><th>Updated</th></tr></thead>\n      <tbody id="fListBody">',
-           '<th>Driver / operator</th><th>Papers</th><th>Registration</th><th>Insurance</th><th>FNRC</th><th>Masar</th><th>AMIA pass</th><th>Fujairah permit</th><th>Equipment pass</th><th>Airside pass</th><th>Aber</th><th>Tahseel</th><th>RTA Sharjah</th><th>Reg. trailer</th><th>Updated</th></tr></thead>\n      <tbody id="fListBody">')
+           '<th>Driver / operator</th><th>Papers</th><th>Registration</th><th>Insurance</th><th>FNRC</th><th>Masar</th><th>AMIA pass</th><th>Fujairah permit</th><th>Equipment pass</th><th>Airside pass</th><th>Aber</th><th>Tahseel</th><th>RTA Sharjah</th><th>Trailer</th><th>Trailer reg.</th><th>Trailer insurance</th><th>Trailer Fuj. permit</th><th>Trailer other papers</th><th>Updated</th></tr></thead>\n      <tbody id="fListBody">')
 s = rep(s, '''        <td><span class="pill ${pc}">${txt}</span></td>
         <td class="sm">${uk==='none'?'<span class="dash">never</span>':esc(uw)}</td></tr>`;
     }).join('') : `<tr><td colspan="8" ''', '''        <td><span class="pill ${pc}">${txt}</span></td>
         ${papCells(v)}
         <td class="sm">${uk==='none'?'<span class="dash">never</span>':esc(uw)}</td></tr>`;
-    }).join('') : `<tr><td colspan="20" ''')
+    }).join('') : `<tr><td colspan="24" ''')
 s = rep(s, "<td>${v.site?esc(v.site):'<span class=\"dash\">not set</span>'}</td>\n        <td>${v.driver?esc(v.driver):(v.trailer", "<td>${siteCell(v)}</td>\n        <td>${v.driver?esc(v.driver):(v.trailer")
 s = rep(s, "${v.site?esc(v.site):'<span class=\"dash\">no site</span>'}${\n            v.driver", "${siteOf(v)?esc(siteOf(v)):'<span class=\"dash\">no site</span>'}${\n            v.driver")
 
@@ -81,13 +81,22 @@ HELP = r"""  /* ---- list details: the Site that follows the daily map (3XL and 
   const XC = [['AMIA pass','d','AMIA landside pass','amia'],['Fujairah permit','d','Fujaira permit','fuj'],
     ['Equipment pass','x','Equipment Pass','equip'],['Airside pass','x','Airside Vehicle Pass','airside'],
     ['Aber','t','Aber Registered','aber'],['Tahseel','t','Tahseel Sharjah','tahseel'],['RTA Sharjah','t','Sharjah RTA Reg','rta'],
-    ['Reg. trailer','xn','Registered Trailer','rtrailer']];
+    ['Trailer','tr','plate','trplate'],['Trailer reg.','tr','Registration','trreg'],['Trailer insurance','tr','Insurance','trins'],
+    ['Trailer Fuj. permit','tr','Fujaira permit','trfuj'],['Trailer other papers','tro','','trother']];
   const xdoc = (v,name) => { const e = window.EXTRAP && window.EXTRAP[v._id]; return e ? e[name] : null; };
   function xval(v,c){
     if(c[1]==='d') return pcell(v,c[2]);
     if(c[1]==='x') return pcell(v,c[2],xdoc(v,c[2]));
     if(c[1]==='t') return tagOf(v,c[2]);
-    const d = xdoc(v,c[2]); return d && d.st==='note' ? String(d.v||'').trim() : '';
+    const kp = (v.kids||[])[0] || v.trailer;   // the coupled trailer: its own record, with its own papers
+    if(!kp) return '';
+    const k = typeof kp === 'object' ? kp : V[kp];
+    if(!k) return c[2]==='plate' ? String(kp) : '';
+    if(c[1]==='tr') return c[2]==='plate' ? String(k.plate||'') : pcell(k, c[2]);
+    const bits = [];
+    [['FNRC','FNRC WB tag'],['AMIA','AMIA landside pass']].forEach(a=>{ const q = pcell(k,a[1]); if(q.t && q.t!=='NA' && q.t!=='not recorded') bits.push(a[0]+' '+q.t); });
+    [['Equipment','Equipment Pass'],['Airside','Airside Vehicle Pass']].forEach(a=>{ const q = pcell(k,a[1],xdoc(k,a[1])); if(q.t && q.t!=='NA' && q.t!=='not recorded') bits.push(a[0]+' '+q.t); });
+    return bits.join(' · ');
   }
   const xHtml = x => typeof x==='object' ? `<td class="sm">${dHtml(x)}</td>` : `<td class="sm">${realTag(x)?esc(x):'<span class="dash">—</span>'}</td>`;
   function papCells(v){
@@ -122,10 +131,12 @@ s = rep(s, "\n  function paint(q){\n    const mine", "\n" + HELP + "\n    const 
 s = rep(s, """  const getHidden = k => { try{ let raw = localStorage.getItem('fala.cols.'+k);
       if(raw == null && k.includes('¦Make')) raw = localStorage.getItem('fala.cols.'+k.replace('¦Make',''));
       const a = JSON.parse(raw); return Array.isArray(a)?a:[]; }catch(e){ return []; } };""",
-"""  const XH = ['AMIA pass', 'Fujairah permit', 'Equipment pass', 'Airside pass', 'Aber', 'Tahseel', 'RTA Sharjah', 'Reg. trailer'], NEWC = ['Registration','Insurance','FNRC','Masar'].concat(XH), DEFOFF = ['Code','Updated'].concat(NEWC);
+"""  const XH = ['AMIA pass', 'Fujairah permit', 'Equipment pass', 'Airside pass', 'Aber', 'Tahseel', 'RTA Sharjah', 'Trailer', 'Trailer reg.', 'Trailer insurance', 'Trailer Fuj. permit', 'Trailer other papers'], NEWC = ['Registration','Insurance','FNRC','Masar'].concat(XH), DEFOFF = ['Code','Updated'].concat(NEWC);
   const isFleetKey = k => k.indexOf('pgFleet|') === 0 && k.indexOf('¦Registration¦Insurance¦FNRC¦Masar¦') > 0;
   const getHidden = k => { try{ let raw = localStorage.getItem('fala.cols.'+k);
-      if(raw == null && isFleetKey(k)){ const k12 = XH.reduce((a,h)=>a.split('¦'+h).join(''),k), r12 = localStorage.getItem('fala.cols.'+k12);
+      if(raw == null && isFleetKey(k)){ const kPrev = k.replace('¦Trailer¦Trailer reg.¦Trailer insurance¦Trailer Fuj. permit¦Trailer other papers','¦Reg. trailer'), rPrev = localStorage.getItem('fala.cols.'+kPrev);
+        if(rPrev != null){ const a2 = JSON.parse(rPrev); return (Array.isArray(a2)?a2:[]).concat(['Trailer','Trailer reg.','Trailer insurance','Trailer Fuj. permit','Trailer other papers'].filter(x=>!(Array.isArray(a2)&&a2.includes(x)))); }
+        const k12 = XH.reduce((a,h)=>a.split('¦'+h).join(''),k), r12 = localStorage.getItem('fala.cols.'+k12);
         if(r12 != null){ const a1 = JSON.parse(r12); return (Array.isArray(a1)?a1:[]).concat(XH.filter(x=>!(Array.isArray(a1)&&a1.includes(x)))); }
         const old = localStorage.getItem('fala.cols.'+k12.replace('¦Registration¦Insurance¦FNRC¦Masar','')); if(old == null) return DEFOFF.slice();
         const a0 = JSON.parse(old); return (Array.isArray(a0)?a0:[]).concat(NEWC.filter(x=>!(Array.isArray(a0)&&a0.includes(x)))); }
