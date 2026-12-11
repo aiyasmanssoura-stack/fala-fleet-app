@@ -1277,7 +1277,11 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 #pgFleet #fLow #fGaps{flex:0 0 330px;max-width:100%}
 #pgFleet #fLow #fGaps:empty{display:none}
 #pgFleet #fLow #fGaps .soon{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#pgFleet #fLow #fOut{flex:1 1 460px;min-width:0}
+#pgFleet #fLow #fOut,#pgFleet #fLow #fRent{flex:0 0 330px;max-width:100%}
+#pgFleet #fLow #fRent:empty{display:none}
+#pgFleet #fLow #fRent .soon{display:grid;grid-template-columns:minmax(0,1fr)}
+#pgFleet #fLow #fOut:empty{display:none}
+#pgFleet #fLow #fOut .soon{display:grid;grid-template-columns:minmax(0,1fr)}
 .plink{font-weight:700;color:var(--brand,#16315c);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 :root[data-theme="dark"] .plink{color:var(--ink)}
 .fbar{display:flex;width:140px;flex:none;height:10px;border-radius:5px;overflow:hidden;background:var(--line,#ddd)}.fbar i{display:block;height:100%}
@@ -1301,7 +1305,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     <div id="vAdd"></div>
     <div id="fCats"></div>
     <div id="fLow"><div id="fGaps"></div>
-    <div id="fOut"></div></div>
+    <div id="fOut"></div><div id="fRent"></div></div>
   </div>
 
   <!-- ---------------- a category, listed ---------------- -->
@@ -2575,6 +2579,11 @@ let drawLeads = ()=>{};
           <div class="val">${noDriver.length}</div>
           <div class="note">in the fleet, nobody assigned on the board:<br>${noDriver.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>`).join('<br>')}</div></div>`:''}
       </div>` : '';
+    { const rent = all.filter(v=>v.fleet==='Rented to Fala Road');
+      el('fRent').innerHTML = rent.length ? `<h2>Rented out</h2>
+        <div class="soon"><div class="tile"><div class="lbl">Rented to Fala Road</div>
+          <div class="val">${rent.length}</div>
+          <div class="note">ours, rented out to Fala Road:<br>${rent.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>${v.note?`<br><span class="sm">&nbsp;&nbsp;${esc(v.note)}</span>`:''}`).join('<br>')}</div></div></div>` : ''; }
     renderOut();
   }
 
@@ -2583,16 +2592,9 @@ let drawLeads = ()=>{};
   function renderOut(){
     const out = (D.outfleet||[]).map(p=>V[p]).filter(Boolean);
     el('fOut').innerHTML = out.length ? `<h2>Out of the fleet</h2>
-      <p class="cap">${out.length} vehicles listed under OUT OF THE FLEET on the BOARD.
-        Not counted in the figures above.</p>
-      <div class="scroll"><table>
-        <thead><tr><th>Plate</th><th>Type</th><th>Code</th><th>Where</th><th>Note</th></tr></thead>
-        <tbody>${out.map(v=>`<tr class="rowlink" data-f="card" data-plate="${esc(v.plate)}">
-          <td class="id">${esc(v.plate)}</td><td class="sm">${esc(v.type)}</td>
-          <td class="sm">${esc(v.code)||'<span class="dash">—</span>'}</td>
-          <td class="sm">${esc(v.site)||'<span class="dash">—</span>'}</td>
-          <td class="sm">${esc(v.note)||''}</td></tr>`).join('')}</tbody>
-      </table></div>` : '';
+      <div class="soon"><div class="tile"><div class="lbl">Out of the fleet</div>
+        <div class="val">${out.length}</div>
+        <div class="note">listed under OUT OF THE FLEET on the board. Not counted in the figures above:<br>${out.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>${v.note?`<br><span class="sm">&nbsp;&nbsp;${esc(v.note)}</span>`:''}`).join('<br>')}</div></div></div>` : '';
   }
 
   /* ---------------- A CATEGORY, LISTED ---------------- */
