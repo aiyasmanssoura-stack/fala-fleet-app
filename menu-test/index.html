@@ -1141,6 +1141,10 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 /* Clean Sweep step 1: slim top bar (menu button, name, centred search, LIVE/TEST, avatar), grouped menu, menu that can close to icons */
 .band.mast{padding:0}
 .mast-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,560px) minmax(0,1fr);align-items:center;gap:12px;padding:8px 20px 8px 0;min-height:56px;max-width:none;margin:0}
+.maphead{display:flex;align-items:flex-end;gap:14px;margin:34px 0 8px}
+.maphead h2{flex:1;margin:0}
+.mapadm{display:flex;gap:8px;flex:none}
+.mapadm .btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none}
 .mast-left{display:flex;align-items:center;gap:10px;min-width:0;width:212px;padding-left:10px;box-sizing:border-box;transition:width .15s}
 @font-face{font-family:'Audiowide';font-weight:400;font-display:swap;src:url(assets/audiowide.woff2) format('woff2')}
 .mast .mast-head h1{font-family:'Audiowide',sans-serif;font-weight:400;font-size:15.5px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;line-height:1}
@@ -1334,7 +1338,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 
   <div id="dayBar1"></div>
   <div id="dayBoard" hidden></div>
-  <h2>Where everything is</h2>
+  <div class="maphead"><h2>Where everything is</h2><span class="mapadm" id="mapAdm" style="display:none"><a class="btn" href="#settings/places"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>Places &amp; Sites</a><a class="btn" href="#settings/projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h8"/><path d="M9 21V6"/><path d="M2 6h19"/><path d="M5.5 6L9 3l9 3"/><path d="M3.5 6v3h3V6"/><path d="M18 6v6"/><path d="M16.5 12h3v3h-3z"/></svg>Projects</a></span></div>
   <p class="cap">Each ring is one location: the mix of machines standing there and how many.
   Hired machines carry a grey ring.</p>
 
@@ -6045,8 +6049,8 @@ function renderSettings(){
     places: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>',
     projects: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h8"/><path d="M9 21V6"/><path d="M2 6h19"/><path d="M5.5 6L9 3l9 3"/><path d="M3.5 6v3h3V6"/><path d="M18 6v6"/><path d="M16.5 12h3v3h-3z"/></svg>',
     users: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h2.5"/><path d="M17.001 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M19.001 15.5v1.5"/><path d="M19.001 21v1.5"/><path d="M22.032 17.25l-1.299 .75"/><path d="M17.27 20l-1.3 .75"/><path d="M15.97 17.25l1.3 .75"/><path d="M20.733 20l1.3 .75"/></svg>'};
-  const CARDS = [['places', 'Places & Sites', 'Yards, projects, sister company, archive'], ['projects', 'Projects', 'Add, move to a place, archive'], ['users', 'Users', 'Add users, levels, passwords, switch off']];
-  const head = (t, extra) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px"><a class="btn" href="#settings">&lsaquo; Settings</a><h2 style="margin:0">${t}</h2><span class="sm">Click a line to change it.</span><span style="flex:1"></span>${extra}</div>`;
+  const CARDS = [['users', 'Users', 'Add users, levels, passwords, switch off']];
+  const head = (t, extra) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px"><a class="btn" href="${view === 'places' || view === 'projects' ? '#map' : '#settings'}">&lsaquo; ${view === 'places' || view === 'projects' ? 'Map' : 'Settings'}</a><h2 style="margin:0">${t}</h2><span class="sm">Click a line to change it.</span><span style="flex:1"></span>${extra}</div>`;
   if(view === 'places'){
     root.innerHTML = head('Places &amp; Sites', '<button type="button" class="btn" id="plAddSite" style="background:var(--navy,#16315c);color:#fff">+ Add place</button>') + `
     <div class="scroll"><table><thead><tr><th>Place</th><th>Kind</th><th class="n">Machines</th></tr></thead><tbody>
@@ -6130,7 +6134,7 @@ document.addEventListener('click', e => {
   else if(r.dataset.plProj) plProjectDialog((window.APPPROJECTS || []).find(p => p.id === +r.dataset.plProj));
   else if(r.dataset.plUser) usDialog(US_ROWS.find(x => x.id === r.dataset.plUser));
 });
-if(window.MYROLE === 'admin'){ el('tabSettings').style.display = ''; el('secSystem').style.display = ''; }
+if(window.MYROLE === 'admin'){ el('tabSettings').style.display = ''; el('secSystem').style.display = ''; if(el('mapAdm')) el('mapAdm').style.display = ''; }
 el('tabSettings').onclick = () => { location.hash = '#settings'; show('settings', true); renderSettings(); };
 
 /* ---- the map on Home: a circle per place; click one to open its machines at the side ---- */
@@ -6536,7 +6540,7 @@ function route(){ return decodeURIComponent(location.hash.slice(1)); }
 
 function apply(hash){
   const h = decodeURIComponent(hash || '');
-  if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); return; }
+  if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
   if((h === '' || h === 'home') && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
   if(h === 'lists' || h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
