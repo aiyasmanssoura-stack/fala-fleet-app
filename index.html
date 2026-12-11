@@ -122,7 +122,7 @@ h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif}
 .band.mast{background:var(--navy);color:#fff;padding:22px 0;position:relative}
 /* 212px is the side menu, so the logo sits over the menu and the title starts
    exactly where the section headings below start */
-.mast-in{max-width:1440px;margin:0 auto;padding:0 20px 0 0;display:flex;flex-wrap:wrap;
+.mast-in{max-width:none;margin:0;padding:0 20px 0 0;display:flex;flex-wrap:wrap;
   gap:14px 0;align-items:center}
 .mast-logo{width:212px;flex:none;display:flex;justify-content:center;align-self:center}
 .mast-logo img{width:100px;height:auto;display:block}
@@ -137,7 +137,7 @@ h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif}
 .mast-meta b{color:#D6E0EE;font-weight:500}
 h1{margin:0}
 
-.shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:212px 1fr;
+.shell{max-width:none;margin:0;display:grid;grid-template-columns:212px 1fr;
   gap:0;align-items:start}
 .pages{min-width:0;padding:22px 20px 70px}
 .rail{position:sticky;top:0;align-self:start;padding:18px 12px 30px;
@@ -277,7 +277,7 @@ h1{margin:0}
 .who{position:relative}
 .whoc{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#f5c518;color:#14305f;font:700 14px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
 .whoc:hover{border-color:#fff}
-.whoc .whol{display:block;width:24px;height:15px;background:#14305f;-webkit-mask:url(assets/fleet-mark.png) center/contain no-repeat;mask:url(assets/fleet-mark.png) center/contain no-repeat}
+.whoc .whol{display:block;overflow:hidden;width:24px;height:15px;background:#14305f;-webkit-mask:url(assets/fleet-mark.png) center/contain no-repeat;mask:url(assets/fleet-mark.png) center/contain no-repeat}
 .whop{position:absolute;right:0;top:46px;z-index:50;min-width:220px;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:2px;text-align:left}
 .whop[hidden]{display:none}
 @media(max-width:760px){.whop{right:auto;left:0;max-width:calc(100vw - 24px)}}
