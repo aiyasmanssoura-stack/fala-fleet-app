@@ -1140,8 +1140,10 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 <style id="menu2">
 /* Clean Sweep step 1: slim top bar (menu button, name, centred search, LIVE/TEST, avatar), grouped menu, menu that can close to icons */
 .band.mast{padding:0}
-.mast-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,560px) minmax(0,1fr);align-items:center;gap:12px;padding:8px 20px 8px 10px;min-height:56px;max-width:none;margin:0}
-.mast-left{display:flex;align-items:center;gap:12px;min-width:0}
+.mast-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,560px) minmax(0,1fr);align-items:center;gap:12px;padding:8px 20px 8px 0;min-height:56px;max-width:none;margin:0}
+.mast-left{display:flex;align-items:center;gap:10px;min-width:0;width:212px;padding-left:10px;box-sizing:border-box;transition:width .15s}
+@font-face{font-family:'Audiowide';font-weight:400;font-display:swap;src:url(assets/audiowide.woff2) format('woff2')}
+.mast .mast-head h1{font-family:'Audiowide',sans-serif;font-weight:400;font-size:15.5px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;line-height:1}
 .mbtn{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:9px;display:block;cursor:pointer;padding:0;flex:none;overflow:hidden}
 .mbtn img{width:40px;height:40px;border-radius:9px;display:block}
 .mbtn:hover{filter:brightness(1.15)}
@@ -1166,6 +1168,8 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 .shell{transition:grid-template-columns .15s}
 @media (min-width:901px){
   body.railclosed .shell{grid-template-columns:60px 1fr}
+  body.railclosed .mast-left{width:60px}
+  body.railclosed .mast .mast-head{display:none}
   body.railclosed .rail{padding:18px 8px;align-items:center}
   body.railclosed .rail button{font-size:0;gap:0;justify-content:center;padding:9px 0;width:44px;border-left-width:0}
   body.railclosed .rail .cnt,body.railclosed .railupd{display:none}
@@ -1175,7 +1179,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 }
 @media (max-width:900px){
   .mast-in{display:flex;flex-wrap:wrap;flex-direction:row;align-items:center;padding:10px 14px;gap:10px}
-  .mast-left{flex:1 1 auto}
+  .mast-left{flex:1 1 auto;width:auto}
   .mast .period{display:block}
   .band.mast .mast-meta{margin-left:auto;width:auto;flex:none}
   .mast .srch{order:3;flex:1 1 100%;width:100%}
