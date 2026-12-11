@@ -5732,7 +5732,6 @@ function renderHome(){
       <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Admin</div>
         <h2 style="margin:2px 0 0">Fleet today</h2></div>
       <span style="flex:1"></span>
-      <button type="button" class="btn" id="homeXl" style="background:var(--navy,#16315c);color:#fff">Download Excel</button>
     </div>
     ${homeRequests(true)}
     <div class="tiles">
@@ -5743,7 +5742,6 @@ function renderHome(){
     </div>
     ${homeRequests(false)}
     ${homeChanges(log)}`;
-  el('homeXl').onclick = homeExcel;
   if(window.railUpd) window.railUpd();
   homeMapInit();
   homeRefreshLog();
@@ -5873,7 +5871,7 @@ function homeExcel(){
   };
 }
 function homeExcelStart(pick){
-  const b = el('homeXl'); b.disabled = true; b.textContent = 'Preparing…';
+  const b = el('homeXl') || {}; b.disabled = true; b.textContent = 'Preparing…';
   const done = () => { b.disabled = false; b.textContent = 'Download Excel'; };
   const go2 = () => { homeExcelRun(pick).then(done).catch(e => { alert('Could not make the Excel file: ' + e.message); done(); }); };
   if(window.FalaXlsx) return go2();
@@ -6066,6 +6064,10 @@ function renderSettings(){
     root.innerHTML = `<h2 style="margin:0 0 14px">Settings</h2><div style="display:grid;gap:8px;max-width:760px">${CARDS.map(c =>
       `<a href="#settings/${c[0]}" class="setcard" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;text-decoration:none">${ICON[c[0]]}<span style="flex:1"><b style="display:block;font-size:15px">${c[1]}</b><span class="sm">${c[2]}</span></span><span class="sm" style="font-size:18px">&rsaquo;</span></a>`).join('')}</div>
       <style>.setcard:hover{background:var(--soft,#f4f2ec)!important}</style>`;
+    root.firstElementChild.nextElementSibling.insertAdjacentHTML('beforeend',
+      `<div class="setcard" id="setXl" role="button" tabindex="0" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span style="flex:1"><b style="display:block;font-size:15px">Download Excel</b><span class="sm">The whole app in one Excel file, to keep as a backup or to work with</span></span><button type="button" class="btn" id="homeXl" style="background:var(--navy,#16315c);color:#fff">Download Excel</button></div>`);
+    el('setXl').onclick = e => { if(e.target.closest('button')) return; homeExcel(); };
+    el('homeXl').onclick = homeExcel;
   }
 }
 
