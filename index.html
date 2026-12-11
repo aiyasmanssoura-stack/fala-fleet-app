@@ -275,9 +275,9 @@ h1{margin:0}
 .histbox[open]>summary::before{content:'\25BE'}
 .histbox table{font-size:12.5px}.histbox .scroll{margin-top:8px}
 .who{position:relative}
-.whoc{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#f5c518;color:#14305f;font:700 14px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
+.whoc{width:38px;height:38px;border-radius:50%;border:2px solid #f5c518;background:#0f2347;color:#14305f;font:700 14px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
 .whoc:hover{border-color:#fff}
-.whoc .whol{display:block;overflow:hidden;width:24px;height:15px;background:#14305f;-webkit-mask:url(assets/fleet-mark.png) center/contain no-repeat;mask:url(assets/fleet-mark.png) center/contain no-repeat}
+.whoc .whol{display:block;overflow:hidden;width:22px;height:23px;background:url(assets/logo.png) center/contain no-repeat}
 .whop{position:absolute;right:0;top:46px;z-index:50;min-width:220px;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:2px;text-align:left}
 .whop[hidden]{display:none}
 @media(max-width:760px){.whop{right:auto;left:0;max-width:calc(100vw - 24px)}}
@@ -1137,67 +1137,126 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
      is a lot for one row, a column has space to group them, and nothing wraps
      or truncates. Below 900px the rail becomes a scrolling strip under the
      band, because a sidebar on a phone is just a wall. -->
-<div class="band mast">
+<style id="menu2">
+/* Clean Sweep step 1: slim top bar (menu button, name, centred search, LIVE/TEST, avatar), grouped menu, menu that can close to icons */
+.band.mast{padding:0}
+.mast-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,560px) minmax(0,1fr);align-items:center;gap:12px;padding:8px 20px 8px 0;min-height:56px;max-width:none;margin:0}
+.maphead{display:flex;align-items:flex-end;gap:14px;margin:34px 0 8px}
+.maphead h2{flex:1;margin:0}
+.mapadm{display:flex;gap:8px;flex:none}
+.mapadm .btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+.mast-left{display:flex;align-items:center;gap:10px;min-width:0;width:212px;padding-left:10px;box-sizing:border-box;transition:width .15s}
+@font-face{font-family:'Bebas Neue';font-weight:400;font-display:swap;src:url(assets/bebas-neue.woff2) format('woff2')}
+.mast .mast-head h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:24px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;line-height:1}
+.mbtn{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:9px;display:block;cursor:pointer;padding:0;flex:none;overflow:hidden}
+.mbtn img{width:40px;height:40px;border-radius:9px;display:block}
+.mbtn:hover{filter:brightness(1.15)}
+.mast-logo,.mast .mast-logo{width:auto;flex:none}
+.mast-logo img{width:40px}
+.mast-head{padding-left:0}
+.mast .period{display:none}
+.mast .srch{grid-column:2;flex:none;width:100%}
+.band.mast .mast-meta{grid-column:3;justify-self:end;display:flex;align-items:center;gap:12px;flex:none;max-width:none;margin:0;padding:0;width:auto}
+.envchip{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.1em;color:#fff}
+.envchip i{width:8px;height:8px;border-radius:50%;background:#4cd37a;display:block}
+.band.mast.envtest{background:#8a2f2f}
+.envtest .envchip i{background:#ffb4b4}
+.rail button svg,.rail a svg{width:20px;height:20px}
+.rail{min-height:calc(100vh - 56px)}
+.railupd{margin-top:auto;font-size:11px;color:var(--muted);padding:14px 10px 0;line-height:1.5}
+/* dark mode: --card and --soft were never defined, so cards stayed white with light text (Settings, and 30 more places) */
+:root[data-theme="dark"]{--card:var(--surface);--soft:var(--raise)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:var(--surface);--soft:var(--raise)}}
+.railupd b{font-weight:600;color:var(--ink2);display:block}
+.railupd .rl{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.shell{transition:grid-template-columns .15s}
+@media (min-width:901px){
+  body.railclosed .shell{grid-template-columns:60px 1fr}
+  body.railclosed .mast-left{width:60px}
+  body.railclosed .mast .mast-head{display:none}
+  body.railclosed .rail{padding:18px 8px;align-items:center}
+  body.railclosed .rail button{font-size:0;gap:0;justify-content:center;padding:9px 0;width:44px;border-left-width:0}
+  body.railclosed .rail .cnt,body.railclosed .railupd{display:none}
+  body.railclosed .railsect{font-size:0;height:1px;background:var(--rule);width:24px;padding:0;margin:8px 0;display:block}
+  body.railclosed .railsect:first-child{display:none}
+  body.railclosed #secSystem[style*="none"]{display:none}
+}
+@media (max-width:900px){
+  .mast-in{display:flex;flex-wrap:wrap;flex-direction:row;align-items:center;padding:10px 14px;gap:10px}
+  .mast-left{flex:1 1 auto;width:auto}
+  .mast .period{display:block}
+  .band.mast .mast-meta{margin-left:auto;width:auto;flex:none}
+  .mast .srch{order:3;flex:1 1 100%;width:100%}
+  .railupd{display:none}
+  .rail{min-height:0}
+}
+</style>
+<div class="band mast" id="mast">
   <div class="mast-in">
-    <div class="mast-logo"><img id="logo" alt="FALA"></div>
-    <div class="mast-head">
-      <h1>Fleet Registry</h1>
-      <div class="period" id="upd"></div>
+    <div class="mast-left">
+      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu" title="Show or hide the menu"><img src="icon-192.png" alt="Fleet Registry"></button>
+      <div class="mast-head">
+        <h1>Fleet Registry</h1>
+        <div class="period" id="upd"></div>
+      </div>
+    </div>
+    <div class="srch">
+      <input id="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Search a plate, driver, site&hellip;" aria-label="Search the fleet"
+             role="combobox" aria-expanded="false" aria-controls="qres">
+      <kbd id="qkey">/</kbd>
+      <div class="qres" id="qres" role="listbox" hidden></div>
     </div>
     <div class="mast-meta hact">
-      <div class="srch">
-        <input id="q" type="search" autocomplete="off" spellcheck="false"
-               placeholder="Search a plate, driver, site&hellip;" aria-label="Search the fleet"
-               role="combobox" aria-expanded="false" aria-controls="qres">
-        <kbd id="qkey">/</kbd>
-        <div class="qres" id="qres" role="listbox" hidden></div>
-      </div>
+      <span class="envchip" id="envChip"><i></i><span id="envTxt">LIVE</span></span>
       <button class="btn ghost" id="themeBtn" type="button">Dark mode</button>
       <button class="btn ghost" id="signOutBtn" type="button"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.5h-3v12h3M11 5l3.5 3.5L11 12M14.5 8.5h-8"/></svg> Sign out</button>
     </div>
   </div>
 </div>
+<script>(function(){var t=/-test\/|\/next\/|\/test\//.test(location.pathname);
+ if(t){document.getElementById('mast').classList.add('envtest');document.getElementById('envTxt').textContent='TEST';document.title='TEST \u00b7 '+document.title;}
+ try{if(localStorage.getItem('fala.rail')==='closed')document.body.classList.add('railclosed');}catch(e){}
+ document.getElementById('menuBtn').onclick=function(){var c=document.body.classList.toggle('railclosed');try{localStorage.setItem('fala.rail',c?'closed':'open');}catch(e){}};
+})();</script>
 
 <div class="shell">
   <nav class="rail" role="tablist" aria-label="Sections">
     <button role="tab" id="tabHome" aria-selected="false" aria-controls="pgHome" style="display:none">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8 8.5 3 14.5 8M4 7v7h9V7"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"/><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"/><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"/><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"/></svg>
       Home <span class="cnt hot" id="cntHome"></span></button>
-    
     <span class="railsect">Fleet</span>
     <button role="tab" id="tabFleet" aria-selected="true" aria-controls="pgFleet">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
-        stroke-linecap="round" stroke-linejoin="round"><path d="M1 12h10V5H1zM11 8h3l2 2.5V12h-5z"/><circle cx="4.5" cy="13.5" r="1.6"/><circle cx="13" cy="13.5" r="1.6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M12 14l0 7"/><path d="M10 12l-6.75 -2"/><path d="M14 12l6.75 -2"/></svg>
       Fleet <span class="cnt" id="cntFleet"></span></button>
-    <button role="tab" id="tabRenew" aria-selected="false" aria-controls="pgRenew">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
-        stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="13" height="12" rx="2"/><path d="M2 7h13M6 1.5v3M11 1.5v3"/></svg>
-      Renewals <span class="cnt hot" id="cntRenew"></span></button>
     <button role="tab" id="tabMap" aria-selected="false" aria-controls="pgMap">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
-        stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 15s5-4.6 5-8a5 5 0 1 0-10 0c0 3.4 5 8 5 8z"/><circle cx="8.5" cy="7" r="1.9"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5"/><path d="M9 4v13"/><path d="M15 7v5.5"/><path d="M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879"/><path d="M19 18v.01"/></svg>
       Map <span class="cnt" id="cntMap"></span></button>
     <button role="tab" id="tabPeople" aria-selected="false" aria-controls="pgPeople">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
-        stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="5.5" r="3"/><path d="M2.5 15a6 6 0 0 1 12 0"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>
       People <span class="cnt" id="cntPeople"></span></button>
+    <span class="railsect">Papers</span>
+    <button role="tab" id="tabRenew" aria-selected="false" aria-controls="pgRenew">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="mkR"><rect width="32" height="32" fill="#fff"/><circle cx="22.5" cy="23" r="7.5" fill="#000"/></mask></defs><g transform="scale(0.75)" stroke-width="2.4"><g mask="url(#mkR)"><path d="M17 4H9a2.5 2.5 0 0 0-2.5 2.5v19A2.5 2.5 0 0 0 9 28h6"/><path d="M17 4l7.5 7.5V15"/><path d="M17 4v5.5a2 2 0 0 0 2 2h5.5"/><path d="M10.5 15h6"/><path d="M10.5 19.5h3"/></g><path d="M27.2 21a5.2 5.2 0 0 0-9.3-1"/><path d="M17.7 17.2v3h3"/><path d="M17.8 25a5.2 5.2 0 0 0 9.3 1"/><path d="M27.3 28.8v-3h-3"/></g></svg>
+      Renewals <span class="cnt hot" id="cntRenew"></span></button>
     <button role="tab" id="tabLists" aria-selected="false" aria-controls="pgLists">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
-        stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9M6 8.5h9M6 13h9"/><circle cx="2.6" cy="4" r=".6"/><circle cx="2.6" cy="8.5" r=".6"/><circle cx="2.6" cy="13" r=".6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l11 0"/><path d="M9 12l11 0"/><path d="M9 18l11 0"/><path d="M5 6l0 .01"/><path d="M5 12l0 .01"/><path d="M5 18l0 .01"/></svg>
       Lists</button>
     <span class="railsect">Cost</span>
     <button role="tab" id="tabHired" aria-selected="false" aria-controls="pgHired">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
-        stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="13" height="9" rx="2"/><path d="M6 5V3.5A1.5 1.5 0 0 1 7.5 2h2A1.5 1.5 0 0 1 11 3.5V5"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="mkH"><rect width="24" height="24" fill="#fff"/><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z" fill="#000" stroke="#000" stroke-width="2.3" stroke-linejoin="round"/></g></mask></defs><g mask="url(#mkH)" stroke-width="1"><path d="M3 15.5V3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V10"/><path d="M6.2 6.2h5.6M6.2 9.4h3.6"/></g><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z M43.01 66.12 L44.20 67.21 L44.47 67.85 L44.47 68.68 L43.93 69.59 L42.56 71.14 L42.01 71.42 L40.73 71.32 L39.45 70.32 L39.09 69.50 L39.18 68.49 L41.19 66.12 L41.74 65.94Z M40.64 59.00 L41.19 59.45 L41.74 60.55 L41.64 61.74 L41.19 62.47 L37.44 66.94 L36.62 67.40 L35.43 67.40 L34.70 67.03 L33.97 66.21 L33.70 65.39 L33.79 64.57 L34.16 63.84 L38.26 59.00 L39.36 58.63Z M36.44 53.42 L37.08 54.06 L37.44 54.79 L37.44 55.89 L37.08 56.62 L32.15 62.65 L31.42 63.01 L30.32 63.01 L29.50 62.65 L28.77 61.83 L28.49 61.00 L28.68 59.91 L29.50 58.72 L33.79 53.52 L34.79 53.06 L35.53 53.06Z M28.49 51.42 L29.13 51.78 L29.95 52.69 L30.14 53.97 L29.86 54.61 L27.31 57.53 L26.67 57.81 L25.94 57.81 L25.02 57.44 L24.38 56.89 L23.93 56.07 L23.84 55.16 L24.02 54.70 L26.76 51.51 L27.21 51.32Z M19.18 46.58 L29.50 26.48 L30.05 26.03 L33.97 28.13 L34.98 28.40 L39.91 28.49 L40.18 28.77 L36.99 31.78 L36.53 32.42 L35.89 33.97 L35.80 36.53 L35.98 38.63 L35.98 43.84 L35.80 46.03 L36.16 47.03 L36.71 47.67 L38.36 48.40 L40.00 48.40 L41.10 48.04 L42.74 47.03 L44.11 45.57 L45.48 43.11 L46.21 40.82 L46.48 39.45 L46.48 38.45 L46.85 37.44 L48.04 36.26 L48.86 36.16 L73.06 56.99 L73.97 58.36 L73.97 59.91 L73.52 60.82 L72.24 61.83 L70.87 62.01 L69.59 61.55 L57.81 51.32 L56.99 50.87 L56.16 50.96 L55.62 51.60 L55.62 52.33 L55.89 52.79 L66.58 62.10 L67.12 63.11 L67.12 64.66 L66.58 65.66 L65.48 66.48 L64.66 66.67 L63.38 66.48 L62.19 65.66 L52.24 56.99 L51.69 56.71 L50.96 56.80 L50.41 57.35 L50.41 58.45 L59.82 66.76 L60.27 67.76 L60.27 68.58 L59.63 69.86 L59.00 70.41 L58.08 70.78 L56.80 70.68 L55.71 69.95 L47.85 63.11 L47.21 62.74 L46.30 62.83 L45.75 63.47 L45.75 64.11 L45.94 64.47 L51.78 69.59 L52.24 70.14 L52.60 70.96 L52.60 72.05 L52.24 72.88 L51.42 73.70 L50.87 73.97 L49.50 74.06 L48.49 73.61 L45.66 71.05 L45.66 70.78 L46.48 69.22 L46.48 67.31 L45.94 66.03 L44.75 64.75 L42.92 63.84 L43.74 61.92 L43.74 60.00 L43.56 59.36 L42.92 58.26 L42.19 57.53 L40.64 56.71 L39.73 56.62 L39.45 56.35 L39.54 54.98 L39.36 53.97 L39.00 53.15 L38.08 52.05 L37.17 51.42 L35.80 50.96 L34.52 50.96 L33.61 51.23 L32.33 52.05 L31.96 52.05 L31.23 50.87 L30.32 50.05 L29.32 49.50 L28.04 49.22 L26.76 49.32 L25.94 49.59 L25.11 50.14 L23.74 51.60 L22.47 50.23 L21.19 48.04 L20.09 47.21 L19.45 46.94Z M37.99 34.16 L38.36 33.42 L39.09 32.60 L45.57 26.94 L48.13 24.93 L49.95 24.20 L51.51 24.02 L55.62 24.38 L67.12 26.48 L69.77 26.48 L72.88 25.39 L73.24 25.39 L73.61 25.94 L80.55 47.12 L79.09 48.04 L77.72 49.68 L75.53 51.69 L73.06 53.42 L72.33 53.61 L51.14 35.25 L49.95 34.34 L48.77 33.97 L47.95 34.06 L46.85 34.52 L46.21 34.98 L45.11 36.26 L44.38 38.36 L44.11 40.82 L43.56 42.28 L42.37 44.38 L40.82 45.84 L39.73 46.30 L38.63 46.30 L38.17 46.12 L37.90 45.75 L38.08 40.73 L37.81 35.34Z M83.93 18.08 L85.02 18.26 L85.75 19.36 L94.06 44.47 L94.06 45.21 L93.88 45.66 L93.06 46.30 L84.75 49.04 L84.11 49.04 L83.74 48.86 L83.01 47.95 L74.61 22.56 L74.70 21.64 L75.43 20.91Z M20.18 17.44 L28.04 21.46 L28.68 22.01 L28.95 22.56 L28.95 23.11 L16.53 47.21 L15.89 47.85 L14.98 48.04 L6.76 43.84 L6.12 43.01 L6.12 42.28 L18.36 18.45 L19.18 17.53Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></g></svg>
       Hired In <span class="cnt" id="cntHired"></span></button>
     <button role="tab" id="tabFines" aria-selected="false" aria-controls="pgFines">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5"
-        stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="9" rx="1.6"/><path d="M8.5 4v9" stroke-dasharray="1.6 1.8"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385"/><path d="M6 9l4 4"/><path d="M13 10l-4 -4"/><path d="M3 21h7"/><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0"/></svg>
       Fines <span class="cnt" id="cntFines"></span></button>
-  <button role="tab" id="tabSettings" aria-selected="false" aria-controls="pgSettings" style="display:none">
-      <svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="2.5"/><path d="M8.5 1.5v2M8.5 13.5v2M1.5 8.5h2M13.5 8.5h2M3.5 3.5l1.4 1.4M12.1 12.1l1.4 1.4M3.5 13.5l1.4-1.4M12.1 4.9l1.4-1.4"/></svg>
+    <span class="railsect" id="secSystem" style="display:none">System</span>
+    <button role="tab" id="tabSettings" aria-selected="false" aria-controls="pgSettings" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M6 4v4"/><path d="M6 12v8"/><path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M12 4v10"/><path d="M12 18v2"/><path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M18 4v1"/><path d="M18 9v11"/></svg>
       Settings</button>
+    <div class="railupd" id="upd2"></div>
     </nav>
+<script>document.querySelectorAll('.rail button').forEach(function(b){b.title=Array.prototype.filter.call(b.childNodes,function(n){return n.nodeType===3}).map(function(n){return n.textContent}).join('').trim();});</script>
+
 
   <main class="pages">
 
@@ -1279,7 +1338,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 
   <div id="dayBar1"></div>
   <div id="dayBoard" hidden></div>
-  <h2>Where everything is</h2>
+  <div class="maphead"><h2>Where everything is</h2><span class="mapadm" id="mapAdm" style="display:none"><a class="btn" href="#settings/places"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>Places &amp; Sites</a><a class="btn" href="#settings/projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h8"/><path d="M9 21V6"/><path d="M2 6h19"/><path d="M5.5 6L9 3l9 3"/><path d="M3.5 6v3h3V6"/><path d="M18 6v6"/><path d="M16.5 12h3v3h-3z"/></svg>Projects</a></span></div>
   <p class="cap">Each ring is one location: the mix of machines standing there and how many.
   Hired machines carry a grey ring.</p>
 
@@ -1473,7 +1532,7 @@ const parse = s => {const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])};
 const until = s => Math.round((parse(s)-T0)/86400000);   // +ve = in the future
 const ago   = s => Math.round((T0-parse(s))/86400000);   // +ve = in the past
 
-el('logo').src = LOGO;
+if (el('logo')) el('logo').src = LOGO;
 /* ---- back to top ----------------------------------------------------
    Appears once you are past a screen's worth and goes away again at the top,
    so it is never sitting over the page when it is not wanted. */
@@ -1486,8 +1545,13 @@ el('logo').src = LOGO;
   see();
 })();
 
-el('upd').innerHTML =
-  `Last update <b>${LONG.format(parse(R.today))}</b> · ${esc(VERSION)}`;
+window.railUpd = function(){ try{
+  const log = window.APPLOG || []; let last = log[0]; const LL = window.LOCLAST;
+  if(LL && (!last || new Date(LL.at) > new Date(last.at))) last = {at: LL.at, by_email: LL.by || 'daily locations'};
+  const adm = window.MYROLE === 'admin';
+  el('upd2').innerHTML = last ? `<span class="rl">Last update</span><b>${esc(homeWhen(last.at))}</b>${adm ? `<span class="rl">by ${esc(homeWho(last.by_email))}</span>` : ''}` : '';
+  el('upd').innerHTML = last ? `Last update <b>${esc(homeWhen(last.at))}</b>${adm ? ` by ${esc(homeWho(last.by_email))}` : ''}` : '';
+}catch(e){} };
 el('foot').textContent =
   `${M.fleet} vehicles, trailers and machines · ${R.items.length} dated items tracked · `
   + `${M.sites.length} places · ${M.coupled} trailers coupled to a truck. `
@@ -5675,9 +5739,6 @@ function renderHome(){
       <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Admin</div>
         <h2 style="margin:2px 0 0">Fleet today</h2></div>
       <span style="flex:1"></span>
-      <div style="text-align:right"><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Last update</div>
-        ${last ? `<b>${esc(homeWhen(last.at))}</b> <span class="sm">by ${esc(homeWho(last.by_email))}</span>` : '<span class="sm">no change made in the app yet</span>'}</div>
-      <button type="button" class="btn" id="homeXl" style="background:var(--navy,#16315c);color:#fff">Download Excel</button>
     </div>
     ${homeRequests(true)}
     <div class="tiles">
@@ -5688,7 +5749,7 @@ function renderHome(){
     </div>
     ${homeRequests(false)}
     ${homeChanges(log)}`;
-  el('homeXl').onclick = homeExcel;
+  if(window.railUpd) window.railUpd();
   homeMapInit();
   homeRefreshLog();
 }
@@ -5735,7 +5796,7 @@ async function homeRefreshLog(){
     const ll = await sb.from('loc_days').select('saved_at,saved_by').eq('env','live').not('saved_at','is',null).order('saved_at',{ascending:false}).limit(1);
     const llNew = !ll.error && ll.data && ll.data[0] ? {at: ll.data[0].saved_at, by: ll.data[0].saved_by} : null;
     const llChanged = JSON.stringify(llNew) !== JSON.stringify(window.LOCLAST || null);
-    window.LOCLAST = llNew;
+    window.LOCLAST = llNew; if(window.railUpd) window.railUpd();
     const r = await sb.from('change_log').select('*').order('id',{ascending:false}).limit(500);
     if(r.error) return;
     const old = window.APPLOG || [];
@@ -5817,7 +5878,7 @@ function homeExcel(){
   };
 }
 function homeExcelStart(pick){
-  const b = el('homeXl'); b.disabled = true; b.textContent = 'Preparing…';
+  const b = el('homeXl') || {}; b.disabled = true; b.textContent = 'Preparing…';
   const done = () => { b.disabled = false; b.textContent = 'Download Excel'; };
   const go2 = () => { homeExcelRun(pick).then(done).catch(e => { alert('Could not make the Excel file: ' + e.message); done(); }); };
   if(window.FalaXlsx) return go2();
@@ -5986,11 +6047,11 @@ function renderSettings(){
       <td>${p.status === 'archived' ? '<span class="pill p-crit">Archived</span>' : 'Active'}</td><td class="n">${h ? h.hired : 0}</td></tr>`; };
   const view = (() => { const h = decodeURIComponent((location.hash || '').slice(1)); return h.startsWith('settings/') ? h.slice(9) : ''; })();
   const ICON = {
-    places: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
-    projects: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
-    users: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'};
-  const CARDS = [['places', 'Places & Sites', 'Yards, projects, sister company, archive'], ['projects', 'Projects', 'Add, move to a place, archive'], ['users', 'Users', 'Add users, levels, passwords, switch off']];
-  const head = (t, extra) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px"><a class="btn" href="#settings">&lsaquo; Settings</a><h2 style="margin:0">${t}</h2><span class="sm">Click a line to change it.</span><span style="flex:1"></span>${extra}</div>`;
+    places: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>',
+    projects: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h8"/><path d="M9 21V6"/><path d="M2 6h19"/><path d="M5.5 6L9 3l9 3"/><path d="M3.5 6v3h3V6"/><path d="M18 6v6"/><path d="M16.5 12h3v3h-3z"/></svg>',
+    users: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h2.5"/><path d="M17.001 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M19.001 15.5v1.5"/><path d="M19.001 21v1.5"/><path d="M22.032 17.25l-1.299 .75"/><path d="M17.27 20l-1.3 .75"/><path d="M15.97 17.25l1.3 .75"/><path d="M20.733 20l1.3 .75"/></svg>'};
+  const CARDS = [['users', 'Users', 'Add users, levels, passwords, switch off']];
+  const head = (t, extra) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px"><a class="btn" href="${view === 'places' || view === 'projects' ? '#map' : '#settings'}">&lsaquo; ${view === 'places' || view === 'projects' ? 'Map' : 'Settings'}</a><h2 style="margin:0">${t}</h2><span class="sm">Click a line to change it.</span><span style="flex:1"></span>${extra}</div>`;
   if(view === 'places'){
     root.innerHTML = head('Places &amp; Sites', '<button type="button" class="btn" id="plAddSite" style="background:var(--navy,#16315c);color:#fff">+ Add place</button>') + `
     <div class="scroll"><table><thead><tr><th>Place</th><th>Kind</th><th class="n">Machines</th></tr></thead><tbody>
@@ -6010,6 +6071,10 @@ function renderSettings(){
     root.innerHTML = `<h2 style="margin:0 0 14px">Settings</h2><div style="display:grid;gap:8px;max-width:760px">${CARDS.map(c =>
       `<a href="#settings/${c[0]}" class="setcard" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;text-decoration:none">${ICON[c[0]]}<span style="flex:1"><b style="display:block;font-size:15px">${c[1]}</b><span class="sm">${c[2]}</span></span><span class="sm" style="font-size:18px">&rsaquo;</span></a>`).join('')}</div>
       <style>.setcard:hover{background:var(--soft,#f4f2ec)!important}</style>`;
+    root.firstElementChild.nextElementSibling.insertAdjacentHTML('beforeend',
+      `<div class="setcard" id="setXl" role="button" tabindex="0" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M12 17v-6"/><path d="M9.5 14.5l2.5 2.5l2.5 -2.5"/></svg><span style="flex:1"><b style="display:block;font-size:15px">Download Excel</b><span class="sm">The whole app in one Excel file, to keep as a backup or to work with</span></span><button type="button" class="btn" id="homeXl" style="background:var(--navy,#16315c);color:#fff">Download Excel</button></div>`);
+    el('setXl').onclick = e => { if(e.target.closest('button')) return; homeExcel(); };
+    el('homeXl').onclick = homeExcel;
   }
 }
 
@@ -6070,7 +6135,7 @@ document.addEventListener('click', e => {
   else if(r.dataset.plProj) plProjectDialog((window.APPPROJECTS || []).find(p => p.id === +r.dataset.plProj));
   else if(r.dataset.plUser) usDialog(US_ROWS.find(x => x.id === r.dataset.plUser));
 });
-if(window.MYROLE === 'admin') el('tabSettings').style.display = '';
+if(window.MYROLE === 'admin'){ el('tabSettings').style.display = ''; el('secSystem').style.display = ''; if(el('mapAdm')) el('mapAdm').style.display = ''; }
 el('tabSettings').onclick = () => { location.hash = '#settings'; show('settings', true); renderSettings(); };
 
 /* ---- the map on Home: a circle per place; click one to open its machines at the side ---- */
@@ -6476,7 +6541,7 @@ function route(){ return decodeURIComponent(location.hash.slice(1)); }
 
 function apply(hash){
   const h = decodeURIComponent(hash || '');
-  if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); return; }
+  if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
   if((h === '' || h === 'home') && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
   if(h === 'lists' || h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
@@ -6841,8 +6906,10 @@ async function start() {
   window.APPGPS = {};
   try { const g = await sb.from(['admin','editor','manager'].includes(window.MYROLE||'') ? 'gps_positions' : 'gps_odometer').select('*'); if (!g.error) g.data.forEach(r => { window.APPGPS[r.vehicle_id] = r; }); } catch (e) {}
   if (window.MYROLE === 'admin') { try { const r = await sb.from('change_log').select('*').order('id', { ascending: false }).limit(500); if (!r.error) window.APPLOG = r.data; } catch (e) {} }
+  try { const ll = await sb.from('loc_days').select('saved_at,saved_by').eq('env','live').not('saved_at','is',null).order('saved_at',{ascending:false}).limit(1); window.LOCLAST = !ll.error && ll.data && ll.data[0] ? {at: ll.data[0].saved_at, by: ll.data[0].saved_by} : null; } catch (e) {}
   const s = document.createElement('script'); s.textContent = document.getElementById('pagejs').textContent;
   document.body.appendChild(s);
+  try { if (window.railUpd) window.railUpd(); } catch (e) {}
   { const g = document.getElementById('gate'); g.style.opacity = '0'; setTimeout(() => g.remove(), 280); }
   requestAnimationFrame(() => { try { drawLeads(); } catch (e) {} });
 }
