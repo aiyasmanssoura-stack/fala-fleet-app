@@ -275,9 +275,9 @@ h1{margin:0}
 .histbox[open]>summary::before{content:'\25BE'}
 .histbox table{font-size:12.5px}.histbox .scroll{margin-top:8px}
 .who{position:relative}
-.whoc{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#f5c518;color:#14305f;font:700 14px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
+.whoc{width:38px;height:38px;border-radius:50%;border:2px solid #f5c518;background:#0f2347;color:#14305f;font:700 14px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
 .whoc:hover{border-color:#fff}
-.whoc .whol{display:block;overflow:hidden;width:24px;height:15px;background:#14305f;-webkit-mask:url(assets/fleet-mark.png) center/contain no-repeat;mask:url(assets/fleet-mark.png) center/contain no-repeat}
+.whoc .whol{display:block;overflow:hidden;width:22px;height:23px;background:url(assets/logo.png) center/contain no-repeat}
 .whop{position:absolute;right:0;top:46px;z-index:50;min-width:220px;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:2px;text-align:left}
 .whop[hidden]{display:none}
 @media(max-width:760px){.whop{right:auto;left:0;max-width:calc(100vw - 24px)}}
@@ -1142,9 +1142,9 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 .band.mast{padding:0}
 .mast-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,560px) minmax(0,1fr);align-items:center;gap:12px;padding:8px 20px 8px 10px;min-height:56px;max-width:none;margin:0}
 .mast-left{display:flex;align-items:center;gap:12px;min-width:0}
-.mbtn{background:none;border:0;color:#fff;width:38px;height:38px;border-radius:8px;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
-.mbtn:hover{background:rgba(255,255,255,.14)}
-.mbtn svg{width:22px;height:22px}
+.mbtn{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:9px;display:block;cursor:pointer;padding:0;flex:none;overflow:hidden}
+.mbtn img{width:40px;height:40px;border-radius:9px;display:block}
+.mbtn:hover{filter:brightness(1.15)}
 .mast-logo,.mast .mast-logo{width:auto;flex:none}
 .mast-logo img{width:40px}
 .mast-head{padding-left:0}
@@ -1176,7 +1176,6 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 @media (max-width:900px){
   .mast-in{display:flex;flex-wrap:wrap;flex-direction:row;align-items:center;padding:10px 14px;gap:10px}
   .mast-left{flex:1 1 auto}
-  .mbtn{display:none}
   .mast .period{display:block}
   .band.mast .mast-meta{margin-left:auto;width:auto;flex:none}
   .mast .srch{order:3;flex:1 1 100%;width:100%}
@@ -1187,8 +1186,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 <div class="band mast" id="mast">
   <div class="mast-in">
     <div class="mast-left">
-      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="mast-logo"><img id="logo" alt="FALA"></div>
+      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu" title="Show or hide the menu"><img src="icon-192.png" alt="Fleet Registry"></button>
       <div class="mast-head">
         <h1>Fleet Registry</h1>
         <div class="period" id="upd"></div>
@@ -1526,7 +1524,7 @@ const parse = s => {const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])};
 const until = s => Math.round((parse(s)-T0)/86400000);   // +ve = in the future
 const ago   = s => Math.round((T0-parse(s))/86400000);   // +ve = in the past
 
-el('logo').src = LOGO;
+if (el('logo')) el('logo').src = LOGO;
 /* ---- back to top ----------------------------------------------------
    Appears once you are past a screen's worth and goes away again at the top,
    so it is never sitting over the page when it is not wanted. */
