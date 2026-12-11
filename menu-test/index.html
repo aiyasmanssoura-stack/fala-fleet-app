@@ -1158,6 +1158,9 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 .rail button svg,.rail a svg{width:20px;height:20px}
 .rail{min-height:calc(100vh - 56px)}
 .railupd{margin-top:auto;font-size:11px;color:var(--muted);padding:14px 10px 0;line-height:1.5}
+/* dark mode: --card and --soft were never defined, so cards stayed white with light text (Settings, and 30 more places) */
+:root[data-theme="dark"]{--card:var(--surface);--soft:var(--raise)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:var(--surface);--soft:var(--raise)}}
 .railupd b{font-weight:600;color:var(--ink2);display:block}
 .railupd .rl{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
 .shell{transition:grid-template-columns .15s}
