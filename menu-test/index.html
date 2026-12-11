@@ -1264,20 +1264,18 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
 
 <style id="fleetview">
-/* Clean Sweep step 3: Fleet page, no tiles. Facts in one line, classes as a shelf or a roster */
-#pgFleet #fTiles.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;padding:12px 16px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;margin:0 0 10px}
+/* Clean Sweep step 3: Fleet page, no tiles. Facts in one line, classes as a shelf */
+#pgFleet #fTiles.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;margin:0 0 10px}
 .fstrip .fs{font-size:13px;color:var(--ink2,#555);display:inline-flex;align-items:baseline;gap:6px}
 .fstrip .fs b{font-size:22px;font-weight:700;color:var(--ink,#111)}
 .fstrip .fs em{font-style:normal;font-size:12px;opacity:.8}
 .fstrip .fs-crit b{color:#b3261e}.fstrip .fs-warn b{color:#9a6a00}
 :root[data-theme="dark"] .fstrip .fs-crit b{color:#ff8a80}:root[data-theme="dark"] .fstrip .fs-warn b{color:#ffc94d}
 .fstrip .fs-sp{flex:1}
+.fstrip #vAdd{display:inline-block}.fstrip #vAdd .btn{margin:0!important}
 .plink{font-weight:700;color:var(--brand,#16315c);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 :root[data-theme="dark"] .plink{color:var(--ink)}
-.fbar{display:flex;width:220px;height:10px;border-radius:5px;overflow:hidden;background:var(--line,#ddd)}.fbar i{display:block;height:100%}
-.fsw{display:inline-flex;border:1px solid var(--line,#ccc);border-radius:9px;overflow:hidden}
-.fsw button{border:0;background:transparent;color:inherit;font:600 12px inherit;font-family:inherit;padding:6px 12px;cursor:pointer}
-.fsw button[aria-pressed="true"]{background:var(--navy,#16315c);color:#fff}
+.fbar{display:flex;width:140px;flex:none;height:10px;border-radius:5px;overflow:hidden;background:var(--line,#ddd)}.fbar i{display:block;height:100%}
 .shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;overflow:hidden}
 .shv{border:0;border-right:1px solid var(--line,#eee);background:transparent;color:inherit;font-family:inherit;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:0}
 .shv:last-child{border-right:0}.shv:hover{background:var(--soft,#f4f2ec)}
@@ -1286,21 +1284,9 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 .shl{font-size:12px;letter-spacing:.07em;text-transform:uppercase;opacity:.8}
 .shbar{display:block;height:4px;width:62%;border-radius:3px;margin:6px 0 4px}
 .shp{display:flex;flex-direction:column;gap:4px;align-items:center;min-height:44px}
-.roster{background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;padding:6px 16px}
-.rrow{display:grid;grid-template-columns:78px 150px minmax(80px,1fr) 46px 230px;grid-template-areas:"art name bar n pills" "art name types types types";align-items:center;column-gap:14px;width:100%;border:0;border-bottom:1px solid var(--line,#eee);background:transparent;color:inherit;font-family:inherit;text-align:left;padding:10px 0;cursor:pointer}
-.rrow:last-child{border-bottom:0}.rrow:hover{background:var(--soft,#f4f2ec)}
-.rart{grid-area:art}.rart img{height:34px;width:74px;object-fit:contain}
-.rname{grid-area:name;display:flex;flex-direction:column;min-width:0}.rname b{font-size:14px}
-.rbar{grid-area:bar;height:12px;background:var(--line,#eee);border-radius:6px;overflow:hidden;display:block}
-.rfill{display:flex;height:12px;border-radius:6px;overflow:hidden}.rfill i{display:block;height:100%}
-.rn{grid-area:n;font-size:22px;font-weight:700;text-align:right}
-.rpills{grid-area:pills;display:flex;gap:6px;flex-wrap:wrap}
-.rtypes{grid-area:types;margin-top:2px}
 @media (max-width:900px){
   .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.shv:nth-child(3n){border-right:0}.shv{border-bottom:1px solid var(--line,#eee)}
   .fbar{width:100%;order:9}
-  .rart img{width:52px;height:30px}
-  .rrow{grid-template-columns:56px 1fr 40px;grid-template-areas:"art name n" "bar bar bar" "pills pills pills" "types types types";row-gap:6px}
 }
 </style>
 <section id="pgFleet" role="tabpanel">
@@ -2526,7 +2512,7 @@ let drawLeads = ()=>{};
     const noUpd = all.filter(v=>!updOf(v)).length;
     let fvExp=0, fvSoon=0; all.forEach(v=>{const h=health(v); if(h.ex) fvExp++; else if(h.so) fvSoon++;});
     const fvOk = all.length - fvExp - fvSoon, fvPct = n => all.length ? (n/all.length*100).toFixed(2) : 0;
-    let FV = 'shelf'; try{ FV = localStorage.getItem('fala.fleetview') === 'roster' ? 'roster' : 'shelf'; }catch(e){}
+    { const va = el('vAdd'); if(va && va.parentNode !== el('fHome')) el('fHome').insertBefore(va, el('fTiles').nextSibling); }
     el('fTiles').className = 'fstrip';
     el('fTiles').innerHTML = `
       <span class="fs"><b>${inFleet}</b>in the fleet${all.length-inFleet?` <em>+${all.length-inFleet} rented out to Fala Road</em>`:''}</span>
@@ -2536,8 +2522,8 @@ let drawLeads = ()=>{};
       <span class="fs"><b>${noUpd}</b>no change recorded</span>
       <span class="fs-sp"></span>
       <span class="fbar" title="${fvOk} vehicles with papers all valid, ${fvSoon} with something due soon, ${fvExp} with expired papers"><i style="width:${fvPct(fvOk)}%;background:#2e9e4f"></i><i style="width:${fvPct(fvSoon)}%;background:#e6a800"></i><i style="width:${fvPct(fvExp)}%;background:#b3261e"></i></span>
-      <span class="fsw" role="group" aria-label="How to show the classes"><button type="button" data-fv="shelf" aria-pressed="${FV==='shelf'}">Shelf</button><button type="button" data-fv="roster" aria-pressed="${FV==='roster'}">Roster</button></span>`;
-    el('fTiles').querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('fala.fleetview', b.dataset.fv); }catch(e){} renderHome(); });
+      `;
+    el('fTiles').appendChild(el('vAdd'));
 
     const catCard = (c,i)=>{
       const mine = all.filter(v=>v.cls===c.name);
@@ -2565,17 +2551,7 @@ let drawLeads = ()=>{};
     };
     const clsStat = c => { const mine = all.filter(v=>v.cls===c.name); let e=0,sn=0; mine.forEach(v=>{const h=health(v); if(h.ex) e++; else if(h.so) sn++;}); return [e,sn]; };
     const pills = (e,sn) => `${e?`<span class="pill p-crit">${e} with expired papers</span>`:''}${sn?`<span class="pill p-warn">${sn} due soon</span>`:''}${!e&&!sn?`<span class="pill p-ok">papers all valid</span>`:''}`;
-    const maxN = Math.max(1, ...D.cats.map(c=>c.n));
-    if(FV === 'roster'){
-      el('fCats').innerHTML = `<div class="roster">${D.cats.map((c,i)=>{ const [e,sn]=clsStat(c), T=tints(i,c.types.length);
-        return `<button class="rrow" type="button" data-f="list" data-cls="${esc(c.name)}">
-          <span class="rart"><img src="${ARTOF(c.name)}" alt=""></span>
-          <span class="rname"><b>${esc(c.name)}</b><span class="sm">${esc(c.what)}</span></span>
-          <span class="rbar"><span class="rfill" style="width:${(c.n/maxN*100).toFixed(2)}%">${c.n?c.types.map((tp,j)=>`<i title="${esc(tp[0])} ${tp[1]}" style="width:${(tp[1]/c.n*100).toFixed(2)}%;background:${T[j]}"></i>`).join(''):''}</span></span>
-          <span class="rn">${c.n}</span>
-          <span class="rpills">${pills(e,sn)}</span>
-          <span class="rtypes sm">${c.types.map(tp=>esc(tp[0])+' <b>'+tp[1]+'</b>').join(' · ')}</span></button>`; }).join('')}</div>`;
-    }else{
+        {
       el('fCats').innerHTML = `<div class="shelf">${D.cats.map((c,i)=>{ const [e,sn]=clsStat(c), T=tints(i,c.types.length);
         return `<button class="shv" type="button" data-f="list" data-cls="${esc(c.name)}">
           <img src="${ARTOF(c.name)}" alt=""><span class="shn">${c.n}</span><span class="shl">${esc(c.name)}</span>
