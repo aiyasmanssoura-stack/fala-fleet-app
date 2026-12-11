@@ -1233,7 +1233,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     </div>
     <div id="fTable" class="scroll"><table>
       <thead><tr><th>Plate</th><th>Type</th><th>Make</th><th>Code</th><th>Site</th>
-        <th>Driver / operator</th><th>Papers</th><th>Registration</th><th>Insurance</th><th>FNRC</th><th>Masar</th><th>AMIA pass</th><th>Fujairah permit</th><th>Equipment pass</th><th>Airside pass</th><th>Aber</th><th>Tahseel</th><th>RTA Sharjah</th><th>Reg. trailer</th><th>Updated</th></tr></thead>
+        <th>Driver / operator</th><th>Papers</th><th>Registration</th><th>Insurance</th><th>FNRC</th><th>Masar</th><th>AMIA pass</th><th>Fujairah permit</th><th>Equipment pass</th><th>Airside pass</th><th>Aber</th><th>Tahseel</th><th>RTA Sharjah</th><th>Trailer</th><th>Trailer reg.</th><th>Trailer insurance</th><th>Trailer Fuj. permit</th><th>Trailer other papers</th><th>Updated</th></tr></thead>
       <tbody id="fListBody"></tbody></table></div>
     <div id="fGrid" class="vgrid" hidden></div>
   </div>
@@ -2531,13 +2531,22 @@ let drawLeads = ()=>{};
   const XC = [['AMIA pass','d','AMIA landside pass','amia'],['Fujairah permit','d','Fujaira permit','fuj'],
     ['Equipment pass','x','Equipment Pass','equip'],['Airside pass','x','Airside Vehicle Pass','airside'],
     ['Aber','t','Aber Registered','aber'],['Tahseel','t','Tahseel Sharjah','tahseel'],['RTA Sharjah','t','Sharjah RTA Reg','rta'],
-    ['Reg. trailer','xn','Registered Trailer','rtrailer']];
+    ['Trailer','tr','plate','trplate'],['Trailer reg.','tr','Registration','trreg'],['Trailer insurance','tr','Insurance','trins'],
+    ['Trailer Fuj. permit','tr','Fujaira permit','trfuj'],['Trailer other papers','tro','','trother']];
   const xdoc = (v,name) => { const e = window.EXTRAP && window.EXTRAP[v._id]; return e ? e[name] : null; };
   function xval(v,c){
     if(c[1]==='d') return pcell(v,c[2]);
     if(c[1]==='x') return pcell(v,c[2],xdoc(v,c[2]));
     if(c[1]==='t') return tagOf(v,c[2]);
-    const d = xdoc(v,c[2]); return d && d.st==='note' ? String(d.v||'').trim() : '';
+    const kp = (v.kids||[])[0] || v.trailer;   // the coupled trailer: its own record, with its own papers
+    if(!kp) return '';
+    const k = typeof kp === 'object' ? kp : V[kp];
+    if(!k) return c[2]==='plate' ? String(kp) : '';
+    if(c[1]==='tr') return c[2]==='plate' ? String(k.plate||'') : pcell(k, c[2]);
+    const bits = [];
+    [['FNRC','FNRC WB tag'],['AMIA','AMIA landside pass']].forEach(a=>{ const q = pcell(k,a[1]); if(q.t && q.t!=='NA' && q.t!=='not recorded') bits.push(a[0]+' '+q.t); });
+    [['Equipment','Equipment Pass'],['Airside','Airside Vehicle Pass']].forEach(a=>{ const q = pcell(k,a[1],xdoc(k,a[1])); if(q.t && q.t!=='NA' && q.t!=='not recorded') bits.push(a[0]+' '+q.t); });
+    return bits.join(' · ');
   }
   const xHtml = x => typeof x==='object' ? `<td class="sm">${dHtml(x)}</td>` : `<td class="sm">${realTag(x)?esc(x):'<span class="dash">—</span>'}</td>`;
   function papCells(v){
@@ -2588,7 +2597,7 @@ let drawLeads = ()=>{};
         <td><span class="pill ${pc}">${txt}</span></td>
         ${papCells(v)}
         <td class="sm">${uk==='none'?'<span class="dash">never</span>':esc(uw)}</td></tr>`;
-    }).join('') : `<tr><td colspan="20" class="sm" style="text-align:center;padding:22px">
+    }).join('') : `<tr><td colspan="24" class="sm" style="text-align:center;padding:22px">
       Nothing matches that.</td></tr>`;
 
     el('fGrid').innerHTML = mine.length ? mine.map(v=>{
@@ -6498,10 +6507,12 @@ apply(location.hash.slice(1));
   const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
   const sorts = {};                                  // key -> {ci, dir}
   const lab = th => th.textContent.replace(/[▲▼]/g,'').replace(/\s+/g,' ').trim();
-  const XH = ['AMIA pass', 'Fujairah permit', 'Equipment pass', 'Airside pass', 'Aber', 'Tahseel', 'RTA Sharjah', 'Reg. trailer'], NEWC = ['Registration','Insurance','FNRC','Masar'].concat(XH), DEFOFF = ['Code','Updated'].concat(NEWC);
+  const XH = ['AMIA pass', 'Fujairah permit', 'Equipment pass', 'Airside pass', 'Aber', 'Tahseel', 'RTA Sharjah', 'Trailer', 'Trailer reg.', 'Trailer insurance', 'Trailer Fuj. permit', 'Trailer other papers'], NEWC = ['Registration','Insurance','FNRC','Masar'].concat(XH), DEFOFF = ['Code','Updated'].concat(NEWC);
   const isFleetKey = k => k.indexOf('pgFleet|') === 0 && k.indexOf('¦Registration¦Insurance¦FNRC¦Masar¦') > 0;
   const getHidden = k => { try{ let raw = localStorage.getItem('fala.cols.'+k);
-      if(raw == null && isFleetKey(k)){ const k12 = XH.reduce((a,h)=>a.split('¦'+h).join(''),k), r12 = localStorage.getItem('fala.cols.'+k12);
+      if(raw == null && isFleetKey(k)){ const kPrev = k.replace('¦Trailer¦Trailer reg.¦Trailer insurance¦Trailer Fuj. permit¦Trailer other papers','¦Reg. trailer'), rPrev = localStorage.getItem('fala.cols.'+kPrev);
+        if(rPrev != null){ const a2 = JSON.parse(rPrev); return (Array.isArray(a2)?a2:[]).concat(['Trailer','Trailer reg.','Trailer insurance','Trailer Fuj. permit','Trailer other papers'].filter(x=>!(Array.isArray(a2)&&a2.includes(x)))); }
+        const k12 = XH.reduce((a,h)=>a.split('¦'+h).join(''),k), r12 = localStorage.getItem('fala.cols.'+k12);
         if(r12 != null){ const a1 = JSON.parse(r12); return (Array.isArray(a1)?a1:[]).concat(XH.filter(x=>!(Array.isArray(a1)&&a1.includes(x)))); }
         const old = localStorage.getItem('fala.cols.'+k12.replace('¦Registration¦Insurance¦FNRC¦Masar','')); if(old == null) return DEFOFF.slice();
         const a0 = JSON.parse(old); return (Array.isArray(a0)?a0:[]).concat(NEWC.filter(x=>!(Array.isArray(a0)&&a0.includes(x)))); }
@@ -6928,7 +6939,7 @@ const INC = [
   ['aber',  'Aber',         [['aber','Aber registered']]],
   ['tahseel','Tahseel',     [['tahseel','Tahseel Sharjah']]],
   ['rta',   'RTA Sharjah',  [['rta','Sharjah RTA reg']]],
-  ['rtrailer','Registered trailer', [['rtrailer','Registered trailer']]],
+  ['trailer','Coupled trailer', [['trplate','Trailer plate'],['trreg','Trailer registration expiry'],['trins','Trailer insurance expiry'],['trfuj','Trailer Fujairah permit expiry'],['trother','Trailer other papers']]],
 ];
 
 /* ---------- small helpers ---------- */
@@ -6938,7 +6949,7 @@ function cellOf(c){   // {t:text, iso:'2027-03-12'|null, s:'ok'|'so'|'ex'|''}
   if(!c) return {t:'', iso:null, s:''};
   return c;
 }
-function colsFor(inc){ const out = []; INC.forEach(g=>{ if(inc.includes(g[0])) g[2].forEach(c=>out.push(c)); }); return out; }
+function colsFor(inc){ const out = []; INC.forEach(g=>{ if(inc.includes(g[0])) g[2].forEach(c=>{ if(g[0]!=='trailer' || S.tsub.has(c[0])) out.push(c); }); }); return out; }
 function textOf(r, k){ const v = r[k]; return v && typeof v === 'object' ? v.t : (v || ''); }
 
 /* ---------- Excel ---------- */
@@ -7132,7 +7143,7 @@ async function logoJpeg(){
 }
 
 /* ---------- the dialog ---------- */
-const S = {fmt:'pdf', scope:'list', classes:new Set(), inc:INC.map(g=>g[0]), err:'', busy:false};
+const S = {fmt:'pdf', scope:'list', classes:new Set(), tsub:new Set(['trplate','trreg','trins','trfuj']), inc:INC.map(g=>g[0]), err:'', busy:false};
 let ov = null;
 function close(){ if(ov){ ov.remove(); ov = null; } }
 function paintDlg(){
@@ -7150,7 +7161,8 @@ function paintDlg(){
     <label class="r"><input type="radio" name="sc" value="pick" ${S.scope==='pick'?'checked':''}><span class="n">Choose classes</span><span class="c">${S.scope==='pick'?nSel:''}</span></label>
     ${S.scope==='pick' ? '<div class="cls">'+cls.map(c=>'<label><input type="checkbox" data-cl="'+esc(c[0])+'" '+(S.classes.has(c[0])?'checked':'')+'>'+esc(c[0])+' <span class="c">'+c[1]+'</span></label>').join('')+'</div>' : ''}
     <div class="fl">Include (plate is always there)</div>
-    ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>').join('')}
+    ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>'
+      + (g[0]==='trailer' && S.inc.includes('trailer') ? '<div class="cls">'+g[2].map(c=>'<label><input type="checkbox" data-tsub="'+c[0]+'" '+(S.tsub.has(c[0])?'checked':'')+'>'+esc(c[1].replace(' expiry',''))+'</label>').join('')+'</div>' : '')).join('')}
     ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
     <button class="go" type="button" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download '+(S.fmt==='pdf'?'PDF':'Excel')}</button>`;
 }
@@ -7166,6 +7178,7 @@ function open(){
   ov.addEventListener('change', e=>{
     const r = e.target.closest('input[name=sc]'); if(r){ S.scope = r.value; S.err = ''; paintDlg(); return; }
     const c = e.target.closest('[data-cl]'); if(c){ c.checked ? S.classes.add(c.dataset.cl) : S.classes.delete(c.dataset.cl); S.err = ''; paintDlg(); return; }
+    const ts = e.target.closest('[data-tsub]'); if(ts){ if(ts.checked) S.tsub.add(ts.dataset.tsub); else S.tsub.delete(ts.dataset.tsub); return; }
     const i = e.target.closest('[data-inc]'); if(i){ const k = i.dataset.inc; S.inc = i.checked ? INC.map(g=>g[0]).filter(x=>S.inc.includes(x)||x===k) : S.inc.filter(x=>x!==k); paintDlg(); }
   });
   document.addEventListener('keydown', function esc1(e){ if(!ov){ document.removeEventListener('keydown', esc1); return; } if(e.key==='Escape'){ close(); document.removeEventListener('keydown', esc1); } });
