@@ -1277,11 +1277,12 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 #pgFleet #fLow #fGaps{flex:0 0 330px;max-width:100%}
 #pgFleet #fLow #fGaps:empty{display:none}
 #pgFleet #fLow #fGaps .soon{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#pgFleet #fLow #fOut,#pgFleet #fLow #fRent{flex:0 0 330px;max-width:100%}
+#pgFleet #fLow #fOut,#pgFleet #fLow #fRent{flex:0 1 auto;min-width:330px;max-width:100%}
+#pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note{white-space:nowrap}
 #pgFleet #fLow #fRent:empty{display:none}
-#pgFleet #fLow #fRent .soon{display:grid;grid-template-columns:minmax(0,1fr)}
+#pgFleet #fLow #fRent .soon{display:grid;grid-template-columns:auto}
 #pgFleet #fLow #fOut:empty{display:none}
-#pgFleet #fLow #fOut .soon{display:grid;grid-template-columns:minmax(0,1fr)}
+#pgFleet #fLow #fOut .soon{display:grid;grid-template-columns:auto}
 .plink{font-weight:700;color:var(--brand,#16315c);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 :root[data-theme="dark"] .plink{color:var(--ink)}
 .fbar{display:flex;width:140px;flex:none;height:10px;border-radius:5px;overflow:hidden;background:var(--line,#ddd)}.fbar i{display:block;height:100%}
@@ -1294,6 +1295,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 .shbar{display:block;height:4px;width:62%;border-radius:3px;margin:6px 0 4px}
 .shp{display:flex;flex-direction:column;gap:4px;align-items:center;min-height:44px}
 @media (max-width:900px){
+  #pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note{white-space:normal}
   .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.shv:nth-child(3n){border-right:0}.shv{border-bottom:1px solid var(--line,#eee)}
   .fbar{width:100%;order:9}
 }
@@ -2583,7 +2585,7 @@ let drawLeads = ()=>{};
       el('fRent').innerHTML = rent.length ? `<h2>Rented out</h2>
         <div class="soon"><div class="tile"><div class="lbl">Rented to Fala Road</div>
           <div class="val">${rent.length}</div>
-          <div class="note">ours, rented out to Fala Road:<br>${rent.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>${v.note?`<br><span class="sm">&nbsp;&nbsp;${esc(v.note)}</span>`:''}`).join('<br>')}</div></div></div>` : ''; }
+          <div class="note">ours, rented out to Fala Road:<br>${rent.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>${v.note?` <span class="sm">· ${esc(v.note)}</span>`:''}`).join('<br>')}</div></div></div>` : ''; }
     renderOut();
   }
 
@@ -2594,7 +2596,7 @@ let drawLeads = ()=>{};
     el('fOut').innerHTML = out.length ? `<h2>Out of the fleet</h2>
       <div class="soon"><div class="tile"><div class="lbl">Out of the fleet</div>
         <div class="val">${out.length}</div>
-        <div class="note">listed under OUT OF THE FLEET on the board. Not counted in the figures above:<br>${out.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>${v.note?`<br><span class="sm">&nbsp;&nbsp;${esc(v.note)}</span>`:''}`).join('<br>')}</div></div></div>` : '';
+        <div class="note">listed under OUT OF THE FLEET on the board. Not counted in the figures above:<br>${out.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>${v.note?` <span class="sm">· ${esc(v.note)}</span>`:''}`).join('<br>')}</div></div></div>` : '';
   }
 
   /* ---------------- A CATEGORY, LISTED ---------------- */
