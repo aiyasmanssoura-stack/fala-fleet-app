@@ -1157,7 +1157,24 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 .mast .period{display:none}
 .mast .srch{grid-column:2;flex:none;width:100%}
 .band.mast .mast-meta{grid-column:3;justify-self:end;display:flex;align-items:center;gap:12px;flex:none;max-width:none;margin:0;padding:0;width:auto}
-.envchip{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.1em;color:#fff}
+.bellbtn{position:relative;background:none;border:0;color:#fff;width:36px;height:36px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-bottom:3px solid transparent}
+.bellbtn svg{width:24px;height:24px;display:block}.bellbtn:hover{filter:brightness(1.2)}.bellbtn.on{border-bottom-color:#f5c518}
+.bellcnt{position:absolute;top:0;right:-4px;background:#e5484d;color:#fff;font:700 11px/1 Arial,sans-serif;border-radius:9px;padding:2px 5px;border:2px solid #16305c}.bellcnt:empty{display:none}
+.envtest .bellcnt{border-color:#8a2f2f}
+/* 12 Dec 2026: navy side menu, no section names (thin lines between groups) */
+.rail{background:var(--navy);border-right:0}
+.rail button,.rail a{color:#c9d3f2}
+.rail button svg{color:#c9d3f2}
+.rail button:hover,.rail a:hover{background:rgba(255,255,255,.09);color:#fff}
+.rail button[aria-selected="true"]{background:rgba(255,255,255,.14);color:#fff;border-left-color:#F8C712}
+.rail button[aria-selected="true"] svg{color:#F8C712}
+.rail .cnt{color:#aebbe4;background:none}.rail button[aria-selected="true"] .cnt{color:#fff}
+.rail .cnt.hot{background:#e5484d;color:#fff}
+.railsect{font-size:0;height:1px;background:rgba(255,255,255,.18);padding:0;margin:8px 10px}
+.railsect:first-child{display:none}
+.railupd,.railupd b{color:#aebbe4}
+.envchip{display:none;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.1em;color:#fff}
+.envtest .envchip{display:flex}
 .envchip i{width:8px;height:8px;border-radius:50%;background:#4cd37a;display:block}
 .band.mast.envtest{background:#8a2f2f}
 .envtest .envchip i{background:#ffb4b4}
@@ -1209,6 +1226,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     </div>
     <div class="mast-meta hact">
       <span class="envchip" id="envChip"><i></i><span id="envTxt">LIVE</span></span>
+      <button class="bellbtn" id="bellBtn" type="button" aria-label="Notifications" title="Notifications" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bellcnt" id="bellCnt"></span></button>
       <button class="btn ghost" id="themeBtn" type="button">Dark mode</button>
       <button class="btn ghost" id="signOutBtn" type="button"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.5h-3v12h3M11 5l3.5 3.5L11 12M14.5 8.5h-8"/></svg> Sign out</button>
     </div>
@@ -1226,12 +1244,12 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"/><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"/><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"/><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"/></svg>
       Home <span class="cnt hot" id="cntHome"></span></button>
     <span class="railsect">Fleet</span>
-    <button role="tab" id="tabFleet" aria-selected="true" aria-controls="pgFleet">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M12 14l0 7"/><path d="M10 12l-6.75 -2"/><path d="M14 12l6.75 -2"/></svg>
-      Fleet <span class="cnt" id="cntFleet"></span></button>
     <button role="tab" id="tabMap" aria-selected="false" aria-controls="pgMap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5"/><path d="M9 4v13"/><path d="M15 7v5.5"/><path d="M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879"/><path d="M19 18v.01"/></svg>
       Map <span class="cnt" id="cntMap"></span></button>
+    <button role="tab" id="tabFleet" aria-selected="true" aria-controls="pgFleet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M12 14l0 7"/><path d="M10 12l-6.75 -2"/><path d="M14 12l6.75 -2"/></svg>
+      Fleet <span class="cnt" id="cntFleet"></span></button>
     <button role="tab" id="tabPeople" aria-selected="false" aria-controls="pgPeople">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>
       People <span class="cnt" id="cntPeople"></span></button>
@@ -5804,28 +5822,18 @@ function homeWhen(t){
     d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 }
 function renderHome(){
+  /* 12 Dec 2026: this page is now Notifications (bell next to the avatar, Admin only): requests waiting + new changes. */
   const log = window.APPLOG || [];
-  let last = log[0]; const LL = window.LOCLAST;
-  if(LL && (!last || new Date(LL.at) > new Date(last.at))) last = {at: LL.at, by_email: LL.by || 'daily locations'};
-  const inFleet = Object.values(F.vehicles).filter(v=>v.fleet==='In fleet').length;
-  const tile = (l,n,note)=>`<div class="tile"><div class="lbl">${l}</div><div class="val">${n}</div><div class="note">${note}</div></div>`;
   el('homeBody').innerHTML = `
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px">
       <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Admin</div>
-        <h2 style="margin:2px 0 0">Fleet today</h2></div>
+        <h2 style="margin:2px 0 0">Notifications</h2></div>
       <span style="flex:1"></span>
     </div>
     ${homeRequests(true)}
-    <div class="tiles">
-      ${tile('Vehicles in fleet', inFleet, 'our own, on the register')}
-      ${tile('On Renewals', renewFlagged, 'expired or inside their window')}
-      ${tile('Fines', FINES.tally.n, 'on record')}
-      ${tile('Changes in the log', log.length, log.length >= 500 ? 'latest 500 shown' : 'made in the app')}
-    </div>
     ${homeRequests(false)}
     ${homeChanges(log)}`;
   if(window.railUpd) window.railUpd();
-  homeMapInit();
   homeRefreshLog();
 }
 /* 17 Nov 2026: changes made in the app are notifications. "New changes" lists the ones not yet seen; Seen moves a change to the
@@ -5961,8 +5969,8 @@ function homeExcelStart(pick){
   s.onerror = () => { done(); alert('Could not load the Excel maker.'); };
   document.head.appendChild(s);
 }
-if(window.MYROLE === 'admin') el('tabHome').style.display = '';
-el('tabHome').onclick = ()=>{ location.hash='#home'; show('home', true); renderHome(); };
+(function(){ const b = el('bellBtn'); if(window.MYROLE === 'admin' && b){ b.style.display = ''; b.onclick = ()=>{ location.hash='#notifications'; show('home', true); renderHome(); }; } })();
+el('tabHome').onclick = ()=>{ location.hash='#notifications'; show('home', true); renderHome(); };
 
 
 /* Requests waiting for the Admin: an Editor asked to change a plate / asset no., engine no. or Registered to. */
@@ -5993,8 +6001,9 @@ document.addEventListener('click', async e => {
 
 /* number badge on the Home button = requests waiting for the Admin */
 function homeBadge(){
-  const n = (window.APPREQ || []).filter(r => r.status === 'pending').length + (window.APPLOG || []).filter(x => !x.seen_at).length, c = document.getElementById('cntHome');
+  const n = (window.APPREQ || []).filter(r => r.status === 'pending').length + (window.APPLOG || []).filter(x => !x.seen_at).length, c = document.getElementById('cntHome'), bc = document.getElementById('bellCnt');
   if(c) c.textContent = (window.MYROLE === 'admin' && n) ? n : '';
+  if(bc) bc.textContent = (window.MYROLE === 'admin' && n) ? n : '';
 }
 homeBadge();
 
@@ -6609,7 +6618,8 @@ function show(name, push){
     el(p).hidden = !on;
   }
   document.body.classList.toggle('lv', name==='lists');
-  if(push && route() !== name) history.replaceState(null,'','#'+name);
+  { const bb = document.getElementById('bellBtn'); if(bb) bb.classList.toggle('on', name==='home'); }
+  { const hn = name==='home' ? 'notifications' : name; if(push && route() !== hn) history.replaceState(null,'','#'+hn); }
   if(name==='map'){ requestAnimationFrame(drawLeads); if(window.openDaily) openDaily(); if(window.MAPFIT) requestAnimationFrame(MAPFIT); }
 }
 function route(){ return decodeURIComponent(location.hash.slice(1)); }
@@ -6617,7 +6627,8 @@ function route(){ return decodeURIComponent(location.hash.slice(1)); }
 function apply(hash){
   const h = decodeURIComponent(hash || '');
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
-  if((h === '' || h === 'home') && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
+  if(h === 'notifications' && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
+  if(h === '' || h === 'home'){ show('map', false); return; }
   if(h === 'lists' || h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
   if(h.startsWith('p/')){ show('fleet', false); openFleet('person', h.slice(2)); return; }
@@ -6641,6 +6652,7 @@ el('tabFines').onclick = ()=>{ location.hash='#fines';    show('fines', true); }
 el('tabLists').onclick = ()=>{ location.hash='#lists';    show('lists', true); openLists(''); };
 addEventListener('hashchange', ()=>apply(location.hash.slice(1)));
 apply(location.hash.slice(1));
+if(window.MYROLE === 'admin') homeRefreshLog();
 
 /* ===================== sort + columns on every list (17 Nov 2026) =====================
    One helper for all the list tables: click a heading to sort (again to reverse),
