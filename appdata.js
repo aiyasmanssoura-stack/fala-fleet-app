@@ -25,7 +25,14 @@
     'Lowbed Only': ['Trailer', 'trailer'], 'BABY ROLLER': ['Equipment - Roller', 'ROLLER'],
     'MINI EXCAV': ['Equipment - Excavator', 'EXCAVATOR']
   };
-  const artFor = (t) => ART_EXACT[t] ? [ART_EXACT[t], 'exact'] : ART_NEAR[t] ? ART_NEAR[t] : ['', 'none'];
+  // Equipment types are typed in mixed case ('Bobcat', 'BOBCAT'), so match them without case.
+  const ART_EQUIP = {
+    'SHOVEL': 'Wheel Dozer', 'WHEEL LOADER': 'Wheel Dozer', 'BOBCAT': 'Bobcat', 'GRADER': 'Grader', 'ROLLER': 'Roller',
+    'BABY ROLLER': 'Roller', 'MINI ROLLER': 'Roller', 'HAND ROLLER': 'Roller', 'SINGLE DRUM ROLLER': 'Roller'
+  };
+  const artFor = (t) => ART_EXACT[t] ? [ART_EXACT[t], 'exact']
+    : ART_EQUIP[String(t).toUpperCase()] ? ['Equipment - ' + ART_EQUIP[String(t).toUpperCase()], 'exact']
+    : ART_NEAR[t] ? ART_NEAR[t] : ['', 'none'];
 
   const s = (x) => (x === null || x === undefined) ? '' : String(x).replace(/\s+/g, ' ').trim();
   const iso = (x) => x ? String(x).slice(0, 10) : '';
