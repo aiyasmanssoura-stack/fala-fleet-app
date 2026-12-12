@@ -1159,6 +1159,11 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 .band.mast .mast-meta{grid-column:3;justify-self:end;display:flex;align-items:center;gap:12px;flex:none;max-width:none;margin:0;padding:0;width:auto}
 .bellbtn{position:relative;background:none;border:0;color:#fff;width:36px;height:36px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-bottom:3px solid transparent}
 .bellbtn svg{width:24px;height:24px;display:block}.bellbtn:hover{filter:brightness(1.2)}.bellbtn.on{border-bottom-color:#f5c518}
+.todopanel{position:fixed;z-index:200;width:min(380px,calc(100vw - 20px));max-height:min(70vh,520px);overflow-y:auto;background:var(--surface);color:var(--ink);border:1px solid var(--ring);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;text-align:left}
+.todopanel h3{margin:0;padding:10px 10px 2px;font-size:15px}.todopanel p{margin:0;padding:0 10px 8px;font-size:12px;color:var(--muted)}
+.todopanel a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border-top:1px solid var(--ring);color:inherit;text-decoration:none}
+.todopanel a:hover{background:var(--brand-soft)}.todopanel a b{display:block;font-size:13px}.todopanel a span{font-size:11.5px;color:var(--muted)}
+.todopanel a i{font-style:normal;font-size:11px;font-weight:700;border-radius:10px;padding:3px 9px;white-space:nowrap;background:#fde5e5;color:#a32d2d}.todopanel a i.miss{background:#fdf0d5;color:#8a5a00}
 .bellcnt{position:absolute;top:0;right:-4px;background:#e5484d;color:#fff;font:700 11px/1 Arial,sans-serif;border-radius:9px;padding:2px 5px;border:2px solid #16305c}.bellcnt:empty{display:none}
 .envtest .bellcnt{border-color:#8a2f2f}
 /* 12 Dec 2026: navy side menu, no section names (thin lines between groups) */
@@ -1227,6 +1232,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     <div class="mast-meta hact">
       <span class="envchip" id="envChip"><i></i><span id="envTxt">LIVE</span></span>
       <button class="bellbtn" id="bellBtn" type="button" aria-label="Notifications" title="Notifications" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bellcnt" id="bellCnt"></span></button>
+      <button class="bellbtn" id="todoBtn" type="button" aria-label="To do" title="To do" aria-expanded="false" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 10l1.500 1.500 2.500-3M14 10.500h2M8 16l1.500 1.500 2.500-3M14 16.500h2"/></svg><span class="bellcnt" id="todoCnt"></span></button>
       <button class="btn ghost" id="themeBtn" type="button">Dark mode</button>
       <button class="btn ghost" id="signOutBtn" type="button"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.5h-3v12h3M11 5l3.5 3.5L11 12M14.5 8.5h-8"/></svg> Sign out</button>
     </div>
@@ -6653,6 +6659,72 @@ el('tabLists').onclick = ()=>{ location.hash='#lists';    show('lists', true); o
 addEventListener('hashchange', ()=>apply(location.hash.slice(1)));
 apply(location.hash.slice(1));
 if(window.MYROLE === 'admin') homeRefreshLog();
+
+/* ===================== TO DO (12 Dec 2026) =====================
+   The list follows what the signed-in level is allowed to change:
+   Admin / Editor: every expired document, plus Landside passes not recorded where they are required.
+   AMIA Project Editor: expired Landside passes, plus missing ones on hired machines (the only first dates that level may enter).
+   Manager / Viewer: no button. Airside permits are seasonal and are never chased (as on Renewals). */
+(function(){
+  const btn = el('todoBtn'), role = window.MYROLE || '';
+  const FULL = role === 'admin' || role === 'editor', AMIA = role === 'amia_editor';
+  if(!btn || !(FULL || AMIA)) return;
+  const VF = [['Registration','Registration'],['Insurance','Insurance'],['AMIA landside pass','Landside gate pass',1],['Fujaira permit','Fujaira permit'],['FNRC WB tag','FNRC WB ticket']];
+  const PF = [['Licence Expiry','Driving licence'],['Landside Gate Pass','Landside gate pass',1],['Diesel Tanker Permit (DCDD)','Diesel Tanker Permit (DCDD)']];
+  const isDate = x => /^\d{4}-\d{2}-\d{2}/.test(x || '');
+  function list(){
+    const A = window.APPDATA || {}, F2 = A.F || {}, out = [];
+    const add = (name, what, hash, days) => out.push({name, what, hash, days});
+    const veh = Object.values(F2.vehicles || {}).filter(v => v.fleet !== 'Out of fleet');
+    const sites = {};
+    Object.values(F2.vehicles || {}).forEach(v => [v.driver, v.driver2].forEach(w => { if(w) (sites[w] = sites[w] || []).push(v._yard); }));
+    veh.forEach(v => VF.forEach(([k, lab, land]) => {
+      if(AMIA && !land) return;
+      const d = (v.dates || []).find(x => x.k === k), st = d ? d.st : 'blank';
+      if(st === 'date'){ const n = until(d.v); if(n < 0) add(v.plate, lab, 'v/' + v.plate, n); }
+      else if(FULL && land && st === 'blank' && v._yard === 'AMIA') add(v.plate, lab, 'v/' + v.plate, null);
+    }));
+    (window.APPPEOPLE || []).forEach(x => {
+      const nm = String(x.passport_name || '').trim(), p = (F2.persons || {})[nm];
+      if(!p || !String(x.role || '').trim()) return;
+      PF.forEach(([k, lab, land]) => {
+        if(AMIA && !land) return;
+        const val = String(p[k] || '').trim();
+        if(isDate(val)){ const n = until(val.slice(0, 10)); if(n < 0) add(nm, lab, 'p/' + nm, n); }
+        else if(FULL && land && !val && (sites[nm] || []).includes('AMIA')) add(nm, lab, 'p/' + nm, null);
+      });
+    });
+    ((A.HIRE || {}).rows || []).forEach(m => {
+      const drv = m.drv && m.drv.toUpperCase() !== 'NA' ? m.drv : '', req = /^AMIA$/i.test(m.proj || '');
+      [['pass', 'Landside gate pass · hired machine'], ['dpass', 'Landside gate pass · hired driver ' + drv]].forEach(([k, lab]) => {
+        if(k === 'dpass' && !drv) return;
+        const p = m[k];
+        if(p && p.exp){ const n = until(p.exp); if(n < 0) add(m.plate, lab, 'h/' + m.plate, n); }
+        else if(req) add(m.plate, lab, 'h/' + m.plate, null);
+      });
+    });
+    return out.sort((a, b) => (a.days === null) - (b.days === null) || a.days - b.days || String(a.name).localeCompare(String(b.name)));
+  }
+  let box = null;
+  const badge = () => { const n = list().length; el('todoCnt').textContent = n || ''; };
+  const close = () => { if(box){ box.remove(); box = null; btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('on'); } };
+  function open(){
+    const L = list(); badge();
+    box = document.createElement('div'); box.className = 'todopanel'; box.id = 'todoPanel';
+    box.innerHTML = `<h3>To do</h3><p>${AMIA ? 'Landside gate passes: expired, and missing on hired machines' : 'Expired documents, and missing gate passes'}</p>`
+      + (L.length ? L.map(i => `<a href="#${esc(encodeURI(i.hash))}"><div><b>${esc(i.name)}</b><span>${esc(i.what)}</span></div>${i.days === null ? '<i class="miss">Missing</i>' : `<i>Expired ${-i.days} d</i>`}</a>`).join('') : '<p>Nothing to do.</p>');
+    document.body.appendChild(box);
+    const r = btn.getBoundingClientRect();
+    box.style.top = (r.bottom + 8) + 'px';
+    box.style.left = Math.max(10, Math.min(r.right - box.offsetWidth, innerWidth - box.offsetWidth - 10)) + 'px';
+    btn.setAttribute('aria-expanded', 'true'); btn.classList.add('on');
+  }
+  btn.style.display = ''; btn.onclick = ev => { ev.stopPropagation(); box ? close() : open(); };
+  document.addEventListener('click', ev => { if(box && (!box.contains(ev.target) || ev.target.closest('a'))) close(); });
+  document.addEventListener('keydown', ev => { if(ev.key === 'Escape') close(); });
+  addEventListener('hashchange', () => { close(); badge(); });
+  badge();
+})();
 
 /* ===================== sort + columns on every list (17 Nov 2026) =====================
    One helper for all the list tables: click a heading to sort (again to reverse),
