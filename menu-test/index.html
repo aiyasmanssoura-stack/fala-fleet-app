@@ -1359,6 +1359,8 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 
 <section id="pgHome" role="tabpanel" hidden><div id="homeBody"></div></section>
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
+<section id="pgTyres" role="tabpanel" hidden><h2 style="margin-bottom:2px">Tyres</h2><div class="sm" id="tyUpd" style="margin-bottom:12px"></div>
+<div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows"></div></div><div id="tyShow"></div></div></section>
 <section id="pgSoon" role="tabpanel" hidden><h2 id="soonT"></h2><p class="cap">Not built yet.</p></section>
 
 <style id="fleetview">
@@ -3008,6 +3010,7 @@ let drawLeads = ()=>{};
     return {d, k: d < 90 ? 'fresh' : d < 180 ? 'mid' : 'old'};
   }
 
+  window.tyrePanel = (v, isKid) => tyrePanel(v, isKid);
   function tyrePanel(v, isKid){
     const L = TY_LAYOUT[v.cls];
     if(!L) return '';
@@ -6687,7 +6690,7 @@ el('cntMap').textContent = M.fleet;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
                map:['tabMap','pgMap'], people:['tabPeople','pgPeople'],
                hired:['tabHired','pgHired'], fines:['tabFines','pgFines'],
-               lists:['tabLists','pgLists'], soon:['tabRec','pgSoon'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
+               lists:['tabLists','pgLists'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
 /* One router. The hash carries the tab AND, on the Fleet tab, which view
    inside it — so a plate can be linked to directly:
        #fleet            the category home
@@ -6703,7 +6706,7 @@ function show(name, push){
   if(!PAGES[name] || (window.NOMONEY && name === 'fines')) name = 'fleet';
   for(const [k,[t,p]] of Object.entries(PAGES)){
     const on = k===name;
-    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'soon');
+    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'soon' && k !== 'tyres');
     el(p).hidden = !on;
   }
   document.body.classList.toggle('lv', name==='lists');
@@ -6713,7 +6716,52 @@ function show(name, push){
   if(name==='map'){ requestAnimationFrame(drawLeads); if(window.openDaily) openDaily(); if(window.MAPFIT) requestAnimationFrame(MAPFIT); }
 }
 function route(){ return decodeURIComponent(location.hash.slice(1)); }
-const SOON = {diesel:'Diesel', accidents:'Accidents', service:'Service and maintenance', tyres:'Tyres'};
+/* Records > Tyres (14 Dec 2026): each truck with its own trailer beside it, drawn by the same panel as the card. */
+let tySel = '', tyCss = false;
+function openTyres(){
+  if(!tyCss){ tyCss = true; let out = '';
+    const walk = rs => { for(const r of rs){ if(r.selectorText){ if(r.selectorText.includes('#pgFleet')) out += r.cssText.split('#pgFleet').join('#pgTyres'); }
+      else if(r.media){ const before = out; out = ''; walk(r.cssRules); out = before + (out ? '@media ' + r.media.mediaText + '{' + out + '}' : ''); } } };
+    for(const sh of document.styleSheets){ try{ walk(sh.cssRules); }catch(e){} }
+    const t = document.createElement('style');
+    t.textContent = out + '#pgTyres .typ{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}#pgTyres .typlist{width:230px;flex:none}'
+      + '#pgTyres #tyFind{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--rule);border-radius:8px;margin-bottom:8px;font:inherit;background:var(--card,#fff);color:inherit}'
+      + '#pgTyres #tyRows{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:calc(100vh - 220px)}'
+      + '#pgTyres .tyr{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}'
+      + '#pgTyres .tyr.on{background:rgba(37,58,137,.09);box-shadow:inset 3px 0 #253A89}'
+      + '#pgTyres #tyShow{flex:1;min-width:0;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}#pgTyres .tycol{flex:1 1 320px;min-width:0}#pgTyres .tycol h3.tyh{margin:0 0 8px}'
+      + '#pgTyres .tyrewrap{grid-template-columns:minmax(0,1fr)}'
+      + '@media (max-width:720px){#pgTyres .typlist{width:100%}#pgTyres #tyRows{max-height:240px}#pgTyres #tyShow{flex-basis:100%}}';
+    document.head.appendChild(t);
+    el('tyFind').oninput = drawTyres;
+  }
+  drawTyres();
+}
+function drawTyres(){
+  const all = ((window.APPDATA || {}).F || {}).vehicles || {};
+  const x = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const day = d => new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+  const last = v => (v.tyreHist || []).reduce((m, h) => h.date > m ? h.date : m, '');
+  const live = Object.values(all).filter(v => v.fleet !== 'Out of fleet');
+  const kidsOf = v => (v.kids || []).map(k => all[k]).filter(Boolean);
+  const pulled = new Set(); live.forEach(v => kidsOf(v).forEach(k => pulled.add(k.plate)));
+  const rows = live.filter(v => !pulled.has(v.plate)).map(v => { const set = [v, ...kidsOf(v)];
+    return {v, set, d: set.map(last).sort().pop()}; }).filter(r => r.d).sort((a, b) => b.d.localeCompare(a.d) || a.v.plate.localeCompare(b.v.plate));
+  const q = el('tyFind').value.trim().toLowerCase().replace(/\s+/g, '');
+  const seen = rows.filter(r => !q || r.set.some(v => v.plate.toLowerCase().replace(/\s+/g, '').includes(q)));
+  if(!seen.some(r => r.v.plate === tySel)) tySel = seen.length ? seen[0].v.plate : '';
+  const sub = r => r.set.length > 1 ? '+ ' + r.set.slice(1).map(k => k.plate).join(', ') : r.v.cls === '3XL Truck' ? 'no trailer' : r.v.cls;
+  el('tyRows').innerHTML = seen.map(r => `<button type="button" class="tyr${r.v.plate === tySel ? ' on' : ''}" data-p="${x(r.v.plate)}"><span><b>${x(r.v.plate)}</b><div class="sm">${x(sub(r))}</div></span><span class="sm">${day(r.d).replace(/ \d{4}$/, '')}</span></button>`).join('') || '<p class="sm" style="padding:12px;margin:0">No tyre record for that number.</p>';
+  el('tyRows').querySelectorAll('.tyr').forEach(b => b.onclick = () => { tySel = b.dataset.p; const top = el('tyRows').scrollTop; drawTyres(); el('tyRows').scrollTop = top; });
+  const cur = seen.find(r => r.v.plate === tySel);
+  const table = v => !(v.tyreHist || []).length ? '<p class="sm">No change on record.</p>' : `<div class="scroll"><table><thead><tr><th class="n">Date</th><th>Pos</th><th>Brand</th><th>Serial</th></tr></thead><tbody>${v.tyreHist.map(h => `<tr><td class="n">${day(h.date)}</td><td>${x(h.pos)}</td><td>${x(h.brand)}</td><td>${x(h.ser)}</td></tr>`).join('')}</tbody></table></div>`;
+  el('tyShow').innerHTML = !cur ? '' : cur.set.map((v, i) => `<div class="tycol"><h3 class="tyh">${i ? 'Trailer' : v.cls === 'Trailer' ? 'Trailer' : 'Truck'} ${x(v.plate)}</h3>${window.tyrePanel(v, i > 0)
+    || `<div class="panel"><p class="sm">No tyre diagram for a ${x(v.cls)} yet.</p>${table(v)}</div>`}</div>`).join('');
+  const rf = (window.APPREPORTS || []).filter(r => r.kind === 'Tyres');
+  const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
+  el('tyUpd').textContent = up ? 'Last update ' + day(new Date(Date.parse(up) + 4 * 3600e3).toISOString()) + (to ? ' · report up to ' + day(to) : '') : 'No tyre report loaded yet';
+}
+const SOON = {diesel:'Diesel', accidents:'Accidents', service:'Service and maintenance'};
 function markSub(){ const h = route(); document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === h)); }
 /* Lists and Records open and close; the choice is remembered on this device. */
 (function(){
@@ -6742,6 +6790,7 @@ function apply(hash){
   if(h === 'records/service') h = 'lists/service';
   if(h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
   if(h === 'lists'){ show('fleet', false); openFleet('home'); return; }
+  if(h === 'records/tyres'){ show('tyres', false); openTyres(); return; }
   if(h.startsWith('records/') && SOON[h.slice(8)]){ show('soon', false); el('soonT').textContent = SOON[h.slice(8)]; return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
   if(h.startsWith('p/')){ show('fleet', false); openFleet('person', h.slice(2)); return; }
@@ -7135,7 +7184,7 @@ async function start() {
   const X = window.TESTDATA || {};
   const F = AppData.buildF(db, iso);
   window.APPDATA = Object.assign({}, X, { F, R: AppData.buildR(F, db, iso), M: AppData.buildM(F, db, iso, window.GEO), PPL: AppData.buildPPL(F), HIRE: AppData.buildHIRE(db, iso), FINES: AppData.buildFINES(db) });   // HIRE, FINES: next steps
-  window.APPPEOPLE = db.people; window.APPSITES = db.sites; window.APPPROJECTS = db.projects; window.APPSUPPLIERS = (db.suppliers || []).map(x => ({ id: x.id, name: x.name }));
+  window.APPREPORTS = db.report_files || []; window.APPPEOPLE = db.people; window.APPSITES = db.sites; window.APPPROJECTS = db.projects; window.APPSUPPLIERS = (db.suppliers || []).map(x => ({ id: x.id, name: x.name }));
   try { const u = (await sb.auth.getUser()).data.user; const r = await sb.from('app_users').select('role').eq('id', u.id).maybeSingle(); window.MYROLE = r.data ? r.data.role : ''; } catch (e) { window.MYROLE = ''; }
   try { const u2 = (await sb.auth.getUser()).data.user; const em = (u2 && u2.email) || ''; const nm = (u2 && u2.user_metadata && (u2.user_metadata.full_name || u2.user_metadata.name)) || em.split('@')[0];
     const parts = nm.split(/[\s._\-]+/).filter(Boolean); const ini = ((parts[0] || '?')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : (parts[0] || '')[1] || '')).toUpperCase();
