@@ -1196,6 +1196,20 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 .rail button.sub.on{background:rgba(255,255,255,.14);color:#fff}
 .rail button.sub.on svg{color:#F8C712}
 .rail #cntFines{display:none}
+.rail button{white-space:nowrap}
+.rgrp{margin-left:12px;padding-left:4px}
+.rail button.sub{gap:8px;padding-left:8px;padding-right:6px}
+@media (min-width:901px){
+  body:not(.railclosed) .shell{grid-template-columns:236px 1fr}
+  body:not(.railclosed) .mast-left{width:236px}
+  body.railclosed .rail #tabLists,body.railclosed .rail #tabRec{position:relative;background:#F8C712;border-radius:9px}
+  body.railclosed .rail #tabLists>svg,body.railclosed .rail #tabRec>svg{color:#16305C}
+  body.railclosed .rail #tabLists::after,body.railclosed .rail #tabRec::after{content:'\25BE';position:absolute;right:3px;bottom:0;font-size:11px;color:#16305C}
+  body.railclosed .rail .rgrp{background:rgba(0,0,0,.28);width:36px;margin:3px 0 6px;padding:3px 0;border-radius:0 0 10px 10px}
+  body.railclosed .rail .rgrp.shut{display:none}
+  body.railclosed .rail button.sub{width:34px;padding:5px 0}
+  body.railclosed .rail button.sub svg{width:15px;height:15px;opacity:.8}
+}
 body.railclosed .rail .tw{display:none}
 body.railclosed .rgrp{margin:0;padding:0;border-left:0;background:rgba(255,255,255,.07);border-radius:8px;align-items:center}
 body.railclosed .rail button.sub{font-size:0;padding:6px 0}
@@ -1318,7 +1332,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
       <button type="button" class="sub mny" data-go="records/accidents">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1L23.500 23H.5z" fill="currentColor" stroke="currentColor" stroke-width="1"/><path style="fill:var(--navy);stroke:none" d="M14 6.500l.6 2.700 2.300-1.300-1 2.500 2.600.8-2.600 1 1.200 2.200-2.400-.8-.4 2.500-1.300-2.3-1.900 1.500.5-2.5-2.500-.4 2.3-1.200-1.400-2.100 2.4.7z"/><g transform="translate(-1.2 2.9) rotate(-16 12 16.5) translate(12 16.5) scale(.9) translate(-12 -16.5)"><path style="fill:var(--navy);stroke:none" d="M6 18.500v-3.600l1.600-.4 1.900-3h5l1.9 3 1.600.4v3.600z"/><path fill="currentColor" stroke="none" d="M10 12.800h1.700v1.700H8.900zM12.700 12.800h1.300l1.100 1.700h-2.4z"/><circle cx="9" cy="18.600" r="1.600" stroke-width=".7" style="fill:var(--navy);stroke:currentColor"/><circle cx="15" cy="18.600" r="1.600" stroke-width=".7" style="fill:var(--navy);stroke:currentColor"/></g></svg>
         Accidents</button>
-      <button type="button" class="sub" data-go="records/service">
+      <button type="button" class="sub" data-go="lists/service">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-1 -1)"><path d="M14 6a4 4 0 015-3l-3 3 2 2 3-3a4 4 0 01-5 5l-8 9-3-3 9-8z"/></g><path d="M18.500 13s3.500 3.800 3.500 6a3.500 3.500 0 01-7 0c0-2.200 3.500-6 3.500-6z"/></svg>
         Service and maintenance</button>
       <button type="button" class="sub" data-go="records/tyres">
@@ -5835,14 +5849,6 @@ let drawLeads = ()=>{};
 
   const PRINTER = '<svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6V2h8v4M4.5 12.5h-2v-6h12v6h-2M4.5 10h8v5h-8z"/></svg>';
 
-  function index(){
-    el('lBody').innerHTML = `<h2>Lists</h2>
-      <p class="cap">One printable sheet for each tag, fitting or record.</p>
-      <div class="lgrid">${ORDER.map(k=>`<a class="lcard" href="#lists/${k}">
-        <b>${esc(LISTS[k].title)}</b><div class="big">${count(k)}</div>
-        <span class="sm">${esc(LISTS[k].cap)}</span></a>`).join('')}</div>`;
-  }
-
   function sheet(k){
     const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+g.vs.length,0);
     let lastPart = null, html = L.custom ? L.render() : '';
@@ -5861,7 +5867,7 @@ let drawLeads = ()=>{};
     }
     const foot = L.foot ? L.foot() : '';
     el('lBody').innerHTML = `
-      <div class="lbar"><a href="#lists">&larr; All lists</a>
+      <div class="lbar"><span></span>
         <button class="btn" id="lPrint" type="button">${PRINTER} Print</button></div>
       <div class="phd"><b>FALA &middot; ${esc(L.title)}</b><span>${n} ${L.unit||'vehicles'} &middot; ${LONG.format(T0)}</span></div>
       <h2 class="lscr" style="margin-top:6px">${esc(L.title)} <span class="sm" style="font-weight:500">${n}</span></h2>
@@ -5870,7 +5876,7 @@ let drawLeads = ()=>{};
       ${foot?`<p class="sm lfoot">${foot}</p>`:''}`;
   }
 
-  window.openLists = key => { if(LISTS[key]) sheet(key); else index(); scrollTo({top:0}); };
+  window.openLists = key => { if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
   setTimeout(() => ['fujairah','fnrc','gps','diesel','tahseel'].forEach(k => { const c = document.getElementById('cntL_' + k); try{ if(c && LISTS[k]) c.textContent = count(k); }catch(e){ console.warn('count', k, e); } }), 0);
   document.addEventListener('click', e=>{ if(e.target.closest('#lPrint')) window.print(); });
 })();
@@ -6694,7 +6700,7 @@ function show(name, push){
   if(!PAGES[name] || (window.NOMONEY && name === 'fines')) name = 'fleet';
   for(const [k,[t,p]] of Object.entries(PAGES)){
     const on = k===name;
-    el(t).setAttribute('aria-selected', on);
+    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'soon');
     el(p).hidden = !on;
   }
   document.body.classList.toggle('lv', name==='lists');
@@ -6717,11 +6723,13 @@ function markSub(){ const h = route(); document.querySelectorAll('.rail [data-go
 })();
 
 function apply(hash){
-  const h = decodeURIComponent(hash || '');
+  let h = decodeURIComponent(hash || '');
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
   if(h === 'notifications' && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
   if(h === '' || h === 'home'){ show('map', false); return; }
-  if(h === 'lists' || h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
+  if(h === 'records/service') h = 'lists/service';
+  if(h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
+  if(h === 'lists'){ show('fleet', false); openFleet('home'); return; }
   if(h.startsWith('records/') && SOON[h.slice(8)]){ show('soon', false); el('soonT').textContent = SOON[h.slice(8)]; return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
   if(h.startsWith('p/')){ show('fleet', false); openFleet('person', h.slice(2)); return; }
@@ -6742,7 +6750,7 @@ el('tabMap').onclick   = ()=>{ location.hash='#map';      show('map', true); };
 el('tabPeople').onclick= ()=>{ location.hash='#people';   show('people', true); openPeople('home'); };
 el('tabHired').onclick = ()=>{ location.hash='#hired';    show('hired', true);  openHired('home'); };
 el('tabFines').onclick = ()=>{ location.hash='#fines';    show('fines', true); };
-el('tabLists').onclick = ()=>{ if(!el('pgLists').hidden && route() === 'lists'){ toggleLists(); return; } if(el('grpLists').classList.contains('shut')) toggleLists(); location.hash='#lists';    show('lists', true); openLists(''); };
+el('tabLists').onclick = ()=>{ toggleLists(); };
 addEventListener('hashchange', ()=>apply(location.hash.slice(1)));
 apply(location.hash.slice(1));
 if(window.MYROLE === 'admin') homeRefreshLog();
@@ -7023,7 +7031,7 @@ addEventListener('load', ()=>requestAnimationFrame(drawLeads));
    right-click shows "Open in new tab" and "Copy link". The look of the page is not changed. */
 (function(){
   const enc = encodeURIComponent, base = () => location.href.split('#')[0];
-  const TAB = {tabHome:'#home', tabFleet:'#fleet', tabRenew:'#renewals', tabMap:'#map', tabSettings:'#settings', tabPeople:'#people', tabHired:'#hired', tabFines:'#fines', tabLists:'#lists'};
+  const TAB = {tabHome:'#home', tabFleet:'#fleet', tabRenew:'#renewals', tabMap:'#map', tabSettings:'#settings', tabPeople:'#people', tabHired:'#hired', tabFines:'#fines'};
   function hashFor(n){
     if(!n || !n.closest) return '';
     const q = n.closest('.qrow[data-hash]'); if(q) return q.dataset.hash;
