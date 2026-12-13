@@ -477,16 +477,16 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
    harder to scan than the numbers it exists to show. */
 #pgFleet hr.rule{border:0;border-top:1px solid var(--line);margin:0 0 11px}
 #pgFleet .panel .svcgrid a{color:var(--brand);cursor:pointer}
-#pgFines .vlink{color:var(--ink);cursor:pointer;text-decoration:none;
+#pgAcc .vlink,#pgFines .vlink{color:var(--ink);cursor:pointer;text-decoration:none;
   display:inline-flex;align-items:center;gap:6px}
-#pgFines .vlink:hover{color:var(--brand);text-decoration:underline}
+#pgAcc .vlink:hover,#pgFines .vlink:hover{color:var(--brand);text-decoration:underline}
 #pgFines .find{flex:1;min-width:0}
-#pgFines .site{margin-bottom:14px}
-#pgFines .svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));
+#pgAcc .site,#pgFines .site{margin-bottom:14px}
+#pgAcc .svcgrid,#pgFines .svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));
   gap:11px 16px;padding:13px 15px}
-#pgFines .svcgrid .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+#pgAcc .svcgrid .lbl,#pgFines .svcgrid .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
   color:var(--muted);font-weight:600}
-#pgFines .svcgrid .v{font-size:13px;font-weight:600;margin-top:2px;line-height:1.45}
+#pgAcc .svcgrid .v,#pgFines .svcgrid .v{font-size:13px;font-weight:600;margin-top:2px;line-height:1.45}
 #pgFines .listbar{display:flex;gap:10px;align-items:center;margin:0 0 12px}
 #pgHired #hFirms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));
   gap:12px;align-items:start}
@@ -545,7 +545,7 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
 /* The figure scales with the tile it sits in, not the window: 'AED 1,001,450'
    ran out of its tile on a narrow card. cqw = the tile's own inner width. */
 #pgHired .tile,#pgFines .tile{container-type:inline-size}
-body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!important}
+body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .mny{display:none!important}
 #pgHired .tile .val,#pgFines .tile .val{white-space:nowrap;font-size:clamp(15px,10.5cqw,27px)}
 
 /* the site tiles */
@@ -1361,6 +1361,12 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
 <section id="pgTyres" role="tabpanel" hidden><h2 style="margin-bottom:2px">Tyres</h2><div class="sm" id="tyUpd" style="margin-bottom:12px"></div>
 <div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows"></div></div><div id="tyShow"></div></div></section>
+<section id="pgAcc" role="tabpanel" hidden>
+  <h2 style="margin-bottom:2px">Accidents <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
+  <div class="sm" id="acUpd" style="margin-bottom:8px"></div>
+  <p class="cap">What happened, to which vehicle, and what it cost.</p>
+  <div id="nAcc"></div>
+</section>
 <section id="pgSoon" role="tabpanel" hidden><h2 id="soonT"></h2><p class="cap">Not built yet.</p></section>
 
 <style id="fleetview">
@@ -1593,11 +1599,11 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <section id="pgLists" role="tabpanel" hidden><div id="lBody"></div></section>
 
 <section id="pgFines" role="tabpanel" hidden>
+  <div class="sm" id="fnUpd" style="margin:0 0 12px"></div>
   <div class="tiles" id="nTiles"></div>
 
   <div class="hpick" id="nPick" role="group" aria-label="What to show">
     <button type="button" data-nv="fines" aria-pressed="true">Traffic fines</button>
-    <button type="button" data-nv="acc" aria-pressed="false">Accidents</button>
     <button type="button" data-nv="veh" aria-pressed="false">By vehicle</button>
   </div>
 
@@ -1614,18 +1620,12 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <div id="nOff"></div>
   </div>
 
-  <div id="nByAcc" hidden>
-    <h2>Accidents <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
-    <p class="cap">What happened, to which vehicle, and what it cost.</p>
-    <div id="nAcc"></div>
-  </div>
-
   <div id="nByVeh" hidden>
     <h2>By vehicle <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
     <p class="cap">Which vehicles cost us money, worst first. Click one to open its card.</p>
     <div class="scroll"><table>
       <thead><tr><th>Plate</th><th>Type</th><th class="n">Tickets</th><th class="n">Fines</th>
-        <th class="n">Accidents</th><th>Driver on the board</th></tr></thead>
+        <th>Driver on the board</th></tr></thead>
       <tbody id="nVeh"></tbody></table></div>
   </div>
 </section>
@@ -5617,7 +5617,6 @@ let drawLeads = ()=>{};
     el('nTiles').innerHTML = [
       ['Traffic fines', t.n, `on ${t.vehicles} vehicle${t.vehicles===1?'':'s'}`, ''],
       ['Paid', money(t.fee), 'total of the tickets shown', ''],
-      ['Accidents', t.acc, `on ${t.accVehicles} vehicle${t.accVehicles===1?'':'s'}`, t.acc?'t-crit':''],
     ].map(([l,v,n,k])=>`<div class="tile ${k}"><div class="lbl">${l}</div>
       <div class="val">${v}</div><div class="note">${n}</div>
       <a class="llink" href="#lists/finemonths">Per month &rsaquo;</a></div>`).join('');
@@ -5664,8 +5663,8 @@ let drawLeads = ()=>{};
   }
 
   function renderVeh(){
-    const rows = Object.entries(D.per)
-      .sort((a,b)=> b[1].fee - a[1].fee || b[1].acc - a[1].acc);
+    const rows = Object.entries(D.per).filter(r => r[1].n)
+      .sort((a,b)=> b[1].fee - a[1].fee);
     el('nVeh').innerHTML = rows.map(([p,d])=>{
       const v = V[p] || {};
       return `<tr class="rowlink" data-n="veh" data-plate="${esc(p)}">
@@ -5673,7 +5672,6 @@ let drawLeads = ()=>{};
         <td>${esc(v.type||'')}</td>
         <td class="n">${d.n||'<span class="dash">—</span>'}</td>
         <td class="n">${d.fee?money(d.fee):'<span class="dash">—</span>'}</td>
-        <td class="n">${d.acc?`<span class="pill p-crit">${d.acc}</span>`:'<span class="dash">—</span>'}</td>
         <td>${v.driver?esc(v.driver):'<span class="dash">—</span>'}</td></tr>`;
     }).join('');
   }
@@ -5682,7 +5680,6 @@ let drawLeads = ()=>{};
   function setView(v){
     view = v;
     el('nByFine').hidden = v !== 'fines';
-    el('nByAcc').hidden  = v !== 'acc';
     el('nByVeh').hidden  = v !== 'veh';
     [...el('nPick').children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.nv === v));
   }
@@ -5693,13 +5690,21 @@ let drawLeads = ()=>{};
   document.addEventListener('click', e=>{
     const v = e.target.closest('#nPick [data-nv]');
     if(v){ setView(v.dataset.nv); return; }
-    const n = e.target.closest('#pgFines [data-n]');
+    const n = e.target.closest('#pgFines [data-n], #pgAcc [data-n]');
     if(!n) return;
     e.preventDefault();
     if(n.dataset.n === 'veh')         location.hash = '#v/' + encodeURIComponent(n.dataset.plate);
     else if(n.dataset.n === 'person') location.hash = '#p/' + encodeURIComponent(n.dataset.name);
   });
   el('cntFines').textContent = D.tally.n;
+  /* last update line, from the traffic and fines sheet (both kinds of row come from it) */
+  const rf = (window.APPREPORTS || []).filter(r => r.kind === 'Fines');
+  const up = rf.map(r => r.uploaded_at || '').sort().pop();
+  const upTo = list => list.map(x => x.date || '').sort().pop();
+  const full = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+  const line = last => up ? 'Last update ' + full(new Date(Date.parse(up) + 4 * 3600e3).toISOString().slice(0, 10))
+    + (last ? ' · latest one on record ' + full(last) : '') : 'No report loaded yet';
+  el('fnUpd').textContent = line(upTo(T)); el('acUpd').textContent = line(upTo(A));
   window.FINEBY = D.byVehicle;
 })();
 
@@ -6689,7 +6694,7 @@ el('cntRenew').textContent = renewFlagged;
 el('cntMap').textContent = M.fleet;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
                map:['tabMap','pgMap'], people:['tabPeople','pgPeople'],
-               hired:['tabHired','pgHired'], fines:['tabFines','pgFines'],
+               hired:['tabHired','pgHired'], fines:['tabFines','pgFines'], acc:['tabRec','pgAcc'],
                lists:['tabLists','pgLists'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
 /* One router. The hash carries the tab AND, on the Fleet tab, which view
    inside it — so a plate can be linked to directly:
@@ -6703,10 +6708,10 @@ const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
    Without this the tab router and the fleet router both wrote the hash and
    overwrote each other on every click. */
 function show(name, push){
-  if(!PAGES[name] || (window.NOMONEY && name === 'fines')) name = 'fleet';
+  if(!PAGES[name] || (window.NOMONEY && (name === 'fines' || name === 'acc'))) name = 'fleet';
   for(const [k,[t,p]] of Object.entries(PAGES)){
     const on = k===name;
-    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'soon' && k !== 'tyres');
+    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'soon' && k !== 'tyres' && k !== 'acc');
     el(p).hidden = !on;
   }
   document.body.classList.toggle('lv', name==='lists');
@@ -6761,7 +6766,7 @@ function drawTyres(){
   const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
   el('tyUpd').textContent = up ? 'Last update ' + day(new Date(Date.parse(up) + 4 * 3600e3).toISOString()) + (to ? ' · report up to ' + day(to) : '') : 'No tyre report loaded yet';
 }
-const SOON = {diesel:'Diesel', accidents:'Accidents', service:'Service and maintenance'};
+const SOON = {diesel:'Diesel', service:'Service and maintenance'};
 function markSub(){ const h = route(); document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === h)); }
 /* Lists and Records open and close; the choice is remembered on this device. */
 (function(){
@@ -6790,6 +6795,7 @@ function apply(hash){
   if(h === 'records/service') h = 'lists/service';
   if(h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
   if(h === 'lists'){ show('fleet', false); openFleet('home'); return; }
+  if(h === 'records/accidents'){ show('acc', false); return; }
   if(h === 'records/tyres'){ show('tyres', false); openTyres(); return; }
   if(h.startsWith('records/') && SOON[h.slice(8)]){ show('soon', false); el('soonT').textContent = SOON[h.slice(8)]; return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
