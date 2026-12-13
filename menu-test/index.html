@@ -5879,7 +5879,8 @@ let drawLeads = ()=>{};
 /* ============================= HOME (Admin only) =============================
    Opens first for an Admin: Last update, Download Excel, four numbers and the
    change log. The log is read from the change_log table (Admin can read it). */
-function homeWho(e){ return (e || '').split('@')[0] || '—'; }
+/* A daily-location save records the account ID, not the email: look the name up. */
+function homeWho(e){ e = (window.APPWHO || {})[e] || e || ''; if(/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(e)) return 'daily locations'; return e.split('@')[0] || '—'; }
 function homeWhen(t){
   const d = new Date(t); if(isNaN(d)) return '';
   return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) + ' · ' +
@@ -7151,6 +7152,8 @@ async function start() {
   window.APPGPS = {};
   try { const g = await sb.from(['admin','editor','manager'].includes(window.MYROLE||'') ? 'gps_positions' : 'gps_odometer').select('*'); if (!g.error) g.data.forEach(r => { window.APPGPS[r.vehicle_id] = r; }); } catch (e) {}
   if (window.MYROLE === 'admin') { try { const r = await sb.from('change_log').select('*').order('id', { ascending: false }).limit(500); if (!r.error) window.APPLOG = r.data; } catch (e) {} }
+  window.APPWHO = {};
+  if (window.MYROLE === 'admin') { try { const u = await sb.from('app_users').select('id,email'); if (!u.error) u.data.forEach((x) => { window.APPWHO[x.id] = x.email; }); } catch (e) {} }
   try { const ll = await sb.from('loc_days').select('saved_at,saved_by').eq('env','live').not('saved_at','is',null).order('saved_at',{ascending:false}).limit(1); window.LOCLAST = !ll.error && ll.data && ll.data[0] ? {at: ll.data[0].saved_at, by: ll.data[0].saved_by} : null; } catch (e) {}
   const s = document.createElement('script'); s.textContent = document.getElementById('pagejs').textContent;
   document.body.appendChild(s);
