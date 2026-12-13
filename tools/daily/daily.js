@@ -24,7 +24,7 @@
   const shortD = d => (+d.slice(8)) + ' ' + MON[+d.slice(5, 7) - 1];
   const e = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nat = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
-  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mode: 'view', tmap: {}, prefs: {}, rm: '', edit: null, menu: '', bedit: '', bdel: '', calOpen: '', clr: false, note: '', ready: false };
+  const S = { day: todayD(), cm: '', chip: 'trucks', opts: { place: [], status: [], activity: [] }, days: {}, draft: {}, busy: false, msg: '', err: '', pick: null, extra: [], mode: 'view', tmap: {}, prefs: {}, rm: '', edit: null, menu: '', bedit: '', bdel: '', calOpen: '', find: '', clr: false, note: '', ready: false };
   S.cm = S.day.slice(0, 7);
   const role = () => window.MYROLE || '';
   const isAdmin = () => role() === 'admin';
@@ -38,7 +38,9 @@
   const allVehicles = () => CHIPS.flatMap(c => vehicles(c[0]));
   const byId = {}; const vById = id => { if(!byId[id]) Object.values(window.APPDATA.F.vehicles).forEach(v => { byId[v._id] = v; }); return byId[id]; };
   const rowOf = (day, vid) => (S.days[day] || {})[vid] || null;
-  const carried = vid => { const ds = Object.keys(S.days).filter(d => d < S.day).sort().reverse(); for(const d of ds){ const r = (S.days[d] || {})[vid]; if(r && r.status) return r; } return null; };
+  /* A day with more than half of the saved trucks in Day OFF is a day off: it is never copied. */
+  const offDay = d => { const rs = vehicles('trucks').map(v => rowOf(d, v._id)).filter(r => r && r.status); return rs.filter(r => stOf(r) === 'Day OFF').length * 2 > rs.length; };
+  const carried = vid => { const ds = Object.keys(S.days).filter(d => d < S.day && !offDay(d)).sort().reverse(); for(const d of ds){ const r = (S.days[d] || {})[vid]; if(r && r.status) return r; } return null; };
   const effective = vid => { const sv = rowOf(S.day, vid), base = sv || carried(vid); return S.draft[vid] ? Object.assign({}, base || {}, S.draft[vid]) : base; };
   const optOf = (kind, name) => S.opts[kind].find(o => o.name === name);
   const parseKey = k => { const t = k.split('|'); return { st: t[1] || '', a: t[2] || '', b: t.slice(3).join('|') }; };
@@ -138,9 +140,9 @@
       const right = setup
         ? status() + (S.xl ? '<button class="dl-b" data-a="xltoday">Today</button><button class="dl-b" data-a="xlmonth">This month</button><button class="dl-b" data-a="xl">Cancel</button>' : '<button class="dl-b" data-a="xl">Download Excel</button>') + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
         : '<span class="dl-sm">Viewing only</span> ' + status() + '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
-      h.innerHTML = `<div class="dl-tool"><button type="button" class="dl-date" data-a="calt" data-w="${w}" aria-haspopup="true">${longD(S.day)} &#9662;</button><button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips : ''}<span class="dl-sp"></span>
+      h.innerHTML = `<div class="dl-tool">${setup ? '<b class="dl-day">' + longD(S.day) + '</b>' : '<button type="button" class="dl-date" data-a="calt" data-w="' + w + '" aria-haspopup="true">' + longD(S.day) + ' &#9662;</button>'}<button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips + '<span class="dl-gap"></span><input id="dlFind" class="dl-find" type="search" placeholder="Truck no. or driver name" aria-label="Find a truck or driver" autocomplete="off" value="' + e(S.find) + '"><span id="dlFindN" class="dl-sm"></span>' : ''}<span class="dl-sp"></span>
         ${right}
-        ${S.calOpen === w ? calendar() : ''}</div>
+        ${!setup && S.calOpen === w ? calendar() : ''}</div>
         ${ENV === 'test' ? `<div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && setup ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>` : ''}`;
     });
   }
@@ -150,6 +152,18 @@
     Array.from(pg.children).forEach(c => { if(c.id === 'dayBar1') return; if(c === b){ c.hidden = !setup; return; } if(setup) c.setAttribute('data-dlh', '1'), c.hidden = true; else if(c.getAttribute('data-dlh')){ c.removeAttribute('data-dlh'); c.hidden = false; } });
   }
 
+  /* Search: marks the matching cards and brings the first one into view. */
+  function markFind(scroll){
+    const host = boardHost(); if(!host) return;
+    const q = String(S.find || '').trim().toLowerCase(), qp = q.replace(/\s+/g, ''), n = document.getElementById('dlFindN');
+    let first = null, hits = 0;
+    host.querySelectorAll('.dl-card').forEach(c => { const v = vById(+c.dataset.vid);
+      const hit = !!q && !!v && (String(v.plate).toLowerCase().replace(/\s+/g, '').includes(qp) || String(v.driver || '').toLowerCase().includes(q));
+      c.classList.toggle('found', hit); if(hit){ hits++; first = first || c; } });
+    if(n) n.textContent = q ? (hits ? hits + ' found' : 'Not found') : '';
+    if(scroll && first) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
   function paintBoard(){
     const host = boardHost(); if(!host) return;
     if(!S.ready){ host.innerHTML = '<p class="cap">' + (S.err ? e(S.err) : 'Loading the daily locations…') + '</p>'; return; }
@@ -157,15 +171,16 @@
     const can = canEdit(S.chip), rows = sortedRows(S.chip), unit = S.chip === 'trucks' ? 'trucks' : 'vehicles';
     const lockedDirty = Object.keys(S.draft).some(id => { const r = rowOf(S.day, +id); return r && r.locked; });
     const dirty = Object.keys(S.draft).length, pool = rows.filter(x => boxKey(x.r) === 'pool').length;
-    host.innerHTML = `
-      <div class="dl-sum">${rows.length} ${unit} (${mixHtml(rows)}), ${rows.length - pool} placed${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}. Every card starts where it was yesterday. Drag a card to another box, or tap a card and then a box.</div>
+    host.innerHTML = `<div class="dl-two"><aside class="dl-cal">${calendar()}</aside><div class="dl-main">
+      <div class="dl-sum">${rows.length} ${unit} (${mixHtml(rows)}), ${rows.length - pool} placed${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}. Every card starts where it was on the last working day. Drag a card to another box, or tap a card and then a box.</div>
       ${S.err ? '<div class="dl-msg bad">' + e(S.err) + '</div>' : ''}${S.msg ? '<div class="dl-msg ok">' + e(S.msg) + '</div>' : ''}
       ${lockedDirty ? `<div class="dl-note"><label for="dlNote"><b>This day is saved.</b> Write why you are changing it (kept in the log):</label><input id="dlNote" type="text" value="${e(S.note)}" maxlength="200"></div>` : ''}
       ${S.edit ? editHtml() : ''}${S.bedit ? boxEditHtml() : ''}${S.bdel ? boxDelHtml() : ''}
       ${pool ? boxHtml('pool', rows, can, 'pool') : ''}
       <div class="dl-hd">Boxes</div>
       <div class="dl-grid">${boxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
-      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Location, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Activity"><label>Colour:</label>${colorPick('dlNc', '')}<button class="dl-b" data-a="newbox">Add box</button></div>` : ''}`;
+      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Location, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Activity"><label>Colour:</label>${colorPick('dlNc', '')}<button class="dl-b" data-a="newbox">Add box</button></div>` : ''}</div></div>`;
+    markFind();
   }
 
   function syncMap(){
@@ -298,6 +313,6 @@
   document.addEventListener('drop', ev => { const bx = ev.target.closest && ev.target.closest('.dl-box'); if(!bx || !inside(bx)) return; ev.preventDefault(); bx.classList.remove('over');
     const d = ev.dataTransfer.getData('text/plain'); if(d.startsWith('box:')){ if(isAdmin()) reorder(d.slice(4), bx.dataset.k); return; }
     const id = +d; if(id && canEdit(S.chip)) move(id, bx.dataset.k); });
-  document.addEventListener('input', ev => { if(ev.target.id === 'dlNote') S.note = ev.target.value; });
+  document.addEventListener('input', ev => { if(ev.target.id === 'dlNote') S.note = ev.target.value; if(ev.target.id === 'dlFind'){ S.find = ev.target.value; markFind(true); } });
   window.openDaily = function(){ reload(); };
 })();
