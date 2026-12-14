@@ -1532,32 +1532,17 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </section>
 
 <section id="pgRenew" role="tabpanel" hidden>
-  <div class="tiles">
-    <button class="tile t-crit hit" type="button" data-r="e"><div class="lbl">Expired</div><div class="val" id="kE">0</div><div class="note">past the expiry date</div></button>
-    <button class="tile t-warn hit" type="button" data-r="so"><div class="lbl">Due soon</div><div class="val" id="kS">0</div><div class="note">inside its warning window</div></button>
-    <button class="tile hit" type="button" data-r="blank"><div class="lbl">Not recorded</div><div class="val" id="kB">0</div><div class="note">no date on file</div></button>
-    <button class="tile t-task hit" type="button" data-r="chase"><div class="lbl">To chase</div><div class="val" id="kC">0</div><div class="note">marked TASK</div></button>
-    <button class="tile hit" type="button" data-r="dated"><div class="lbl">Tracked</div><div class="val" id="kT">0</div><div class="note">dated items being watched</div></button>
+  <div class="rncard rnfacts" id="rnFacts">
+    <button type="button" data-r="e" class="x"><b id="kE">0</b>expired</button>
+    <button type="button" data-r="so" class="w"><b id="kS">0</b>due soon</button>
+    <button type="button" data-r="blank"><b id="kB">0</b>not recorded</button>
+    <button type="button" data-r="chase"><b id="kC">0</b>to chase</button>
+    <button type="button" data-r="dated"><b id="kT">0</b>dated items tracked</button>
   </div>
-
-  <h2>Every category at a glance</h2>
-  <p class="cap">One ring per document. The number in the middle is how many need attention now.</p>
   <div class="donuts" id="donuts"></div>
-
-  <h2>Still to fill in</h2>
-  <p class="cap" id="openCap"></p>
-  <div id="openBox"></div>
-
   <h2>The year ahead</h2>
-  <p class="cap">Where the work lands. Plan around the peaks, not the next thirty days.</p>
-  <div class="bars" id="months"></div>
-
-  <h2 id="actHead">Action list</h2>
-  <p class="cap" id="actCap">Everything expired or due soon, most urgent first.</p>
-  <div id="actPick"></div>
-  <div class="scroll"><table>
-    <thead><tr><th>Plate / Driver</th><th>What</th><th>Site</th><th>Expiry</th><th>Days</th><th>Status</th></tr></thead>
-    <tbody id="actBody"></tbody></table></div>
+  <div class="ryear" id="months"></div>
+  <div class="rkey"><span><i class="h1"></i>1 to 3 expiring that day</span><span><i class="h2"></i>4 to 9</span><span><i class="h3"></i>10 or more</span></div>
 </section>
 
 <section id="pgMap" role="tabpanel" hidden>
@@ -1610,6 +1595,52 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
   #pgMap .mlist{max-height:330px}
   #pgMap .mapbox{height:420px}
 }
+</style>
+<style id="rn15">
+/* Renewals: facts line, circles in three lines, the year as calendars (15 Dec 2026) */
+#pgRenew .rncard,#pgRenew #rnBar{background:var(--surface);border:1px solid var(--ring);border-radius:12px;margin:0 0 10px}
+#pgRenew .rnfacts{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;padding:10px 16px}
+#pgRenew .rnfacts[hidden]{display:none}
+#pgRenew .rnfacts button{font:inherit;font-size:13px;color:var(--ink2);background:none;border:0;padding:0;cursor:pointer}
+#pgRenew .rnfacts b{font-size:22px;color:var(--ink);margin-right:6px}
+#pgRenew .rnfacts .x b{color:var(--crit)}
+#pgRenew .rnfacts .w b{color:var(--warn)}
+#pgRenew #rnBar{padding:9px 12px;margin:0 0 10px!important}
+#pgRenew #rnBar .xlb{margin-left:auto}
+#pgRenew .donuts{display:block}
+#pgRenew .drow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+#pgRenew .dcard{cursor:pointer}
+#pgRenew .dcard:hover,#pgRenew .dcard:focus-visible{border-color:var(--brand)}
+#pgRenew .dcard .ring{margin-left:auto;margin-right:auto}
+#pgRenew .ryear{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#pgRenew .mo{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:10px 12px}
+#pgRenew .mo.peak{border:2px solid #d9a400;padding:9px 11px}
+#pgRenew .mh{display:flex;justify-content:space-between;align-items:baseline;width:100%;font:inherit;font-size:13.5px;font-weight:700;background:none;border:0;padding:0 0 6px;color:var(--ink);cursor:pointer}
+#pgRenew .mh b{font-size:20px}
+#pgRenew .mo.peak .mh b{color:var(--crit)}
+#pgRenew .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+#pgRenew .mg em{font-style:normal;font-size:10px;color:var(--muted)}
+#pgRenew .mg i,#pgRenew .mg button{font:inherit;font-style:normal;font-size:11.5px;line-height:1.3;padding:4px 0;border:0;border-radius:5px;background:none;color:var(--ink)}
+#pgRenew .mg button{cursor:pointer}
+#pgRenew .mg .past{color:var(--muted);opacity:.55}
+#pgRenew .mg .today{outline:2px solid #d9a400}
+#pgRenew .mg .h1,#pgRenew .rkey .h1{background:color-mix(in srgb,var(--s1) 18%,var(--surface))}
+#pgRenew .mg .h2,#pgRenew .rkey .h2{background:color-mix(in srgb,var(--s1) 58%,var(--surface));color:#fff}
+#pgRenew .mg .h3,#pgRenew .rkey .h3{background:var(--s1);color:#fff;font-weight:700}
+#pgRenew .rkey{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--ink2);margin:8px 2px}
+#pgRenew .rkey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.rnwin{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.rnwin>div{width:min(860px,100%);max-height:85vh;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--ring);border-radius:14px;overflow:hidden}
+.rnwin header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ring)}
+.rnwin h3{margin:0;flex:1;font-size:17px}
+.rnwin .body{overflow:auto}
+.rnwin table{width:100%;border-collapse:collapse;font-size:13px}
+.rnwin th{position:sticky;top:0;background:var(--navy,#16315c);color:#fff;text-align:left;padding:8px 10px;font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+.rnwin td{padding:7px 10px;border-bottom:1px solid var(--line,#eceae3);vertical-align:top}
+.rnwin a{color:var(--brand)}
+@media (max-width:1100px){#pgRenew .ryear{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){#pgRenew .drow{grid-template-columns:repeat(2,minmax(0,1fr))}#pgRenew .ryear{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){#pgRenew .ryear{grid-template-columns:1fr}}
 </style>
 <style id="pplstrip">
 /* People: one line of facts above the list (15 Dec 2026) */
@@ -1865,7 +1896,11 @@ let renewFlagged = 0;
   const SEG=[['e','var(--crit)','Expired'],['so','var(--warn)','Due soon'],
              ['ok','var(--good)','Valid'],['task','var(--task)','To chase'],
              ['note','var(--note)','Noted'],['blank','var(--seg-gap)','Not recorded']];
-  el('donuts').innerHTML = cats.map(c=>{
+  /* his order, one line each (15 Dec 2026) */
+  const KEYOF = {'Registration':'reg','Insurance':'ins','Fujaira permit':'fuj','FNRC WB ticket':'fnrc','Airport landside':'landside',
+    'Driver landside':'dland','Airside driving permit':'airside','Driver licence':'lic','DCD':'dcd'};
+  const LINES = [['reg','ins','fuj','fnrc'],['landside','dland','airside'],['lic','dcd']];
+  const card = c=>{
     const tot=c.e+c.so+c.ok+c.task+c.note+c.blank, RAD=54, C=2*Math.PI*RAD;
     const need = c.seas ? 0 : c.e+c.so;
     let off=0, arcs='';
@@ -1877,15 +1912,12 @@ let renewFlagged = 0;
       off+=len;
     });
     const keys = SEG.filter(([k])=>c[k]).map(([k,col,lab])=>
-      `<div data-r="${k}" data-cat="${esc(c.name)}" role="button" tabindex="0"
-        title="Show the ${lab.toLowerCase()} ${esc(c.name)} items"><i style="background:${col}"></i>${lab}<b>${c[k]}</b></div>`).join('');
-    return `<div class="dcard"><h3 data-r="all" data-cat="${esc(c.name)}" role="button"
-        tabindex="0" title="Show every ${esc(c.name)} item">${esc(c.name)}</h3>
+      `<div><i style="background:${col}"></i>${lab}<b>${c[k]}</b></div>`).join('');
+    return `<div class="dcard" data-page="${KEYOF[c.name]||''}" role="link" tabindex="0" title="Open ${esc(c.name)}"><h3>${esc(c.name)}</h3>
       <p class="thr">${c.seas ? 'seasonal · handed back at expiry'
         : c.opt==='site' ? `${c.thr}-day warning · needed at the airport`
         : `${c.thr}-day warning`} · ${tot} tracked${c.na?` · ${c.na} n/a`:''}</p>
-      <div class="ring" data-r="need" data-cat="${esc(c.name)}" role="button" tabindex="0"
-        title="Show the ${esc(c.name)} items needing action">
+      <div class="ring">
         <svg width="126" height="126" viewBox="0 0 126 126">
         <circle cx="63" cy="63" r="${RAD}" fill="none" stroke="var(--line)" stroke-width="17"></circle>
         ${arcs}</svg>
@@ -1894,135 +1926,75 @@ let renewFlagged = 0;
           : `<b style="color:${need?'var(--crit)':'var(--good)'}">${need}</b><span>need action</span>`}
         </div></div>
       <div class="keys">${keys||'<div class="allok">nothing recorded yet</div>'}</div></div>`;
-  }).join('');
-
-  const KIND = {blank:['Not recorded','p-gap'], task:['To chase','p-task'],
-                note:['Noted','p-note']};
-  const open = D.open||[];
-  el('openCap').textContent = open.length
-    ? `${open.length} cells with no date on them. "To chase" means you have flagged it as `
-      + `a task; "Noted" means the cell says something other than a date.`
-    : 'Every tracked cell now holds a date, NA, or a note. Nothing outstanding.';
-  el('openBox').innerHTML = open.length
-    ? `<div class="scroll"><table><thead><tr><th>Plate / Person</th><th>What</th>
-       <th>State</th><th>Cell says</th></tr></thead><tbody>`
-      + open.map(o=>{const [lab,cls]=KIND[o.kind];
-        return `<tr><td class="id">${esc(o.s)}</td><td>${esc(o.c)}</td>
-          <td><span class="pill ${cls}">${lab}</span></td>
-          <td class="sm">${o.txt?esc(o.txt):'<span class="dash">empty</span>'}</td></tr>`;
-      }).join('') + `</tbody></table></div>`
-    : `<div class="empty">Nothing outstanding.</div>`;
-
-
-
-  const mx = Math.max(...D.mon.map(m=>m[1]));
-  el('months').innerHTML = D.mon.map(([m,n])=>{
-    const [y,mo]=m.split('-');
-    const label=new Date(+y,+mo-1,1).toLocaleDateString('en-GB',{month:'short',year:'2-digit'});
-    return `<div class="m">${label}</div>
-      <div class="track ${n===mx?'peak':''}"><div class="fill" style="width:${100*n/mx}%"></div></div>
-      <div class="v">${n}</div>`;
-  }).join('');
-
-  /* ---- the list below the fold answers whatever was just clicked --------
-     Every tile, every donut legend line and every donut centre sets a filter
-     here. One array, one renderer — the alternative was three lists that
-     drift apart. */
-  const STATE = {
-    e:     {lab:'Expired',       pick:i=>i.st==='e'},
-    so:    {lab:'Due soon',      pick:i=>i.st==='so'},
-    ok:    {lab:'Valid',         pick:i=>i.st==='ok'},
-    blank: {lab:'Not recorded',  pick:i=>i.st==='blank'},
-    task:  {lab:'To chase',      pick:i=>i.st==='task'},
-    note:  {lab:'Noted',         pick:i=>i.st==='note'},
-    chase: {lab:'To chase',      pick:i=>i.st==='task'},
-    need:  {lab:'Needing action',pick:i=>i.st==='e'||i.st==='so'},
-    dated: {lab:'Tracked',       pick:i=>['e','so','ok'].includes(i.st)},
-    all:   {lab:'Everything',    pick:()=>true},
   };
-  const PILL = {e:['p-crit','Expired'], so:['p-warn','Due soon'],
-                ok:['p-ok','Valid'], blank:['p-gap','Not recorded'],
-                task:['p-task','To chase'], note:['p-note','Noted']};
-  let RF = {st:'need', cat:null};
+  const lines = LINES.map(l=>l.map(k=>cats.find(c=>KEYOF[c.name]===k)).filter(Boolean));
+  const rest = cats.filter(c=>!KEYOF[c.name]); if(rest.length) lines.push(rest);
+  el('donuts').innerHTML = lines.filter(l=>l.length).map(l=>`<div class="drow">${l.map(card).join('')}</div>`).join('');
 
-  function renderAct(){
-    const S = STATE[RF.st] || STATE.need;
-    const list = D.items.filter(S.pick)
-                        .filter(i => !RF.cat || i.c === RF.cat)
-                        .sort((a,b)=>{
-      const da = a.d==null ? 1e9 : a.d, db = b.d==null ? 1e9 : b.d;
-      return da - db || a.c.localeCompare(b.c) || a.s.localeCompare(b.s);
-    });
-    el('actHead').innerHTML = `${esc(S.lab)}${RF.cat?' · '+esc(RF.cat):''}
-      <span class="ver">${list.length}</span>`;
-    el('actCap').textContent = RF.st === 'need'
-      ? 'Everything expired or due soon, most urgent first.'
-      : `${list.length} item${list.length===1?'':'s'}` +
-        (RF.cat ? ` in ${RF.cat}` : ' across every category') + '.';
-    el('actPick').innerHTML = (RF.st!=='need' || RF.cat)
-      ? `<div class="actpick"><span class="now">${esc(S.lab)}${RF.cat?' · '+esc(RF.cat):''}</span>
-         ${RF.cat?`<button type="button" data-r="${esc(RF.st)}">all categories</button>`:''}
-         <button type="button" data-r="need">back to the action list</button></div>` : '';
-    const row = i => {
-      const [pc,ptxt] = PILL[i.st] || ['p-gap',i.st];
-      const lbl = i.d==null ? '<span class="dash">—</span>'
-                : (i.d<0?`${-i.d}d ago`:(i.d===0?'today':`${i.d}d`));
-      const rowk = i.st==='e'?'r-crit':(i.st==='so'?'r-warn':'');
-      return `<tr class="${rowk}">
-        <td class="id"><a class="rlink" data-f="${i.k==='v'?'card':'person'}" ${i.k==='v'?'data-plate':'data-name'}="${esc(i.s)}">${esc(i.s)}</a>${i.who?`<div class="sm">${i.wk?`<a class="rlink" data-f="person" data-name="${esc(i.who)}">${esc(i.who)}</a>`:esc(i.who)}</div>`:''}</td>
-        <td>${esc(i.c)}${i.txt?`<div class="sm">${esc(i.txt)}</div>`:''}</td>
-        <td>${i.site?`<span class="chip">${esc(i.site)}</span>`:'<span class="sm">—</span>'}</td>
-        <td class="n">${i.e?fmt.format(parse(i.e)):'<span class="dash">—</span>'}</td>
-        <td class="n">${lbl}</td>
-        <td><span class="pill ${pc}">${ptxt}</span></td></tr>`;
-    };
+  /* ---- the year ahead: twelve months, expiry days shaded ------------- */
+  const TODAY = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const byDay = {}; D.items.forEach(i=>{ if(i.e && i.e>=TODAY) (byDay[i.e] = byDay[i.e]||[]).push(i); });
+  const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const months = [...Array(12)].map((_,n)=>{ const d = new Date(Date.UTC(+TODAY.slice(0,4), +TODAY.slice(5,7)-1+n, 1)); return d.toISOString().slice(0,7); });
+  const inMonth = m => Object.keys(byDay).filter(d=>d.startsWith(m)).sort().flatMap(d=>byDay[d]);
+  const top = Math.max(0, ...months.map(m=>inMonth(m).length));
+  el('months').innerHTML = months.map(m=>{
+    const [y,mo] = m.split('-').map(Number), lead = (new Date(Date.UTC(y,mo-1,1)).getUTCDay()+6)%7, dim = new Date(Date.UTC(y,mo,0)).getUTCDate();
+    const total = inMonth(m).length;
+    let cells = ['M','T','W','T','F','S','S'].map(x=>`<em>${x}</em>`).join('') + '<span></span>'.repeat(lead);
+    for(let d=1; d<=dim; d++){
+      const ds = m+'-'+String(d).padStart(2,'0'), n = (byDay[ds]||[]).length;
+      const cls = [ds<TODAY?'past':'', ds===TODAY?'today':'', n>=10?'h3':n>=4?'h2':n?'h1':''].filter(Boolean).join(' ');
+      cells += n ? `<button type="button" class="${cls}" data-day="${ds}" aria-label="${d} ${MN[mo-1]} ${y}: ${n} expiring">${d}</button>` : `<i class="${cls}">${d}</i>`;
+    }
+    return `<div class="mo${total && total===top?' peak':''}"><button type="button" class="mh" data-month="${m}"><span>${MN[mo-1]} ${y}</span><b>${total}</b></button><div class="mg">${cells}</div></div>`;
+  }).join('');
 
-    /* The action list is split by kind of document — Aiyas, 22 Sep. One table
-       with banded headings rather than six tables, so the columns stay lined
-       up and the whole thing still sorts by urgency inside each band.
-       Airside comes last and says what it is: those passes expire because the
-       season closed, and the job is to hand them back or renew, not to chase
-       somebody. Only the default view is split; once you filter to one
-       category or one state the list is already narrow and a heading per row
-       would be noise. */
-    const split = RF.st === 'need' && !RF.cat && (D.sects||[]).length;
-    el('actBody').innerHTML = !list.length
-      ? `<tr><td colspan="6" class="sm" style="text-align:center;padding:22px">
-         Nothing here — which is the good outcome.</td></tr>`
-      : split
-        ? D.sects.map(sec=>{
-            const mine = list.filter(i => i.sect === sec.k);
-            if(!mine.length) return '';
-            return `<tr class="secthead${sec.seas?' seas':''}"><td colspan="6">
-              <span class="sn">${esc(sec.lab)}</span>
-              <span class="sc">${mine.length}</span>
-              <span class="sw2">${esc(sec.what)}</span></td></tr>`
-              + mine.map(row).join('');
-          }).join('')
-        : list.map(row).join('');
-    document.querySelectorAll('#pgRenew .tile.hit').forEach(b=>
-      b.classList.toggle('on', b.dataset.r === RF.st && !RF.cat));
+  /* ---- a small window lists what was pressed: a number, a month or a day ---- */
+  const PILL = {e:['p-crit','Expired'], so:['p-warn','Due soon'], ok:['p-ok','Valid'], blank:['p-gap','Not recorded'], task:['p-task','To chase'], note:['p-note','Noted']};
+  const PICK = {e:['Expired', i=>i.st==='e' && !i.seas], so:['Due soon', i=>i.st==='so' && !i.seas], blank:['Not recorded', i=>i.st==='blank'],
+    chase:['To chase', i=>i.st==='task'], dated:['Tracked', i=>['e','so','ok'].includes(i.st)]};
+  const byUrgency = (a,b)=>(a.d==null?1e9:a.d)-(b.d==null?1e9:b.d) || a.c.localeCompare(b.c) || a.s.localeCompare(b.s);
+  let WIN = null;
+  const shut = ()=>{ if(WIN){ WIN.remove(); WIN = null; } };
+  function openList(title, list){
+    shut();
+    const who = i => i.k==='v' ? `<a href="#v/${encodeURIComponent(i.s)}">${esc(i.s)}</a>` : `<a href="#p/${encodeURIComponent(i.s)}">${esc(i.s)}</a>`;
+    const row = i => { const [pc,pt] = PILL[i.st]||['p-gap',i.st];
+      return `<tr><td>${who(i)}${i.who?`<div class="sm">${esc(i.who)}</div>`:''}</td><td>${esc(i.c)}${i.txt?`<div class="sm">${esc(i.txt)}</div>`:''}</td><td>${i.site?esc(i.site):'—'}</td>
+        <td class="n">${i.e?fmt.format(parse(i.e)):'—'}</td><td class="n">${i.d==null?'—':i.d<0?`${-i.d}d ago`:i.d===0?'today':`${i.d}d`}</td><td><span class="pill ${pc}">${pt}</span></td></tr>`; };
+    WIN = document.createElement('div'); WIN.className = 'rnwin';
+    WIN.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h3>${esc(title)} · ${list.length}</h3><button type="button" class="btn" data-shut>Close</button></header>
+      <div class="body"><table><thead><tr><th>Plate / Driver</th><th>What</th><th>Site</th><th>Expiry</th><th>Days</th><th>Status</th></tr></thead>
+      <tbody>${list.length ? list.map(row).join('') : '<tr><td colspan="6">Nothing here.</td></tr>'}</tbody></table></div></div>`;
+    WIN.addEventListener('click', e=>{ if(e.target===WIN || e.target.closest('[data-shut]') || e.target.closest('a')) shut(); });
+    document.body.appendChild(WIN);
+    WIN.querySelector('[data-shut]').focus();
   }
+  addEventListener('keydown', e=>{ if(e.key==='Escape') shut(); });
+  addEventListener('hashchange', shut);
 
-  function setAct(st, cat, scroll){
-    RF = {st: st || 'need', cat: cat || null};
-    renderAct();
-    if(scroll) el('actHead').scrollIntoView({behavior:'smooth', block:'start'});
-  }
-  renderAct();
-
-  document.addEventListener('click', e=>{
-    const n = e.target.closest('#pgRenew [data-r]');
-    if(!n) return;
-    setAct(n.dataset.r, n.dataset.cat, true);
-  });
+  const press = e=>{
+    const c = e.target.closest('#pgRenew .dcard[data-page]');
+    if(c){ if(c.dataset.page) location.hash = '#renewals/' + c.dataset.page; return true; }
+    const n = e.target.closest('#pgRenew [data-r], #pgRenew [data-day], #pgRenew [data-month]');
+    if(!n) return false;
+    if(n.dataset.day) openList(fmt.format(parse(n.dataset.day)), byDay[n.dataset.day].slice().sort(byUrgency));
+    else if(n.dataset.month) openList(MN[+n.dataset.month.slice(5)-1]+' '+n.dataset.month.slice(0,4), inMonth(n.dataset.month));
+    else { const [lab, f] = PICK[n.dataset.r]; openList(lab, D.items.filter(f).sort(byUrgency)); }
+    return true;
+  };
+  document.addEventListener('click', press);
   document.addEventListener('keydown', e=>{
-    if(e.key !== 'Enter' && e.key !== ' ') return;
-    const n = e.target.closest('#pgRenew [data-r][tabindex]');
-    if(!n) return;
-    e.preventDefault();
-    setAct(n.dataset.r, n.dataset.cat, true);
+    if((e.key==='Enter' || e.key===' ') && e.target.matches && e.target.matches('#pgRenew .dcard')){ e.preventDefault(); press(e); }
   });
+
+  /* Download: every dated and undated item of our own fleet */
+  window.XLPAGE = window.XLPAGE || {};
+  window.XLPAGE.renewals = () => ({title:'Renewals', value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
+    sheets:v => [{name:'Renewals', title:'Renewals', sub:v ? PILL[v][1] : 'All',
+      cols:[['a','Plate / Driver'],['c','What'],['s','Site'],['e','Expiry'],['st','Status']],
+      rows:D.items.filter(i=>!v || i.st===v).sort(byUrgency).map(i=>({a:i.s, c:i.c, s:i.site||'', e:i.e?{iso:i.e}:(i.txt||''), st:(PILL[i.st]||['',i.st])[1]}))}]});
 })();
 
 /* ============================= MAP ============================= */
@@ -3794,10 +3766,13 @@ let drawLeads = ()=>{};
     const WARN = 10, KIND = ['pass', 'dpass'], LBL = {missing: 'Missing', expired: 'Expired', soon: 'Expiring', valid: 'Valid'};
     const COL = {missing: ['#fde8e6', '#a32a20'], expired: ['#fde8e6', '#a32a20'], soon: ['#fbf0d4', '#8a5a00'], valid: ['#e6f4ec', '#1d6b3f']};
     const ORD = {expired: 0, missing: 1, soon: 2, valid: 3};
+    const facts = document.getElementById('rnFacts');
     const own = document.createElement('div'); own.id = 'rnOwn';
+    if(facts) facts.remove();
     while(pg.firstChild) own.appendChild(pg.firstChild);
     const bar = document.createElement('div'); bar.id = 'rnBar'; bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px';
     const hv = document.createElement('div'); hv.id = 'rnHired'; hv.hidden = true;
+    if(facts) pg.append(facts);
     pg.append(bar, own, hv);
     const rows = () => ((window.APPDATA || {}).HIRE || {}).rows || [];
     const drvName = m => (m.drv && m.drv.toUpperCase() !== 'NA') ? m.drv : '';
@@ -3808,7 +3783,8 @@ let drawLeads = ()=>{};
     function head(){
       const n = chaseCount();
       const b = (k, t) => `<button type="button" class="btn" data-rnv="${k}" aria-pressed="${VIEW === k}" style="${VIEW === k ? 'border:1.5px solid var(--navy,#16315c);color:var(--navy,#16315c);font-weight:600' : ''}">${t}</button>`;
-      bar.innerHTML = b('own', 'Our fleet') + b('hired', `Hired in · Landside <b>${n}</b>`);
+      bar.innerHTML = b('own', 'Our fleet') + b('hired', `Hired in · Landside <b>${n}</b>`) + (VIEW === 'own' ? '<span class="xlb" data-xlb="renewals"></span>' : '');
+      if(facts) facts.hidden = VIEW !== 'own';
       const c = document.getElementById('cntRenew'); if(c && !c.dataset.base) c.dataset.base = c.textContent;
       if(c) c.textContent = n ? (c.dataset.base + ' · ' + n) : c.dataset.base;
     }
