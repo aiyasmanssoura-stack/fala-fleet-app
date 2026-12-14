@@ -3790,10 +3790,7 @@ let drawLeads = ()=>{};
     let VIEW = 'own', F = {proj: '', sup: '', show: 'both', st: ''};
     function chaseCount(){ let n = 0; rows().forEach(m => items(m).forEach(i => { if(i.s !== 'valid') n++; })); return n; }
     function head(){
-      const n = chaseCount();
       if(facts) facts.hidden = VIEW !== 'own';
-      const c = document.getElementById('cntRenew'); if(c && !c.dataset.base) c.dataset.base = c.textContent;
-      if(c) c.textContent = n ? (c.dataset.base + ' · ' + n) : c.dataset.base;
     }
     const pill = (i) => { const c = COL[i.s]; const t = i.s === 'valid' ? 'Valid · ' + i.d + ' d' : i.s === 'soon' ? i.d + ' days left' : i.s === 'expired' ? 'Expired ' + (-i.d) + ' days' : 'Missing';
       return `<span style="padding:2px 8px;border-radius:6px;background:${c[0]};color:${c[1]};white-space:nowrap">${t}</span>`; };
