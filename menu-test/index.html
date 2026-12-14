@@ -488,6 +488,19 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
   color:var(--muted);font-weight:600}
 #pgAcc .svcgrid .v,#pgFines .svcgrid .v{font-size:13px;font-weight:600;margin-top:2px;line-height:1.45}
 #pgFines .listbar{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+#pgFines #fnMode{display:flex;margin:0 0 10px}#pgFines #fnMode button{flex:1}
+#pgFines .fnsum{display:flex;gap:8px 28px;flex-wrap:wrap;align-items:baseline;padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:12px}
+#pgFines .fnsum b{font-size:20px}
+#pgFines .fnbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;padding-right:52px;min-height:40px}
+#pgFines .fnbar .hpick{margin:0}
+#pgFines #nFind{flex:1;min-width:160px;box-sizing:border-box;padding:9px 12px;border:1px solid var(--rule);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)}
+#pgFines #nByFine>.coltools,#pgFines #nByVeh>.coltools{height:40px;margin:-50px 0 10px;align-items:center;pointer-events:none}
+#pgFines #nByFine>.coltools>*,#pgFines #nByVeh>.coltools>*{pointer-events:auto}
+#pgFines .fndot,#pgFines .dl-cal .dc i{background:#E24B4A}
+#pgFines .fndot{display:inline-block;width:6px;height:6px;border-radius:50%}
+#pgFines .fnnd{width:100%;margin-top:8px}#pgFines .fnnd[aria-pressed="true"]{outline:2px solid var(--brand);outline-offset:-2px}
+#pgFines .fnyear{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#pgFines .dl-cal .fnyear .dc{display:flex;flex-direction:column;align-items:center;padding:8px 0}#pgFines .fnyear .dc[disabled]{opacity:.4;cursor:default}
 #pgHired #hFirms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));
   gap:12px;align-items:start}
 #pgHired .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr));
@@ -1603,34 +1616,39 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <section id="pgLists" role="tabpanel" hidden><div id="lBody"></div></section>
 
 <section id="pgFines" role="tabpanel" hidden>
+  <h2 style="margin-bottom:2px">Fines</h2>
   <div class="sm" id="fnUpd" style="margin:0 0 12px"></div>
-  <div class="tiles" id="nTiles"></div>
-
-  <div class="hpick" id="nPick" role="group" aria-label="What to show">
-    <button type="button" data-nv="fines" aria-pressed="true">Traffic fines</button>
-    <button type="button" data-nv="veh" aria-pressed="false">By vehicle</button>
-  </div>
-
-  <div id="nByFine">
-    <h2>Traffic fines <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
-    <p class="cap">Every ticket, newest payment first. The plate joins a ticket to a vehicle; the driver is shown as written on the fines sheet.</p>
-    <div class="listbar"><input type="search" id="nFind" class="find"
-        placeholder="Plate, driver, offence…" aria-label="Search the fines">
-      <span class="sm" id="nFound"></span></div>
-    <div class="scroll"><table id="nTable">
-      <thead><tr><th>Paid</th><th>Plate</th><th>Driver</th><th>Offence</th>
-        <th>Ticket date</th><th class="n">Fee</th></tr></thead>
-      <tbody id="nBody"></tbody></table></div>
-    <div id="nOff"></div>
-  </div>
-
-  <div id="nByVeh" hidden>
-    <h2>By vehicle <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
-    <p class="cap">Which vehicles cost us money, worst first. Click one to open its card.</p>
-    <div class="scroll"><table>
-      <thead><tr><th>Plate</th><th>Type</th><th class="n">Tickets</th><th class="n">Fines</th>
-        <th>Driver on the board</th></tr></thead>
-      <tbody id="nVeh"></tbody></table></div>
+  <div class="dl-two">
+    <aside class="dl-cal">
+      <div class="hpick" id="fnMode" role="group" aria-label="Period">
+        <button type="button" data-fm="day" aria-pressed="false">Day</button>
+        <button type="button" data-fm="month" aria-pressed="true">Month</button>
+        <button type="button" data-fm="year" aria-pressed="false">Year</button>
+      </div>
+      <div id="fnCal"></div>
+    </aside>
+    <div class="dl-main">
+      <div class="fnsum" id="nTiles"></div>
+      <div class="fnbar">
+        <div class="hpick" id="nPick" role="group" aria-label="What to show">
+          <button type="button" data-nv="fines" aria-pressed="true">Traffic fines</button>
+          <button type="button" data-nv="veh" aria-pressed="false">By vehicle</button>
+        </div>
+        <input type="search" id="nFind" placeholder="Plate, driver, offence…" aria-label="Search the fines">
+      </div>
+      <div id="nByFine">
+        <div class="scroll"><table id="nTable">
+          <thead><tr><th>Ticket date</th><th>Plate</th><th>Driver</th><th>Offence</th><th class="n">Fee</th></tr></thead>
+          <tbody id="nBody"></tbody></table></div>
+        <div id="nOff"></div>
+      </div>
+      <div id="nByVeh" hidden>
+        <div class="scroll"><table>
+          <thead><tr><th>Plate</th><th>Type</th><th class="n">Tickets</th><th class="n">Fines</th>
+            <th>Driver on the board</th></tr></thead>
+          <tbody id="nVeh"></tbody></table></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -5618,31 +5636,57 @@ let drawLeads = ()=>{};
               : esc(x.drv))
           : '<span class="dash">not named</span>');
 
-  function renderTiles(){
-    const t = D.tally;
-    el('nTiles').innerHTML = [
-      ['Traffic fines', t.n, `on ${t.vehicles} vehicle${t.vehicles===1?'':'s'}`, ''],
-      ['Paid', money(t.fee), 'total of the tickets shown', ''],
-    ].map(([l,v,n,k])=>`<div class="tile ${k}"><div class="lbl">${l}</div>
-      <div class="val">${v}</div><div class="note">${n}</div>
-      <a class="llink" href="#lists/finemonths">Per month &rsaquo;</a></div>`).join('');
+  /* Period: a day, a month or a year by the ticket date, or the tickets that have none (14 Dec 2026). */
+  const lastT = T.map(x => x.date || '').sort().pop() || new Date().toISOString().slice(0, 10);
+  const Q = {mode:'month', day:lastT, cm:lastT.slice(0, 7), year:lastT.slice(0, 4), find:''};
+  const utc = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', Object.assign({timeZone:'UTC'}, o));
+  const inPeriod = x => Q.mode === 'nodate' ? !x.date : !!x.date && x.date.startsWith(Q.mode === 'day' ? Q.day : Q.mode === 'month' ? Q.cm : Q.year);
+  const periodName = () => Q.mode === 'nodate' ? 'No ticket date' : Q.mode === 'day' ? utc(Q.day, {day:'numeric', month:'long', year:'numeric'})
+    : Q.mode === 'month' ? utc(Q.cm + '-01', {month:'long', year:'numeric'}) : Q.year;
+  const hit = x => !Q.find || [x.plate, x.drv, x.who, x.what, x.rcpt].some(f => (f||'').toLowerCase().includes(Q.find));
+
+  function renderCal(){
+    let body;
+    if(Q.mode === 'year'){
+      body = `<div class="dh"><button type="button" class="dn" data-fn="-1" aria-label="Previous year">&#8249;</button><b>${Q.year}</b><button type="button" class="dn" data-fn="1" aria-label="Next year">&#8250;</button></div>
+        <div class="fnyear">${Array.from({length:12}, (_, i) => { const m = Q.year + '-' + String(i + 1).padStart(2, '0'), n = T.filter(x => (x.date||'').startsWith(m)).length;
+          return `<button type="button" class="dc" data-fmo="${m}"${n ? '' : ' disabled'}><b>${utc(m + '-01', {month:'short'})}</b><span>${n || '—'}</span></button>`; }).join('')}</div>`;
+    } else {
+      const [y, m] = Q.cm.split('-').map(Number), lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const has = new Set(T.map(x => x.date)), now = new Date(), tod = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      let cells = '<span></span>'.repeat(lead);
+      for(let d = 1; d <= dim; d++){ const ds = Q.cm + '-' + String(d).padStart(2, '0');
+        cells += `<button type="button" class="dc${ds === tod ? ' today' : ''}${Q.mode === 'day' && ds === Q.day ? ' pick' : ''}" data-fd="${ds}" aria-label="${utc(ds, {day:'numeric', month:'long', year:'numeric'})}">${d}${has.has(ds) ? '<i></i>' : ''}</button>`; }
+      body = `<div class="dh"><button type="button" class="dn" data-fn="-1" aria-label="Previous month">&#8249;</button><b>${utc(Q.cm + '-01', {month:'long', year:'numeric'})}</b><button type="button" class="dn" data-fn="1" aria-label="Next month">&#8250;</button></div>
+        <div class="dg">${['M','T','W','T','F','S','S'].map(x => '<em>' + x + '</em>').join('')}${cells}</div>
+        <div class="sm" style="margin-top:6px"><i class="fndot"></i> ticket on this day</div>`;
+    }
+    const nd = T.filter(x => !x.date).length;
+    el('fnCal').innerHTML = `<div class="dl-pop">${body}</div>` + (nd ? `<button type="button" class="btn fnnd" data-fnd aria-pressed="${Q.mode === 'nodate'}">No date (${nd})</button>` : '');
+    el('fnMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.fm === Q.mode));
   }
 
-  function paintFines(q){
-    const mine = T.filter(x => !q || [x.plate, x.drv, x.who, x.what, x.rcpt]
-      .some(f => (f||'').toLowerCase().includes(q)));
-    el('nFound').textContent = q ? `${mine.length} of ${T.length}` : '';
-    el('nBody').innerHTML = mine.length ? mine.slice().reverse().map(x=>`<tr>
-      <td class="n id">${day(x.paid)}</td>
+  function paintFines(){
+    const per = T.filter(inPeriod), mine = per.filter(hit)
+      .sort((a, b) => (b.date||'').localeCompare(a.date||'') || a.plate.localeCompare(b.plate));
+    const cars = new Set(per.map(x => x.plate)).size;
+    el('nTiles').innerHTML = `<span><b>${per.length}</b> <span class="sm">ticket${per.length===1?'':'s'}</span></span>
+      <span><b>${cars}</b> <span class="sm">vehicle${cars===1?'':'s'}</span></span>
+      <span><b>${money(per.reduce((a, x) => a + x.fee, 0))}</b> <span class="sm">paid</span></span>
+      <span class="sm">${periodName()}${Q.find ? ` · ${mine.length} of ${per.length} shown` : ''}</span>
+      <a class="llink" style="margin-left:auto" href="#lists/finemonths">Per month &rsaquo;</a>`;
+    el('nBody').innerHTML = mine.length ? mine.map(x=>`<tr>
+      <td class="n id">${x.date ? day(x.date) : '<span class="dash">—</span>'}</td>
       <td>${plink(x.plate)}</td>
       <td>${who(x)}</td>
       <td class="sm">${x.what ? esc(x.what) : '<span class="dash">not stated</span>'}${
         x.with.length ? `<div class="sm">shared with ${x.with.map(plink).join(', ')}</div>` : ''}</td>
-      <td class="n">${x.date ? day(x.date) : '<span class="dash">—</span>'}</td>
       <td class="n"><b>${money(x.fee)}</b>${
         x.full ? `<div class="sm">half of ${money(x.full)}</div>` : ''}</td></tr>`).join('')
-      : `<tr><td colspan="6" class="sm" style="text-align:center;padding:22px">Nothing matches that.</td></tr>`;
+      : `<tr><td colspan="5" class="sm" style="text-align:center;padding:22px">${per.length ? 'Nothing matches that.' : 'No ticket in this period.'}</td></tr>`;
+    renderVeh(mine);
   }
+  const draw = () => { renderCal(); paintFines(); };
 
   el('nOff').innerHTML = (D.offFleet||[]).length || (D.offFleetAcc||[]).length ? `
     <div class="banner plain"><b>Left out — no such plate on the VEHICLES sheet:</b>
@@ -5668,18 +5712,18 @@ let drawLeads = ()=>{};
       </section>`).join('') : '<div class="empty">Nothing on record.</div>';
   }
 
-  function renderVeh(){
-    const rows = Object.entries(D.per).filter(r => r[1].n)
-      .sort((a,b)=> b[1].fee - a[1].fee);
-    el('nVeh').innerHTML = rows.map(([p,d])=>{
+  function renderVeh(list){
+    const by = {};
+    list.forEach(x => { const d = by[x.plate] || (by[x.plate] = {n:0, fee:0}); d.n++; d.fee += x.fee; });
+    el('nVeh').innerHTML = Object.entries(by).sort((a,b)=> b[1].fee - a[1].fee).map(([p,d])=>{
       const v = V[p] || {};
       return `<tr class="rowlink" data-n="veh" data-plate="${esc(p)}">
         <td>${dot(p)}<b>${esc(p)}</b></td>
         <td>${esc(v.type||'')}</td>
-        <td class="n">${d.n||'<span class="dash">—</span>'}</td>
-        <td class="n">${d.fee?money(d.fee):'<span class="dash">—</span>'}</td>
+        <td class="n">${d.n}</td>
+        <td class="n">${money(d.fee)}</td>
         <td>${v.driver?esc(v.driver):'<span class="dash">—</span>'}</td></tr>`;
-    }).join('');
+    }).join('') || '<tr><td colspan="5" class="sm" style="text-align:center;padding:22px">No ticket in this period.</td></tr>';
   }
 
   let view = 'fines';
@@ -5690,8 +5734,20 @@ let drawLeads = ()=>{};
     [...el('nPick').children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.nv === v));
   }
 
-  renderTiles(); paintFines(''); renderAcc(); renderVeh();
-  el('nFind').oninput = e => paintFines(e.target.value.trim().toLowerCase());
+  draw(); renderAcc();
+  el('nFind').oninput = e => { Q.find = e.target.value.trim().toLowerCase(); paintFines(); };
+  const latestIn = m => T.map(x => x.date || '').filter(d => d.startsWith(m)).sort().pop() || m + '-01';
+  document.addEventListener('click', e => {
+    const t = e.target.closest('#pgFines [data-fm], #pgFines [data-fd], #pgFines [data-fmo], #pgFines [data-fn], #pgFines [data-fnd]'); if(!t) return;
+    const d = t.dataset;
+    if(d.fm){ Q.mode = d.fm; if(d.fm === 'year') Q.year = Q.cm.slice(0, 4); if(d.fm === 'day' && !Q.day.startsWith(Q.cm)) Q.day = latestIn(Q.cm); }
+    else if(d.fd){ Q.mode = 'day'; Q.day = d.fd; }
+    else if(d.fmo){ Q.mode = 'month'; Q.cm = d.fmo; }
+    else if(d.fn){ if(Q.mode === 'year') Q.year = String(+Q.year + +d.fn);
+      else { const [y, m] = Q.cm.split('-').map(Number); Q.cm = new Date(Date.UTC(y, m - 1 + +d.fn, 1)).toISOString().slice(0, 7); if(Q.mode === 'nodate') Q.mode = 'month'; if(Q.mode === 'day') Q.day = latestIn(Q.cm); } }
+    else Q.mode = 'nodate';
+    draw();
+  });
 
   document.addEventListener('click', e=>{
     const v = e.target.closest('#nPick [data-nv]');
