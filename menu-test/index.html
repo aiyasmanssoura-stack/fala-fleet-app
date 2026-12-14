@@ -8003,3 +8003,26 @@ window.rnwBoot = () => { counts(); const h = decodeURIComponent(location.hash.sl
 window.rnwBoot();
 })();
 </script>
+<style id="railscrollcss">
+/* The mouse wheel over the left menu moves the menu only (14 Dec 2026). Desktop; the phone menu is a row. */
+@media (min-width:901px){
+  .rail{min-height:0;height:var(--railh,100vh);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+  .rail>*{flex:none}
+}
+</style>
+<script>
+(function(){
+  const rail = document.querySelector('.rail'); if(!rail) return;
+  const wide = window.matchMedia('(min-width:901px)');
+  /* as tall as the window below the top bar, so its last line is always reachable */
+  const size = () => { if(wide.matches) rail.style.setProperty('--railh', (innerHeight - Math.max(rail.getBoundingClientRect().top, 0)) + 'px'); };
+  rail.addEventListener('wheel', e => {
+    if(!wide.matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    rail.scrollTop += e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? rail.clientHeight : 1);
+  }, {passive:false});
+  addEventListener('scroll', size, {passive:true}); addEventListener('resize', size); addEventListener('hashchange', size);
+  new ResizeObserver(size).observe(document.body);
+  size();
+})();
+</script>
