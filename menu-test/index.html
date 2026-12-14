@@ -1335,7 +1335,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
       <button type="button" class="sub mny" data-go="records/accidents">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1L23.500 23H.5z" fill="currentColor" stroke="currentColor" stroke-width="1"/><path style="fill:var(--navy);stroke:none" d="M14 6.500l.6 2.700 2.300-1.300-1 2.500 2.600.8-2.600 1 1.200 2.200-2.400-.8-.4 2.500-1.300-2.3-1.900 1.500.5-2.5-2.500-.4 2.3-1.200-1.400-2.100 2.4.7z"/><g transform="translate(-1.2 2.9) rotate(-16 12 16.5) translate(12 16.5) scale(.9) translate(-12 -16.5)"><path style="fill:var(--navy);stroke:none" d="M6 18.500v-3.600l1.600-.4 1.900-3h5l1.9 3 1.600.4v3.600z"/><path fill="currentColor" stroke="none" d="M10 12.800h1.700v1.700H8.900zM12.700 12.800h1.300l1.100 1.700h-2.4z"/><circle cx="9" cy="18.600" r="1.600" stroke-width=".7" style="fill:var(--navy);stroke:currentColor"/><circle cx="15" cy="18.600" r="1.600" stroke-width=".7" style="fill:var(--navy);stroke:currentColor"/></g></svg>
         Accidents</button>
-      <button type="button" class="sub" data-go="lists/service">
+      <button type="button" class="sub" data-go="records/service">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-1 -1)"><path d="M14 6a4 4 0 015-3l-3 3 2 2 3-3a4 4 0 01-5 5l-8 9-3-3 9-8z"/></g><path d="M18.500 13s3.500 3.800 3.500 6a3.500 3.500 0 01-7 0c0-2.200 3.500-6 3.500-6z"/></svg>
         Service and maintenance</button>
       <button type="button" class="sub" data-go="records/tyres">
@@ -1363,6 +1363,8 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows" class="tyrows"></div></div><div id="tyShow" class="tyshow"></div></div></section>
 <section id="pgDsl" role="tabpanel" hidden><h2 style="margin-bottom:2px">Diesel</h2><div class="sm" id="dsUpd" style="margin-bottom:12px"></div>
 <div class="typ"><div class="typlist"><input id="dsFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="dsRows" class="tyrows"></div></div><div id="dsShow" class="tyshow"></div></div></section>
+<section id="pgSvc" role="tabpanel" hidden><h2 style="margin-bottom:2px">Service and maintenance</h2><div class="sm" id="svUpd" style="margin-bottom:12px"></div>
+<div class="typ"><div class="typlist"><input id="svFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="svRows" class="tyrows"></div></div><div id="svShow" class="tyshow"></div></div></section>
 <section id="pgAcc" role="tabpanel" hidden>
   <h2 style="margin-bottom:2px">Accidents <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
   <div class="sm" id="acUpd" style="margin-bottom:8px"></div>
@@ -3124,6 +3126,7 @@ let drawLeads = ()=>{};
      states it rather than inferring it here. */
   const NUM = new Intl.NumberFormat('en-GB');
 
+  window.servicePanel = v => servicePanel(v);
   function servicePanel(v){
     const rows = v.svc || [];
     const last = rows[0];
@@ -6698,7 +6701,7 @@ el('cntMap').textContent = M.fleet;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
                map:['tabMap','pgMap'], people:['tabPeople','pgPeople'],
                hired:['tabHired','pgHired'], fines:['tabFines','pgFines'], acc:['tabRec','pgAcc'],
-               lists:['tabLists','pgLists'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], dsl:['tabRec','pgDsl'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
+               lists:['tabLists','pgLists'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], dsl:['tabRec','pgDsl'], svc:['tabRec','pgSvc'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
 /* One router. The hash carries the tab AND, on the Fleet tab, which view
    inside it — so a plate can be linked to directly:
        #fleet            the category home
@@ -6714,7 +6717,7 @@ function show(name, push){
   if(!PAGES[name] || (window.NOMONEY && (name === 'fines' || name === 'acc'))) name = 'fleet';
   for(const [k,[t,p]] of Object.entries(PAGES)){
     const on = k===name;
-    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'soon' && k !== 'tyres' && k !== 'acc' && k !== 'dsl');
+    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'soon' && k !== 'tyres' && k !== 'acc' && k !== 'dsl' && k !== 'svc');
     el(p).hidden = !on;
   }
   document.body.classList.toggle('lv', name==='lists');
@@ -6777,6 +6780,31 @@ function drawDiesel(){
   const full = {day:'numeric', month:'short', year:'numeric'};
   el('dsUpd').textContent = up ? 'Last update ' + fmtD(new Date(Date.parse(up) + 4 * 3600e3).toISOString(), full) + (to ? ' · report up to ' + fmtD(to, full) : '') : 'No diesel report loaded yet';
 }
+let svSel = '', svCss = false;
+function openService(){
+  if(!svCss){ svCss = true; listPageCss('pgSvc'); el('svFind').oninput = drawService; }
+  drawService();
+}
+/* Records > Service and maintenance (14 Dec 2026): each own truck or machine with a service on record, and the same panel as its card. */
+function drawService(){
+  const all = ((window.APPDATA || {}).F || {}).vehicles || {};
+  const x = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmtD = (d, o) => new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', Object.assign({timeZone:'UTC'}, o));
+  const last = v => (v.svc || []).reduce((m, r) => r.d > m ? r.d : m, '');
+  const rows = Object.values(all).filter(v => v.fleet !== 'Out of fleet' && last(v)).map(v => ({v, d: last(v)}))
+    .sort((a, b) => b.d.localeCompare(a.d) || b.v.svc.length - a.v.svc.length || a.v.plate.localeCompare(b.v.plate));
+  const q = el('svFind').value.trim().toLowerCase().replace(/\s+/g, '');
+  const seen = rows.filter(r => !q || r.v.plate.toLowerCase().replace(/\s+/g, '').includes(q));
+  if(!seen.some(r => r.v.plate === svSel)) svSel = seen.length ? seen[0].v.plate : '';
+  el('svRows').innerHTML = seen.map(r => `<button type="button" class="tyr${r.v.plate === svSel ? ' on' : ''}" data-p="${x(r.v.plate)}"><span><b>${x(r.v.plate)}</b><div class="sm">${x(r.v.cls)}</div></span><span class="sm">${fmtD(r.d, {day:'numeric', month:'short'})}</span></button>`).join('') || '<p class="sm" style="padding:12px;margin:0">No service record for that number.</p>';
+  el('svRows').querySelectorAll('.tyr').forEach(b => b.onclick = () => { svSel = b.dataset.p; const top = el('svRows').scrollTop; drawService(); el('svRows').scrollTop = top; });
+  const cur = seen.find(r => r.v.plate === svSel);
+  el('svShow').innerHTML = !cur ? '' : `<div class="tycol"><h3 class="tyh">${/Truck/.test(cur.v.cls) ? 'Truck' : x(cur.v.cls)} ${x(cur.v.plate)}</h3>${window.servicePanel(cur.v)}</div>`;
+  const rf = (window.APPREPORTS || []).filter(r => r.kind === 'Service');
+  const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
+  const full = {day:'numeric', month:'short', year:'numeric'};
+  el('svUpd').textContent = up ? 'Last update ' + fmtD(new Date(Date.parse(up) + 4 * 3600e3).toISOString(), full) + (to ? ' · report up to ' + fmtD(to, full) : '') : 'No service report loaded yet';
+}
 function drawTyres(){
   const all = ((window.APPDATA || {}).F || {}).vehicles || {};
   const x = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -6801,8 +6829,8 @@ function drawTyres(){
   const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
   el('tyUpd').textContent = up ? 'Last update ' + day(new Date(Date.parse(up) + 4 * 3600e3).toISOString()) + (to ? ' · report up to ' + day(to) : '') : 'No tyre report loaded yet';
 }
-const SOON = {service:'Service and maintenance'};
-function markSub(){ const h = route(); document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === h)); }
+const SOON = {};
+function markSub(){ const h = route() === 'lists/service' ? 'records/service' : route(); document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === h)); }
 /* Lists and Records open and close; the choice is remembered on this device. */
 (function(){
   const set = (g, btn, open, keep) => { el(g).classList.toggle('shut', !open); el(btn).classList.toggle('shutg', !open); el(btn).setAttribute('aria-expanded', open);
@@ -6827,11 +6855,11 @@ function apply(hash){
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
   if(h === 'notifications' && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
   if(h === '' || h === 'home'){ show('map', false); return; }
-  if(h === 'records/service') h = 'lists/service';
   if(h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
   if(h === 'lists'){ show('fleet', false); openFleet('home'); return; }
   if(h === 'records/accidents'){ show('acc', false); return; }
   if(h === 'records/diesel'){ show('dsl', false); openDiesel(); return; }
+  if(h === 'records/service'){ show('svc', false); openService(); return; }
   if(h === 'records/tyres'){ show('tyres', false); openTyres(); return; }
   if(h.startsWith('records/') && SOON[h.slice(8)]){ show('soon', false); el('soonT').textContent = SOON[h.slice(8)]; return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
