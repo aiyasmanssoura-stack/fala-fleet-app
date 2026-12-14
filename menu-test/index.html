@@ -1469,6 +1469,26 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
   .fbar{width:100%;order:9}
 }
 </style>
+<style id="fleet3">
+/* Fleet classes three per line, trailers third in the first line, larger on a computer (15 Dec 2026) */
+#pgFleet .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pgFleet .shelf .shv{order:7;border-right:1px solid var(--line,#eee);border-bottom:1px solid var(--line,#eee)}
+#pgFleet .shelf .shv[data-cls="3XL Truck"]{order:1}
+#pgFleet .shelf .shv[data-cls="Six Wheel"]{order:2}
+#pgFleet .shelf .shv[data-cls="Trailer"]{order:3;border-right:0}
+#pgFleet .shelf .shv[data-cls="Equipment"]{order:4}
+#pgFleet .shelf .shv[data-cls="Other Vehicle"]{order:5}
+#pgFleet .shelf .shv[data-cls="Car / Light Vehicle"]{order:6;border-right:0}
+#pgFleet .shelf .shv[data-cls="Equipment"],#pgFleet .shelf .shv[data-cls="Other Vehicle"],#pgFleet .shelf .shv[data-cls="Car / Light Vehicle"]{border-bottom:0}
+@media (min-width:901px){
+  #pgFleet .shelf .shv{padding:24px 10px 20px;gap:6px}
+  #pgFleet .shelf .shv img{height:112px}
+  #pgFleet .shelf .shn{font-size:46px}
+  #pgFleet .shelf .shl{font-size:15px}
+  #pgFleet .shelf .shbar{height:5px}
+  #pgFleet .shelf .pill{font-size:13.5px}
+}
+</style>
 <section id="pgFleet" role="tabpanel">
   <!-- ---------------- HOME: the fleet by category ---------------- -->
   <div id="fHome">
