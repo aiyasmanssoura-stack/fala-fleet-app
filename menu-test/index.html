@@ -1576,6 +1576,11 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 #uStrip.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;margin:0 0 10px}
 #uStrip #uAdd{display:contents}
 #uStrip #uAddBtn{margin:0!important}
+#pgPeople #uTable.udivs .udivbox{margin:0 0 20px}
+#pgPeople #uTable.udivs .udiv{margin:0 0 8px}
+#pgPeople #uTable.udivs table{table-layout:fixed;width:100%}
+#pgPeople #uTable.udivs td,#pgPeople #uTable.udivs th{overflow-wrap:anywhere}
+#pgPeople tr.usubrow td{background:var(--plane);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);padding:7px 12px}
 </style>
 <section id="pgPeople" role="tabpanel" hidden>
   <!-- ---------------- HOME: the team by what they run ---------------- -->
@@ -5171,12 +5176,23 @@ let drawLeads = ()=>{};
   function paintTable(){
     const on = colsOn(), ord = colOrder(), cs = ord.filter(k=>on.includes(k)).map(k=>PCOLS.find(c=>c.k===k)), rows = sorted(curNames).filter(qOK);
     const arrow = c => !pSort||pSort.k!==c.k ? '<span class="sa"></span>' : `<span class="sa on">${pSort.dir>0?'▲':'▼'}</span>`;
-    el('uTable').innerHTML = `<table><thead><tr>${cs.map(c=>
-      `<th class="sortable" data-sk="${c.k}" tabindex="0" aria-sort="${pSort&&pSort.k===c.k?(pSort.dir>0?'ascending':'descending'):'none'}">${esc(c.l)} ${arrow(c)}</th>`).join('')}</tr></thead>
-      <tbody>${(curAll ? divided(rows) : [[0,0,0,rows]]).map(([k,l,w,ns])=>
-        (l ? `<tr class="udivrow"><td colspan="${cs.length}">${divHead(l,w,ns.length)}</td></tr>` : '')
-        + ns.map(n=>{ const p=PEOPLE[n]; if(!p) return '';
-        return `<tr class="rowlink" data-u="person" data-name="${esc(n)}">${cs.map(c=>`<td>${c.k==='name'?avOf(n):''}${c.h(n,p)}</td>`).join('')}</tr>`; }).join('')).join('')}</tbody></table>`;
+    const head = `<thead><tr>${cs.map(c=>
+      `<th class="sortable" data-sk="${c.k}" tabindex="0" aria-sort="${pSort&&pSort.k===c.k?(pSort.dir>0?'ascending':'descending'):'none'}">${esc(c.l)} ${arrow(c)}</th>`).join('')}</tr></thead>`;
+    const line = n => { const p=PEOPLE[n]; if(!p) return '';
+      return `<tr class="rowlink" data-u="person" data-name="${esc(n)}">${cs.map(c=>`<td>${c.k==='name'?avOf(n):''}${c.h(n,p)}</td>`).join('')}</tr>`; };
+    const box = el('uTable'); box.classList.toggle('scroll', !curAll); box.classList.toggle('udivs', curAll);
+    if(!curAll) box.innerHTML = `<table>${head}<tbody>${rows.map(line).join('')}</tbody></table>`;
+    else {
+      /* the same column widths in every table, so they line up */
+      const sum = cs.reduce((t,c)=>t+(COLW[c.k]||1.2),0);
+      const cg = `<colgroup>${cs.map(c=>`<col style="width:${(100*(COLW[c.k]||1.2)/sum).toFixed(2)}%">`).join('')}</colgroup>`;
+      const body = (k, ns) => k !== 'plant' ? ns.map(line).join('')
+        : OPS.map(([t,l])=>{ const mine = ns.filter(n=>opType(n)===t);
+            return mine.length ? `<tr class="usubrow"><td colspan="${cs.length}">${esc(l)} <b>${mine.length}</b></td></tr>` + mine.map(line).join('') : ''; }).join('');
+      box.innerHTML = divided(rows).map(([k,l,w,ns])=>`<section class="udivbox" data-div="${k}">${divHead(l,w,ns.length)}`
+        + `<div class="scroll"><table style="min-width:${Math.round(sum*78)}px">${cg}${head}<tbody>${body(k,ns)}</tbody></table></div></section>`).join('')
+        || '<div class="empty">Nobody matches that search.</div>';
+    }
     el('uTable').querySelectorAll('th[data-sk]').forEach(th=>{
       const go = ()=>{ const k = th.dataset.sk;
         pSort = (pSort && pSort.k===k) ? {k, dir:-pSort.dir} : {k, dir:1};
@@ -5199,11 +5215,16 @@ let drawLeads = ()=>{};
   /* 1 Dec 2026 (Aiyas): All people is split into divisions in both views.
      Truck drivers (3XL + Six Wheel, own colours), Operators, Other heavy drivers,
      Staff, then On leave and Left the company apart. */
-  const DIVS = [['trk','Truck drivers','3XL and Six Wheel'],['plant','Operators',''],
-    ['other','Other heavy drivers','Tanker, crane, bus, van, cars'],['staff','Staff',''],
+  /* 15 Dec 2026 (Aiyas): main categories 3XL, Six wheel, Other, Operators, Staff, each its own table. */
+  const DIVS = [['3xl','3XL drivers',''],['six','Six wheel drivers',''],
+    ['other','Other drivers','Tanker, crane, bus, van, cars'],['plant','Operators',''],['staff','Staff and office',''],
     ['leave','On leave',''],['left','Left the company','']];
-  const divOf = p => p.grp==='left' ? 'left' : /^on leave/i.test(p.status||'') ? 'leave'
-    : (p.grp==='3xl'||p.grp==='six') ? 'trk' : p.grp;
+  const divOf = p => p.grp==='left' ? 'left' : /^on leave/i.test(p.status||'') ? 'leave' : p.grp;
+  /* operators by type; "Grader & Excavator Operator" counts once, as grader */
+  const OPS = [['excavator','Excavator'],['bobcat','Bobcat'],['grader','Grader'],['jcb','JCB'],['roller','Roller'],
+    ['dozer','Wheel dozer'],['crane','Crane'],['forklift','Forklift'],['more','Other']];
+  const opType = n => { const r = (PEOPLE[n].role||'').toLowerCase(); return ['grader','excavator','bobcat','jcb','roller','dozer','crane','forklift'].find(k=>r.includes(k)) || 'more'; };
+  const COLW = {name:2.6, role:2, sec:1.4, status:1, veh:2, site:1.3, lic:1.5, code:.9, emp:1.1, since:1.2};
   let curAll = false, pQ = '';
   const hay = n => { const p = PEOPLE[n]||{}; return [n, p.role, p.code, p.emp, p.site, ...(p.runs||[]).map(r=>r.plate)].join(' ').toLowerCase(); };
   const qOK = n => !pQ || pQ.split(/\s+/).every(w => hay(n).includes(w));
