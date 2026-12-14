@@ -6951,15 +6951,22 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   const isDate = x => /^\d{4}-\d{2}-\d{2}/.test(x || '');
   function list(){
     const A = window.APPDATA || {}, F2 = A.F || {}, out = [];
-    const add = (name, what, hash, days) => out.push({name, what, hash, days});
+    const add = (name, what, hash, days, soon) => out.push({name, what, hash, days, soon: !!soon});
+    /* 15 Dec 2026: the same expired and due soon items the Renewals number counts */
+    const WHAT = {'Registration':'Registration', 'Insurance':'Insurance', 'Airport landside':'Landside gate pass', 'Fujaira permit':'Fujaira permit', 'FNRC WB ticket':'FNRC WB ticket',
+      'Driver licence':'Driving licence', 'Driver landside':'Landside gate pass', 'DCD':'Diesel Tanker Permit (DCDD)'};
+    ((A.R || {}).items || []).forEach(i => {
+      if(i.seas || !(i.st === 'e' || i.st === 'so')) return;
+      if(AMIA && !/landside/i.test(i.c)) return;
+      add(i.s, WHAT[i.c] || i.c, (i.k === 'p' ? 'p/' : 'v/') + i.s, i.d, i.st === 'so');
+    });
     const veh = Object.values(F2.vehicles || {}).filter(v => v.fleet !== 'Out of fleet');
     const sites = {};
     Object.values(F2.vehicles || {}).forEach(v => [v.driver, v.driver2].forEach(w => { if(w) (sites[w] = sites[w] || []).push(v._yard); }));
     veh.forEach(v => VF.forEach(([k, lab, land]) => {
       if(AMIA && !land) return;
       const d = (v.dates || []).find(x => x.k === k), st = d ? d.st : 'blank';
-      if(st === 'date'){ const n = until(d.v); if(n < 0) add(v.plate, lab, 'v/' + v.plate, n); }
-      else if(FULL && land && st === 'blank' && v._yard === 'AMIA') add(v.plate, lab, 'v/' + v.plate, null);
+      if(FULL && land && st === 'blank' && v._yard === 'AMIA') add(v.plate, lab, 'v/' + v.plate, null);
     }));
     (window.APPPEOPLE || []).forEach(x => {
       const nm = String(x.passport_name || '').trim(), p = (F2.persons || {})[nm];
@@ -6967,8 +6974,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       PF.forEach(([k, lab, land]) => {
         if(AMIA && !land) return;
         const val = String(p[k] || '').trim();
-        if(isDate(val)){ const n = until(val.slice(0, 10)); if(n < 0) add(nm, lab, 'p/' + nm, n); }
-        else if(FULL && land && !val && (sites[nm] || []).includes('AMIA')) add(nm, lab, 'p/' + nm, null);
+        if(FULL && land && !val && (sites[nm] || []).includes('AMIA')) add(nm, lab, 'p/' + nm, null);
       });
     });
     ((A.HIRE || {}).rows || []).forEach(m => {
@@ -6976,11 +6982,12 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       [['pass', 'Landside gate pass · hired machine'], ['dpass', 'Landside gate pass · hired driver ' + drv]].forEach(([k, lab]) => {
         if(k === 'dpass' && !drv) return;
         const p = m[k];
-        if(p && p.exp){ const n = until(p.exp); if(n < 0) add(m.plate, lab, 'h/' + m.plate, n); }
+        if(p && p.exp){ const n = until(p.exp); if(n <= 10) add(m.plate, lab, 'h/' + m.plate, n, n >= 0); }
         else if(req) add(m.plate, lab, 'h/' + m.plate, null);
       });
     });
-    return out.sort((a, b) => (a.days === null) - (b.days === null) || a.days - b.days || String(a.name).localeCompare(String(b.name)));
+    const rank = x => x.days === null ? 1 : x.soon ? 2 : 0;   // expired, then missing, then due soon
+    return out.sort((a, b) => rank(a) - rank(b) || a.days - b.days || String(a.name).localeCompare(String(b.name)));
   }
   let box = null;
   const badge = () => { const n = list().length; el('todoCnt').textContent = n || ''; };
@@ -6988,8 +6995,8 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   function open(){
     const L = list(); badge();
     box = document.createElement('div'); box.className = 'todopanel'; box.id = 'todoPanel';
-    box.innerHTML = `<h3>To do</h3><p>${AMIA ? 'Landside gate passes: expired, and missing on hired machines' : 'Expired documents, and missing gate passes'}</p>`
-      + (L.length ? L.map(i => `<a href="#${esc(encodeURI(i.hash))}"><div><b>${esc(i.name)}</b><span>${esc(i.what)}</span></div>${i.days === null ? '<i class="miss">Missing</i>' : `<i>Expired ${-i.days} d</i>`}</a>`).join('') : '<p>Nothing to do.</p>');
+    box.innerHTML = `<h3>To do</h3><p>${AMIA ? 'Landside gate passes: expired, due soon, and missing on hired machines' : 'Expired and due soon documents, and missing gate passes'}</p>`
+      + (L.length ? L.map(i => `<a href="#${esc(encodeURI(i.hash))}"><div><b>${esc(i.name)}</b><span>${esc(i.what)}</span></div>${i.days === null ? '<i class="miss">Missing</i>' : i.soon ? `<i class="miss">${i.days === 0 ? 'Due today' : 'Due in ' + i.days + ' d'}</i>` : `<i>Expired ${-i.days} d</i>`}</a>`).join('') : '<p>Nothing to do.</p>');
     document.body.appendChild(box);
     const r = btn.getBoundingClientRect();
     box.style.top = (r.bottom + 8) + 'px';
