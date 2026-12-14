@@ -1372,14 +1372,14 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 
 <section id="pgHome" role="tabpanel" hidden><div id="homeBody"></div></section>
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
-<section id="pgTyres" role="tabpanel" hidden><h2 style="margin-bottom:2px">Tyres</h2><div class="sm" id="tyUpd" style="margin-bottom:12px"></div>
+<section id="pgTyres" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Tyres</h2><span class="xlb" data-xlb="tyres"></span></div><div class="sm" id="tyUpd" style="margin-bottom:12px"></div>
 <div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows" class="tyrows"></div></div><div id="tyShow" class="tyshow"></div></div></section>
-<section id="pgDsl" role="tabpanel" hidden><h2 style="margin-bottom:2px">Diesel</h2><div class="sm" id="dsUpd" style="margin-bottom:12px"></div>
+<section id="pgDsl" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Diesel</h2><span class="xlb" data-xlb="diesel"></span></div><div class="sm" id="dsUpd" style="margin-bottom:12px"></div>
 <div class="typ"><div class="typlist"><input id="dsFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="dsRows" class="tyrows"></div></div><div id="dsShow" class="tyshow"></div></div></section>
-<section id="pgSvc" role="tabpanel" hidden><h2 style="margin-bottom:2px">Service and maintenance</h2><div class="sm" id="svUpd" style="margin-bottom:12px"></div>
+<section id="pgSvc" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Service and maintenance</h2><span class="xlb" data-xlb="svc"></span></div><div class="sm" id="svUpd" style="margin-bottom:12px"></div>
 <div class="typ"><div class="typlist"><input id="svFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="svRows" class="tyrows"></div></div><div id="svShow" class="tyshow"></div></div></section>
 <section id="pgAcc" role="tabpanel" hidden>
-  <h2 style="margin-bottom:2px">Accidents <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
+  <div class="xlh"><h2 style="margin-bottom:2px">Accidents</h2><span class="xlb" data-xlb="acc"></span></div>
   <div class="sm" id="acUpd" style="margin-bottom:8px"></div>
   <p class="cap">What happened, to which vehicle, and what it cost.</p>
   <div id="nAcc"></div>
@@ -1616,7 +1616,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <section id="pgLists" role="tabpanel" hidden><div id="lBody"></div></section>
 
 <section id="pgFines" role="tabpanel" hidden>
-  <h2 style="margin-bottom:2px">Fines</h2>
+  <div class="xlh"><h2 style="margin-bottom:2px">Fines</h2><span class="xlb" data-xlb="fines"></span></div>
   <div class="sm" id="fnUpd" style="margin:0 0 12px"></div>
   <div class="dl-two">
     <aside class="dl-cal">
@@ -1629,6 +1629,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     </aside>
     <div class="dl-main">
       <div class="fnsum" id="nTiles"></div>
+      <div id="fnPm"></div>
       <div class="fnbar">
         <div class="hpick" id="nPick" role="group" aria-label="What to show">
           <button type="button" data-nv="fines" aria-pressed="true">Traffic fines</button>
@@ -3218,7 +3219,7 @@ let drawLeads = ()=>{};
        'Nothing on record for this one.');
     return `<div class="panel">
       <div class="ph"><h3>Accidents</h3>
-        <a class="llink" href="#lists/finemonths" title="Fines and accidents per month">Per month &rsaquo;</a>
+        <a class="llink" href="#fines" title="All traffic fines">All fines &rsaquo;</a>
         <span class="pill p-crit">${rows.length} on record</span></div>
       ${rows.map(a=>`<div class="svcgrid" style="padding:0 0 11px">
         <div><div class="lbl">Date</div><div class="v">${a.date
@@ -3242,7 +3243,7 @@ let drawLeads = ()=>{};
     const total = rows.reduce((a,t)=>a+t.fee, 0);
     return `<div class="panel">
       <div class="ph"><h3>Fines</h3>
-        <a class="llink" href="#lists/finemonths" title="Fines and accidents per month">Per month &rsaquo;</a>
+        <a class="llink" href="#fines" title="All traffic fines">All fines &rsaquo;</a>
         <span class="pill p-warn">${rows.length} ticket${rows.length>1?'s':''}</span>
         <span class="note">${NFMT(total)} in total</span></div>
       <div class="scroll"><table>
@@ -5673,8 +5674,8 @@ let drawLeads = ()=>{};
     el('nTiles').innerHTML = `<span><b>${per.length}</b> <span class="sm">ticket${per.length===1?'':'s'}</span></span>
       <span><b>${cars}</b> <span class="sm">vehicle${cars===1?'':'s'}</span></span>
       <span><b>${money(per.reduce((a, x) => a + x.fee, 0))}</b> <span class="sm">paid</span></span>
-      <span class="sm">${periodName()}${Q.find ? ` · ${mine.length} of ${per.length} shown` : ''}</span>
-      <a class="llink" style="margin-left:auto" href="#lists/finemonths">Per month &rsaquo;</a>`;
+      <span class="sm">${periodName()}${Q.find ? ` · ${mine.length} of ${per.length} shown` : ''}</span>`;
+    paintMonths();
     el('nBody').innerHTML = mine.length ? mine.map(x=>`<tr>
       <td class="n id">${x.date ? day(x.date) : '<span class="dash">—</span>'}</td>
       <td>${plink(x.plate)}</td>
@@ -5686,6 +5687,51 @@ let drawLeads = ()=>{};
       : `<tr><td colspan="5" class="sm" style="text-align:center;padding:22px">${per.length ? 'Nothing matches that.' : 'No ticket in this period.'}</td></tr>`;
     renderVeh(mine);
   }
+  /* Per month (14 Dec 2026): sits inside the Year view; it replaced the separate page. */
+  function monthRows(year){
+    const by = {};
+    const slot = d => by[d.slice(0, 7)] || (by[d.slice(0, 7)] = {f:0, aed:0, a:0, seen:{}});
+    for(const t of T){ if(!t.date || (year && !t.date.startsWith(year))) continue;
+      const m = slot(t.date), k = t.full ? t.rcpt + '|' + t.full + '|' + t.date : null;
+      if(!k || !m.seen[k]){ m.f++; if(k) m.seen[k] = 1; } m.aed += t.fee; }
+    for(const c of A){ if(!c.date || (year && !c.date.startsWith(year))) continue;
+      const m = slot(c.date), k = c.with.length ? 'A|' + c.date + '|' + c.cause : null;
+      if(!k || !m.seen[k]){ m.a++; if(k) m.seen[k] = 1; } }
+    return Object.keys(by).sort().reverse().map(k => ({k, f:by[k].f, aed:by[k].aed, a:by[k].a}));
+  }
+  const monthName = k => new Date(k + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', year:'numeric', timeZone:'UTC'});
+  function paintMonths(){
+    const rows = Q.mode === 'year' && !window.NOMONEY ? monthRows(Q.year) : [];
+    const sum = k => rows.reduce((a, r) => a + r[k], 0), n = v => v ? v.toLocaleString('en-GB') : '<span class="dash">—</span>';
+    el('fnPm').innerHTML = !rows.length ? '' : `<h3 style="margin:14px 0 6px">Per month</h3><div class="fnpm"><table><thead><tr><th>Month</th><th class="n">Fines</th><th class="n">AED</th><th class="n">Accidents</th></tr></thead><tbody>${
+      rows.map(r => `<tr><td>${monthName(r.k)}</td><td class="n">${n(r.f)}</td><td class="n">${n(r.aed)}</td><td class="n">${n(r.a)}</td></tr>`).join('')}
+      <tr><td><b>Total</b></td><td class="n"><b>${n(sum('f'))}</b></td><td class="n"><b>${n(sum('aed'))}</b></td><td class="n"><b>${n(sum('a'))}</b></td></tr></tbody></table></div>`;
+  }
+  /* what the Download Excel button takes from this page */
+  const iso = d => d ? {iso:d} : '';
+  const ticketSheet = (rows, sub) => ({name:'Fines', title:'Traffic fines', sub,
+    cols:[['d','Ticket date'],['p','Plate'],['w','Driver'],['o','Offence'],['aed','AED'],['s','Shared with']],
+    rows:rows.map(x => ({d:iso(x.date), p:x.plate, w:x.who || x.drv || '', o:x.what || 'not stated', aed:x.fee, s:x.with.join(', ')}))});
+  const monthSheet = (year, sub) => ({name:'Per month', title:'Fines and accidents per month', sub,
+    cols:[['m','Month'],['f','Fines'],['aed','AED'],['a','Accidents']],
+    rows:monthRows(year).map(r => ({m:monthName(r.k), f:r.f, aed:r.aed, a:r.a}))});
+  const vehSheet = (rows, sub) => { const by = {};
+    rows.forEach(x => { const d = by[x.plate] || (by[x.plate] = {n:0, fee:0}); d.n++; d.fee += x.fee; });
+    return {name:'By vehicle', title:'Traffic fines by vehicle', sub, cols:[['p','Plate'],['t','Type'],['n','Tickets'],['aed','AED'],['w','Driver']],
+      rows:Object.entries(by).sort((a, b) => b[1].fee - a[1].fee).map(([p, d]) => ({p, t:(V[p] || {}).type || '', n:d.n, aed:d.fee, w:(V[p] || {}).driver || ''}))}; };
+  window.XLREP = window.XLREP || {};
+  window.XLREP.fines = all => {
+    const newest = list => list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.plate.localeCompare(b.plate));
+    if(all){ const sh = [ticketSheet(newest(T.slice()), 'All tickets')];
+      if(!window.NOMONEY) sh.push(monthSheet('', 'All months with a date')); return sh; }
+    const rows = newest(T.filter(inPeriod).filter(hit)), sub = periodName() + (Q.find ? ' · search: ' + Q.find : '');
+    const sh = [view === 'veh' ? vehSheet(rows, sub) : ticketSheet(rows, sub)];
+    if(Q.mode === 'year' && !window.NOMONEY) sh.push(monthSheet(Q.year, Q.year));
+    return sh;
+  };
+  window.XLREP.acc = () => [{name:'Accidents', title:'Accidents', sub:'All on record',
+    cols:[['d','Date'],['p','Plate'],['w','Driver'],['c','What happened'],['g','Damage'],['s','Also involved']],
+    rows:A.map(x => ({d:x.date ? iso(x.date) : (x.wrote || ''), p:x.plate, w:x.who || x.drv || '', c:x.cause || '', g:x.dmg || '', s:x.with.join(', ')}))}];
   const draw = () => { renderCal(); paintFines(); };
 
   el('nOff').innerHTML = (D.offFleet||[]).length || (D.offFleetAcc||[]).length ? `
@@ -5858,69 +5904,9 @@ let drawLeads = ()=>{};
   /* Fines and accidents per month, by the date the ticket was issued / the
      accident happened. A ticket or accident shared by two trucks is one event
      (its AED adds back to the full amount); undated ones are listed apart. */
-  function fineEvents(){
-    const D = (typeof FINES!=='undefined') ? FINES : null; if(!D) return [];
-    const ev = [], seen = {};
-    for(const t of D.tickets){
-      const k = t.full ? 'T|'+t.rcpt+'|'+t.full+'|'+(t.date||'') : null;
-      if(k && seen[k]){ seen[k].fee += t.fee; seen[k].plates.push(t.plate); continue; }
-      const e = {kind:'Fine', date:t.date||'', plates:[t.plate], fee:t.fee,
-                 what:t.what||'not stated', drv:t.who||t.drv||''};
-      if(k) seen[k]=e; ev.push(e);
-    }
-    for(const a of D.accidents){
-      const k = a.with.length ? 'A|'+(a.date||'')+'|'+a.cause : null;
-      if(k && seen[k]){ seen[k].plates.push(a.plate); continue; }
-      const e = {kind:'Accident', date:a.date||'', plates:[a.plate], fee:0,
-                 what:a.cause+(a.dmg?' — '+a.dmg:''), drv:a.who||a.drv||''};
-      if(k) seen[k]=e; ev.push(e);
-    }
-    return ev;
-  }
-  const MONTH = new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric'});
-  const money0 = n => n ? 'AED '+Math.round(n).toLocaleString('en-GB') : dash;
-  const plink = p => `<a class="vlink" href="#v/${encodeURIComponent(p)}">${esc(p)}</a>`;
-  function fineMonths(){
-    const ev = fineEvents(), by = {};
-    for(const e of ev){ const m = e.date ? e.date.slice(0,7) : 'none'; (by[m] = by[m]||[]).push(e); }
-    const keys = Object.keys(by).filter(k=>k!=='none').sort().reverse();
-    if(by.none) keys.push('none');
-    return {ev, by, keys};
-  }
-  LISTS.finemonths = { title:'Fines and accidents per month', unit:'events',
-      cap:'Tickets by the date they were issued and accidents by the date they happened, newest month first. Undated ones are listed last.',
-      custom:true,
-      count:()=>fineEvents().length,
-      render:()=>{
-        const {by, keys} = fineMonths();
-        const lab = k => k==='none' ? 'Date not on the sheet' : MONTH.format(new Date(k+'-01T00:00:00'));
-        const tot = keys.reduce((a,k)=>{const f=by[k].filter(e=>e.kind==='Fine'),c=by[k].filter(e=>e.kind==='Accident');
-          a.f+=f.length; a.a+=c.length; a.m+=f.reduce((x,e)=>x+e.fee,0); return a;},{f:0,a:0,m:0});
-        const sum = `<div class="lsec"><div class="scroll"><table><thead><tr><th class="n">#</th><th>Month</th>
-          <th class="n">Fines</th><th class="n">AED</th><th class="n">Accidents</th></tr></thead><tbody>${
-          keys.map((k,i)=>{const f=by[k].filter(e=>e.kind==='Fine'),c=by[k].filter(e=>e.kind==='Accident');
-            return `<tr><td class="n sm">${i+1}</td><td>${esc(lab(k))}</td><td class="n">${f.length||dash}</td>
-              <td class="n">${money0(f.reduce((x,e)=>x+e.fee,0))}</td><td class="n">${c.length||dash}</td></tr>`;}).join('')}
-          <tr><td></td><td><b>Total</b></td><td class="n"><b>${tot.f}</b></td><td class="n"><b>${money0(tot.m)}</b></td><td class="n"><b>${tot.a}</b></td></tr>
-          </tbody></table></div></div>`;
-        const det = keys.map(k=>{
-          const rows = by[k].slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-          return `<div class="lsec"><h3>${esc(lab(k))} <span class="sm">${rows.length}</span></h3><div class="scroll"><table>
-            <thead><tr><th class="n">#</th><th style="width:9%">Date</th><th style="width:38%">What</th><th style="width:10%">Plate</th><th style="width:10%">Type</th><th style="width:15%">Driver</th><th class="n" style="width:10%">AED</th></tr></thead><tbody>${
-            rows.map((e,i)=>`<tr><td class="n sm">${i+1}</td>
-              <td>${e.date?fmt.format(parse(e.date)):dash}</td>
-              <td>${e.kind==='Accident'?'<span class="pill p-crit">Accident</span> ':''}${esc(e.what)}</td>
-              <td>${e.plates.map(plink).join(', ')}</td>
-              <td>${e.plates.map(p=>V[p]?esc(V[p].type):'').filter(Boolean).filter((x,j,a)=>a.indexOf(x)===j).join(', ')||dash}</td>
-              <td>${txt(e.drv)}</td><td class="n">${e.kind==='Fine'?money0(e.fee):dash}</td></tr>`).join('')}
-            </tbody></table></div></div>`;}).join('');
-        return `<h2 class="lpart">By month <span>${keys.length}</span></h2>${sum}<h2 class="lpart">Month by month</h2>${det}`;
-      } };
-  if(window.NOMONEY) delete LISTS.finemonths;
-  const ORDER = ['diesel','gps','tahseel','fnrc','fujairah','service','finemonths'].filter(k=>LISTS[k]);
+  const ORDER = ['diesel','gps','tahseel','fnrc','fujairah','service'].filter(k=>LISTS[k]);
   const count = k => LISTS[k].count ? LISTS[k].count() : LISTS[k].secs().reduce((n,g)=>n+g.vs.length,0);
 
-  const PRINTER = '<svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6V2h8v4M4.5 12.5h-2v-6h12v6h-2M4.5 10h8v5h-8z"/></svg>';
 
   function sheet(k){
     const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+g.vs.length,0);
@@ -5940,8 +5926,7 @@ let drawLeads = ()=>{};
     }
     const foot = L.foot ? L.foot() : '';
     el('lBody').innerHTML = `
-      <div class="lbar"><span></span>
-        <button class="btn" id="lPrint" type="button">${PRINTER} Print</button></div>
+      <div class="lbar"><span></span><span class="xlb" data-xlb="list"></span></div>
       <div class="phd"><b>FALA &middot; ${esc(L.title)}</b><span>${n} ${L.unit||'vehicles'} &middot; ${LONG.format(T0)}</span></div>
       <h2 class="lscr" style="margin-top:6px">${esc(L.title)} <span class="sm" style="font-weight:500">${n}</span></h2>
       <p class="cap">${esc(L.cap)}</p>
@@ -5949,9 +5934,8 @@ let drawLeads = ()=>{};
       ${foot?`<p class="sm lfoot">${foot}</p>`:''}`;
   }
 
-  window.openLists = key => { if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
+  window.openLists = key => { if(key === 'finemonths'){ location.replace('#fines'); return; } window.LISTNOW = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
   setTimeout(() => ['fujairah','fnrc','gps','diesel','tahseel'].forEach(k => { const c = document.getElementById('cntL_' + k); try{ if(c && LISTS[k]) c.textContent = count(k); }catch(e){ console.warn('count', k, e); } }), 0);
-  document.addEventListener('click', e=>{ if(e.target.closest('#lPrint')) window.print(); });
 })();
 
 /* ============================= tabs ============================= */
@@ -7472,7 +7456,7 @@ function cellOf(c){   // {t:text, iso:'2027-03-12'|null, s:'ok'|'so'|'ex'|''}
   return c;
 }
 function colsFor(inc){ const out = []; INC.forEach(g=>{ if(inc.includes(g[0])) g[2].forEach(c=>{ if(g[0]!=='trailer' || S.tsub.has(c[0])) out.push(c); }); }); return out; }
-function textOf(r, k){ const v = r[k]; return v && typeof v === 'object' ? v.t : (v || ''); }
+function textOf(r, k){ const v = r[k]; return v && typeof v === 'object' ? (v.t || (v.iso ? v.iso + ' ' : '')) : typeof v === 'number' ? String(v) : (v || ''); }
 
 /* ---------- Excel ---------- */
 const CRC = (()=>{ const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320 ^ (c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
@@ -7496,7 +7480,7 @@ const xe = t => String(t==null?'':t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\
 const colL = i => { let s = ''; i++; while(i>0){ const m = (i-1)%26; s = String.fromCharCode(65+m)+s; i = Math.floor((i-1)/26); } return s; };
 
 async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row], logo:Uint8Array|null}
-  const enc = new TextEncoder(), cols = o.cols;
+  const enc = new TextEncoder(), list = o.sheets || [o];
   // style ids: 0 normal, 1 title, 2 sub, 3 header, 4 body, 5 body red, 6 body amber, 7 date, 8 date red, 9 date amber, 10 body shaded? (not used)
   const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
     + '<numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\ mmm\\ yyyy"/></numFmts>'
@@ -7524,6 +7508,7 @@ async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row],
     + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   const strCell = (ref, s, t) => '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xe(t)+'</t></is></c>';
   const HR = 4;   // header row
+  const build = (o, n) => { const cols = o.cols;
   let rowsX = '';
   rowsX += '<row r="1" ht="42" customHeight="1">' + strCell('B1', 1, o.title) + '</row>';
   rowsX += '<row r="2" ht="16" customHeight="1">' + strCell('B2', 2, o.sub) + '</row>';
@@ -7536,11 +7521,12 @@ async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row],
         if(v.iso) return '<c r="'+ref+'" s="'+(v.s==='ex'?8:v.s==='so'?9:7)+'"><v>'+dateSerial(v.iso)+'</v></c>';
         return strCell(ref, v.s==='ex'?5:v.s==='so'?6:4, v.t);
       }
+      if(typeof v === 'number') return '<c r="'+ref+'" s="4"><v>'+v+'</v></c>';
       return v ? strCell(ref, 4, v) : '<c r="'+ref+'" s="4"/>';
     }).join('') + '</row>';
   });
   const widths = cols.map((c,i)=>{ let m = c[1].length; o.rows.forEach(r=>{ m = Math.max(m, textOf(r,c[0]).length + 2); }); return Math.min(Math.max(m+2, 11), 38); });
-  const lastRef = colL(cols.length-1) + (HR + o.rows.length);
+  const lastRef = colL(cols.length-1) + (HR + Math.max(o.rows.length, 1));
   const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
     + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
     + '<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="'+HR+'" topLeftCell="A'+(HR+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
@@ -7549,14 +7535,17 @@ async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row],
     + '<sheetData>' + rowsX + '</sheetData>'
     + '<autoFilter ref="A'+HR+':'+lastRef+'"/>'
     + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
-    + (o.logo ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
+    + (logo && n === 0 ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
+  const name = String(o.name || 'Fleet Registry').replace(/[\\\/?*\[\]:']/g, ' ').slice(0, 31);
+  return {sheet, lastRef, name}; };
+  const logo = o.logo, made = list.map(build);
   const files = [
-    {name:'[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + (o.logo ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '</Types>')},
+    {name:'[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+made.map((m,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + (o.logo ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '</Types>')},
     {name:'_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
-    {name:'xl/workbook.xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Fleet Registry" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'Fleet Registry\'!$A$'+HR+':$'+lastRef.replace(/(\d+)$/,'$$$1')+'</definedName></definedNames></workbook>')},
-    {name:'xl/_rels/workbook.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
+    {name:'xl/workbook.xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + made.map((m,i)=>'<sheet name="'+xe(m.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('') + '</sheets><definedNames>' + made.map((m,i)=>'<definedName name="_xlnm._FilterDatabase" localSheetId="'+i+'" hidden="1">\''+xe(m.name)+'\'!$A$'+HR+':$'+m.lastRef.replace(/(\d+)$/,'$$$1')+'</definedName>').join('') + '</definedNames></workbook>')},
+    {name:'xl/_rels/workbook.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + made.map((m,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('') + '<Relationship Id="rId'+(made.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
     {name:'xl/styles.xml', data: enc.encode(styles)},
-    {name:'xl/worksheets/sheet1.xml', data: enc.encode(sheet)},
+    ...made.map((m,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml', data: enc.encode(m.sheet)})),
   ];
   if(o.logo){
     files.push({name:'xl/worksheets/_rels/sheet1.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>')});
@@ -7731,4 +7720,116 @@ document.addEventListener('click', e=>{ const b = e.target.closest('[data-fdl]')
 window.FLEETDL_TEST = {makePdf, makeXlsx};
 })();
 
+</script>
+<style id="xlbcss">
+.xlh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.xlh h2{flex:1 1 auto}
+.xlb{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.fnpm{overflow-x:auto;background:var(--surface,#fff);border:1px solid var(--rule,#d9d6cc);border-radius:10px;margin-bottom:14px}
+.fnpm table{width:100%;border-collapse:collapse}
+.fnpm th,.fnpm td{padding:7px 12px;border-bottom:1px solid var(--rule,#e3e0d6);text-align:left}
+.fnpm th{font-size:11px;text-transform:uppercase}
+.fnpm .n{text-align:right}
+</style>
+<script>
+/* Download Excel on every list and report (14 Dec 2026), like the one on the Map:
+   press it, then choose "Shown now" or "All". */
+(function(){
+'use strict';
+const DL = '<button type="button" class="btn" data-xla="open">Download Excel</button>';
+const PICK = '<button type="button" class="btn" data-xla="now">Shown now</button><button type="button" class="btn" data-xla="all">All</button><button type="button" class="btn" data-xla="no">Cancel</button>';
+const fill = () => document.querySelectorAll('.xlb:empty').forEach(b => { b.innerHTML = DL; });
+const today = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+const nice = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+const MON = {Jan:1, Feb:2, Mar:3, Apr:4, May:5, Jun:6, Jul:7, Aug:8, Sep:9, Sept:9, Oct:10, Nov:11, Dec:12};
+function asValue(t){
+  const m = t.match(/^(\d{1,2}) ([A-Z][a-z]{2,3}) (\d{4}|\d{2})$/);
+  if(m && MON[m[2]]) return {iso:(m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + String(MON[m[2]]).padStart(2, '0') + '-' + m[1].padStart(2, '0')};
+  return t === '—' ? '' : t;
+}
+/* a list page: take the tables as they are on the page; "All" also takes the hidden columns */
+function fromList(all){
+  const body = document.getElementById('lBody'), title = body.querySelector('h2.lscr').firstChild.textContent.trim();
+  const cols = [], rows = []; let grouped = false;
+  body.querySelectorAll('.lsec').forEach(sec => {
+    const t = sec.querySelector('table'); if(!t || !t.tHead) return;
+    const h3 = sec.querySelector('h3'), group = h3 ? h3.firstChild.textContent.trim() : '';
+    let part = '', e = sec.previousElementSibling; while(e && !e.matches('h2')) e = e.previousElementSibling;
+    if(e && e.classList.contains('lpart')) part = e.firstChild.textContent.trim();
+    const heads = [...t.tHead.rows[0].cells];
+    const use = heads.map((c, i) => [c, i]).filter(([c, i]) => i > 0 && (all || c.style.display !== 'none'))
+      .map(([c, i]) => [c.textContent.replace(/[▲▼↑↓]/g, '').trim(), i]);
+    use.forEach(([name]) => { if(!cols.includes(name)) cols.push(name); });
+    [...t.tBodies[0].rows].forEach(r => { if(r.cells.length !== heads.length) return;
+      const o = {}; o._g = [part, group].filter(Boolean).join(' · '); if(o._g) grouped = true;
+      use.forEach(([name, i]) => { o[name] = asValue(r.cells[i].textContent.replace(/\s+/g, ' ').trim()); }); rows.push(o); });
+  });
+  return [{name:title, title, sub:all ? 'All columns' : 'As shown', cols:(grouped ? [['_g', 'Group']] : []).concat(cols.map(c => [c, c])), rows}];
+}
+const veh = () => Object.values((((window.APPDATA || {}).F || {}).vehicles) || {}).filter(v => v.fleet !== 'Out of fleet')
+  .sort((a, b) => a.plate.localeCompare(b.plate, undefined, {numeric:true}));
+const chosen = id => { const b = document.querySelector('#' + id + ' .tyr.on'); return b ? b.dataset.p : ''; };
+const iso = d => d ? {iso:String(d).slice(0, 10)} : '';
+const num = n => n == null || n === '' ? '' : Number(n);
+function pick(all, rowsId){
+  if(all) return {list:veh(), sub:'All vehicles'};
+  const p = chosen(rowsId), list = veh().filter(v => v.plate === p);
+  return {list, sub:p};
+}
+const REP = {
+  diesel(all){
+    const {list, sub} = pick(all, 'dsRows'), rows = [];
+    list.forEach(v => (v.mm && v.mm.length ? v.mm : v.diesel || []).forEach(r => rows.push({p:v.plate, t:v.type || v.cls, m:String(r.f).slice(0, 7), pr:r.p || '',
+      l:num(r.l), fd:num(r.fd), last:iso(r.last), h:num(r.h), wd:num(r.wd), tr:num(r.tr), lh:r.h && r.l ? Math.round(r.l / r.h * 10) / 10 : ''})));
+    rows.sort((a, b) => a.p.localeCompare(b.p, undefined, {numeric:true}) || b.m.localeCompare(a.m));
+    rows.forEach(r => { r.m = new Date(r.m + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', year:'numeric', timeZone:'UTC'}); });
+    return [{name:'Diesel', title:'Diesel and hours', sub, cols:[['p','Plate'],['t','Type'],['m','Month'],['pr','Project'],['l','Litres'],['fd','Fuel days'],['last','Last fuel'],['h','Hours'],['wd','Working days'],['tr','Trips'],['lh','L / hour']], rows}];
+  },
+  svc(all){
+    const {list, sub} = pick(all, 'svRows'), rows = [];
+    list.forEach(v => (v.svc || []).forEach(r => { const oil = /engine\s*oil/i.test(r.j || '') && r.r != null;
+      rows.push({p:v.plate, t:v.type || v.cls, d:iso(r.d), r:oil ? Number(r.r) : '', u:oil ? (r.u === 'HM' ? 'h' : 'km') : '', j:r.j || '', k:r.t || '', w:r.by || ''}); }));
+    return [{name:'Service', title:'Service and maintenance', sub, cols:[['p','Plate'],['t','Type'],['d','Date'],['r','Reading at oil change'],['u','Unit'],['j','Job'],['k','Type of service'],['w','Where']], rows}];
+  },
+  tyres(all){
+    let list, sub;
+    if(all){ list = veh(); sub = 'All vehicles'; }
+    else { const p = chosen('tyRows'), F = window.APPDATA.F.vehicles, v = veh().find(x => x.plate === p);
+      list = v ? [v, ...(v.kids || []).map(k => F[k]).filter(Boolean)] : []; sub = list.map(x => x.plate).join(' + '); }
+    const on = [], hist = [];
+    list.forEach(v => {
+      Object.entries(v.tyres || {}).sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric:true})).forEach(([pos, r]) =>
+        on.push({p:v.plate, t:v.type || v.cls, pos, b:r.b || '', s:r.s || '', d:iso(r.d)}));
+      (v.tyreHist || []).forEach(r => hist.push({p:v.plate, d:iso(r.date), pos:r.pos || '', b:r.brand || '', s:r.ser || '', z:r.size || '', pr:r.proj || ''}));
+    });
+    return [{name:'On the vehicle now', title:'Tyres on the vehicle now', sub, cols:[['p','Plate'],['t','Type'],['pos','Position'],['b','Brand'],['s','Serial'],['d','Fitted']], rows:on},
+      {name:'All changes', title:'Tyre changes on record', sub, cols:[['p','Plate'],['d','Date'],['pos','Position'],['b','Brand'],['s','Serial'],['z','Size'],['pr','Project']], rows:hist}];
+  }
+};
+async function run(kind, all){
+  const sheets = kind === 'list' ? fromList(all) : (REP[kind] || (window.XLREP || {})[kind])(all);
+  if(!sheets.some(s => s.rows.length)) throw new Error('empty');
+  sheets.forEach(s => { s.sub = s.sub + ' · ' + s.rows.length + (s.rows.length === 1 ? ' row · ' : ' rows · ') + nice(today()); });
+  const logo = await logoBytesX();
+  const bytes = await window.FLEETDL_TEST.makeXlsx({sheets, logo});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download = sheets[0].title + ' ' + today() + '.xlsx';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function logoBytesX(){ try{ const r = await fetch('icon-192.png'); if(!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); }catch(e){ return null; } }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
+  const box = b.closest('.xlb'), what = b.dataset.xla;
+  if(what === 'open'){ box.innerHTML = PICK; return; }
+  box.innerHTML = DL;
+  if(what === 'no') return;
+  try{ await run(box.dataset.xlb, what === 'all'); }
+  catch(x){ if(x.message !== 'empty') console.error(x);
+    box.insertAdjacentHTML('afterbegin', '<span class="sm" role="alert">' + (x.message === 'empty' ? 'Nothing to download.' : 'Could not make the file.') + '</span>'); }
+});
+new MutationObserver(fill).observe(document.body, {childList:true, subtree:true});
+fill();
+window.XLBTN = {run, fromList, REP};
+})();
 </script>
