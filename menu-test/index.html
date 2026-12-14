@@ -1538,6 +1538,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <button type="button" data-r="blank"><b id="kB">0</b>not recorded</button>
     <button type="button" data-r="chase"><b id="kC">0</b>to chase</button>
     <button type="button" data-r="dated"><b id="kT">0</b>dated items tracked</button>
+    <span class="xlb" data-xlb="renewals"></span>
   </div>
   <div class="donuts" id="donuts"></div>
   <h2>The year ahead</h2>
@@ -1596,17 +1597,26 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
   #pgMap .mapbox{height:420px}
 }
 </style>
+<style id="crumb15">
+#subCrumb{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12.5px;margin:0 0 10px}
+#subCrumb[hidden]{display:none}
+#subCrumb a{color:var(--brand);text-decoration:none}
+#subCrumb a:hover{text-decoration:underline}
+#subCrumb span{color:var(--ink2)}
+#subCrumb i{font-style:normal;color:var(--muted)}
+#subCrumb b{color:var(--ink2)}
+</style>
 <style id="rn15">
 /* Renewals: facts line, circles in three lines, the year as calendars (15 Dec 2026) */
-#pgRenew .rncard,#pgRenew #rnBar{background:var(--surface);border:1px solid var(--ring);border-radius:12px;margin:0 0 10px}
+#pgRenew .rncard{background:var(--surface);border:1px solid var(--ring);border-radius:12px;margin:0 0 10px}
 #pgRenew .rnfacts{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;padding:10px 16px}
 #pgRenew .rnfacts[hidden]{display:none}
 #pgRenew .rnfacts button{font:inherit;font-size:13px;color:var(--ink2);background:none;border:0;padding:0;cursor:pointer}
 #pgRenew .rnfacts b{font-size:22px;color:var(--ink);margin-right:6px}
 #pgRenew .rnfacts .x b{color:var(--crit)}
 #pgRenew .rnfacts .w b{color:var(--warn)}
-#pgRenew #rnBar{padding:9px 12px;margin:0 0 10px!important}
-#pgRenew #rnBar .xlb{margin-left:auto}
+#pgRenew .rnfacts .xlb{margin-left:auto;align-self:center}
+#pgRenew .rnfacts .xlb button{font-size:13px;color:inherit;border:1px solid var(--ring);border-radius:8px;padding:6px 14px;background:var(--surface)}
 #pgRenew .donuts{display:block}
 #pgRenew .drow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
 #pgRenew .dcard{cursor:pointer}
@@ -3770,10 +3780,9 @@ let drawLeads = ()=>{};
     const own = document.createElement('div'); own.id = 'rnOwn';
     if(facts) facts.remove();
     while(pg.firstChild) own.appendChild(pg.firstChild);
-    const bar = document.createElement('div'); bar.id = 'rnBar'; bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px';
     const hv = document.createElement('div'); hv.id = 'rnHired'; hv.hidden = true;
     if(facts) pg.append(facts);
-    pg.append(bar, own, hv);
+    pg.append(own, hv);
     const rows = () => ((window.APPDATA || {}).HIRE || {}).rows || [];
     const drvName = m => (m.drv && m.drv.toUpperCase() !== 'NA') ? m.drv : '';
     const stOf = p => { if(!p || !p.exp) return {s: 'missing', d: null}; const d = until(p.exp); return {s: d < 0 ? 'expired' : d <= WARN ? 'soon' : 'valid', d}; };
@@ -3782,8 +3791,6 @@ let drawLeads = ()=>{};
     function chaseCount(){ let n = 0; rows().forEach(m => items(m).forEach(i => { if(i.s !== 'valid') n++; })); return n; }
     function head(){
       const n = chaseCount();
-      const b = (k, t) => `<button type="button" class="btn" data-rnv="${k}" aria-pressed="${VIEW === k}" style="${VIEW === k ? 'border:1.5px solid var(--navy,#16315c);color:var(--navy,#16315c);font-weight:600' : ''}">${t}</button>`;
-      bar.innerHTML = b('own', 'Our fleet') + b('hired', `Hired in · Landside <b>${n}</b>`) + (VIEW === 'own' ? '<span class="xlb" data-xlb="renewals"></span>' : '');
       if(facts) facts.hidden = VIEW !== 'own';
       const c = document.getElementById('cntRenew'); if(c && !c.dataset.base) c.dataset.base = c.textContent;
       if(c) c.textContent = n ? (c.dataset.base + ' · ' + n) : c.dataset.base;
@@ -3807,6 +3814,7 @@ let drawLeads = ()=>{};
       const tot = cnt.missing + cnt.expired + cnt.soon + cnt.valid;
       const HC = {expired:'var(--crit)', missing:'#7a2e2e', soon:'var(--warn)', valid:'var(--good)'};
       hv.innerHTML = `${window.rnStrip({need: tot - cnt.valid, label: 'need action', on: F.st, title: 'Hired in landside', xlb: 'hired', tiles: [['', tot, 'All', '#16315c'], ...['expired', 'missing', 'soon', 'valid'].map(k => [k, cnt[k], LBL[k], HC[k]])]})}
+        ${window.rnSwitch('hired')}
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
           ${sel('rnProj', [['', 'All projects']].concat(projs.map(p => [p, p])), F.proj)}${sel('rnSup', [['', 'All suppliers']].concat(sups.map(p => [p, p])), F.sup)}
           ${sel('rnShow', [['both', 'Machines and drivers'], ['machines', 'Machines only'], ['drivers', 'Drivers only']], F.show)}</div>
@@ -3827,9 +3835,14 @@ let drawLeads = ()=>{};
             rows: got.map(m => { const a = items(m).find(i => i.k === 'pass'), d = items(m).find(i => i.k === 'dpass');
               return {m: m.plate, t: m.type || '', pr: m.proj || '', su: m.firm || '', md: day(m.pass), ms: a ? LBL[a.s] : 'not required', dr: drvName(m), dd: day(m.dpass), ds: d ? LBL[d.s] : (drvName(m) ? 'not required' : 'no driver named')}; })}]; }});
     }
-    bar.addEventListener('click', e => { const b = e.target.closest('[data-rnv]'); if(b) location.hash = b.dataset.rnv === 'hired' ? '#renewals/hired' : '#renewals'; });
+    /* Our fleet / Hired in: only on the two landside pages and the hired list itself */
+    let BACK = 'landside';
+    window.rnSwitch = cur => { if(cur !== 'hired') BACK = cur;
+      const b = (k, t, on) => `<button type="button" class="btn" data-rnv="${k}" aria-pressed="${on}" style="${on ? 'border:1.5px solid var(--navy,#16315c);color:var(--navy,#16315c);font-weight:600' : ''}">${t}</button>`;
+      return `<div class="rnsw" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px">${b(BACK, 'Our fleet', cur !== 'hired')}${b('hired', `Hired in · <b>${chaseCount()}</b>`, cur === 'hired')}</div>`; };
+    document.addEventListener('click', e => { const b = e.target.closest('.rnsw [data-rnv]'); if(b) location.hash = '#renewals/' + b.dataset.rnv; });
     window.__rnHiredRender = render; try{ head(); }catch(_){}
-    window.__rnView = v => { VIEW = v; bar.hidden = v === 'hired'; bar.style.display = v === 'hired' ? 'none' : 'flex'; render(); };
+    window.__rnView = v => { VIEW = v; render(); };
     window.__rnHiredCount = chaseCount;
   })();
 
@@ -6667,9 +6680,24 @@ function show(name, push){
   markSub();
   { const bb = document.getElementById('bellBtn'); if(bb) bb.classList.toggle('on', name==='home'); }
   { const hn = name==='home' ? 'notifications' : name; if(push && route() !== hn) history.replaceState(null,'','#'+hn); }
+  subCrumb();
   if(name==='map'){ requestAnimationFrame(drawLeads); if(window.openDaily) openDaily(); if(window.MAPFIT) requestAnimationFrame(MAPFIT); }
 }
 function route(){ return decodeURIComponent(location.hash.slice(1)); }
+/* "Renewals > Registration" on top of every sub page (15 Dec 2026) */
+function subCrumb(){
+  let h = route(); if(h === 'lists/service') h = 'records/service';
+  const fines = h === 'fines' || h.startsWith('fines/');
+  const btn = fines ? el('tabFines') : [...document.querySelectorAll('.rail [data-go]')].find(b => b.dataset.go === h);
+  let c = document.getElementById('subCrumb');
+  if(!c){ c = document.createElement('div'); c.id = 'subCrumb'; document.querySelector('main.pages').prepend(c); }
+  c.hidden = !btn || btn.hidden; if(c.hidden) return;
+  const group = fines ? 'records' : h.split('/')[0];
+  const name = [...btn.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+  c.innerHTML = (group === 'renewals' ? '<a href="#renewals">Renewals</a>' : `<span>${group === 'lists' ? 'Lists' : 'Records'}</span>`) + '<i>&rsaquo;</i><b></b>';
+  c.querySelector('b').textContent = name;
+}
+window.addEventListener('hashchange', () => setTimeout(subCrumb, 0));
 /* Records > Tyres (14 Dec 2026): each truck with its own trailer beside it, drawn by the same panel as the card. */
 let tySel = '', tyCss = false;
 function listPageCss(pg){
@@ -7885,6 +7913,7 @@ function paint(){
     if(extra.length) foot = `<p class="sm lfoot">Tag number on file, no FNRC ticket needed: ${extra.join(', ')}.</p>`; }
   const seas = c.opt === true;
   document.getElementById('pgRnw').innerHTML = `${window.rnStrip({need:seas ? n('e') + n('so') : needOf(k), label:seas ? 'ending soon' : 'need action', on:ON, tiles, title:esc(title), xlb:'rnw'})}
+    ${k === 'landside' || k === 'dland' ? window.rnSwitch(k) : ''}
     ${groups.filter(g => g[1].length).map(table).join('') || '<p class="cap">Nothing to list.</p>'}${foot}`;
   window.XLPAGE = window.XLPAGE || {};
   window.XLPAGE.rnw = () => ({title, value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
