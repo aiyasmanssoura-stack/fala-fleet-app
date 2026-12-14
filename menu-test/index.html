@@ -1576,6 +1576,11 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 #uStrip.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;margin:0 0 10px}
 #uStrip #uAdd{display:contents}
 #uStrip #uAddBtn{margin:0!important}
+#uStrip .ujump{flex-basis:100%;display:flex;flex-wrap:wrap;gap:7px;border-top:1px solid var(--line,#e3e1d8);padding-top:10px}
+#uStrip .ujump button{display:flex;align-items:baseline;gap:6px;padding:6px 9px;border:1px solid var(--line,#cfd4e2);border-bottom-width:4px;border-radius:9px;background:var(--card,#fff);color:inherit;font-family:inherit;font-size:12.5px;cursor:pointer}
+#uStrip .ujump button:hover{background:var(--soft,#f4f2ec)}
+#uStrip .ujump b{font-size:20px}
+#pgPeople #uTable .udivbox,#pgPeople #uCards .ujmark{scroll-margin-top:14px}
 #pgPeople #uTable.udivs .udivbox{margin:0 0 20px}
 #pgPeople #uTable.udivs .udiv{margin:0 0 8px}
 #pgPeople #uTable.udivs table{table-layout:fixed;width:100%}
@@ -5224,6 +5229,8 @@ let drawLeads = ()=>{};
   const OPS = [['excavator','Excavator'],['bobcat','Bobcat'],['grader','Grader'],['jcb','JCB'],['roller','Roller'],
     ['dozer','Wheel dozer'],['crane','Crane'],['forklift','Forklift'],['more','Other']];
   const opType = n => { const r = (PEOPLE[n].role||'').toLowerCase(); return ['grader','excavator','bobcat','jcb','roller','dozer','crane','forklift'].find(k=>r.includes(k)) || 'more'; };
+  /* the Fleet page colour code; Staff is green like their cars */
+  const DIVCOL = {'3xl':'#2f52a8', six:'#4aa8e0', other:'#ffd21e', plant:'#a81f1f', staff:'#2e9e4f', leave:'#e07b24', left:'#8a8f98'};
   const COLW = {name:2.6, role:2, sec:1.4, status:1, veh:2, site:1.3, lic:1.5, code:.9, emp:1.1, since:1.2};
   let curAll = false, pQ = '';
   const hay = n => { const p = PEOPLE[n]||{}; return [n, p.role, p.code, p.emp, p.site, ...(p.runs||[]).map(r=>r.plate)].join(' ').toLowerCase(); };
@@ -5238,7 +5245,7 @@ let drawLeads = ()=>{};
     if(!ns0.length){ el('uCards').innerHTML = '<div class="empty">Nobody matches that search.</div>'; return; }
     if(!curAll){ el('uCards').innerHTML = `<div class="people">${ns0.map(personRow).join('')}</div>`; return; }
     el('uCards').innerHTML = divided(ns0).map(([k,l,w,ns])=>
-      divHead(l,w,ns.length) + `<div class="people">${ns.map(personRow).join('')}</div>`).join('');
+      `<div class="ujmark" data-div="${k}"></div>` + divHead(l,w,ns.length) + `<div class="people">${ns.map(personRow).join('')}</div>`).join('');
   }
 
   function setPeopleView(v){
@@ -5289,18 +5296,26 @@ let drawLeads = ()=>{};
   /* One line of facts, the same look as the Fleet page (15 Dec 2026) */
   function paintStrip(ua){
     const strip = el('uStrip'); if(!strip) return;
-    const all = Object.values(PEOPLE), here = all.filter(p=>p.grp!=='left'), gone = all.length - here.length;
-    const names = new Set(here.map(p=>p.name)), away = here.filter(p=>/^on leave/i.test(p.status||'')).length;
+    const all = Object.values(PEOPLE), here = all.filter(p=>p.grp!=='left');
+    const names = new Set(here.map(p=>p.name));
     const docs = (((window.APPDATA||{}).R||{}).items||[]).filter(i=>i.k==='p' && !i.seas && (i.st==='e'||i.st==='so') && names.has(i.s));
     const ex = docs.filter(i=>i.st==='e').length, so = docs.filter(i=>i.st==='so').length;
     const exP = new Set(docs.filter(i=>i.st==='e').map(i=>i.s)), soP = new Set(docs.filter(i=>i.st==='so' && !exP.has(i.s)).map(i=>i.s));
     const pct = n => here.length ? (n/here.length*100).toFixed(2) : 0, okN = here.length - exP.size - soP.size;
     strip.innerHTML = `<span class="fs"><b>${here.length}</b>people</span>`
-      + (gone ? `<span class="fs"><em>+${gone} left the company</em></span>` : '')
       + `<span class="fs ${ex?'fs-crit':''}"><b>${ex}</b>expired papers</span><span class="fs ${so?'fs-warn':''}"><b>${so}</b>due soon</span>`
-      + `<span class="fs"><b>${away}</b>on leave</span><span class="fs-sp"></span>`
+      + `<span class="fs-sp"></span>`
       + `<span class="fbar" title="${okN} people with nothing expired or due, ${soP.size} with something due soon, ${exP.size} with expired papers"><i style="width:${pct(okN)}%;background:#2e9e4f"></i><i style="width:${pct(soP.size)}%;background:#e6a800"></i><i style="width:${pct(exP.size)}%;background:#b3261e"></i></span>`;
     if(ua) strip.appendChild(ua);
+    /* one button per table, in the Fleet page colour code; press to go to it */
+    const chips = DIVS.map(([k,l])=>[k,l,all.filter(p=>divOf(p)===k).length]).filter(c=>c[2]);
+    strip.insertAdjacentHTML('beforeend', `<div class="ujump">${chips.map(([k,l,n])=>
+      `<button type="button" data-jump="${k}" style="border-bottom-color:${DIVCOL[k]}"><b>${n}</b>${esc(l)}</button>`).join('')}</div>`);
+    strip.querySelectorAll('[data-jump]').forEach(b=>b.onclick = ()=>{
+      const find = ()=> document.querySelector(peopleView==='list' ? `#uTable [data-div="${b.dataset.jump}"]` : `#uCards [data-div="${b.dataset.jump}"]`);
+      if(!find() && pQ){ el('uQ').value = ''; el('uQ').oninput(); }
+      const t = find(); if(t) t.scrollIntoView({behavior:'smooth', block:'start'});
+    });
   }
 
   function goU(view){
