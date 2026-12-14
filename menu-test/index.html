@@ -1217,9 +1217,9 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
   body:not(.railclosed) .mast-left{width:236px}
   /* Closed menu: only the category icons; pressing one opens its sub menu beside it, with names. */
   body.railclosed .rail{z-index:60}
-  body.railclosed .rail #tabLists,body.railclosed .rail #tabRec{position:relative}
-  body.railclosed .rail #tabLists::after,body.railclosed .rail #tabRec::after{content:'';position:absolute;right:5px;top:50%;width:4px;height:4px;margin-top:-2px;border:solid #8d9bc4;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
-  body.railclosed .rail #tabLists.flyon,body.railclosed .rail #tabRec.flyon{background:rgba(255,255,255,.14)}
+  body.railclosed .rail #tabRenew,body.railclosed .rail #tabLists,body.railclosed .rail #tabRec{position:relative}
+  body.railclosed .rail #tabRenew::after,body.railclosed .rail #tabLists::after,body.railclosed .rail #tabRec::after{content:'';position:absolute;right:5px;top:50%;width:4px;height:4px;margin-top:-2px;border:solid #8d9bc4;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+  body.railclosed .rail #tabRenew.flyon,body.railclosed .rail #tabLists.flyon,body.railclosed .rail #tabRec.flyon{background:rgba(255,255,255,.14)}
   body.railclosed .rail .rgrp{display:none}
   body.railclosed .rail .rgrp.fly{display:flex;position:fixed;left:64px;width:236px;margin:0;padding:6px;border-left:0;background:var(--navy);border:1px solid rgba(255,255,255,.18);border-radius:10px;box-shadow:0 8px 24px rgba(10,20,50,.3)}
   body.railclosed .rail .rgrp.fly::before{content:attr(data-title);display:block;align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aebbe4;padding:6px 10px}
@@ -1314,17 +1314,43 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <span class="railsect">Papers</span>
     <button role="tab" id="tabRenew" aria-selected="false" aria-controls="pgRenew">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="mkR"><rect width="32" height="32" fill="#fff"/><circle cx="22.5" cy="23" r="7.5" fill="#000"/></mask></defs><g transform="scale(0.75)" stroke-width="2.4"><g mask="url(#mkR)"><path d="M17 4H9a2.5 2.5 0 0 0-2.5 2.5v19A2.5 2.5 0 0 0 9 28h6"/><path d="M17 4l7.5 7.5V15"/><path d="M17 4v5.5a2 2 0 0 0 2 2h5.5"/><path d="M10.5 15h6"/><path d="M10.5 19.5h3"/></g><path d="M27.2 21a5.2 5.2 0 0 0-9.3-1"/><path d="M17.7 17.2v3h3"/><path d="M17.8 25a5.2 5.2 0 0 0 9.3 1"/><path d="M27.3 28.8v-3h-3"/></g></svg>
-      Renewals <span class="cnt hot" id="cntRenew"></span></button>
+      Renewals <span class="cnt hot" id="cntRenew"></span><span class="tw" aria-hidden="true">&#9662;</span></button>
+    <div class="rgrp" id="grpRenew" data-title="Renewals">
+      <button type="button" class="sub" data-go="renewals/reg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 13V9h6v4zM11 10h2l1.500 1.500V13H11"/><circle cx="7" cy="14" r="1"/><circle cx="12.5" cy="14" r="1"/><path d="M16.500 10h3M16.500 13h3M5 17h14.500"/></svg>
+        Registration <span class="cnt" id="cntR_reg"></span></button>
+      <button type="button" class="sub" data-go="renewals/ins">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V7l1.500-4h9L18 7v2z"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M2 15h3l4-1h4a1.500 1.500 0 0 1 0 3h-3M13 17l6-3c2-.5 3 1.500 1 2.500L13 21H9l-4-1H2"/></svg>
+        Insurance <span class="cnt" id="cntR_ins"></span></button>
+      <button type="button" class="sub" data-go="renewals/landside">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19v-7h10v7M12 15h4l3 2v2h-7"/><circle cx="6" cy="20" r="1.6"/><circle cx="16" cy="20" r="1.6"/><g transform="translate(11 0) scale(0.52)"><path style="fill:currentColor;stroke:none" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></g></svg>
+        Airport landside <span class="cnt" id="cntR_landside"></span></button>
+      <button type="button" class="sub" data-go="renewals/fuj">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1 M8.500 13l2.500 2.500 4.500-5"/></svg>
+        Fujairah permit <span class="cnt" id="cntR_fuj"></span></button>
+      <button type="button" class="sub" data-go="renewals/fnrc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.2"/></svg>
+        FNRC WB ticket <span class="cnt" id="cntR_fnrc"></span></button>
+      <button type="button" class="sub" data-go="renewals/lic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M5 16c.5-2 2-2.500 3-2.500s2.500.5 3 2.500M14 10h5M14 14h4"/></svg>
+        Driver licence <span class="cnt" id="cntR_lic"></span></button>
+      <button type="button" class="sub" data-go="renewals/dland">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3.5"/><path d="M2 21c0-5 3-7 6-7s6 2 6 7"/><g transform="translate(12 1) scale(0.48)"><path style="fill:currentColor;stroke:none" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></g></svg>
+        Driver landside <span class="cnt" id="cntR_dland"></span></button>
+      <button type="button" class="sub" data-go="renewals/airside">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10l-1.500 5h-7z M10 10v11M14 10v11M7 21h10 M12 5V2"/></svg>
+        Airside driving permit <span class="cnt" id="cntR_airside"></span></button>
+      <button type="button" class="sub" data-go="renewals/dcd">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l4 4v11H8z M16 3v4h4 M4 7v14h12"/></svg>
+        DCD <span class="cnt" id="cntR_dcd"></span></button>
+      <button type="button" class="sub" data-go="renewals/hired">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 4) scale(.84)"><defs><mask id="mkHL"><rect width="24" height="24" fill="#fff"/><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z" fill="#000" stroke="#000" stroke-width="2.3" stroke-linejoin="round"/></g></mask></defs><g mask="url(#mkHL)" stroke-width="1"><path d="M3 15.5V3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V10"/><path d="M6.2 6.2h5.6M6.2 9.4h3.6"/></g><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z M43.01 66.12 L44.20 67.21 L44.47 67.85 L44.47 68.68 L43.93 69.59 L42.56 71.14 L42.01 71.42 L40.73 71.32 L39.45 70.32 L39.09 69.50 L39.18 68.49 L41.19 66.12 L41.74 65.94Z M40.64 59.00 L41.19 59.45 L41.74 60.55 L41.64 61.74 L41.19 62.47 L37.44 66.94 L36.62 67.40 L35.43 67.40 L34.70 67.03 L33.97 66.21 L33.70 65.39 L33.79 64.57 L34.16 63.84 L38.26 59.00 L39.36 58.63Z M36.44 53.42 L37.08 54.06 L37.44 54.79 L37.44 55.89 L37.08 56.62 L32.15 62.65 L31.42 63.01 L30.32 63.01 L29.50 62.65 L28.77 61.83 L28.49 61.00 L28.68 59.91 L29.50 58.72 L33.79 53.52 L34.79 53.06 L35.53 53.06Z M28.49 51.42 L29.13 51.78 L29.95 52.69 L30.14 53.97 L29.86 54.61 L27.31 57.53 L26.67 57.81 L25.94 57.81 L25.02 57.44 L24.38 56.89 L23.93 56.07 L23.84 55.16 L24.02 54.70 L26.76 51.51 L27.21 51.32Z M19.18 46.58 L29.50 26.48 L30.05 26.03 L33.97 28.13 L34.98 28.40 L39.91 28.49 L40.18 28.77 L36.99 31.78 L36.53 32.42 L35.89 33.97 L35.80 36.53 L35.98 38.63 L35.98 43.84 L35.80 46.03 L36.16 47.03 L36.71 47.67 L38.36 48.40 L40.00 48.40 L41.10 48.04 L42.74 47.03 L44.11 45.57 L45.48 43.11 L46.21 40.82 L46.48 39.45 L46.48 38.45 L46.85 37.44 L48.04 36.26 L48.86 36.16 L73.06 56.99 L73.97 58.36 L73.97 59.91 L73.52 60.82 L72.24 61.83 L70.87 62.01 L69.59 61.55 L57.81 51.32 L56.99 50.87 L56.16 50.96 L55.62 51.60 L55.62 52.33 L55.89 52.79 L66.58 62.10 L67.12 63.11 L67.12 64.66 L66.58 65.66 L65.48 66.48 L64.66 66.67 L63.38 66.48 L62.19 65.66 L52.24 56.99 L51.69 56.71 L50.96 56.80 L50.41 57.35 L50.41 58.45 L59.82 66.76 L60.27 67.76 L60.27 68.58 L59.63 69.86 L59.00 70.41 L58.08 70.78 L56.80 70.68 L55.71 69.95 L47.85 63.11 L47.21 62.74 L46.30 62.83 L45.75 63.47 L45.75 64.11 L45.94 64.47 L51.78 69.59 L52.24 70.14 L52.60 70.96 L52.60 72.05 L52.24 72.88 L51.42 73.70 L50.87 73.97 L49.50 74.06 L48.49 73.61 L45.66 71.05 L45.66 70.78 L46.48 69.22 L46.48 67.31 L45.94 66.03 L44.75 64.75 L42.92 63.84 L43.74 61.92 L43.74 60.00 L43.56 59.36 L42.92 58.26 L42.19 57.53 L40.64 56.71 L39.73 56.62 L39.45 56.35 L39.54 54.98 L39.36 53.97 L39.00 53.15 L38.08 52.05 L37.17 51.42 L35.80 50.96 L34.52 50.96 L33.61 51.23 L32.33 52.05 L31.96 52.05 L31.23 50.87 L30.32 50.05 L29.32 49.50 L28.04 49.22 L26.76 49.32 L25.94 49.59 L25.11 50.14 L23.74 51.60 L22.47 50.23 L21.19 48.04 L20.09 47.21 L19.45 46.94Z M37.99 34.16 L38.36 33.42 L39.09 32.60 L45.57 26.94 L48.13 24.93 L49.95 24.20 L51.51 24.02 L55.62 24.38 L67.12 26.48 L69.77 26.48 L72.88 25.39 L73.24 25.39 L73.61 25.94 L80.55 47.12 L79.09 48.04 L77.72 49.68 L75.53 51.69 L73.06 53.42 L72.33 53.61 L51.14 35.25 L49.95 34.34 L48.77 33.97 L47.95 34.06 L46.85 34.52 L46.21 34.98 L45.11 36.26 L44.38 38.36 L44.11 40.82 L43.56 42.28 L42.37 44.38 L40.82 45.84 L39.73 46.30 L38.63 46.30 L38.17 46.12 L37.90 45.75 L38.08 40.73 L37.81 35.34Z M83.93 18.08 L85.02 18.26 L85.75 19.36 L94.06 44.47 L94.06 45.21 L93.88 45.66 L93.06 46.30 L84.75 49.04 L84.11 49.04 L83.74 48.86 L83.01 47.95 L74.61 22.56 L74.70 21.64 L75.43 20.91Z M20.18 17.44 L28.04 21.46 L28.68 22.01 L28.95 22.56 L28.95 23.11 L16.53 47.21 L15.89 47.85 L14.98 48.04 L6.76 43.84 L6.12 43.01 L6.12 42.28 L18.36 18.45 L19.18 17.53Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></g></g><g transform="translate(13 0) scale(0.46)"><path style="fill:currentColor;stroke:none" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></g></svg>
+        Hired in landside <span class="cnt" id="cntR_hired"></span></button>
+    </div>
     <button role="tab" id="tabLists" aria-selected="false" aria-controls="pgLists">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l11 0"/><path d="M9 12l11 0"/><path d="M9 18l11 0"/><path d="M5 6l0 .01"/><path d="M5 12l0 .01"/><path d="M5 18l0 .01"/></svg>
       Lists <span class="tw" aria-hidden="true">&#9662;</span></button>
     <div class="rgrp" id="grpLists" data-title="Lists">
-      <button type="button" class="sub" data-go="lists/fujairah">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M8.500 13l2.500 2.500 4.500-5"/></svg>
-        Fujairah permit <span class="cnt" id="cntL_fujairah"></span></button>
-      <button type="button" class="sub" data-go="lists/fnrc">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.2"/></svg>
-        FNRC tags <span class="cnt" id="cntL_fnrc"></span></button>
       <button type="button" class="sub" data-go="lists/gps">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.500 6-6 2.500 2.500-6z"/></svg>
         GPS <span class="cnt" id="cntL_gps"></span></button>
@@ -1614,6 +1640,8 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </section>
 
 <section id="pgLists" role="tabpanel" hidden><div id="lBody"></div></section>
+
+<section id="pgRnw" role="tabpanel" hidden></section>
 
 <section id="pgFines" role="tabpanel" hidden>
   <div class="xlh"><h2 style="margin-bottom:2px">Fines</h2><span class="xlb" data-xlb="fines"></span></div>
@@ -3926,30 +3954,34 @@ let drawLeads = ()=>{};
       const sel = (id, opts, v) => `<select id="${id}" style="font:inherit;padding:8px 10px;border:1px solid var(--line,#c9c6bb);border-radius:8px;background:var(--card,#fff);color:inherit">${opts.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
       const cell = (m, k) => { const i = items(m).find(x => x.k === k); if(!i) return k === 'dpass' && !drvName(m) ? '<span class="dash">not named</span>' : (HP_REQ(m) ? '' : '<span class="dash">optional</span>') + (CAN() && !HP_REQ(m) && (k === 'pass' || drvName(m)) ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">Enter date</button>` : ''); const dim = !kinds.includes(k) ? 'opacity:.45;' : '';
         return `<span style="${dim}">${pill(i)}</span>${CAN() ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">${i.s === 'missing' ? 'Enter date' : 'Renew'}</button>` : ''}`; };
-      hv.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      const tot = cnt.missing + cnt.expired + cnt.soon + cnt.valid;
+      const HC = {expired:'var(--crit)', missing:'#7a2e2e', soon:'var(--warn)', valid:'var(--good)'};
+      hv.innerHTML = `<div class="xlh"><h2 style="margin-bottom:6px">Hired in landside</h2><span class="xlb" data-xlb="hired"></span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
           ${sel('rnProj', [['', 'All projects']].concat(projs.map(p => [p, p])), F.proj)}${sel('rnSup', [['', 'All suppliers']].concat(sups.map(p => [p, p])), F.sup)}
-          ${sel('rnShow', [['both', 'Machines and drivers'], ['machines', 'Machines only'], ['drivers', 'Drivers only']], F.show)}
-          <span style="flex:1"></span><button type="button" class="btn" id="rnCsv">Download for Excel</button></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${['expired', 'missing', 'soon', 'valid'].map(s => `<button type="button" data-rnst="${s}" style="font:inherit;cursor:pointer;padding:5px 11px;border-radius:8px;border:${F.st === s ? '1.5px solid ' + COL[s][1] : '1px solid transparent'};background:${COL[s][0]};color:${COL[s][1]}">${LBL[s]} <b>${cnt[s]}</b></button>`).join('')}
-          ${F.st ? '<button type="button" class="btn" data-rnst="">Show all</button>' : ''}</div>
+          ${sel('rnShow', [['both', 'Machines and drivers'], ['machines', 'Machines only'], ['drivers', 'Drivers only']], F.show)}</div>
+        ${window.rnStrip({need: tot - cnt.valid, label: 'need action', on: F.st, tiles: [['', tot, 'All', '#16315c'], ...['expired', 'missing', 'soon', 'valid'].map(k => [k, cnt[k], LBL[k], HC[k]])]})}
         <p class="cap">The Landside Gate Pass is mandatory for hired machines and their drivers in the AMIA project. Other projects are listed only once a date is entered. The supplier is who you chase. Worst first.</p>
         <div class="scroll"><table><thead><tr><th>Machine</th><th>Supplier</th><th>Machine pass</th><th>Driver · pass</th></tr></thead><tbody>
           ${list.map(m => `<tr><td class="id"><b>${esc(m.plate)}</b><div class="sm">${esc(m.type || '')} · ${esc(m.proj || '')}</div></td><td>${esc(m.firm || '')}</td><td>${cell(m, 'pass')}</td>
             <td>${drvName(m) ? esc(drvName(m)) + ' ' : ''}${cell(m, 'dpass')}</td></tr>`).join('') || '<tr><td colspan="4" class="sm">Nothing to list.</td></tr>'}</tbody></table></div>`;
       const on = (id, f) => { const e = document.getElementById(id); if(e) e.onchange = () => { f(e.value); render(); }; };
       on('rnProj', v => F.proj = v); on('rnSup', v => F.sup = v); on('rnShow', v => F.show = v);
-      hv.querySelectorAll('[data-rnst]').forEach(b => b.onclick = () => { F.st = F.st === b.dataset.rnst ? '' : b.dataset.rnst; render(); });
-      document.getElementById('rnCsv').onclick = () => {
-        const q = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"', day = p => p && p.exp ? p.exp : '';
-        const out = [['Machine', 'Type', 'Project', 'Supplier', 'Machine pass expiry', 'Machine pass status', 'Driver', 'Driver pass expiry', 'Driver pass status']].concat(list.map(m => {
-          const a = items(m).find(i => i.k === 'pass'), d = items(m).find(i => i.k === 'dpass');
-          return [m.plate, m.type, m.proj, m.firm, day(m.pass), a ? LBL[a.s] : 'not required', drvName(m), day(m.dpass), d ? LBL[d.s] : (drvName(m) ? 'not required' : 'no driver named')]; }));
-        const blob = new Blob(['﻿' + out.map(r => r.map(q).join(',')).join('\r\n')], {type: 'text/csv;charset=utf-8'});
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hired-landside-passes-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
-      };
+      hv.querySelectorAll('[data-strip]').forEach(b => b.onclick = () => { F.st = F.st === b.dataset.strip ? '' : b.dataset.strip; render(); });
+      window.XLPAGE = window.XLPAGE || {};
+      window.XLPAGE.hired = () => ({title: 'Hired in landside', value: '', options: [['', 'All'], ['expired', 'Expired'], ['missing', 'Missing'], ['soon', 'Expiring'], ['valid', 'Valid']],
+        sheets: v => { const base = all.filter(m => (!F.proj || m.proj === F.proj) && (!F.sup || m.firm === F.sup));
+          const got = base.filter(m => { const it = items(m).filter(i => kinds.includes(i.k)); return it.length && (!v || it.some(i => i.s === v)); });
+          const day = p => p && p.exp ? {iso: p.exp} : '';
+          return [{name: 'Hired in landside', title: 'Hired in landside passes', sub: v ? LBL[v] : 'All',
+            cols: [['m', 'Machine'], ['t', 'Type'], ['pr', 'Project'], ['su', 'Supplier'], ['md', 'Machine pass'], ['ms', 'Status'], ['dr', 'Driver'], ['dd', 'Driver pass'], ['ds', 'Driver status']],
+            rows: got.map(m => { const a = items(m).find(i => i.k === 'pass'), d = items(m).find(i => i.k === 'dpass');
+              return {m: m.plate, t: m.type || '', pr: m.proj || '', su: m.firm || '', md: day(m.pass), ms: a ? LBL[a.s] : 'not required', dr: drvName(m), dd: day(m.dpass), ds: d ? LBL[d.s] : (drvName(m) ? 'not required' : 'no driver named')}; })}]; }});
     }
-    bar.addEventListener('click', e => { const b = e.target.closest('[data-rnv]'); if(b){ VIEW = b.dataset.rnv; render(); } });
+    bar.addEventListener('click', e => { const b = e.target.closest('[data-rnv]'); if(b) location.hash = b.dataset.rnv === 'hired' ? '#renewals/hired' : '#renewals'; });
     window.__rnHiredRender = render; try{ head(); }catch(_){}
+    window.__rnView = v => { VIEW = v; bar.hidden = v === 'hired'; bar.style.display = v === 'hired' ? 'none' : 'flex'; render(); };
+    window.__rnHiredCount = chaseCount;
   })();
 
   /* ================= EDIT A DRIVER'S DETAILS (17 Nov 2026) =====================
@@ -5863,20 +5895,6 @@ let drawLeads = ()=>{};
       secs:()=>flat(OURS.filter(v=>real(tagv(v,'Tahseel Sharjah'))||real(tagv(v,'Masar Sharjah')))),
       row:v=>{const a=tagv(v,'Tahseel Sharjah'),b=tagv(v,'Masar Sharjah');
         return [plate(v),esc(v.type),real(a)?esc(a):dash,real(b)?esc(b):dash,txt(v.site)];} },
-    fnrc:{ title:'FNRC tags',
-      cap:'FNRC tag numbers with their expiry, soonest first.',
-      cols:['Plate','Type','FNRC tag no.','Expiry','Status'],
-      secs:()=>flat(OURS.filter(v=>real(tagv(v,'FNRC Tag No.'))).sort(byDate('FNRC WB tag'))),
-      row:v=>{const d=dateOf(v,'FNRC WB tag');
-        return [plate(v),esc(v.type),esc(tagv(v,'FNRC Tag No.')),exp(d),stat(d)];},
-      foot:()=>{const x=OURS.filter(v=>dateOf(v,'FNRC WB tag') && !real(tagv(v,'FNRC Tag No.')));
-        return x.length ? `${x.length} with an FNRC expiry date but no tag number on file: ${x.map(v=>esc(v.plate)).join(', ')}.` : '';} },
-    fujairah:{ title:'Fujairah permit',
-      cap:'Fujairah permit expiry by category, soonest first.',
-      cols:['Plate','Type','Site','Expiry','Status'],
-      secs:()=>groups(OURS.filter(v=>dateOf(v,'Fujaira permit')),'',byDate('Fujaira permit')),
-      row:v=>{const d=dateOf(v,'Fujaira permit');
-        return [plate(v),esc(v.type),txt(v.site),exp(d),stat(d)];} }
   };
   /* Last service and the odometer / hour-meter reading at the last engine-oil
      change — the same two figures the vehicle card headlines. */
@@ -5904,7 +5922,7 @@ let drawLeads = ()=>{};
   /* Fines and accidents per month, by the date the ticket was issued / the
      accident happened. A ticket or accident shared by two trucks is one event
      (its AED adds back to the full amount); undated ones are listed apart. */
-  const ORDER = ['diesel','gps','tahseel','fnrc','fujairah','service'].filter(k=>LISTS[k]);
+  const ORDER = ['diesel','gps','tahseel','service'].filter(k=>LISTS[k]);
   const count = k => LISTS[k].count ? LISTS[k].count() : LISTS[k].secs().reduce((n,g)=>n+g.vs.length,0);
 
 
@@ -5934,8 +5952,9 @@ let drawLeads = ()=>{};
       ${foot?`<p class="sm lfoot">${foot}</p>`:''}`;
   }
 
-  window.openLists = key => { if(key === 'finemonths'){ location.replace('#fines'); return; } window.LISTNOW = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
-  setTimeout(() => ['fujairah','fnrc','gps','diesel','tahseel'].forEach(k => { const c = document.getElementById('cntL_' + k); try{ if(c && LISTS[k]) c.textContent = count(k); }catch(e){ console.warn('count', k, e); } }), 0);
+  window.openLists = key => { if(key === 'finemonths'){ location.replace('#fines'); return; }
+    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } window.LISTNOW = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
+  setTimeout(() => ['gps','diesel','tahseel'].forEach(k => { const c = document.getElementById('cntL_' + k); try{ if(c && LISTS[k]) c.textContent = count(k); }catch(e){ console.warn('count', k, e); } }), 0);
 })();
 
 /* ============================= tabs ============================= */
@@ -6068,25 +6087,7 @@ async function homeExcelRun(pick){
 const XL_PARTS = [['fleet','Fleet (every vehicle, by class)'],['renewals','Renewals'],['people','People and drivers'],['sites','Sites and projects'],['hire','Hired in'],
   ['fines','Fines and accidents'],['tyres','Tyres'],['service','Service'],['diesel','Diesel'],['log','Change log'],['raw','Full raw data and notes for AI tools (hidden tabs, for backup)']];
 function homeExcel(){
-  if(document.getElementById('xlDlg')) return;
-  const d = document.createElement('div'); d.id = 'xlDlg';
-  d.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
-  d.innerHTML = `<div role="dialog" aria-modal="true" style="width:min(460px,100%);background:var(--surface,#fff);color:var(--ink,inherit);border-radius:16px;border:1px solid var(--rule,#d9d6cc);padding:22px 24px;box-sizing:border-box">
-    <h2 style="margin:0 0 4px;font-size:20px">Download Excel</h2><div class="sm" style="margin-bottom:12px">Choose what goes in the file.</div>
-    <div style="display:flex;gap:8px;margin-bottom:8px"><button type="button" class="btn" id="xlAll">Select all</button><button type="button" class="btn" id="xlNone">Clear</button></div>
-    <div id="xlList" style="display:flex;flex-direction:column;gap:2px">${XL_PARTS.map(p => `<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 4px;cursor:pointer"><input type="checkbox" data-xl="${p[0]}" checked style="margin-top:3px"><span>${p[1]}</span></label>`).join('')}</div>
-    <div class="sm" style="margin-top:8px">The first tab (Home) is always included. For a complete backup tick everything.</div>
-    <div id="xlErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px;margin-top:6px"></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px"><button type="button" class="btn" id="xlX">Cancel</button><button type="button" class="btn" id="xlGo" style="background:var(--navy,#16315c);color:#fff">Download</button></div></div>`;
-  document.body.appendChild(d);
-  const q = id => document.getElementById(id), boxes = () => [...d.querySelectorAll('[data-xl]')];
-  d.addEventListener('click', e => { if(e.target === d) d.remove(); }); q('xlX').onclick = () => d.remove();
-  q('xlAll').onclick = () => boxes().forEach(b => b.checked = true); q('xlNone').onclick = () => boxes().forEach(b => b.checked = false);
-  q('xlGo').onclick = () => {
-    const pick = boxes().filter(b => b.checked).map(b => b.dataset.xl);
-    if(!pick.length){ q('xlErr').textContent = 'Tick at least one part.'; return; }
-    d.remove(); homeExcelStart(pick);
-  };
+  window.DLW.open({ title: 'Fleet data', checks: XL_PARTS, pdfOff: 'This full file is Excel only.', run: (fmt, v, pick) => homeExcelStart(pick) });
 }
 function homeExcelStart(pick){
   const b = el('homeXl') || {}; b.disabled = true; b.textContent = 'Preparing…';
@@ -6557,7 +6558,7 @@ document.addEventListener('click', e => {
       const can = canEdit(S.chip), setup = S.mode === 'setup';
       const chips = setup ? CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('') : '';
       const right = setup
-        ? status() + (S.xl ? '<button class="dl-b" data-a="xltoday">Today</button><button class="dl-b" data-a="xlmonth">This month</button><button class="dl-b" data-a="xl">Cancel</button>' : '<button class="dl-b" data-a="xl">Download Excel</button>') + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
+        ? status() + '<button class="dl-b" data-a="xl">Download</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
         : '<span class="dl-sm">Viewing only</span> ' + status() + '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
       h.innerHTML = `<div class="dl-tool">${setup ? '<b class="dl-day">' + longD(S.day) + '</b>' : '<button type="button" class="dl-date" data-a="calt" data-w="' + w + '" aria-haspopup="true">' + longD(S.day) + ' &#9662;</button>'}<button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips + '<span class="dl-gap"></span><input id="dlFind" class="dl-find" type="search" placeholder="Truck no. or driver name" aria-label="Find a truck or driver" autocomplete="off" value="' + e(S.find) + '"><span id="dlFindN" class="dl-sm"></span>' : ''}<span class="dl-sp"></span>
         ${right}
@@ -6647,7 +6648,7 @@ document.addEventListener('click', e => {
     }catch(x){ S.err = x.message || String(x); }
     S.busy = false; paint();
   }
-  async function download(which){
+  async function download(which, fmt){
     S.xl = false;
     const to = todayD(), from = which === 'month' ? to.slice(0, 7) + '-01' : to;
     let all = [], f = 0;
@@ -6664,6 +6665,11 @@ document.addEventListener('click', e => {
     const tabs = keys.map(d => ({ name: shortD(d), title: 'FALA FLEET LOCATIONS ' + longD(d),
       rows: days[d].sort((a, b) => (a.v.cls < b.v.cls ? -1 : a.v.cls > b.v.cls ? 1 : 0) || rank(a.r) - rank(b.r) || placeIdx(a.r.place) - placeIdx(b.r.place) || nat(a.v.plate, b.v.plate))
         .map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: stOf(r), place: r.place || '', activity: r.activity || '', note: r.note || '', accident: /accident/i.test(r.activity || '') })) }));
+    const fname = 'Truck Tracker ' + (which === 'month' ? from + ' to ' + to : to) + (S.chip === 'trucks' ? '' : ' ' + S.chip);
+    if(fmt === 'pdf'){
+      const sheets = tabs.map(t => ({ title: t.title, sub: t.rows.length + ' rows', cols: [['plate','Plate'],['type','Type'],['make','Make'],['driver','Driver'],['status','Status'],['place','Location'],['activity','Activity'],['note','Note']], rows: t.rows }));
+      await window.DLW.savePdf(sheets, fname); return paint();
+    }
     const run = async () => {
       const bytes = await window.FalaLoc.make({ tabs });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
@@ -6703,9 +6709,8 @@ document.addEventListener('click', e => {
       if(ck){ S.prefs[k] = Object.assign({ s: 0 }, S.prefs[k], { c: ck.value }); persistPrefs(); }
       S.msg = 'Box added. Drag a truck into it.'; return paint(); }
     if(a === 'save') return save();
-    if(a === 'xl'){ S.xl = !S.xl; return paint(); }
-    if(a === 'xltoday') return download('today');
-    if(a === 'xlmonth') return download('month');
+    if(a === 'xl') return window.DLW.open({ title: 'Daily locations', options: [['today','Today'],['month','This month']], value: 'today', run: (fmt, v) => download(v, fmt) });
+    
     if(a === 'clear'){ S.clr = true; return paint(); }
     if(a === 'clearno'){ S.clr = false; return paint(); }
     if(a === 'clearyes'){ S.clr = false; const r = await sb.rpc('loc_test_clear'); if(r.error) S.err = r.error.message; else { S.msg = 'Test days cleared.'; S.draft = {}; await fetchDays(); } return paint(); }
@@ -6741,7 +6746,7 @@ el('cntMap').textContent = M.fleet;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
                map:['tabMap','pgMap'], people:['tabPeople','pgPeople'],
                hired:['tabHired','pgHired'], fines:['tabFines','pgFines'], acc:['tabRec','pgAcc'],
-               lists:['tabLists','pgLists'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], dsl:['tabRec','pgDsl'], svc:['tabRec','pgSvc'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
+               lists:['tabLists','pgLists'], rnw:['tabRenew','pgRnw'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], dsl:['tabRec','pgDsl'], svc:['tabRec','pgSvc'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
 /* One router. The hash carries the tab AND, on the Fleet tab, which view
    inside it — so a plate can be linked to directly:
        #fleet            the category home
@@ -6757,10 +6762,11 @@ function show(name, push){
   if(!PAGES[name] || (window.NOMONEY && (name === 'fines' || name === 'acc'))) name = 'fleet';
   for(const [k,[t,p]] of Object.entries(PAGES)){
     const on = k===name;
-    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'soon' && k !== 'tyres' && k !== 'acc' && k !== 'dsl' && k !== 'svc');
+    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'rnw' && k !== 'soon' && k !== 'tyres' && k !== 'acc' && k !== 'dsl' && k !== 'svc');
     el(p).hidden = !on;
   }
   document.body.classList.toggle('lv', name==='lists');
+  if(name !== 'rnw' && window.__rnView) window.__rnView('own');
   markSub();
   { const bb = document.getElementById('bellBtn'); if(bb) bb.classList.toggle('on', name==='home'); }
   { const hn = name==='home' ? 'notifications' : name; if(push && route() !== hn) history.replaceState(null,'','#'+hn); }
@@ -6875,16 +6881,18 @@ function markSub(){ const h = route() === 'lists/service' ? 'records/service' : 
 (function(){
   const set = (g, btn, open, keep) => { el(g).classList.toggle('shut', !open); el(btn).classList.toggle('shutg', !open); el(btn).setAttribute('aria-expanded', open);
     if(keep){ try{ localStorage.setItem('fala.' + g, open ? '1' : '0'); }catch(e){} } };
-  [['grpLists','tabLists'], ['grpRec','tabRec']].forEach(([g, btn]) => { let v = null; try{ v = localStorage.getItem('fala.' + g); }catch(e){} set(g, btn, v !== '0'); });
+  [['grpRenew','tabRenew'], ['grpLists','tabLists'], ['grpRec','tabRec']].forEach(([g, btn]) => { let v = null; try{ v = localStorage.getItem('fala.' + g); }catch(e){} set(g, btn, v !== '0'); });
   const slim = () => document.body.classList.contains('railclosed') && window.matchMedia('(min-width:901px)').matches;
-  const noFly = () => [['grpLists','tabLists'], ['grpRec','tabRec']].forEach(([g, btn]) => { el(g).classList.remove('fly'); el(btn).classList.remove('flyon'); });
+  const noFly = () => [['grpRenew','tabRenew'], ['grpLists','tabLists'], ['grpRec','tabRec']].forEach(([g, btn]) => { el(g).classList.remove('fly'); el(btn).classList.remove('flyon'); });
   const fly = (g, btn) => { const was = el(g).classList.contains('fly'); noFly(); if(was) return;
     el(g).classList.add('fly'); el(btn).classList.add('flyon');
     el(g).style.top = Math.max(8, Math.min(el(btn).getBoundingClientRect().top - 6, window.innerHeight - el(g).offsetHeight - 8)) + 'px'; };
   const press = (g, btn) => slim() ? fly(g, btn) : set(g, btn, el(g).classList.contains('shut'), true);
   el('tabRec').onclick = () => press('grpRec', 'tabRec');
+  window.toggleRenew = () => press('grpRenew', 'tabRenew');
+  window.openRenewGrp = () => set('grpRenew', 'tabRenew', true, true);
   window.toggleLists = () => press('grpLists', 'tabLists');
-  document.addEventListener('click', e => { if(!e.target.closest('#tabLists,#tabRec')) noFly(); });
+  document.addEventListener('click', e => { if(!e.target.closest('#tabRenew,#tabLists,#tabRec')) noFly(); });
   document.addEventListener('keydown', e => { if(e.key === 'Escape') noFly(); });
   window.addEventListener('resize', noFly); window.addEventListener('scroll', noFly, {passive:true});
   document.querySelectorAll('.rail [data-go]').forEach(b => b.onclick = () => { location.hash = '#' + b.dataset.go; markSub(); });
@@ -6895,6 +6903,8 @@ function apply(hash){
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
   if(h === 'notifications' && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
   if(h === '' || h === 'home'){ show('map', false); return; }
+  if(h === 'renewals/hired'){ show('renewals', false); openRenewGrp(); if(window.__rnView) window.__rnView('hired'); return; }
+  if(h.startsWith('renewals/')){ show('rnw', false); openRenewGrp(); if(window.openRnw) window.openRnw(h.slice(9)); return; }
   if(h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
   if(h === 'lists'){ show('fleet', false); openFleet('home'); return; }
   if(h === 'records/accidents'){ show('acc', false); return; }
@@ -6916,7 +6926,8 @@ function apply(hash){
   show(h, false);
 }
 el('tabFleet').onclick = ()=>{ location.hash='#fleet'; show('fleet', true); openFleet('home'); };
-el('tabRenew').onclick = ()=>{ location.hash='#renewals'; show('renewals', true); };
+el('tabRenew').onclick = ()=>{ if(route() === 'renewals'){ toggleRenew(); return; } location.hash='#renewals'; show('renewals', true);
+  if(document.body.classList.contains('railclosed') && window.matchMedia('(min-width:901px)').matches) toggleRenew(); else openRenewGrp(); };
 el('tabMap').onclick   = ()=>{ location.hash='#map';      show('map', true); };
 el('tabPeople').onclick= ()=>{ location.hash='#people';   show('people', true); openPeople('home'); };
 el('tabHired').onclick = ()=>{ location.hash='#hired';    show('hired', true);  openHired('home'); };
@@ -7557,12 +7568,18 @@ async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row],
 }
 
 /* ---------- PDF (A4 landscape, Helvetica, the logo as a JPEG) ---------- */
-function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
+function makePdf(O, jpeg){   // jpeg: {w,h,bytes}|null
   const W = 842, H = 595, M = 28, FS = 8, RH = 15, HEADH = 50;
   const cv = document.createElement('canvas').getContext('2d');
   const meas = (s, bold) => { cv.font = (bold?'bold ':'') + FS + 'px Helvetica, Arial, sans-serif'; return cv.measureText(s).width; };
   const avail = W - 2*M, LFS = 6.5, CH = 23;
   const lmeas = s => { cv.font = 'bold ' + LFS + 'px Helvetica, Arial, sans-serif'; return cv.measureText(s).width; };
+  const fit = (s, w, bold) => { s = String(s); if(meas(s,bold) <= w-8) return s; while(s.length > 1 && meas(s+'...',bold) > w-8) s = s.slice(0,-1); return s + '...'; };
+  const lat = s => { let t = ''; for(const ch of String(s)){ const c = ch.charCodeAt(0); t += c < 256 ? ch : '?'; } return t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); };
+  const f2 = n => (Math.round(n*100)/100).toString();
+  const colOf = s => s==='ex' ? '0.753 0.224 0.169' : s==='so' ? '0.478 0.353 0.024' : (s==='na'||s==='blank'||s==='task'||s==='note') ? '0.37 0.37 0.35' : '0.078 0.094 0.114';
+  const pages = []; let cur = null, y = 0;
+  (O.sheets || [O]).forEach(o => {
   const nat = c => { let m = lmeas(c[1]); o.rows.forEach(r=>{ m = Math.max(m, meas(textOf(r,c[0]))); }); return Math.min(m + 14, 200); };
   // all the details of one vehicle stay together in one block: the plate at the left, the other details in rows right under each other,
   // every value with its small heading above it
@@ -7572,10 +7589,6 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
     if(cur0.length) lines.push(cur0); }
   lines.forEach(ln=>{ const tw = ln.reduce((a,x)=>a+x[1],0), k = (avail - fw) / tw; ln.forEach(x=>{ x[1] *= k; }); });
   const R = lines.length, BH = R * CH + 4;
-  const fit = (s, w, bold) => { s = String(s); if(meas(s,bold) <= w-8) return s; while(s.length > 1 && meas(s+'...',bold) > w-8) s = s.slice(0,-1); return s + '...'; };
-  const lat = s => { let t = ''; for(const ch of String(s)){ const c = ch.charCodeAt(0); t += c < 256 ? ch : '?'; } return t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); };
-  const f2 = n => (Math.round(n*100)/100).toString();
-  const pages = []; let cur = null, y = 0;
   const newPage = isFirst => { cur = []; pages.push(cur); y = H - M;
     if(isFirst){
       if(jpeg) cur.push('q 36 0 0 36 '+M+' '+f2(y-36)+' cm /Im1 Do Q');
@@ -7585,7 +7598,6 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
     }
   };
   newPage(true);
-  const colOf = s => s==='ex' ? '0.753 0.224 0.169' : s==='so' ? '0.478 0.353 0.024' : (s==='na'||s==='blank'||s==='task'||s==='note') ? '0.37 0.37 0.35' : '0.078 0.094 0.114';
   o.rows.forEach((r,ri)=>{
     if(y - BH < M + 14) newPage(false);
     cur.push(ri % 2 ? '0.965 0.973 0.984 rg '+M+' '+f2(y-BH)+' '+f2(avail)+' '+BH+' re f' : '1 1 1 rg');
@@ -7603,6 +7615,7 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
     cur.push('0.882 0.902 0.925 RG 0.4 w '+M+' '+f2(y-BH)+' m '+f2(M+avail)+' '+f2(y-BH)+' l S');
     y -= BH;
   });
+  });
   const objs = []; const add = s => { objs.push(s); return objs.length; };
   const enc = new TextEncoder();
   const fontReg = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
@@ -7619,7 +7632,7 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
   const pg = add('<< /Type /Pages /Kids [' + pageIds.map(i=>i+' 0 R').join(' ') + '] /Count ' + np + ' >>');
   if(pg !== pagesId) throw new Error('pdf ids');
   const cat = add('<< /Type /Catalog /Pages ' + pg + ' 0 R >>');
-  const info = add('<< /Title (' + lat(o.title) + ') /Producer (Fleet Registry app) >>');
+  const info = add('<< /Title (' + lat(O.title || (O.sheets[0] || {}).title || '') + ') /Producer (Fleet Registry app) >>');
   const chunks = []; let len = 0; const offs = [];
   const push = u8 => { chunks.push(u8); len += u8.length; };
   const lt = s => { const u = new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i] = s.charCodeAt(i) & 255; return u; };
@@ -7654,7 +7667,7 @@ async function logoJpeg(){
 }
 
 /* ---------- the dialog ---------- */
-const S = {fmt:'pdf', scope:'list', classes:new Set(), tsub:new Set(['trplate','trreg','trins','trfuj']), inc:INC.map(g=>g[0]), err:'', busy:false};
+const S = {fmt:'xlsx', scope:'list', classes:new Set(), tsub:new Set(['trplate','trreg','trins','trfuj']), inc:INC.map(g=>g[0]), err:'', busy:false};
 let ov = null;
 function close(){ if(ov){ ov.remove(); ov = null; } }
 function paintDlg(){
@@ -7662,20 +7675,17 @@ function paintDlg(){
   const cls = F.classes(), cur = F.cur();
   const nList = F.rows([cur]).length, nAll = F.rows(cls.map(c=>c[0])).length;
   const nSel = S.scope==='list' ? nList : S.scope==='all' ? nAll : F.rows([...S.classes]).length;
+  const pill = (attr, on, text) => '<button type="button" class="dlw-p'+(on?' on':'')+'" '+attr+'>'+text+'</button>';
   ov.querySelector('.fdl').innerHTML = `
-    <div class="fh"><h3>Download</h3><button class="fx" type="button" data-x aria-label="Close">&times;</button></div>
-    <div class="fl">Format</div>
-    <div class="seg"><button type="button" data-fmt="pdf" class="${S.fmt==='pdf'?'on':''}">PDF</button><button type="button" data-fmt="xlsx" class="${S.fmt==='xlsx'?'on':''}">Excel</button></div>
-    <div class="fl">Which vehicles</div>
-    <label class="r"><input type="radio" name="sc" value="list" ${S.scope==='list'?'checked':''}><span class="n">This list: ${esc(cur)}</span><span class="c">${nList}</span></label>
-    <label class="r"><input type="radio" name="sc" value="all" ${S.scope==='all'?'checked':''}><span class="n">Whole fleet</span><span class="c">${nAll}</span></label>
-    <label class="r"><input type="radio" name="sc" value="pick" ${S.scope==='pick'?'checked':''}><span class="n">Choose classes</span><span class="c">${S.scope==='pick'?nSel:''}</span></label>
+    <h3>Download Fleet</h3>
+    <div class="dlw-l">File</div>${pill('data-fmt="pdf"', S.fmt==='pdf', 'PDF')}${pill('data-fmt="xlsx"', S.fmt==='xlsx', 'Excel')}
+    <div class="dlw-l">Which vehicles</div>${pill('data-sc="list"', S.scope==='list', 'This list: '+esc(cur)+' · '+nList)}${pill('data-sc="all"', S.scope==='all', 'Whole fleet · '+nAll)}${pill('data-sc="pick"', S.scope==='pick', 'Choose classes'+(S.scope==='pick'?' · '+nSel:''))}
     ${S.scope==='pick' ? '<div class="cls">'+cls.map(c=>'<label><input type="checkbox" data-cl="'+esc(c[0])+'" '+(S.classes.has(c[0])?'checked':'')+'>'+esc(c[0])+' <span class="c">'+c[1]+'</span></label>').join('')+'</div>' : ''}
-    <div class="fl">Include (plate is always there)</div>
+    <div class="dlw-l">Include (plate is always there)</div>
     ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>'
       + (g[0]==='trailer' && S.inc.includes('trailer') ? '<div class="cls">'+g[2].map(c=>'<label><input type="checkbox" data-tsub="'+c[0]+'" '+(S.tsub.has(c[0])?'checked':'')+'>'+esc(c[1].replace(' expiry',''))+'</label>').join('')+'</div>' : '')).join('')}
     ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
-    <button class="go" type="button" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download '+(S.fmt==='pdf'?'PDF':'Excel')}</button>`;
+    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download'}</button></div>`;
 }
 function open(){
   if(ov) return; S.err = ''; S.busy = false; S.classes = new Set([window.FLEETDL.cur()]);
@@ -7684,6 +7694,7 @@ function open(){
   ov.addEventListener('click', e=>{
     if(e.target === ov || e.target.closest('[data-x]')){ close(); return; }
     const f = e.target.closest('[data-fmt]'); if(f){ S.fmt = f.dataset.fmt; paintDlg(); return; }
+    const sc = e.target.closest('[data-sc]'); if(sc){ S.scope = sc.dataset.sc; S.err = ''; paintDlg(); return; }
     if(e.target.closest('[data-go]')) go();
   });
   ov.addEventListener('change', e=>{
@@ -7717,7 +7728,7 @@ async function go(){
   }catch(x){ console.error(x); S.busy = false; S.err = 'Could not make the file. Try again.'; paintDlg(); }
 }
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-fdl]'); if(b && window.FLEETDL){ e.preventDefault(); open(); } });
-window.FLEETDL_TEST = {makePdf, makeXlsx};
+window.FLEETDL_TEST = {makePdf, makeXlsx, logoJpeg, logoBytes, save};
 })();
 
 </script>
@@ -7736,8 +7747,7 @@ window.FLEETDL_TEST = {makePdf, makeXlsx};
    press it, then choose "Shown now" or "All". */
 (function(){
 'use strict';
-const DL = '<button type="button" class="btn" data-xla="open">Download Excel</button>';
-const PICK = '<button type="button" class="btn" data-xla="now">Shown now</button><button type="button" class="btn" data-xla="all">All</button><button type="button" class="btn" data-xla="no">Cancel</button>';
+const DL = '<button type="button" class="btn" data-xla="open">Download</button>';
 const fill = () => document.querySelectorAll('.xlb:empty').forEach(b => { b.innerHTML = DL; });
 const today = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
 const nice = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
@@ -7806,30 +7816,190 @@ const REP = {
       {name:'All changes', title:'Tyre changes on record', sub, cols:[['p','Plate'],['d','Date'],['pos','Position'],['b','Brand'],['s','Serial'],['z','Size'],['pr','Project']], rows:hist}];
   }
 };
-async function run(kind, all){
-  const sheets = kind === 'list' ? fromList(all) : (REP[kind] || (window.XLREP || {})[kind])(all);
-  if(!sheets.some(s => s.rows.length)) throw new Error('empty');
-  sheets.forEach(s => { s.sub = s.sub + ' · ' + s.rows.length + (s.rows.length === 1 ? ' row · ' : ' rows · ') + nice(today()); });
-  const logo = await logoBytesX();
-  const bytes = await window.FLEETDL_TEST.makeXlsx({sheets, logo});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download = sheets[0].title + ' ' + today() + '.xlsx';
-  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+const XT = () => window.FLEETDL_TEST;
+/* every page sheet ends with its row count and today's date under the title */
+const dress = sheets => { if(!sheets.some(s => s.rows.length)) throw new Error('empty');
+  sheets.forEach(s => { s.sub = s.sub + ' · ' + s.rows.length + (s.rows.length === 1 ? ' row · ' : ' rows · ') + nice(today()); }); return sheets; };
+/* PDF has no number or date cells: everything becomes text, the group column goes to the end */
+const forPdf = sheets => sheets.filter(s => s.rows.length).map(s => ({ title:s.title, sub:s.sub,
+  cols: s.cols.filter(c => c[0] !== '_g').concat(s.cols.filter(c => c[0] === '_g')),
+  rows: s.rows.map(r => { const o = {}; s.cols.forEach(([k]) => { let v = r[k];
+      if(v && typeof v === 'object') v = v.t || (v.iso ? nice(v.iso) : '');
+      o[k] = v == null ? '' : String(v).replace(/[—–]/g, '-').replace(/[›▸]/g, '>'); }); return o; }) }));
+async function savePdf(sheets, name){
+  XT().save(XT().makePdf({sheets:forPdf(sheets)}, await XT().logoJpeg()), name + '.pdf', 'application/pdf');
 }
-async function logoBytesX(){ try{ const r = await fetch('icon-192.png'); if(!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); }catch(e){ return null; } }
-document.addEventListener('click', async e => {
+async function saveSheets(sheets, fmt){
+  dress(sheets);
+  const name = sheets[0].title + ' ' + today();
+  if(fmt === 'pdf') return savePdf(sheets, name);
+  const bytes = await XT().makeXlsx({sheets, logo: await XT().logoBytes()});
+  XT().save(bytes, name + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+const sheetsFor = (kind, all) => kind === 'list' ? fromList(all) : (REP[kind] || (window.XLPAGE || {})[kind] || (window.XLREP || {})[kind])(all);
+
+/* ---- the one download window, used all over the app ---- */
+function open(c){
+  if(document.querySelector('.dlw-ov')) return;
+  const ov = document.createElement('div'); ov.className = 'dlw-ov';
+  let fmt = c.pdfOff ? 'xlsx' : 'xlsx', val = c.value, err = '';
+  const ticks = new Set((c.checks || []).map(x => x[0]));
+  const pill = (attr, on, text, off) => `<button type="button" class="dlw-p${on ? ' on' : ''}" ${attr} ${off ? 'disabled' : ''}>${text}</button>`;
+  const paint = () => { ov.innerHTML = `<div class="dlw" role="dialog" aria-modal="true" aria-label="Download ${c.title}">
+    <h3>Download ${c.title}</h3>
+    <div class="dlw-l">File</div>${pill('data-f="pdf"', fmt === 'pdf', 'PDF', c.pdfOff)}${pill('data-f="xlsx"', fmt === 'xlsx', 'Excel')}
+    ${c.pdfOff ? `<div class="dlw-n">${c.pdfOff}</div>` : ''}
+    <div class="dlw-l">What to include</div>
+    ${c.options ? c.options.map(([v, t]) => pill(`data-v="${v}"`, val === v, t)).join('') : ''}
+    ${c.checks ? `${pill('data-every', false, 'Select all')}${pill('data-none', false, 'Clear')}<div>${c.checks.map(([k, t]) => `<label class="dlw-c"><input type="checkbox" data-k="${k}" ${ticks.has(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>` : ''}
+    <div class="dlw-e" role="alert">${err}</div>
+    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-ok>Download</button></div></div>`; };
+  const shut = () => { ov.remove(); document.removeEventListener('keydown', key); };
+  const key = e => { if(e.key === 'Escape') shut(); };
+  ov.addEventListener('click', async e => {
+    if(e.target === ov || e.target.closest('[data-x]')) return shut();
+    const f = e.target.closest('[data-f]'); if(f){ fmt = f.dataset.f; return paint(); }
+    const v = e.target.closest('[data-v]'); if(v){ val = v.dataset.v; err = ''; return paint(); }
+    if(e.target.closest('[data-every]')){ c.checks.forEach(x => ticks.add(x[0])); return paint(); }
+    if(e.target.closest('[data-none]')){ ticks.clear(); return paint(); }
+    if(e.target.closest('[data-ok]')){
+      if(c.checks && !ticks.size){ err = 'Tick at least one part.'; return paint(); }
+      try{ await c.run(fmt, val, c.checks ? c.checks.map(x => x[0]).filter(k => ticks.has(k)) : null); shut(); }
+      catch(x){ if(x.message !== 'empty') console.error(x); err = x.message === 'empty' ? 'Nothing to download in that choice.' : 'Could not make the file. Try again.'; paint(); }
+    }
+  });
+  ov.addEventListener('change', e => { const k = e.target.closest('[data-k]'); if(k){ k.checked ? ticks.add(k.dataset.k) : ticks.delete(k.dataset.k); } });
+  document.addEventListener('keydown', key);
+  paint(); document.body.appendChild(ov);
+}
+window.DLW = {open, savePdf, saveSheets};
+document.addEventListener('click', e => {
   const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
-  const box = b.closest('.xlb'), what = b.dataset.xla;
-  if(what === 'open'){ box.innerHTML = PICK; return; }
-  box.innerHTML = DL;
-  if(what === 'no') return;
-  try{ await run(box.dataset.xlb, what === 'all'); }
-  catch(x){ if(x.message !== 'empty') console.error(x);
-    box.insertAdjacentHTML('afterbegin', '<span class="sm" role="alert">' + (x.message === 'empty' ? 'Nothing to download.' : 'Could not make the file.') + '</span>'); }
+  const kind = b.closest('.xlb').dataset.xlb, own = (window.XLPAGE || {})[kind];
+  if(own){ const c = own(); return open({title:c.title, options:c.options, value:c.value, run:(fmt, v) => saveSheets(c.sheets(v), fmt)}); }
+  const h = b.closest('section').querySelector('h2'), title = h ? h.firstChild.textContent.trim() : 'list';
+  open({title, options:[['all', 'All'], ['now', 'Shown now']], value:'all', run:(fmt, v) => saveSheets(sheetsFor(kind, v === 'all'), fmt)});
 });
 new MutationObserver(fill).observe(document.body, {childList:true, subtree:true});
 fill();
-window.XLBTN = {run, fromList, REP};
+window.XLBTN = {fromList, REP};
+})();
+</script>
+<style id="rnwcss">
+.dlw-ov{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlw,.fdl{background:var(--surface,#fff);color:var(--ink,#152238);border:1px solid var(--ring,#d9d6cc);border-radius:16px;width:min(500px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px;box-sizing:border-box;font-size:14px}
+.fdl{width:min(500px,100%);font-size:13.5px}
+.dlw h3,.fdl h3{margin:0;font-size:19px}
+.dlw-l{color:var(--ink2,#667);margin:14px 0 8px}
+.dlw-p{font:inherit;font-weight:700;cursor:pointer;padding:8px 14px;margin:0 7px 7px 0;border-radius:9px;border:1.5px solid var(--rule,#d9d6cc);background:var(--surface,#fff);color:inherit}
+.dlw-p.on{background:#17305c;border-color:#17305c;color:#fff}
+.dlw-p:disabled{opacity:.4;cursor:default}
+.dlw-n{color:var(--ink2,#667);font-size:12.5px}
+.dlw-c{display:flex;gap:10px;align-items:flex-start;padding:5px 2px;cursor:pointer}
+.dlw-e{color:#b3261e;font-size:13px;min-height:16px;margin-top:6px}
+.dlw-f{display:flex;justify-content:flex-end;gap:4px;margin-top:10px}
+.rnstrip{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--surface,#fff);border:1px solid var(--rule,#e3e0d6);border-radius:14px;padding:10px 20px;margin:0 0 14px}
+.rnstrip .rg{position:relative;width:116px;height:116px;flex:none;cursor:pointer}
+.rnstrip .rg svg{display:block;transform:rotate(-90deg)}
+.rnstrip .rg div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.rnstrip .rg b{font-size:25px}
+.rnstrip .rg span{font-size:8px;text-transform:uppercase;color:var(--ink2,#667)}
+.rnstrip .tl{flex:1;min-width:96px;font:inherit;text-align:left;cursor:pointer;background:none;border:0;border-left:4px solid;border-radius:0 10px 10px 0;padding:6px 0 6px 14px;color:inherit}
+.rnstrip .tl b{display:block;font-size:30px}
+.rnstrip .tl span{color:var(--ink2,#667)}
+.rnstrip .tl.on{background:rgba(23,48,92,.10)}
+#pgRnw td.n,#pgRnw th.n{width:44px}
+@media(max-width:700px){#pgRnw .lsec table{table-layout:auto}#pgRnw .lsec th,#pgRnw .lsec td{white-space:nowrap}}
+</style>
+<script>
+/* Renewals: one page per document (14 Dec 2026). The circles page stays as it was;
+   each name under Renewals opens its own list with a small circle and All first. */
+(function(){
+'use strict';
+const PAGES = {reg:['Registration','Registration','Registration'], ins:['Insurance','Insurance','Insurance'], landside:['Airport landside','Airport landside','Airport landside pass'],
+  fuj:['Fujaira permit','Fujairah permit','Fujairah permit'], fnrc:['FNRC WB ticket','FNRC WB ticket','FNRC WB ticket'], lic:['Driver licence','Driver licence','Driver licence'],
+  dland:['Driver landside','Driver landside','Driver landside pass'], airside:['Airside driving permit','Airside driving permit','Airside driving permit'], dcd:['DCD','DCD','DCD']};
+const ST = [['e','Expired','var(--crit)','p-crit'], ['so','Due soon','var(--warn)','p-warn'], ['ok','Valid','var(--good)','p-ok'],
+  ['task','To chase','var(--task)','p-task'], ['note','Noted','var(--note)','p-note'], ['blank','Not recorded','var(--seg-gap)','p-gap']];
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dmy = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'2-digit', timeZone:'UTC'});
+const data = () => window.APPDATA;
+const catOf = k => data().R.cats.find(c => c.name === PAGES[k][0]) || {};
+const itemsOf = k => data().R.items.filter(i => i.c === PAGES[k][0]);
+const needOf = k => catOf(k).opt === true ? 0 : itemsOf(k).filter(i => i.st === 'e' || i.st === 'so').length;
+let KEY = 'reg', ON = '';
+
+window.rnStrip = o => {
+  const R = 54, C = 2 * Math.PI * R, parts = o.tiles.slice(1), tot = parts.reduce((a, t) => a + t[1], 0);
+  let off = 0, arcs = '';
+  if(tot) parts.forEach(t => { if(!t[1]) return; const l = C * t[1] / tot;
+    arcs += `<circle cx="63" cy="63" r="${R}" fill="none" style="stroke:${t[3]}" stroke-width="17" stroke-dasharray="${l} ${C - l}" stroke-dashoffset="${-off}"></circle>`; off += l; });
+  return `<div class="rnstrip"><div class="rg" data-strip="" title="Show all"><svg width="116" height="116" viewBox="0 0 126 126"><circle cx="63" cy="63" r="${R}" fill="none" stroke="var(--line)" stroke-width="17"></circle>${arcs}</svg>
+    <div><b style="color:${o.need ? 'var(--crit)' : 'var(--good)'}">${o.need}</b><span>${o.label}</span></div></div>
+    ${o.tiles.map(([k, n, lab, col]) => `<button type="button" class="tl${o.on === k ? ' on' : ''}" data-strip="${k}" aria-pressed="${o.on === k}" style="border-color:${col}"><b>${n}</b><span>${lab}</span></button>`).join('')}</div>`;
+};
+
+/* the rows of one document, with what the vehicle or driver card says about them */
+function rowsOf(k){
+  const F = data().F, vs = F.vehicles, byName = {};
+  Object.values(vs).forEach(v => { if(v.fleet !== 'Out of fleet') [v.driver, v.driver2].forEach(w => { if(w) (byName[w] = byName[w] || []).push(v); }); });
+  const tag = v => { const t = (v.tags || []).find(t => t.k === 'FNRC Tag No.'), x = t ? String(t.v == null ? '' : t.v).trim() : ''; return ['', 'NA', 'N/A', 'NO', 'NONE', '-', '—'].includes(x.toUpperCase()) ? '' : x; };
+  return itemsOf(k).map(i => {
+    const person = i.k === 'p', v = person ? null : vs[i.s], mine = person ? (byName[i.s] || []) : [];
+    return {i, person, name:i.s, plate:i.s, cls:v ? v.cls : '', type:v ? v.type : '', make:v && window.makeOf ? window.makeOf(v.model) : '',
+      site:person ? (i.site || (mine[0] || {}).site || '') : (v ? v.site : ''), truck:mine.map(x => x.plate), tag:v ? tag(v) : ''};
+  }).sort((a, b) => (a.i.d == null ? 1e9 : a.i.d) - (b.i.d == null ? 1e9 : b.i.d) || a.name.localeCompare(b.name, undefined, {numeric:true}));
+}
+const left = i => i.st === 'e' ? (-i.d) + 'd ago' : i.d != null ? (i.d === 0 ? 'today' : i.d + 'd left') : (i.st === 'blank' ? 'Not recorded' : i.st === 'task' ? 'To chase' : 'Noted');
+const link = p => `<a class="vlink" href="#v/${encodeURIComponent(p)}">${esc(p)}</a>`;
+const dash = '<span class="dash">—</span>';
+
+function paint(){
+  const k = KEY, [cat, title, long] = PAGES[k], c = catOf(k), all = rowsOf(k), person = all.length ? all[0].person : ['lic','dland','airside','dcd'].includes(k);
+  const n = st => all.filter(r => r.i.st === st).length;
+  const tiles = [['', all.length, 'All', '#16315c']].concat(ST.filter(s => ['e','so','ok','blank'].includes(s[0]) || n(s[0])).map(s => [s[0], n(s[0]), s[1], s[2]]));
+  const list = ON ? all.filter(r => r.i.st === ON) : all;
+  const cols = person ? ['Driver', 'Truck', 'Site', 'Expiry', 'Status'] : ['Plate', 'Type', 'Make'].concat(k === 'fnrc' ? ['FNRC tag no.'] : [], ['Site', 'Expiry', 'Status']);
+  const cells = r => { const i = r.i, p = (ST.find(s => s[0] === i.st) || [])[3] || 'p-gap';
+    const exp = i.e ? dmy(i.e) : (i.txt ? esc(i.txt) : dash), st = `<span class="pill ${p}">${left(i)}</span>`;
+    return person ? [`<a class="vlink" href="#p/${encodeURIComponent(r.name)}">${esc(r.name)}</a>`, r.truck.map(link).join(', ') || dash, esc(r.site) || dash, exp, st]
+      : [link(r.plate), esc(r.type), esc(r.make) || dash].concat(k === 'fnrc' ? [esc(r.tag) || dash] : [], [esc(r.site) || dash, exp, st]); };
+  const groups = [];
+  if(person) groups.push(['', list]);
+  else { const order = data().F.classes.map(c => c.name || c);
+    const names = [...new Set(all.map(r => r.cls))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b));
+    names.forEach(g => { const rs = list.filter(r => r.cls === g); if(rs.length) groups.push([g, rs]); }); }
+  const table = ([g, rs]) => `<div class="lsec">${g ? `<h3>${esc(g)} <span class="sm">${rs.length}</span></h3>` : ''}<div class="scroll"><table><thead><tr><th class="n">#</th>${cols.map(x => `<th>${x}</th>`).join('')}</tr></thead>
+    <tbody>${rs.map((r, x) => `<tr><td class="n sm">${x + 1}</td>${cells(r).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  let foot = '';
+  if(k === 'fnrc'){ const have = new Set(all.map(r => r.plate)), F = data().F;
+    const extra = Object.values(F.vehicles).filter(v => v.fleet !== 'Out of fleet' && !have.has(v.plate)).map(v => { const t = (v.tags || []).find(t => t.k === 'FNRC Tag No.'), x = t ? String(t.v || '').trim() : '';
+      return ['', 'NA', 'N/A', 'NO', 'NONE', '-', '—'].includes(x.toUpperCase()) ? '' : esc(v.plate) + ' (' + esc(x) + ')'; }).filter(Boolean);
+    if(extra.length) foot = `<p class="sm lfoot">Tag number on file, no FNRC ticket needed: ${extra.join(', ')}.</p>`; }
+  const seas = c.opt === true;
+  document.getElementById('pgRnw').innerHTML = `<div class="xlh"><h2 style="margin-bottom:2px">${esc(title)} <span class="sm" style="font-weight:500">${all.length}</span></h2><span class="xlb" data-xlb="rnw"></span></div>
+    <p class="cap">${esc(long)} expiry${person ? '' : ' by category'}, soonest first.${seas ? ' Seasonal: handed back at expiry.' : ''}</p>
+    ${window.rnStrip({need:seas ? n('e') + n('so') : needOf(k), label:seas ? 'ending soon' : 'need action', on:ON, tiles})}
+    ${groups.filter(g => g[1].length).map(table).join('') || '<p class="cap">Nothing to list.</p>'}${foot}`;
+  window.XLPAGE = window.XLPAGE || {};
+  window.XLPAGE.rnw = () => ({title, value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
+    sheets:v => { const rs = v ? all.filter(r => r.i.st === v) : all;
+      const cl = person ? [['a', 'Driver'], ['b', 'Truck'], ['s', 'Site'], ['e', 'Expiry'], ['st', 'Status']]
+        : [['a', 'Plate'], ['c', 'Category'], ['b', 'Type'], ['m', 'Make']].concat(k === 'fnrc' ? [['t', 'FNRC tag no.']] : [], [['s', 'Site'], ['e', 'Expiry'], ['st', 'Status']]);
+      return [{name:title, title, sub:v ? (ST.find(s => s[0] === v) || [])[1] : 'All', cols:cl,
+        rows:rs.map(r => ({a:r.name, b:person ? r.truck.join(', ') : r.type, c:r.cls, m:r.make, t:r.tag, s:r.site || '', e:r.i.e ? {iso:r.i.e} : (r.i.txt || ''), st:left(r.i)}))}]; }});
+}
+window.openRnw = k => { if(!PAGES[k]){ location.replace('#renewals'); return; } if(k !== KEY){ KEY = k; ON = ''; } paint(); scrollTo({top:0}); };
+document.getElementById('pgRnw').addEventListener('click', e => { const b = e.target.closest('[data-strip]'); if(!b) return; ON = ON === b.dataset.strip ? '' : b.dataset.strip; paint(); });
+/* the numbers beside the names, and the styles the list pages use */
+function counts(){ try{ Object.keys(PAGES).forEach(k => { const e = document.getElementById('cntR_' + k); if(e) e.textContent = needOf(k); });
+  const h = document.getElementById('cntR_hired'); if(h && window.__rnHiredCount) h.textContent = window.__rnHiredCount(); }catch(x){ console.warn('renewal counts', x); } }
+(function css(){ let out = '';
+  const walk = rs => { for(const r of rs){ if(r.selectorText){ if(r.selectorText.includes('#pgLists') && !r.selectorText.startsWith('body.lv')) out += r.cssText.split('#pgLists').join('#pgRnw'); }
+    else if(r.media && !/print/.test(r.media.mediaText)){ const before = out; out = ''; walk(r.cssRules); out = before + (out ? '@media ' + r.media.mediaText + '{' + out + '}' : ''); } } };
+  for(const sh of document.styleSheets){ try{ walk(sh.cssRules); }catch(e){} }
+  const t = document.createElement('style'); t.textContent = out; document.head.appendChild(t); })();
+window.rnwBoot = () => { counts(); const h = decodeURIComponent(location.hash.slice(1)); if(h.startsWith('renewals/')) window.dispatchEvent(new HashChangeEvent('hashchange')); };
+window.rnwBoot();
 })();
 </script>
