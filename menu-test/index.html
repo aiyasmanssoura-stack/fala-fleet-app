@@ -1268,7 +1268,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <div class="band mast" id="mast">
   <div class="mast-in">
     <div class="mast-left">
-      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu" title="Show or hide the menu"><img src="icon-192.png" alt="Fleet Registry"></button>
+      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu" title="Show or hide the menu"><img src="icon-192.png" alt="Fleet Registry"><svg class="ham" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
       <div class="mast-head">
         <h1>Fleet Registry</h1>
         <div class="period" id="upd"></div>
@@ -8033,4 +8033,9 @@ window.rnwBoot();
 <style id="titlecss">
 /* the app name in the lettering of his FALA LOGISTICS title (14 Dec 2026) */
 .mast .mast-head h1{font-family:Arial,'Liberation Sans',Helvetica,sans-serif;font-weight:700;font-size:17px;letter-spacing:.1em}
+</style>
+<style id="hamcss">
+/* computer: three lines open and close the menu; phone keeps the logo (14 Dec 2026) */
+.mbtn .ham{display:none}
+@media (min-width:901px){.mbtn img{display:none}.mbtn .ham{display:block;width:24px;height:24px;margin:8px}}
 </style>
