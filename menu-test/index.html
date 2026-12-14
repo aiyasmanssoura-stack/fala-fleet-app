@@ -3806,11 +3806,10 @@ let drawLeads = ()=>{};
         return `<span style="${dim}">${pill(i)}</span>${CAN() ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">${i.s === 'missing' ? 'Enter date' : 'Renew'}</button>` : ''}`; };
       const tot = cnt.missing + cnt.expired + cnt.soon + cnt.valid;
       const HC = {expired:'var(--crit)', missing:'#7a2e2e', soon:'var(--warn)', valid:'var(--good)'};
-      hv.innerHTML = `<div class="xlh"><h2 style="margin-bottom:6px">Hired in landside</h2><span class="xlb" data-xlb="hired"></span></div>
+      hv.innerHTML = `${window.rnStrip({need: tot - cnt.valid, label: 'need action', on: F.st, title: 'Hired in landside', xlb: 'hired', tiles: [['', tot, 'All', '#16315c'], ...['expired', 'missing', 'soon', 'valid'].map(k => [k, cnt[k], LBL[k], HC[k]])]})}
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
           ${sel('rnProj', [['', 'All projects']].concat(projs.map(p => [p, p])), F.proj)}${sel('rnSup', [['', 'All suppliers']].concat(sups.map(p => [p, p])), F.sup)}
           ${sel('rnShow', [['both', 'Machines and drivers'], ['machines', 'Machines only'], ['drivers', 'Drivers only']], F.show)}</div>
-        ${window.rnStrip({need: tot - cnt.valid, label: 'need action', on: F.st, tiles: [['', tot, 'All', '#16315c'], ...['expired', 'missing', 'soon', 'valid'].map(k => [k, cnt[k], LBL[k], HC[k]])]})}
         <p class="cap">The Landside Gate Pass is mandatory for hired machines and their drivers in the AMIA project. Other projects are listed only once a date is entered. The supplier is who you chase. Worst first.</p>
         <div class="scroll"><table><thead><tr><th>Machine</th><th>Supplier</th><th>Machine pass</th><th>Driver · pass</th></tr></thead><tbody>
           ${list.map(m => `<tr><td class="id"><b>${esc(m.plate)}</b><div class="sm">${esc(m.type || '')} · ${esc(m.proj || '')}</div></td><td>${esc(m.firm || '')}</td><td>${cell(m, 'pass')}</td>
@@ -7803,16 +7802,18 @@ window.XLBTN = {fromList, REP};
 .dlw-c{display:flex;gap:10px;align-items:flex-start;padding:5px 2px;cursor:pointer}
 .dlw-e{color:#b3261e;font-size:13px;min-height:16px;margin-top:6px}
 .dlw-f{display:flex;justify-content:flex-end;gap:4px;margin-top:10px}
-.rnstrip{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--surface,#fff);border:1px solid var(--rule,#e3e0d6);border-radius:14px;padding:10px 20px;margin:0 0 14px}
-.rnstrip .rg{position:relative;width:116px;height:116px;flex:none;cursor:pointer}
+.rnstrip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface,#fff);border:1px solid var(--rule,#e3e0d6);border-radius:14px;padding:10px 20px;margin:0 0 14px}
+.rnstrip .rg{position:relative;width:96px;height:96px;flex:none;cursor:pointer}
 .rnstrip .rg svg{display:block;transform:rotate(-90deg)}
 .rnstrip .rg div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .rnstrip .rg b{font-size:25px}
-.rnstrip .rg span{font-size:8px;text-transform:uppercase;color:var(--ink2,#667)}
-.rnstrip .tl{flex:1;min-width:96px;font:inherit;text-align:left;cursor:pointer;background:none;border:0;border-left:4px solid;border-radius:0 10px 10px 0;padding:6px 0 6px 14px;color:inherit}
-.rnstrip .tl b{display:block;font-size:30px}
-.rnstrip .tl span{color:var(--ink2,#667)}
+.rnstrip .rg span{font-size:7.5px;text-transform:uppercase;color:var(--ink2,#667)}
+.rnstrip h2{margin:0 10px 0 0;padding:0;border:0;font-size:19px}
+.rnstrip .tl{display:inline-flex;align-items:baseline;gap:6px;font:inherit;cursor:pointer;background:none;border:0;border-bottom:3px solid;border-radius:10px;padding:5px 12px;color:inherit}
+.rnstrip .tl b{font-size:22px}
+.rnstrip .tl span{font-size:13px;color:var(--ink2,#667)}
 .rnstrip .tl.on{background:rgba(23,48,92,.10)}
+.rnstrip .xlb{margin-left:auto}
 #pgRnw td.n,#pgRnw th.n{width:44px}
 @media(max-width:700px){#pgRnw .lsec table{table-layout:auto}#pgRnw .lsec th,#pgRnw .lsec td{white-space:nowrap}}
 </style>
@@ -7839,9 +7840,10 @@ window.rnStrip = o => {
   let off = 0, arcs = '';
   if(tot) parts.forEach(t => { if(!t[1]) return; const l = C * t[1] / tot;
     arcs += `<circle cx="63" cy="63" r="${R}" fill="none" style="stroke:${t[3]}" stroke-width="17" stroke-dasharray="${l} ${C - l}" stroke-dashoffset="${-off}"></circle>`; off += l; });
-  return `<div class="rnstrip"><div class="rg" data-strip="" title="Show all"><svg width="116" height="116" viewBox="0 0 126 126"><circle cx="63" cy="63" r="${R}" fill="none" stroke="var(--line)" stroke-width="17"></circle>${arcs}</svg>
+  return `<div class="rnstrip"><div class="rg" data-strip="" title="Show all"><svg width="96" height="96" viewBox="0 0 126 126"><circle cx="63" cy="63" r="${R}" fill="none" stroke="var(--line)" stroke-width="17"></circle>${arcs}</svg>
     <div><b style="color:${o.need ? 'var(--crit)' : 'var(--good)'}">${o.need}</b><span>${o.label}</span></div></div>
-    ${o.tiles.map(([k, n, lab, col]) => `<button type="button" class="tl${o.on === k ? ' on' : ''}" data-strip="${k}" aria-pressed="${o.on === k}" style="border-color:${col}"><b>${n}</b><span>${lab}</span></button>`).join('')}</div>`;
+    <h2>${o.title}</h2>
+    ${o.tiles.map(([k, n, lab, col]) => `<button type="button" class="tl${o.on === k ? ' on' : ''}" data-strip="${k}" aria-pressed="${o.on === k}" style="border-color:${col}"><b>${n}</b><span>${lab.toLowerCase()}</span></button>`).join('')}<span class="xlb" data-xlb="${o.xlb}"></span></div>`;
 };
 
 /* the rows of one document, with what the vehicle or driver card says about them */
@@ -7882,9 +7884,7 @@ function paint(){
       return ['', 'NA', 'N/A', 'NO', 'NONE', '-', '—'].includes(x.toUpperCase()) ? '' : esc(v.plate) + ' (' + esc(x) + ')'; }).filter(Boolean);
     if(extra.length) foot = `<p class="sm lfoot">Tag number on file, no FNRC ticket needed: ${extra.join(', ')}.</p>`; }
   const seas = c.opt === true;
-  document.getElementById('pgRnw').innerHTML = `<div class="xlh"><h2 style="margin-bottom:2px">${esc(title)} <span class="sm" style="font-weight:500">${all.length}</span></h2><span class="xlb" data-xlb="rnw"></span></div>
-    <p class="cap">${esc(long)} expiry${person ? '' : ' by category'}, soonest first.${seas ? ' Seasonal: handed back at expiry.' : ''}</p>
-    ${window.rnStrip({need:seas ? n('e') + n('so') : needOf(k), label:seas ? 'ending soon' : 'need action', on:ON, tiles})}
+  document.getElementById('pgRnw').innerHTML = `${window.rnStrip({need:seas ? n('e') + n('so') : needOf(k), label:seas ? 'ending soon' : 'need action', on:ON, tiles, title:esc(title), xlb:'rnw'})}
     ${groups.filter(g => g[1].length).map(table).join('') || '<p class="cap">Nothing to list.</p>'}${foot}`;
   window.XLPAGE = window.XLPAGE || {};
   window.XLPAGE.rnw = () => ({title, value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
