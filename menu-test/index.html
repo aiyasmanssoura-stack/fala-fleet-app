@@ -1360,7 +1360,9 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <section id="pgHome" role="tabpanel" hidden><div id="homeBody"></div></section>
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
 <section id="pgTyres" role="tabpanel" hidden><h2 style="margin-bottom:2px">Tyres</h2><div class="sm" id="tyUpd" style="margin-bottom:12px"></div>
-<div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows"></div></div><div id="tyShow"></div></div></section>
+<div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows" class="tyrows"></div></div><div id="tyShow" class="tyshow"></div></div></section>
+<section id="pgDsl" role="tabpanel" hidden><h2 style="margin-bottom:2px">Diesel</h2><div class="sm" id="dsUpd" style="margin-bottom:12px"></div>
+<div class="typ"><div class="typlist"><input id="dsFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="dsRows" class="tyrows"></div></div><div id="dsShow" class="tyshow"></div></div></section>
 <section id="pgAcc" role="tabpanel" hidden>
   <h2 style="margin-bottom:2px">Accidents <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
   <div class="sm" id="acUpd" style="margin-bottom:8px"></div>
@@ -3297,6 +3299,7 @@ let drawLeads = ()=>{};
           <td class="n">${r.h&&r.l?(r.l/r.h).toFixed(1):'<span class="dash">\u2014</span>'}</td></tr>`).join('')}
         </tbody></table></div></div>`;
   };
+  window.dieselPanel = v => dieselPanel(v);
   function dieselPanel(v){
     if(v.mm && v.mm.length) return window.mmPanel(v.mm);
     const rows = v.diesel || [];
@@ -6695,7 +6698,7 @@ el('cntMap').textContent = M.fleet;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
                map:['tabMap','pgMap'], people:['tabPeople','pgPeople'],
                hired:['tabHired','pgHired'], fines:['tabFines','pgFines'], acc:['tabRec','pgAcc'],
-               lists:['tabLists','pgLists'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
+               lists:['tabLists','pgLists'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], dsl:['tabRec','pgDsl'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
 /* One router. The hash carries the tab AND, on the Fleet tab, which view
    inside it — so a plate can be linked to directly:
        #fleet            the category home
@@ -6711,7 +6714,7 @@ function show(name, push){
   if(!PAGES[name] || (window.NOMONEY && (name === 'fines' || name === 'acc'))) name = 'fleet';
   for(const [k,[t,p]] of Object.entries(PAGES)){
     const on = k===name;
-    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'soon' && k !== 'tyres' && k !== 'acc');
+    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'soon' && k !== 'tyres' && k !== 'acc' && k !== 'dsl');
     el(p).hidden = !on;
   }
   document.body.classList.toggle('lv', name==='lists');
@@ -6723,24 +6726,56 @@ function show(name, push){
 function route(){ return decodeURIComponent(location.hash.slice(1)); }
 /* Records > Tyres (14 Dec 2026): each truck with its own trailer beside it, drawn by the same panel as the card. */
 let tySel = '', tyCss = false;
-function openTyres(){
-  if(!tyCss){ tyCss = true; let out = '';
-    const walk = rs => { for(const r of rs){ if(r.selectorText){ if(r.selectorText.includes('#pgFleet')) out += r.cssText.split('#pgFleet').join('#pgTyres'); }
+function listPageCss(pg){
+  const p = '#' + pg;
+    let out = '';
+    const walk = rs => { for(const r of rs){ if(r.selectorText){ if(r.selectorText.includes('#pgFleet')) out += r.cssText.split('#pgFleet').join(p); }
       else if(r.media){ const before = out; out = ''; walk(r.cssRules); out = before + (out ? '@media ' + r.media.mediaText + '{' + out + '}' : ''); } } };
     for(const sh of document.styleSheets){ try{ walk(sh.cssRules); }catch(e){} }
     const t = document.createElement('style');
-    t.textContent = out + '#pgTyres .typ{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}#pgTyres .typlist{width:230px;flex:none}'
-      + '#pgTyres #tyFind{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--rule);border-radius:8px;margin-bottom:8px;font:inherit;background:var(--card,#fff);color:inherit}'
-      + '#pgTyres #tyRows{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:calc(100vh - 220px)}'
-      + '#pgTyres .tyr{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}'
-      + '#pgTyres .tyr.on{background:rgba(37,58,137,.09);box-shadow:inset 3px 0 #253A89}'
-      + '#pgTyres #tyShow{flex:1;min-width:0;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}#pgTyres .tycol{flex:1 1 320px;min-width:0}#pgTyres .tycol h3.tyh{margin:0 0 8px}'
-      + '#pgTyres .tyrewrap{grid-template-columns:minmax(0,1fr)}'
-      + '@media (max-width:720px){#pgTyres .typlist{width:100%}#pgTyres #tyRows{max-height:240px}#pgTyres #tyShow{flex-basis:100%}}';
+    t.textContent = out + p + ' .typ{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}' + p + ' .typlist{width:230px;flex:none}'
+      + p + ' input[type=search]{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--rule);border-radius:8px;margin-bottom:8px;font:inherit;background:var(--card,#fff);color:inherit}'
+      + p + ' .tyrows{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:calc(100vh - 220px)}'
+      + p + ' .tyr{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}'
+      + p + ' .tyr.on{background:rgba(37,58,137,.09);box-shadow:inset 3px 0 #253A89}'
+      + p + ' .tyshow{flex:1;min-width:0;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}' + p + ' .tycol{flex:1 1 320px;min-width:0}' + p + ' .tycol h3.tyh{margin:0 0 8px}'
+      + p + ' .tyrewrap{grid-template-columns:minmax(0,1fr)}'
+      + '@media (max-width:720px){' + p + ' .typlist{width:100%}' + p + ' .tyrows{max-height:240px}' + p + ' .tyshow{flex-basis:100%}}';
     document.head.appendChild(t);
+}
+function openTyres(){
+  if(!tyCss){ tyCss = true; listPageCss('pgTyres');
     el('tyFind').oninput = drawTyres;
   }
   drawTyres();
+}
+let dsSel = '', dsCss = false;
+function openDiesel(){
+  if(!dsCss){ dsCss = true; listPageCss('pgDsl'); el('dsFind').oninput = drawDiesel; }
+  drawDiesel();
+}
+/* Records > Diesel (14 Dec 2026): each own truck or machine with diesel on record, and the same monthly table as its card. */
+function drawDiesel(){
+  const all = ((window.APPDATA || {}).F || {}).vehicles || {};
+  const x = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmtD = (d, o) => new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', Object.assign({timeZone:'UTC'}, o));
+  const rec = v => (v.mm && v.mm.length ? v.mm : v.diesel || []).filter(r => r.l > 0);
+  const rows = Object.values(all).filter(v => v.fleet !== 'Out of fleet' && rec(v).length).map(v => {
+    const m = rec(v).map(r => r.f).sort().pop().slice(0, 7);
+    return {v, m, l: rec(v).filter(r => r.f.slice(0, 7) === m).reduce((a, r) => a + r.l, 0)}; });
+  const newest = rows.map(r => r.m).sort().pop();
+  rows.sort((a, b) => b.m.localeCompare(a.m) || b.l - a.l || a.v.plate.localeCompare(b.v.plate));
+  const q = el('dsFind').value.trim().toLowerCase().replace(/\s+/g, '');
+  const seen = rows.filter(r => !q || r.v.plate.toLowerCase().replace(/\s+/g, '').includes(q));
+  if(!seen.some(r => r.v.plate === dsSel)) dsSel = seen.length ? seen[0].v.plate : '';
+  el('dsRows').innerHTML = seen.map(r => `<button type="button" class="tyr${r.v.plate === dsSel ? ' on' : ''}" data-p="${x(r.v.plate)}"><span><b>${x(r.v.plate)}</b><div class="sm">${x(r.v.cls)}</div></span><span class="sm" style="text-align:right">${Math.round(r.l).toLocaleString('en-GB')} L${r.m === newest ? '' : '<div>' + fmtD(r.m + '-01', {month:'short'}) + '</div>'}</span></button>`).join('') || '<p class="sm" style="padding:12px;margin:0">No diesel record for that number.</p>';
+  el('dsRows').querySelectorAll('.tyr').forEach(b => b.onclick = () => { dsSel = b.dataset.p; const top = el('dsRows').scrollTop; drawDiesel(); el('dsRows').scrollTop = top; });
+  const cur = seen.find(r => r.v.plate === dsSel);
+  el('dsShow').innerHTML = !cur ? '' : `<div class="tycol"><h3 class="tyh">${/Truck/.test(cur.v.cls) ? 'Truck' : x(cur.v.cls)} ${x(cur.v.plate)}</h3>${window.dieselPanel(cur.v)}</div>`;
+  const rf = (window.APPREPORTS || []).filter(r => r.kind === 'Diesel');
+  const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
+  const full = {day:'numeric', month:'short', year:'numeric'};
+  el('dsUpd').textContent = up ? 'Last update ' + fmtD(new Date(Date.parse(up) + 4 * 3600e3).toISOString(), full) + (to ? ' · report up to ' + fmtD(to, full) : '') : 'No diesel report loaded yet';
 }
 function drawTyres(){
   const all = ((window.APPDATA || {}).F || {}).vehicles || {};
@@ -6766,7 +6801,7 @@ function drawTyres(){
   const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
   el('tyUpd').textContent = up ? 'Last update ' + day(new Date(Date.parse(up) + 4 * 3600e3).toISOString()) + (to ? ' · report up to ' + day(to) : '') : 'No tyre report loaded yet';
 }
-const SOON = {diesel:'Diesel', service:'Service and maintenance'};
+const SOON = {service:'Service and maintenance'};
 function markSub(){ const h = route(); document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === h)); }
 /* Lists and Records open and close; the choice is remembered on this device. */
 (function(){
@@ -6796,6 +6831,7 @@ function apply(hash){
   if(h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
   if(h === 'lists'){ show('fleet', false); openFleet('home'); return; }
   if(h === 'records/accidents'){ show('acc', false); return; }
+  if(h === 'records/diesel'){ show('dsl', false); openDiesel(); return; }
   if(h === 'records/tyres'){ show('tyres', false); openTyres(); return; }
   if(h.startsWith('records/') && SOON[h.slice(8)]){ show('soon', false); el('soonT').textContent = SOON[h.slice(8)]; return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
