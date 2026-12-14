@@ -1571,19 +1571,43 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
   <div id="peopleBox"></div>
 </section>
 
+<style id="pplhome">
+/* People home: the Fleet page look (15 Dec 2026) */
+#pgPeople{--pfig:#17305c}
+:root[data-theme="dark"] #pgPeople{--pfig:#a9b9dc}
+#uStrip.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;margin:0 0 10px}
+#uStrip .fsb{border:0;background:none;padding:0;font-family:inherit;cursor:pointer}
+#uStrip .fsb:hover{text-decoration:underline}
+#uStrip #uAdd{display:contents}
+#uStrip #uAddBtn{margin:0!important}
+#pgPeople .pshelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+#pgPeople .pshelf .shv{border-bottom:1px solid var(--line,#eee)}
+#pgPeople .pshelf .shv:nth-child(4n){border-right:0}
+#pgPeople #uShelves h2{margin:18px 0 10px}
+#pgPeople .pfig{position:relative;display:block;width:176px;max-width:100%;aspect-ratio:176/112}
+#pgPeople .pfig>svg{position:absolute;left:0;top:0;width:100%;height:100%}
+#pgPeople .pf{fill:var(--pfig)}
+#pgPeople .po{position:absolute;left:37.5%;top:10.7%;width:56.8%;height:89.3%;box-sizing:border-box;border:3px solid;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+#pgPeople .pd{display:block;width:84%;height:64%;filter:drop-shadow(.6px 0 0 var(--c)) drop-shadow(-.6px 0 0 var(--c)) drop-shadow(0 .6px 0 var(--c)) drop-shadow(0 -.6px 0 var(--c))}
+#pgPeople .pd i{display:block;width:100%;height:100%;background:var(--c);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+#pgPeople .pj{display:block;width:76%}
+#pgPeople .pj svg{display:block;width:100%;height:auto}
+#pgPeople .plow{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
+#pgPeople .plow button{display:flex;align-items:baseline;gap:10px;min-width:220px;padding:14px 18px;background:var(--card,#fff);color:inherit;border:1px solid var(--line,#d9d6cc);border-radius:12px;font-family:inherit;text-align:left;cursor:pointer}
+#pgPeople .plow button:hover{border-color:var(--brand,#16315c)}
+#pgPeople .plow b{font-size:28px}
+@media (max-width:900px){
+  #pgPeople .pshelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pgPeople .pshelf .shv:nth-child(2n){border-right:0}
+  #pgPeople .plow button{flex:1;min-width:140px}
+}
+</style>
 <section id="pgPeople" role="tabpanel" hidden>
-  <!-- ---------------- HOME: the team by what they run ---------------- -->
+  <!-- ---------------- HOME: facts line and a shelf of people, like the Fleet page ---------------- -->
   <div id="uHome">
-    <div class="tiles" id="uTiles"></div>
-    <div class="listbar"><button type="button" class="btn" data-u="list" data-grp="all">See everyone in one list →</button></div>
+    <div id="uStrip" class="fstrip"></div>
     <div id="uAdd"></div>
-    <div class="groups" id="uGroups" hidden></div>
-
-    <h2>Drivers on leave</h2>
-    <p class="cap" id="uLeaveCap"></p>
-    <div id="uLeaveBox"></div>
-
-    <div id="uBoardGap"></div>
+    <div id="uShelves"></div>
   </div>
 
   <!-- ---------------- LIST: one group ---------------- -->
@@ -5029,24 +5053,7 @@ let drawLeads = ()=>{};
       </span></button>`;
   }
 
-  function renderHome(){
-    const t = U.tally;
-    /* ---- drivers on leave ------------------------------------------------
-       Moved here from Renewals on 22 Sep at Aiyas's request. It belongs on
-       People: the Away tile above already counts them, this is what is behind
-       that number, and a man being on leave is not a document renewal.
-
-       The days count is worked out HERE, against the viewer's clock, so an old
-       copy of the file still reads correctly tomorrow. */
-    const away = Object.values(U.people)
-      .filter(p => p.leave && p.leave.from && !p.leave.to)
-      .map(p => ({...p, days: ago(p.leave.from)}))
-      .sort((a,b) => b.days - a.days);
-
-    el('uLeaveCap').textContent = leaveCap(away);
-    el('uLeaveBox').innerHTML = leaveBox(away);
-  }
-  /* 1 Dec 2026: the People tab opens on All people; the leave table sits at its top. */
+  /* All people keeps the leave table at its top. */
   const awayNow = () => Object.values(U.people)
       .filter(p => p.leave && p.leave.from && !p.leave.to)
       .map(p => ({...p, days: ago(p.leave.from)}))
@@ -5066,48 +5073,52 @@ let drawLeads = ()=>{};
           : '<span class="dash">nothing on the board</span>'}</td></tr>`).join('')}
       </tbody></table></div>` : '<div class="empty">Nobody is on leave.</div>';
   }
-  function renderHomeRest(){
-    const t = U.tally;
-
-    el('uTiles').innerHTML = [
-      ['Working', t.working, `of ${t.total} on record`, ''],
-      ['Away', t.away, 'on leave', 't-gap'],
-      ['On a vehicle today', t.onveh, 'named on the daily board', ''],
-      ['Not on the board', t.noveh, 'mostly plant — see below', 't-gap'],
-      ['Left', t.left, 'kept for the archive', 't-gap'],
-    ].map(([l,v,n,k])=>`<div class="tile ${k}"><div class="lbl">${l}</div>
-      <div class="val">${v}</div><div class="note">${n}</div></div>`).join('');
-
-    el('uGroups').innerHTML = U.groups.map(g=>{
-      const n = g.roles.length;
-      const bar = g.roles.map((r,i)=>
-        `<i style="width:${(100*r.n/g.n).toFixed(2)}%;background:${shade(g.col,i,n)}"></i>`).join('');
-      const chips = g.roles.map((r,i)=>
-        `<span><span class="sw" style="background:${shade(g.col,i,n)}"></span>${
-          esc(r.r)} <b>${r.n}</b></span>`).join(' ');
-      const pills = [
-        g.away  ? `<span class="pill p-gap">${g.away} away</span>` : '',
-        g.onveh ? `<span class="pill p-ok">${g.onveh} on a vehicle</span>` : '',
-      ].filter(Boolean).join('');
-      return `<button class="gc" type="button" data-u="list" data-grp="${esc(g.key)}">
-        <span class="gh"><span class="gn">${esc(g.lab)}</span>
-          <span class="gnum" style="color:var(--${g.col})">${g.n}</span></span>
-        <span class="gw">${esc(g.what)}</span>
-        <span class="stack">${bar}</span>
-        <span class="chips">${chips}</span>
-        <span class="gf">${pills}</span></button>`;
-    }).join('');
-
-    /* The board gap, stated as a gap in the board rather than as idle people. */
-    const roles = U.noVehRoles.map(r=>`${esc(r.r)} <b>${r.n}</b>`).join(' · ');
-    el('uBoardGap').innerHTML = U.tally.noveh ? `<div class="waiting">
-      <div class="gaphead"><b>${U.tally.noveh} people are not on any vehicle today</b>
-        <span class="sm">— and that is not the same as idle.</span></div>
-      <p class="sm" style="margin:8px 0 0">The daily board tracks trucks. Excavators,
-      bobcats, JCBs and graders are not recorded against an operator at all, so most of
-      these are working and the board simply does not say so. Put plant on the board and
-      this number becomes meaningful.</p>
-      <p class="sm" style="margin:7px 0 0">${roles}</p></div>` : '';
+  /* ---- People home (15 Dec 2026, as approved): driver with cap and vest, staff with tie,
+     the app's own drawings in the circle, in the Fleet page colours. ---- */
+  const OPS = [['excavator','Excavator','Equipment - Excavator'],['bobcat','Bobcat','Equipment - Bobcat'],['grader','Grader','Equipment - Grader'],
+    ['jcb','JCB',''],['roller','Roller','Equipment - Roller'],['dozer','Wheel dozer','Equipment - Wheel Dozer'],['crane','Crane','Other Crain'],
+    ['forklift','Forklift','Equipment - Forklift'],['more','Other operator','Equipment - Excavator']];
+  /* "Grader & Excavator Operator" counts once, as grader */
+  const opType = role => { const r = (role||'').toLowerCase(); return ['grader','excavator','bobcat','jcb','roller','dozer','crane','forklift'].find(k=>r.includes(k)) || 'more'; };
+  const isLeft = p => p.grp==='left';
+  const isAway = p => !isLeft(p) && /^on leave/i.test(p.status||'');
+  const JCB_ART = "<svg viewBox=\"0 0 64 40\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 23H45L48 27H19Z\" fill=\"#c65a5a\" stroke=\"#c65a5a\" stroke-width=\"2.25\"/><path d=\"M23 23V8H37V23\" fill=\"none\" stroke=\"#c65a5a\" stroke-width=\"3.4499999999999997\"/><path d=\"M26 11H34V21H26Z\" fill=\"#fff\" stroke=\"#c65a5a\" stroke-width=\"1.75\"/><path d=\"M22 22L10 8L5 24\" fill=\"none\" stroke=\"#c65a5a\" stroke-width=\"4.3125\"/><path d=\"M2 23H10L9 30H4Z\" fill=\"#c65a5a\" stroke=\"#c65a5a\" stroke-width=\"2.25\"/><path d=\"M40 23L50 20L54 29\" fill=\"none\" stroke=\"#c65a5a\" stroke-width=\"4.3125\"/><path d=\"M52 25H62L59 34H52Z\" fill=\"#c65a5a\" stroke=\"#c65a5a\" stroke-width=\"2.25\"/><circle cx=\"22\" cy=\"30\" r=\"8.2\" fill=\"#fff\"/><circle cx=\"22\" cy=\"30\" r=\"7\" fill=\"#c65a5a\"/><circle cx=\"22\" cy=\"30\" r=\"2.52\" fill=\"#fff\"/><circle cx=\"43\" cy=\"32\" r=\"6.2\" fill=\"#fff\"/><circle cx=\"43\" cy=\"32\" r=\"5\" fill=\"#c65a5a\"/><circle cx=\"43\" cy=\"32\" r=\"1.7999999999999998\" fill=\"#fff\"/></svg>";
+  const workFig = col => `<circle class="pf" cx="19" cy="18" r="7.5"/><path class="pf" d="M4 48c0-12 6-19 15-19s15 7 15 19Z"/>`
+    + `<g fill="${col}"><path d="M10.5 14.5c0-7 4-10 8.5-10s8.5 3 8.5 10Z"/><rect x="10.5" y="13.5" width="17" height="3"/><path d="M20 14.5h11c1 0 1 3 0 3H20Z"/><path d="M7.5 48V36l6-5.5 5.5 11 5.5-11 6 5.5v12Z"/></g>`
+    + '<path d="M7.5 41h8M22.5 41h8M7.5 44.5h9M21.5 44.5h9" stroke="#fff" stroke-width="1.5"/>';
+  const staffFig = col => '<g transform="translate(19 27) scale(.95) translate(-32 -20)"><circle class="pf" cx="32" cy="10" r="8"/><path class="pf" d="M15 40c0-13 7-19 17-19s17 6 17 19Z"/>'
+    + `<path d="M32 22l-3 4 2 11 1 2 1-2 2-11Z" fill="${col}"/><path d="M25 22l7 5 7-5" fill="none" stroke="#fff" stroke-width="1.6"/></g>`;
+  const figure = (col, art, staff) => `<span class="pfig"><svg viewBox="0 0 88 56" aria-hidden="true">${(staff?staffFig:workFig)(col)}</svg>`
+    + `<span class="po" style="border-color:${col}">${art ? `<span class="pd" style="--c:${col}"><i data-art="${art}"></i></span>` : `<span class="pj">${JCB_ART}</span>`}</span></span>`;
+  function paintHome(){
+    const all = Object.values(PEOPLE), here = all.filter(p=>!isLeft(p)), away = here.filter(isAway), gone = all.length - here.length;
+    const docs = (((window.APPDATA||{}).R||{}).items||[]).filter(i=>i.k==='p' && !i.seas && (i.st==='e'||i.st==='so') && PEOPLE[i.s] && !isLeft(PEOPLE[i.s]));
+    const nDocs = (names, st) => docs.filter(i=>i.st===st && names.has(i.s)).length;
+    const everyone = new Set(here.map(p=>p.name)), ex = nDocs(everyone,'e'), so = nDocs(everyone,'so');
+    const exP = new Set(docs.filter(i=>i.st==='e').map(i=>i.s)), soP = new Set(docs.filter(i=>i.st==='so' && !exP.has(i.s)).map(i=>i.s));
+    const pct = n => here.length ? (n/here.length*100).toFixed(2) : 0, okN = here.length - exP.size - soP.size;
+    const ua = el('uAdd'), strip = el('uStrip'); el('uHome').appendChild(ua);
+    strip.innerHTML = `<button type="button" class="fs fsb" data-u="list" data-grp="all" title="See everyone in one list"><b>${here.length}</b>people</button>`
+      + (gone ? `<span class="fs"><em>+${gone} left the company</em></span>` : '')
+      + `<span class="fs ${ex?'fs-crit':''}"><b>${ex}</b>expired papers</span><span class="fs ${so?'fs-warn':''}"><b>${so}</b>due soon</span>`
+      + `<span class="fs"><b>${away.length}</b>on leave</span><span class="fs-sp"></span>`
+      + `<span class="fbar" title="${okN} people with nothing expired or due, ${soP.size} with something due soon, ${exP.size} with expired papers"><i style="width:${pct(okN)}%;background:#2e9e4f"></i><i style="width:${pct(soP.size)}%;background:#e6a800"></i><i style="width:${pct(exP.size)}%;background:#b3261e"></i></span>`;
+    strip.appendChild(ua);
+    const card = (key, label, list, col, art, staff) => {
+      if(!list.length) return '';
+      const names = new Set(list.map(p=>p.name)), e = nDocs(names,'e'), d = nDocs(names,'so'), a = list.filter(isAway).length;
+      return `<button class="shv" type="button" data-u="list" data-grp="${key}">${figure(col, art, staff)}<span class="shn">${list.length}</span><span class="shl">${esc(label)}</span>`
+        + `<span class="shbar" style="background:${col}"></span><span class="shp">${e?`<span class="pill p-crit">${e} expired</span>`:''}${d?`<span class="pill p-warn">${d} due soon</span>`:''}${a?`<span class="pill p-warn">${a} on leave</span>`:''}</span></button>`;
+    };
+    const grp = k => here.filter(p=>p.grp===k), plant = grp('plant');
+    const top = [['3xl','3XL drivers','#2f52a8','3XL Sy'],['six','Six wheel drivers','#4aa8e0','Sixwheel'],['other','Other drivers','#d9ac00','Other Bus'],['staff','Staff and office','#7a62b8','CAR SEDAN']]
+      .map(([k,l,col,art])=>card(k,l,grp(k),col,art,k==='staff')).join('');
+    const ops = OPS.map(([k,l,art])=>{ const list = plant.filter(p=>opType(p.role)===k); return list.length ? card('op-'+k, l, list, '#c65a5a', art) : ''; }).join('');
+    el('uShelves').innerHTML = `<div class="shelf pshelf">${top}</div>`
+      + (plant.length ? `<h2>Operators · ${plant.length}</h2><div class="shelf pshelf">${ops}</div>` : '')
+      + `<div class="plow"><button type="button" data-u="list" data-grp="leave"><b>${away.length}</b><span>On leave</span></button>`
+      + (gone ? `<button type="button" data-u="list" data-grp="left"><b>${gone}</b><span>Left the company</span></button>` : '') + '</div>';
+    el('uShelves').querySelectorAll('i[data-art]').forEach(i=>{ const u = `url("${ICONS[i.dataset.art]}")`; i.style.webkitMaskImage = u; i.style.maskImage = u; });
   }
 
   /* ---- The same rows as cards or as a table (17 Nov 2026) ----------------
@@ -5226,15 +5237,19 @@ let drawLeads = ()=>{};
   }
 
   function renderList(key){
-    const g = key === 'all'
-      ? {lab:'All people', what:'Everyone on record, all sections', names:Object.keys(PEOPLE), n:Object.keys(PEOPLE).length}
+    const pick = (lab, what, names) => ({lab, what, names, n:names.length});
+    const named = test => Object.keys(PEOPLE).filter(n=>test(PEOPLE[n]));
+    const op = key.startsWith('op-') && OPS.find(o=>o[0]===key.slice(3));
+    const g = key === 'all' ? pick('All people', 'Everyone on record, all sections', Object.keys(PEOPLE))
+      : key === 'leave' ? pick('On leave', 'Away now', named(isAway))
+      : op ? pick(op[1]==='Other operator' ? 'Other operators' : op[1]+' operators', 'Plant operators', named(p=>p.grp==='plant' && opType(p.role)===op[0]))
       : U.groups.find(x=>x.key===key);
     if(!g){ el('uList').innerHTML = `<div class="empty">No such group.</div>`; return; }
     curNames = g.names.slice(); pSort = null; curAll = key === 'all'; pQ = '';
     const ua = el('uAdd'); if(ua) el('uHome').appendChild(ua);
     const away = curAll ? awayNow() : [];
     el('uList').innerHTML = `
-      ${curAll ? `<h2 style="margin-top:6px">Drivers on leave</h2><p class="cap">${leaveCap(away)}</p>${leaveBox(away)}`
+      ${curAll ? `<div class="ucrumb"><a data-u="home">People</a><span>›</span><b>All people</b></div><h2 style="margin-top:6px">Drivers on leave</h2><p class="cap">${leaveCap(away)}</p>${leaveBox(away)}`
         : `<div class="ucrumb"><a data-u="home">People</a><span>›</span><b>${esc(g.lab)}</b></div>`}
       <h2>${esc(g.lab)} <span class="sm">— <span id="uCount">${g.n}</span></span></h2>
       <p class="cap">${esc(g.what)}. The plate each person is on comes straight from the
@@ -5249,7 +5264,7 @@ let drawLeads = ()=>{};
         </div></div>
       <div id="uCards"></div>
       <div id="uTable" class="scroll" hidden></div>
-      ${curAll ? '' : '<div class="linkrow"><a class="btn" data-u="home">← All people</a></div>'}`;
+      ${curAll ? '' : '<div class="linkrow"><a class="btn" data-u="home">← People</a></div>'}`;
     if(ua && curAll) el('uAddSlot').appendChild(ua);
     paintCards(); paintTable();
     el('uQ').oninput = ()=>{ pQ = el('uQ').value.trim().toLowerCase(); paintCards(); paintTable(); };
@@ -5264,8 +5279,8 @@ let drawLeads = ()=>{};
     el('uList').hidden = view !== 'list';
   }
   window.openPeople = function(what, arg){
-    if(what === 'list' && arg !== 'all'){ renderList(arg); goU('list'); }
-    else { renderList('all'); goU('list'); }
+    if(what === 'list'){ renderList(arg || 'all'); goU('list'); }
+    else { paintHome(); goU('home'); }
   };
 
   document.addEventListener('click', e=>{
@@ -5273,7 +5288,7 @@ let drawLeads = ()=>{};
     if(!n) return;
     e.preventDefault();
     const w = n.dataset.u;
-    if(w === 'home')        location.hash = '#people';   /* opens All people since 1 Dec 2026 */
+    if(w === 'home')        location.hash = '#people';   /* the People home */
     else if(w === 'list')   location.hash = '#people/' + encodeURIComponent(n.dataset.grp);
     else if(w === 'person') location.hash = '#p/' + encodeURIComponent(n.dataset.name);
   });
