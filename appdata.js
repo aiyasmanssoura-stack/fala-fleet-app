@@ -284,7 +284,7 @@
     ['Driver licence', 'P', 'Licence Expiry', 30, 'Driver licence', false, 'licence'],
     ['Driver landside', 'P', 'Landside Gate Pass', 10, 'Landside gate pass — driver', 'site', 'gate'],
     ['Airside driving permit', 'P', 'Airside Driving Permit', 30, 'Permission', true, 'airside'],
-    ['Other documents', 'P', 'Diesel Tanker Permit (DCDD)', 30, 'Other documents', false, 'other']];
+    ['DCD', 'P', 'Diesel Tanker Permit (DCDD)', 30, 'Other documents', false, 'other']];
   const dnum = (a) => { const p = a.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; };
   // a text cell from a person row, read the same way a vehicle paper is
   function textCell(v) {

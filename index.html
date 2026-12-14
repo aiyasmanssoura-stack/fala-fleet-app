@@ -477,17 +477,30 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
    harder to scan than the numbers it exists to show. */
 #pgFleet hr.rule{border:0;border-top:1px solid var(--line);margin:0 0 11px}
 #pgFleet .panel .svcgrid a{color:var(--brand);cursor:pointer}
-#pgFines .vlink{color:var(--ink);cursor:pointer;text-decoration:none;
+#pgAcc .vlink,#pgFines .vlink{color:var(--ink);cursor:pointer;text-decoration:none;
   display:inline-flex;align-items:center;gap:6px}
-#pgFines .vlink:hover{color:var(--brand);text-decoration:underline}
+#pgAcc .vlink:hover,#pgFines .vlink:hover{color:var(--brand);text-decoration:underline}
 #pgFines .find{flex:1;min-width:0}
-#pgFines .site{margin-bottom:14px}
-#pgFines .svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));
+#pgAcc .site,#pgFines .site{margin-bottom:14px}
+#pgAcc .svcgrid,#pgFines .svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));
   gap:11px 16px;padding:13px 15px}
-#pgFines .svcgrid .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+#pgAcc .svcgrid .lbl,#pgFines .svcgrid .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
   color:var(--muted);font-weight:600}
-#pgFines .svcgrid .v{font-size:13px;font-weight:600;margin-top:2px;line-height:1.45}
+#pgAcc .svcgrid .v,#pgFines .svcgrid .v{font-size:13px;font-weight:600;margin-top:2px;line-height:1.45}
 #pgFines .listbar{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+#pgFines #fnMode{display:flex;margin:0 0 10px}#pgFines #fnMode button{flex:1}
+#pgFines .fnsum{display:flex;gap:8px 28px;flex-wrap:wrap;align-items:baseline;padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:12px}
+#pgFines .fnsum b{font-size:20px}
+#pgFines .fnbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;padding-right:52px;min-height:40px}
+#pgFines .fnbar .hpick{margin:0}
+#pgFines #nFind{flex:1;min-width:160px;box-sizing:border-box;padding:9px 12px;border:1px solid var(--rule);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)}
+#pgFines #nByFine>.coltools,#pgFines #nByVeh>.coltools{height:40px;margin:-50px 0 10px;align-items:center;pointer-events:none}
+#pgFines #nByFine>.coltools>*,#pgFines #nByVeh>.coltools>*{pointer-events:auto}
+#pgFines .fndot,#pgFines .dl-cal .dc i{background:#E24B4A}
+#pgFines .fndot{display:inline-block;width:6px;height:6px;border-radius:50%}
+#pgFines .fnnd{width:100%;margin-top:8px}#pgFines .fnnd[aria-pressed="true"]{outline:2px solid var(--brand);outline-offset:-2px}
+#pgFines .fnyear{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#pgFines .dl-cal .fnyear .dc{display:flex;flex-direction:column;align-items:center;padding:8px 0}#pgFines .fnyear .dc[disabled]{opacity:.4;cursor:default}
 #pgHired #hFirms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));
   gap:12px;align-items:start}
 #pgHired .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr));
@@ -545,7 +558,7 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
 /* The figure scales with the tile it sits in, not the window: 'AED 1,001,450'
    ran out of its tile on a narrow card. cqw = the tile's own inner width. */
 #pgHired .tile,#pgFines .tile{container-type:inline-size}
-body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!important}
+body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .mny{display:none!important}
 #pgHired .tile .val,#pgFines .tile .val{white-space:nowrap;font-size:clamp(15px,10.5cqw,27px)}
 
 /* the site tiles */
@@ -1187,6 +1200,36 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 .railsect{font-size:0;height:1px;background:rgba(255,255,255,.18);padding:0;margin:8px 10px}
 .railsect:first-child{display:none}
 .railupd,.railupd b{color:#aebbe4}
+.rail .tw{margin-left:auto;font-size:11px;opacity:.75;transition:transform .15s}
+.rail button.shutg .tw{transform:rotate(-90deg)}
+.rgrp{display:flex;flex-direction:column;margin:2px 0 2px 19px;padding-left:5px;border-left:2px solid rgba(255,255,255,.22)}
+.rgrp.shut{display:none}
+.rail button.sub{font-size:12.5px;font-weight:500;padding-top:6px;padding-bottom:6px}
+.rail button.sub svg{width:18px;height:18px}
+.rail button.sub.on{background:rgba(255,255,255,.14);color:#fff}
+.rail button.sub.on svg{color:#F8C712}
+.rail #cntFines{display:none}
+.rail button{white-space:nowrap}
+.rgrp{margin-left:12px;padding-left:4px}
+.rail button.sub{gap:8px;padding-left:8px;padding-right:6px}
+@media (min-width:901px){
+  body:not(.railclosed) .shell{grid-template-columns:236px 1fr}
+  body:not(.railclosed) .mast-left{width:236px}
+  /* Closed menu: only the category icons; pressing one opens its sub menu beside it, with names. */
+  body.railclosed .rail{z-index:60}
+  body.railclosed .rail #tabRenew,body.railclosed .rail #tabLists,body.railclosed .rail #tabRec{position:relative}
+  body.railclosed .rail #tabRenew::after,body.railclosed .rail #tabLists::after,body.railclosed .rail #tabRec::after{content:'';position:absolute;right:5px;top:50%;width:4px;height:4px;margin-top:-2px;border:solid #8d9bc4;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+  body.railclosed .rail #tabRenew.flyon,body.railclosed .rail #tabLists.flyon,body.railclosed .rail #tabRec.flyon{background:rgba(255,255,255,.14)}
+  body.railclosed .rail .rgrp{display:none}
+  body.railclosed .rail .rgrp.fly{display:flex;position:fixed;left:64px;width:236px;margin:0;padding:6px;border-left:0;background:var(--navy);border:1px solid rgba(255,255,255,.18);border-radius:10px;box-shadow:0 8px 24px rgba(10,20,50,.3)}
+  body.railclosed .rail .rgrp.fly::before{content:attr(data-title);display:block;align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aebbe4;padding:6px 10px}
+  body.railclosed .rail .rgrp.fly button.sub{font-size:13px;width:100%;justify-content:flex-start;gap:10px;padding:8px 10px}
+  body.railclosed .rail .rgrp.fly button.sub svg{width:18px;height:18px}
+}
+body.railclosed .rail .tw{display:none}
+body.railclosed .rgrp{margin:0;padding:0;border-left:0;background:rgba(255,255,255,.07);border-radius:8px;align-items:center}
+body.railclosed .rail button.sub{font-size:0;padding:6px 0}
+@media (max-width:900px){.rgrp{flex-direction:row;margin:0;padding:0;border-left:0}.rgrp.shut{display:none}.rail .tw{margin-left:2px}}
 .envchip{display:none;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.1em;color:#fff}
 .envtest .envchip{display:flex}
 .envchip i{width:8px;height:8px;border-radius:50%;background:#4cd37a;display:block}
@@ -1225,7 +1268,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 <div class="band mast" id="mast">
   <div class="mast-in">
     <div class="mast-left">
-      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu" title="Show or hide the menu"><img src="icon-192.png" alt="Fleet Registry"></button>
+      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu" title="Show or hide the menu"><img src="icon-192.png" alt="Fleet Registry"><svg class="ham" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
       <div class="mast-head">
         <h1>Fleet Registry</h1>
         <div class="period" id="upd"></div>
@@ -1271,17 +1314,77 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
     <span class="railsect">Papers</span>
     <button role="tab" id="tabRenew" aria-selected="false" aria-controls="pgRenew">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="mkR"><rect width="32" height="32" fill="#fff"/><circle cx="22.5" cy="23" r="7.5" fill="#000"/></mask></defs><g transform="scale(0.75)" stroke-width="2.4"><g mask="url(#mkR)"><path d="M17 4H9a2.5 2.5 0 0 0-2.5 2.5v19A2.5 2.5 0 0 0 9 28h6"/><path d="M17 4l7.5 7.5V15"/><path d="M17 4v5.5a2 2 0 0 0 2 2h5.5"/><path d="M10.5 15h6"/><path d="M10.5 19.5h3"/></g><path d="M27.2 21a5.2 5.2 0 0 0-9.3-1"/><path d="M17.7 17.2v3h3"/><path d="M17.8 25a5.2 5.2 0 0 0 9.3 1"/><path d="M27.3 28.8v-3h-3"/></g></svg>
-      Renewals <span class="cnt hot" id="cntRenew"></span></button>
+      Renewals <span class="cnt hot" id="cntRenew"></span><span class="tw" aria-hidden="true">&#9662;</span></button>
+    <div class="rgrp" id="grpRenew" data-title="Renewals">
+      <button type="button" class="sub" data-go="renewals/reg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 13V9h6v4zM11 10h2l1.500 1.500V13H11"/><circle cx="7" cy="14" r="1"/><circle cx="12.5" cy="14" r="1"/><path d="M16.500 10h3M16.500 13h3M5 17h14.500"/></svg>
+        Registration <span class="cnt" id="cntR_reg"></span></button>
+      <button type="button" class="sub" data-go="renewals/ins">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V7l1.500-4h9L18 7v2z"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M2 15h3l4-1h4a1.500 1.500 0 0 1 0 3h-3M13 17l6-3c2-.5 3 1.500 1 2.500L13 21H9l-4-1H2"/></svg>
+        Insurance <span class="cnt" id="cntR_ins"></span></button>
+      <button type="button" class="sub" data-go="renewals/landside">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19v-7h10v7M12 15h4l3 2v2h-7"/><circle cx="6" cy="20" r="1.6"/><circle cx="16" cy="20" r="1.6"/><g transform="translate(11 0) scale(0.52)"><path style="fill:currentColor;stroke:none" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></g></svg>
+        Airport landside <span class="cnt" id="cntR_landside"></span></button>
+      <button type="button" class="sub" data-go="renewals/fuj">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1 M8.500 13l2.500 2.500 4.500-5"/></svg>
+        Fujairah permit <span class="cnt" id="cntR_fuj"></span></button>
+      <button type="button" class="sub" data-go="renewals/fnrc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.2"/></svg>
+        FNRC WB ticket <span class="cnt" id="cntR_fnrc"></span></button>
+      <button type="button" class="sub" data-go="renewals/lic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M5 16c.5-2 2-2.500 3-2.500s2.500.5 3 2.500M14 10h5M14 14h4"/></svg>
+        Driver licence <span class="cnt" id="cntR_lic"></span></button>
+      <button type="button" class="sub" data-go="renewals/dland">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3.5"/><path d="M2 21c0-5 3-7 6-7s6 2 6 7"/><g transform="translate(12 1) scale(0.48)"><path style="fill:currentColor;stroke:none" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></g></svg>
+        Driver landside <span class="cnt" id="cntR_dland"></span></button>
+      <button type="button" class="sub" data-go="renewals/airside">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10l-1.500 5h-7z M10 10v11M14 10v11M7 21h10 M12 5V2"/></svg>
+        Airside driving permit <span class="cnt" id="cntR_airside"></span></button>
+      <button type="button" class="sub" data-go="renewals/dcd">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l4 4v11H8z M16 3v4h4 M4 7v14h12"/></svg>
+        DCD <span class="cnt" id="cntR_dcd"></span></button>
+      <button type="button" class="sub" data-go="renewals/hired">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 4) scale(.84)"><defs><mask id="mkHL"><rect width="24" height="24" fill="#fff"/><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z" fill="#000" stroke="#000" stroke-width="2.3" stroke-linejoin="round"/></g></mask></defs><g mask="url(#mkHL)" stroke-width="1"><path d="M3 15.5V3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V10"/><path d="M6.2 6.2h5.6M6.2 9.4h3.6"/></g><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z M43.01 66.12 L44.20 67.21 L44.47 67.85 L44.47 68.68 L43.93 69.59 L42.56 71.14 L42.01 71.42 L40.73 71.32 L39.45 70.32 L39.09 69.50 L39.18 68.49 L41.19 66.12 L41.74 65.94Z M40.64 59.00 L41.19 59.45 L41.74 60.55 L41.64 61.74 L41.19 62.47 L37.44 66.94 L36.62 67.40 L35.43 67.40 L34.70 67.03 L33.97 66.21 L33.70 65.39 L33.79 64.57 L34.16 63.84 L38.26 59.00 L39.36 58.63Z M36.44 53.42 L37.08 54.06 L37.44 54.79 L37.44 55.89 L37.08 56.62 L32.15 62.65 L31.42 63.01 L30.32 63.01 L29.50 62.65 L28.77 61.83 L28.49 61.00 L28.68 59.91 L29.50 58.72 L33.79 53.52 L34.79 53.06 L35.53 53.06Z M28.49 51.42 L29.13 51.78 L29.95 52.69 L30.14 53.97 L29.86 54.61 L27.31 57.53 L26.67 57.81 L25.94 57.81 L25.02 57.44 L24.38 56.89 L23.93 56.07 L23.84 55.16 L24.02 54.70 L26.76 51.51 L27.21 51.32Z M19.18 46.58 L29.50 26.48 L30.05 26.03 L33.97 28.13 L34.98 28.40 L39.91 28.49 L40.18 28.77 L36.99 31.78 L36.53 32.42 L35.89 33.97 L35.80 36.53 L35.98 38.63 L35.98 43.84 L35.80 46.03 L36.16 47.03 L36.71 47.67 L38.36 48.40 L40.00 48.40 L41.10 48.04 L42.74 47.03 L44.11 45.57 L45.48 43.11 L46.21 40.82 L46.48 39.45 L46.48 38.45 L46.85 37.44 L48.04 36.26 L48.86 36.16 L73.06 56.99 L73.97 58.36 L73.97 59.91 L73.52 60.82 L72.24 61.83 L70.87 62.01 L69.59 61.55 L57.81 51.32 L56.99 50.87 L56.16 50.96 L55.62 51.60 L55.62 52.33 L55.89 52.79 L66.58 62.10 L67.12 63.11 L67.12 64.66 L66.58 65.66 L65.48 66.48 L64.66 66.67 L63.38 66.48 L62.19 65.66 L52.24 56.99 L51.69 56.71 L50.96 56.80 L50.41 57.35 L50.41 58.45 L59.82 66.76 L60.27 67.76 L60.27 68.58 L59.63 69.86 L59.00 70.41 L58.08 70.78 L56.80 70.68 L55.71 69.95 L47.85 63.11 L47.21 62.74 L46.30 62.83 L45.75 63.47 L45.75 64.11 L45.94 64.47 L51.78 69.59 L52.24 70.14 L52.60 70.96 L52.60 72.05 L52.24 72.88 L51.42 73.70 L50.87 73.97 L49.50 74.06 L48.49 73.61 L45.66 71.05 L45.66 70.78 L46.48 69.22 L46.48 67.31 L45.94 66.03 L44.75 64.75 L42.92 63.84 L43.74 61.92 L43.74 60.00 L43.56 59.36 L42.92 58.26 L42.19 57.53 L40.64 56.71 L39.73 56.62 L39.45 56.35 L39.54 54.98 L39.36 53.97 L39.00 53.15 L38.08 52.05 L37.17 51.42 L35.80 50.96 L34.52 50.96 L33.61 51.23 L32.33 52.05 L31.96 52.05 L31.23 50.87 L30.32 50.05 L29.32 49.50 L28.04 49.22 L26.76 49.32 L25.94 49.59 L25.11 50.14 L23.74 51.60 L22.47 50.23 L21.19 48.04 L20.09 47.21 L19.45 46.94Z M37.99 34.16 L38.36 33.42 L39.09 32.60 L45.57 26.94 L48.13 24.93 L49.95 24.20 L51.51 24.02 L55.62 24.38 L67.12 26.48 L69.77 26.48 L72.88 25.39 L73.24 25.39 L73.61 25.94 L80.55 47.12 L79.09 48.04 L77.72 49.68 L75.53 51.69 L73.06 53.42 L72.33 53.61 L51.14 35.25 L49.95 34.34 L48.77 33.97 L47.95 34.06 L46.85 34.52 L46.21 34.98 L45.11 36.26 L44.38 38.36 L44.11 40.82 L43.56 42.28 L42.37 44.38 L40.82 45.84 L39.73 46.30 L38.63 46.30 L38.17 46.12 L37.90 45.75 L38.08 40.73 L37.81 35.34Z M83.93 18.08 L85.02 18.26 L85.75 19.36 L94.06 44.47 L94.06 45.21 L93.88 45.66 L93.06 46.30 L84.75 49.04 L84.11 49.04 L83.74 48.86 L83.01 47.95 L74.61 22.56 L74.70 21.64 L75.43 20.91Z M20.18 17.44 L28.04 21.46 L28.68 22.01 L28.95 22.56 L28.95 23.11 L16.53 47.21 L15.89 47.85 L14.98 48.04 L6.76 43.84 L6.12 43.01 L6.12 42.28 L18.36 18.45 L19.18 17.53Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></g></g><g transform="translate(13 0) scale(0.46)"><path style="fill:currentColor;stroke:none" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></g></svg>
+        Hired in landside <span class="cnt" id="cntR_hired"></span></button>
+    </div>
     <button role="tab" id="tabLists" aria-selected="false" aria-controls="pgLists">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l11 0"/><path d="M9 12l11 0"/><path d="M9 18l11 0"/><path d="M5 6l0 .01"/><path d="M5 12l0 .01"/><path d="M5 18l0 .01"/></svg>
-      Lists</button>
+      Lists <span class="tw" aria-hidden="true">&#9662;</span></button>
+    <div class="rgrp" id="grpLists" data-title="Lists">
+      <button type="button" class="sub" data-go="lists/gps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.500 6-6 2.500 2.500-6z"/></svg>
+        GPS <span class="cnt" id="cntL_gps"></span></button>
+      <button type="button" class="sub" data-go="lists/diesel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14a8 8 0 0114-5M10 14l5-5M17 21V12h4v9M15.500 21h7M21 14l1.500 1.500V18"/></svg>
+        Diesel sensors <span class="cnt" id="cntL_diesel"></span></button>
+      <button type="button" class="sub" data-go="lists/tahseel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 012-2h13v3M3 8v10a2 2 0 002 2h15V9H5a2 2 0 01-2-1zM16 14.500h.010"/></svg>
+        Tahseel and Masar <span class="cnt" id="cntL_tahseel"></span></button>
+    </div>
+    <button type="button" id="tabRec" aria-expanded="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v3M12 18.5h.01"/></svg>
+      Records <span class="tw" aria-hidden="true">&#9662;</span></button>
+    <div class="rgrp" id="grpRec" data-title="Records">
+      <button type="button" class="sub" data-go="records/diesel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h14M7 9h6M15 8l4 3v7a1.500 1.500 0 01-3 0v-3h-1"/></svg>
+        Diesel</button>
+      <button role="tab" class="sub" id="tabFines" aria-selected="false" aria-controls="pgFines">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385"/><path d="M6 9l4 4"/><path d="M13 10l-4 -4"/><path d="M3 21h7"/><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0"/></svg>
+      Fines <span class="cnt" id="cntFines"></span></button>
+      <button type="button" class="sub mny" data-go="records/accidents">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1L23.500 23H.5z" fill="currentColor" stroke="currentColor" stroke-width="1"/><path style="fill:var(--navy);stroke:none" d="M14 6.500l.6 2.700 2.300-1.300-1 2.500 2.600.8-2.600 1 1.200 2.200-2.400-.8-.4 2.500-1.300-2.3-1.900 1.500.5-2.5-2.500-.4 2.3-1.200-1.400-2.100 2.4.7z"/><g transform="translate(-1.2 2.9) rotate(-16 12 16.5) translate(12 16.5) scale(.9) translate(-12 -16.5)"><path style="fill:var(--navy);stroke:none" d="M6 18.500v-3.600l1.600-.4 1.900-3h5l1.9 3 1.600.4v3.600z"/><path fill="currentColor" stroke="none" d="M10 12.800h1.700v1.700H8.900zM12.700 12.800h1.300l1.100 1.700h-2.4z"/><circle cx="9" cy="18.600" r="1.600" stroke-width=".7" style="fill:var(--navy);stroke:currentColor"/><circle cx="15" cy="18.600" r="1.600" stroke-width=".7" style="fill:var(--navy);stroke:currentColor"/></g></svg>
+        Accidents</button>
+      <button type="button" class="sub" data-go="records/service">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-1 -1)"><path d="M14 6a4 4 0 015-3l-3 3 2 2 3-3a4 4 0 01-5 5l-8 9-3-3 9-8z"/></g><path d="M18.500 13s3.500 3.800 3.500 6a3.500 3.500 0 01-7 0c0-2.200 3.500-6 3.500-6z"/></svg>
+        Service and maintenance</button>
+      <button type="button" class="sub" data-go="records/tyres">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 6v4.500M17.700 10.200l-4.300 1.300M15.500 16.900l-2.600-3.700M8.500 16.900l2.600-3.700M6.300 10.200l4.300 1.300"/></svg>
+        Tyres</button>
+    </div>
     <span class="railsect">Cost</span>
     <button role="tab" id="tabHired" aria-selected="false" aria-controls="pgHired">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="mkH"><rect width="24" height="24" fill="#fff"/><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z" fill="#000" stroke="#000" stroke-width="2.3" stroke-linejoin="round"/></g></mask></defs><g mask="url(#mkH)" stroke-width="1"><path d="M3 15.5V3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V10"/><path d="M6.2 6.2h5.6M6.2 9.4h3.6"/></g><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z M43.01 66.12 L44.20 67.21 L44.47 67.85 L44.47 68.68 L43.93 69.59 L42.56 71.14 L42.01 71.42 L40.73 71.32 L39.45 70.32 L39.09 69.50 L39.18 68.49 L41.19 66.12 L41.74 65.94Z M40.64 59.00 L41.19 59.45 L41.74 60.55 L41.64 61.74 L41.19 62.47 L37.44 66.94 L36.62 67.40 L35.43 67.40 L34.70 67.03 L33.97 66.21 L33.70 65.39 L33.79 64.57 L34.16 63.84 L38.26 59.00 L39.36 58.63Z M36.44 53.42 L37.08 54.06 L37.44 54.79 L37.44 55.89 L37.08 56.62 L32.15 62.65 L31.42 63.01 L30.32 63.01 L29.50 62.65 L28.77 61.83 L28.49 61.00 L28.68 59.91 L29.50 58.72 L33.79 53.52 L34.79 53.06 L35.53 53.06Z M28.49 51.42 L29.13 51.78 L29.95 52.69 L30.14 53.97 L29.86 54.61 L27.31 57.53 L26.67 57.81 L25.94 57.81 L25.02 57.44 L24.38 56.89 L23.93 56.07 L23.84 55.16 L24.02 54.70 L26.76 51.51 L27.21 51.32Z M19.18 46.58 L29.50 26.48 L30.05 26.03 L33.97 28.13 L34.98 28.40 L39.91 28.49 L40.18 28.77 L36.99 31.78 L36.53 32.42 L35.89 33.97 L35.80 36.53 L35.98 38.63 L35.98 43.84 L35.80 46.03 L36.16 47.03 L36.71 47.67 L38.36 48.40 L40.00 48.40 L41.10 48.04 L42.74 47.03 L44.11 45.57 L45.48 43.11 L46.21 40.82 L46.48 39.45 L46.48 38.45 L46.85 37.44 L48.04 36.26 L48.86 36.16 L73.06 56.99 L73.97 58.36 L73.97 59.91 L73.52 60.82 L72.24 61.83 L70.87 62.01 L69.59 61.55 L57.81 51.32 L56.99 50.87 L56.16 50.96 L55.62 51.60 L55.62 52.33 L55.89 52.79 L66.58 62.10 L67.12 63.11 L67.12 64.66 L66.58 65.66 L65.48 66.48 L64.66 66.67 L63.38 66.48 L62.19 65.66 L52.24 56.99 L51.69 56.71 L50.96 56.80 L50.41 57.35 L50.41 58.45 L59.82 66.76 L60.27 67.76 L60.27 68.58 L59.63 69.86 L59.00 70.41 L58.08 70.78 L56.80 70.68 L55.71 69.95 L47.85 63.11 L47.21 62.74 L46.30 62.83 L45.75 63.47 L45.75 64.11 L45.94 64.47 L51.78 69.59 L52.24 70.14 L52.60 70.96 L52.60 72.05 L52.24 72.88 L51.42 73.70 L50.87 73.97 L49.50 74.06 L48.49 73.61 L45.66 71.05 L45.66 70.78 L46.48 69.22 L46.48 67.31 L45.94 66.03 L44.75 64.75 L42.92 63.84 L43.74 61.92 L43.74 60.00 L43.56 59.36 L42.92 58.26 L42.19 57.53 L40.64 56.71 L39.73 56.62 L39.45 56.35 L39.54 54.98 L39.36 53.97 L39.00 53.15 L38.08 52.05 L37.17 51.42 L35.80 50.96 L34.52 50.96 L33.61 51.23 L32.33 52.05 L31.96 52.05 L31.23 50.87 L30.32 50.05 L29.32 49.50 L28.04 49.22 L26.76 49.32 L25.94 49.59 L25.11 50.14 L23.74 51.60 L22.47 50.23 L21.19 48.04 L20.09 47.21 L19.45 46.94Z M37.99 34.16 L38.36 33.42 L39.09 32.60 L45.57 26.94 L48.13 24.93 L49.95 24.20 L51.51 24.02 L55.62 24.38 L67.12 26.48 L69.77 26.48 L72.88 25.39 L73.24 25.39 L73.61 25.94 L80.55 47.12 L79.09 48.04 L77.72 49.68 L75.53 51.69 L73.06 53.42 L72.33 53.61 L51.14 35.25 L49.95 34.34 L48.77 33.97 L47.95 34.06 L46.85 34.52 L46.21 34.98 L45.11 36.26 L44.38 38.36 L44.11 40.82 L43.56 42.28 L42.37 44.38 L40.82 45.84 L39.73 46.30 L38.63 46.30 L38.17 46.12 L37.90 45.75 L38.08 40.73 L37.81 35.34Z M83.93 18.08 L85.02 18.26 L85.75 19.36 L94.06 44.47 L94.06 45.21 L93.88 45.66 L93.06 46.30 L84.75 49.04 L84.11 49.04 L83.74 48.86 L83.01 47.95 L74.61 22.56 L74.70 21.64 L75.43 20.91Z M20.18 17.44 L28.04 21.46 L28.68 22.01 L28.95 22.56 L28.95 23.11 L16.53 47.21 L15.89 47.85 L14.98 48.04 L6.76 43.84 L6.12 43.01 L6.12 42.28 L18.36 18.45 L19.18 17.53Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></g></svg>
       Hired In <span class="cnt" id="cntHired"></span></button>
-    <button role="tab" id="tabFines" aria-selected="false" aria-controls="pgFines">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 10l7.383 7.418c.823 .82 .823 2.148 0 2.967a2.11 2.11 0 0 1 -2.976 0l-7.407 -7.385"/><path d="M6 9l4 4"/><path d="M13 10l-4 -4"/><path d="M3 21h7"/><path d="M6.793 15.793l-3.586 -3.586a1 1 0 0 1 0 -1.414l2.293 -2.293l.5 .5l3 -3l-.5 -.5l2.293 -2.293a1 1 0 0 1 1.414 0l3.586 3.586a1 1 0 0 1 0 1.414l-2.293 2.293l-.5 -.5l-3 3l.5 .5l-2.293 2.293a1 1 0 0 1 -1.414 0"/></svg>
-      Fines <span class="cnt" id="cntFines"></span></button>
     <span class="railsect" id="secSystem" style="display:none">System</span>
     <button role="tab" id="tabSettings" aria-selected="false" aria-controls="pgSettings" style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M6 4v4"/><path d="M6 12v8"/><path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M12 4v10"/><path d="M12 18v2"/><path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M18 4v1"/><path d="M18 9v11"/></svg>
@@ -1295,6 +1398,19 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 
 <section id="pgHome" role="tabpanel" hidden><div id="homeBody"></div></section>
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
+<section id="pgTyres" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Tyres</h2><span class="xlb" data-xlb="tyres"></span></div><div class="sm" id="tyUpd" style="margin-bottom:12px"></div>
+<div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows" class="tyrows"></div></div><div id="tyShow" class="tyshow"></div></div></section>
+<section id="pgDsl" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Diesel</h2><span class="xlb" data-xlb="diesel"></span></div><div class="sm" id="dsUpd" style="margin-bottom:12px"></div>
+<div class="typ"><div class="typlist"><input id="dsFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="dsRows" class="tyrows"></div></div><div id="dsShow" class="tyshow"></div></div></section>
+<section id="pgSvc" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Service and maintenance</h2><span class="xlb" data-xlb="svc"></span></div><div class="sm" id="svUpd" style="margin-bottom:12px"></div>
+<div class="typ"><div class="typlist"><input id="svFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="svRows" class="tyrows"></div></div><div id="svShow" class="tyshow"></div></div></section>
+<section id="pgAcc" role="tabpanel" hidden>
+  <div class="xlh"><h2 style="margin-bottom:2px">Accidents</h2><span class="xlb" data-xlb="acc"></span></div>
+  <div class="sm" id="acUpd" style="margin-bottom:8px"></div>
+  <p class="cap">What happened, to which vehicle, and what it cost.</p>
+  <div id="nAcc"></div>
+</section>
+<section id="pgSoon" role="tabpanel" hidden><h2 id="soonT"></h2><p class="cap">Not built yet.</p></section>
 
 <style id="fleetview">
 /* Clean Sweep step 3: Fleet page, no tiles. Facts in one line, classes as a shelf */
@@ -1351,6 +1467,26 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
   #pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note{white-space:normal}
   .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.shv:nth-child(3n){border-right:0}.shv{border-bottom:1px solid var(--line,#eee)}
   .fbar{width:100%;order:9}
+}
+</style>
+<style id="fleet3">
+/* Fleet classes three per line, trailers third in the first line, larger on a computer (15 Dec 2026) */
+#pgFleet .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pgFleet .shelf .shv{order:7;border-right:1px solid var(--line,#eee);border-bottom:1px solid var(--line,#eee)}
+#pgFleet .shelf .shv[data-cls="3XL Truck"]{order:1}
+#pgFleet .shelf .shv[data-cls="Six Wheel"]{order:2}
+#pgFleet .shelf .shv[data-cls="Trailer"]{order:3;border-right:0}
+#pgFleet .shelf .shv[data-cls="Equipment"]{order:4}
+#pgFleet .shelf .shv[data-cls="Other Vehicle"]{order:5}
+#pgFleet .shelf .shv[data-cls="Car / Light Vehicle"]{order:6;border-right:0}
+#pgFleet .shelf .shv[data-cls="Equipment"],#pgFleet .shelf .shv[data-cls="Other Vehicle"],#pgFleet .shelf .shv[data-cls="Car / Light Vehicle"]{border-bottom:0}
+@media (min-width:901px){
+  #pgFleet .shelf .shv{padding:24px 10px 20px;gap:6px}
+  #pgFleet .shelf .shv img{height:112px}
+  #pgFleet .shelf .shn{font-size:46px}
+  #pgFleet .shelf .shl{font-size:15px}
+  #pgFleet .shelf .shbar{height:5px}
+  #pgFleet .shelf .pill{font-size:13.5px}
 }
 </style>
 <section id="pgFleet" role="tabpanel">
@@ -1455,6 +1591,22 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
   <div id="peopleBox"></div>
 </section>
 
+<style id="pplstrip">
+/* People: one line of facts above the list (15 Dec 2026) */
+#uStrip.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;margin:0 0 10px}
+#uStrip #uAdd{display:contents}
+#uStrip #uAddBtn{margin:0!important}
+#uStrip .ujump{flex-basis:100%;display:flex;flex-wrap:wrap;gap:7px;border-top:1px solid var(--line,#e3e1d8);padding-top:10px}
+#uStrip .ujump button{display:flex;align-items:baseline;gap:6px;padding:6px 9px;border:1px solid var(--line,#cfd4e2);border-bottom-width:4px;border-radius:9px;background:var(--card,#fff);color:inherit;font-family:inherit;font-size:12.5px;cursor:pointer}
+#uStrip .ujump button:hover{background:var(--soft,#f4f2ec)}
+#uStrip .ujump b{font-size:20px}
+#pgPeople #uTable .udivbox,#pgPeople #uCards .ujmark{scroll-margin-top:14px}
+#pgPeople #uTable.udivs .udivbox{margin:0 0 20px}
+#pgPeople #uTable.udivs .udiv{margin:0 0 8px}
+#pgPeople #uTable.udivs table{table-layout:fixed;width:100%}
+#pgPeople #uTable.udivs td,#pgPeople #uTable.udivs th{overflow-wrap:anywhere}
+#pgPeople tr.usubrow td{background:var(--plane);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);padding:7px 12px}
+</style>
 <section id="pgPeople" role="tabpanel" hidden>
   <!-- ---------------- HOME: the team by what they run ---------------- -->
   <div id="uHome">
@@ -1525,41 +1677,43 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 
 <section id="pgLists" role="tabpanel" hidden><div id="lBody"></div></section>
 
+<section id="pgRnw" role="tabpanel" hidden></section>
+
 <section id="pgFines" role="tabpanel" hidden>
-  <div class="tiles" id="nTiles"></div>
-
-  <div class="hpick" id="nPick" role="group" aria-label="What to show">
-    <button type="button" data-nv="fines" aria-pressed="true">Traffic fines</button>
-    <button type="button" data-nv="acc" aria-pressed="false">Accidents</button>
-    <button type="button" data-nv="veh" aria-pressed="false">By vehicle</button>
-  </div>
-
-  <div id="nByFine">
-    <h2>Traffic fines <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
-    <p class="cap">Every ticket, newest payment first. The plate joins a ticket to a vehicle; the driver is shown as written on the fines sheet.</p>
-    <div class="listbar"><input type="search" id="nFind" class="find"
-        placeholder="Plate, driver, offence…" aria-label="Search the fines">
-      <span class="sm" id="nFound"></span></div>
-    <div class="scroll"><table id="nTable">
-      <thead><tr><th>Paid</th><th>Plate</th><th>Driver</th><th>Offence</th>
-        <th>Ticket date</th><th class="n">Fee</th></tr></thead>
-      <tbody id="nBody"></tbody></table></div>
-    <div id="nOff"></div>
-  </div>
-
-  <div id="nByAcc" hidden>
-    <h2>Accidents <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
-    <p class="cap">What happened, to which vehicle, and what it cost.</p>
-    <div id="nAcc"></div>
-  </div>
-
-  <div id="nByVeh" hidden>
-    <h2>By vehicle <a class="llink" style="margin-left:10px" href="#lists/finemonths">Per month &rsaquo;</a></h2>
-    <p class="cap">Which vehicles cost us money, worst first. Click one to open its card.</p>
-    <div class="scroll"><table>
-      <thead><tr><th>Plate</th><th>Type</th><th class="n">Tickets</th><th class="n">Fines</th>
-        <th class="n">Accidents</th><th>Driver on the board</th></tr></thead>
-      <tbody id="nVeh"></tbody></table></div>
+  <div class="xlh"><h2 style="margin-bottom:2px">Fines</h2><span class="xlb" data-xlb="fines"></span></div>
+  <div class="sm" id="fnUpd" style="margin:0 0 12px"></div>
+  <div class="dl-two">
+    <aside class="dl-cal">
+      <div class="hpick" id="fnMode" role="group" aria-label="Period">
+        <button type="button" data-fm="day" aria-pressed="false">Day</button>
+        <button type="button" data-fm="month" aria-pressed="true">Month</button>
+        <button type="button" data-fm="year" aria-pressed="false">Year</button>
+      </div>
+      <div id="fnCal"></div>
+    </aside>
+    <div class="dl-main">
+      <div class="fnsum" id="nTiles"></div>
+      <div id="fnPm"></div>
+      <div class="fnbar">
+        <div class="hpick" id="nPick" role="group" aria-label="What to show">
+          <button type="button" data-nv="fines" aria-pressed="true">Traffic fines</button>
+          <button type="button" data-nv="veh" aria-pressed="false">By vehicle</button>
+        </div>
+        <input type="search" id="nFind" placeholder="Plate, driver, offence…" aria-label="Search the fines">
+      </div>
+      <div id="nByFine">
+        <div class="scroll"><table id="nTable">
+          <thead><tr><th>Ticket date</th><th>Plate</th><th>Driver</th><th>Offence</th><th class="n">Fee</th></tr></thead>
+          <tbody id="nBody"></tbody></table></div>
+        <div id="nOff"></div>
+      </div>
+      <div id="nByVeh" hidden>
+        <div class="scroll"><table>
+          <thead><tr><th>Plate</th><th>Type</th><th class="n">Tickets</th><th class="n">Fines</th>
+            <th>Driver on the board</th></tr></thead>
+          <tbody id="nVeh"></tbody></table></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1671,7 +1825,7 @@ let renewFlagged = 0;
     /* opt is three-state: true = seasonal (airside), 'site' = required at the
        airport only (landside), false = required of everyone. Only the first
        suppresses chasing — a landside pass that is held must still be renewed. */
-    return {...c, e, so, ok: mine.length-e-so, seas: c.opt===true};
+    return {...c, e, so, ok: mine.filter(i=>i.d>c.thr).length, seas: c.opt===true};
   });
   /* Seasonal documents (the airside passes) are shown and dated, but never
      chased: they are handed back at expiry on purpose, because the next season
@@ -2943,6 +3097,7 @@ let drawLeads = ()=>{};
     return {d, k: d < 90 ? 'fresh' : d < 180 ? 'mid' : 'old'};
   }
 
+  window.tyrePanel = (v, isKid) => tyrePanel(v, isKid);
   function tyrePanel(v, isKid){
     const L = TY_LAYOUT[v.cls];
     if(!L) return '';
@@ -3054,6 +3209,7 @@ let drawLeads = ()=>{};
      states it rather than inferring it here. */
   const NUM = new Intl.NumberFormat('en-GB');
 
+  window.servicePanel = v => servicePanel(v);
   function servicePanel(v){
     const rows = v.svc || [];
     const last = rows[0];
@@ -3127,7 +3283,7 @@ let drawLeads = ()=>{};
        'Nothing on record for this one.');
     return `<div class="panel">
       <div class="ph"><h3>Accidents</h3>
-        <a class="llink" href="#lists/finemonths" title="Fines and accidents per month">Per month &rsaquo;</a>
+        <a class="llink" href="#fines" title="All traffic fines">All fines &rsaquo;</a>
         <span class="pill p-crit">${rows.length} on record</span></div>
       ${rows.map(a=>`<div class="svcgrid" style="padding:0 0 11px">
         <div><div class="lbl">Date</div><div class="v">${a.date
@@ -3151,7 +3307,7 @@ let drawLeads = ()=>{};
     const total = rows.reduce((a,t)=>a+t.fee, 0);
     return `<div class="panel">
       <div class="ph"><h3>Fines</h3>
-        <a class="llink" href="#lists/finemonths" title="Fines and accidents per month">Per month &rsaquo;</a>
+        <a class="llink" href="#fines" title="All traffic fines">All fines &rsaquo;</a>
         <span class="pill p-warn">${rows.length} ticket${rows.length>1?'s':''}</span>
         <span class="note">${NFMT(total)} in total</span></div>
       <div class="scroll"><table>
@@ -3229,6 +3385,7 @@ let drawLeads = ()=>{};
           <td class="n">${r.h&&r.l?(r.l/r.h).toFixed(1):'<span class="dash">\u2014</span>'}</td></tr>`).join('')}
         </tbody></table></div></div>`;
   };
+  window.dieselPanel = v => dieselPanel(v);
   function dieselPanel(v){
     if(v.mm && v.mm.length) return window.mmPanel(v.mm);
     const rows = v.diesel || [];
@@ -3833,30 +3990,34 @@ let drawLeads = ()=>{};
       const sel = (id, opts, v) => `<select id="${id}" style="font:inherit;padding:8px 10px;border:1px solid var(--line,#c9c6bb);border-radius:8px;background:var(--card,#fff);color:inherit">${opts.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
       const cell = (m, k) => { const i = items(m).find(x => x.k === k); if(!i) return k === 'dpass' && !drvName(m) ? '<span class="dash">not named</span>' : (HP_REQ(m) ? '' : '<span class="dash">optional</span>') + (CAN() && !HP_REQ(m) && (k === 'pass' || drvName(m)) ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">Enter date</button>` : ''); const dim = !kinds.includes(k) ? 'opacity:.45;' : '';
         return `<span style="${dim}">${pill(i)}</span>${CAN() ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">${i.s === 'missing' ? 'Enter date' : 'Renew'}</button>` : ''}`; };
-      hv.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      const tot = cnt.missing + cnt.expired + cnt.soon + cnt.valid;
+      const HC = {expired:'var(--crit)', missing:'#7a2e2e', soon:'var(--warn)', valid:'var(--good)'};
+      hv.innerHTML = `<div class="xlh"><h2 style="margin-bottom:6px">Hired in landside</h2><span class="xlb" data-xlb="hired"></span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
           ${sel('rnProj', [['', 'All projects']].concat(projs.map(p => [p, p])), F.proj)}${sel('rnSup', [['', 'All suppliers']].concat(sups.map(p => [p, p])), F.sup)}
-          ${sel('rnShow', [['both', 'Machines and drivers'], ['machines', 'Machines only'], ['drivers', 'Drivers only']], F.show)}
-          <span style="flex:1"></span><button type="button" class="btn" id="rnCsv">Download for Excel</button></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${['expired', 'missing', 'soon', 'valid'].map(s => `<button type="button" data-rnst="${s}" style="font:inherit;cursor:pointer;padding:5px 11px;border-radius:8px;border:${F.st === s ? '1.5px solid ' + COL[s][1] : '1px solid transparent'};background:${COL[s][0]};color:${COL[s][1]}">${LBL[s]} <b>${cnt[s]}</b></button>`).join('')}
-          ${F.st ? '<button type="button" class="btn" data-rnst="">Show all</button>' : ''}</div>
+          ${sel('rnShow', [['both', 'Machines and drivers'], ['machines', 'Machines only'], ['drivers', 'Drivers only']], F.show)}</div>
+        ${window.rnStrip({need: tot - cnt.valid, label: 'need action', on: F.st, tiles: [['', tot, 'All', '#16315c'], ...['expired', 'missing', 'soon', 'valid'].map(k => [k, cnt[k], LBL[k], HC[k]])]})}
         <p class="cap">The Landside Gate Pass is mandatory for hired machines and their drivers in the AMIA project. Other projects are listed only once a date is entered. The supplier is who you chase. Worst first.</p>
         <div class="scroll"><table><thead><tr><th>Machine</th><th>Supplier</th><th>Machine pass</th><th>Driver · pass</th></tr></thead><tbody>
           ${list.map(m => `<tr><td class="id"><b>${esc(m.plate)}</b><div class="sm">${esc(m.type || '')} · ${esc(m.proj || '')}</div></td><td>${esc(m.firm || '')}</td><td>${cell(m, 'pass')}</td>
             <td>${drvName(m) ? esc(drvName(m)) + ' ' : ''}${cell(m, 'dpass')}</td></tr>`).join('') || '<tr><td colspan="4" class="sm">Nothing to list.</td></tr>'}</tbody></table></div>`;
       const on = (id, f) => { const e = document.getElementById(id); if(e) e.onchange = () => { f(e.value); render(); }; };
       on('rnProj', v => F.proj = v); on('rnSup', v => F.sup = v); on('rnShow', v => F.show = v);
-      hv.querySelectorAll('[data-rnst]').forEach(b => b.onclick = () => { F.st = F.st === b.dataset.rnst ? '' : b.dataset.rnst; render(); });
-      document.getElementById('rnCsv').onclick = () => {
-        const q = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"', day = p => p && p.exp ? p.exp : '';
-        const out = [['Machine', 'Type', 'Project', 'Supplier', 'Machine pass expiry', 'Machine pass status', 'Driver', 'Driver pass expiry', 'Driver pass status']].concat(list.map(m => {
-          const a = items(m).find(i => i.k === 'pass'), d = items(m).find(i => i.k === 'dpass');
-          return [m.plate, m.type, m.proj, m.firm, day(m.pass), a ? LBL[a.s] : 'not required', drvName(m), day(m.dpass), d ? LBL[d.s] : (drvName(m) ? 'not required' : 'no driver named')]; }));
-        const blob = new Blob(['﻿' + out.map(r => r.map(q).join(',')).join('\r\n')], {type: 'text/csv;charset=utf-8'});
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hired-landside-passes-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
-      };
+      hv.querySelectorAll('[data-strip]').forEach(b => b.onclick = () => { F.st = F.st === b.dataset.strip ? '' : b.dataset.strip; render(); });
+      window.XLPAGE = window.XLPAGE || {};
+      window.XLPAGE.hired = () => ({title: 'Hired in landside', value: '', options: [['', 'All'], ['expired', 'Expired'], ['missing', 'Missing'], ['soon', 'Expiring'], ['valid', 'Valid']],
+        sheets: v => { const base = all.filter(m => (!F.proj || m.proj === F.proj) && (!F.sup || m.firm === F.sup));
+          const got = base.filter(m => { const it = items(m).filter(i => kinds.includes(i.k)); return it.length && (!v || it.some(i => i.s === v)); });
+          const day = p => p && p.exp ? {iso: p.exp} : '';
+          return [{name: 'Hired in landside', title: 'Hired in landside passes', sub: v ? LBL[v] : 'All',
+            cols: [['m', 'Machine'], ['t', 'Type'], ['pr', 'Project'], ['su', 'Supplier'], ['md', 'Machine pass'], ['ms', 'Status'], ['dr', 'Driver'], ['dd', 'Driver pass'], ['ds', 'Driver status']],
+            rows: got.map(m => { const a = items(m).find(i => i.k === 'pass'), d = items(m).find(i => i.k === 'dpass');
+              return {m: m.plate, t: m.type || '', pr: m.proj || '', su: m.firm || '', md: day(m.pass), ms: a ? LBL[a.s] : 'not required', dr: drvName(m), dd: day(m.dpass), ds: d ? LBL[d.s] : (drvName(m) ? 'not required' : 'no driver named')}; })}]; }});
     }
-    bar.addEventListener('click', e => { const b = e.target.closest('[data-rnv]'); if(b){ VIEW = b.dataset.rnv; render(); } });
+    bar.addEventListener('click', e => { const b = e.target.closest('[data-rnv]'); if(b) location.hash = b.dataset.rnv === 'hired' ? '#renewals/hired' : '#renewals'; });
     window.__rnHiredRender = render; try{ head(); }catch(_){}
+    window.__rnView = v => { VIEW = v; bar.hidden = v === 'hired'; bar.style.display = v === 'hired' ? 'none' : 'flex'; render(); };
+    window.__rnHiredCount = chaseCount;
   })();
 
   /* ================= EDIT A DRIVER'S DETAILS (17 Nov 2026) =====================
@@ -5040,12 +5201,23 @@ let drawLeads = ()=>{};
   function paintTable(){
     const on = colsOn(), ord = colOrder(), cs = ord.filter(k=>on.includes(k)).map(k=>PCOLS.find(c=>c.k===k)), rows = sorted(curNames).filter(qOK);
     const arrow = c => !pSort||pSort.k!==c.k ? '<span class="sa"></span>' : `<span class="sa on">${pSort.dir>0?'▲':'▼'}</span>`;
-    el('uTable').innerHTML = `<table><thead><tr>${cs.map(c=>
-      `<th class="sortable" data-sk="${c.k}" tabindex="0" aria-sort="${pSort&&pSort.k===c.k?(pSort.dir>0?'ascending':'descending'):'none'}">${esc(c.l)} ${arrow(c)}</th>`).join('')}</tr></thead>
-      <tbody>${(curAll ? divided(rows) : [[0,0,0,rows]]).map(([k,l,w,ns])=>
-        (l ? `<tr class="udivrow"><td colspan="${cs.length}">${divHead(l,w,ns.length)}</td></tr>` : '')
-        + ns.map(n=>{ const p=PEOPLE[n]; if(!p) return '';
-        return `<tr class="rowlink" data-u="person" data-name="${esc(n)}">${cs.map(c=>`<td>${c.k==='name'?avOf(n):''}${c.h(n,p)}</td>`).join('')}</tr>`; }).join('')).join('')}</tbody></table>`;
+    const head = `<thead><tr>${cs.map(c=>
+      `<th class="sortable" data-sk="${c.k}" tabindex="0" aria-sort="${pSort&&pSort.k===c.k?(pSort.dir>0?'ascending':'descending'):'none'}">${esc(c.l)} ${arrow(c)}</th>`).join('')}</tr></thead>`;
+    const line = n => { const p=PEOPLE[n]; if(!p) return '';
+      return `<tr class="rowlink" data-u="person" data-name="${esc(n)}">${cs.map(c=>`<td>${c.k==='name'?avOf(n):''}${c.h(n,p)}</td>`).join('')}</tr>`; };
+    const box = el('uTable'); box.classList.toggle('scroll', !curAll); box.classList.toggle('udivs', curAll);
+    if(!curAll) box.innerHTML = `<table>${head}<tbody>${rows.map(line).join('')}</tbody></table>`;
+    else {
+      /* the same column widths in every table, so they line up */
+      const sum = cs.reduce((t,c)=>t+(COLW[c.k]||1.2),0);
+      const cg = `<colgroup>${cs.map(c=>`<col style="width:${(100*(COLW[c.k]||1.2)/sum).toFixed(2)}%">`).join('')}</colgroup>`;
+      const body = (k, ns) => k !== 'plant' ? ns.map(line).join('')
+        : OPS.map(([t,l])=>{ const mine = ns.filter(n=>opType(n)===t);
+            return mine.length ? `<tr class="usubrow"><td colspan="${cs.length}">${esc(l)} <b>${mine.length}</b></td></tr>` + mine.map(line).join('') : ''; }).join('');
+      box.innerHTML = divided(rows).map(([k,l,w,ns])=>`<section class="udivbox" data-div="${k}">${divHead(l,w,ns.length)}`
+        + `<div class="scroll"><table style="min-width:${Math.round(sum*78)}px">${cg}${head}<tbody>${body(k,ns)}</tbody></table></div></section>`).join('')
+        || '<div class="empty">Nobody matches that search.</div>';
+    }
     el('uTable').querySelectorAll('th[data-sk]').forEach(th=>{
       const go = ()=>{ const k = th.dataset.sk;
         pSort = (pSort && pSort.k===k) ? {k, dir:-pSort.dir} : {k, dir:1};
@@ -5068,11 +5240,18 @@ let drawLeads = ()=>{};
   /* 1 Dec 2026 (Aiyas): All people is split into divisions in both views.
      Truck drivers (3XL + Six Wheel, own colours), Operators, Other heavy drivers,
      Staff, then On leave and Left the company apart. */
-  const DIVS = [['trk','Truck drivers','3XL and Six Wheel'],['plant','Operators',''],
-    ['other','Other heavy drivers','Tanker, crane, bus, van, cars'],['staff','Staff',''],
+  /* 15 Dec 2026 (Aiyas): main categories 3XL, Six wheel, Other, Operators, Staff, each its own table. */
+  const DIVS = [['3xl','3XL drivers',''],['six','Six wheel drivers',''],
+    ['other','Other drivers','Tanker, crane, bus, van, cars'],['plant','Operators',''],['staff','Staff and office',''],
     ['leave','On leave',''],['left','Left the company','']];
-  const divOf = p => p.grp==='left' ? 'left' : /^on leave/i.test(p.status||'') ? 'leave'
-    : (p.grp==='3xl'||p.grp==='six') ? 'trk' : p.grp;
+  const divOf = p => p.grp==='left' ? 'left' : /^on leave/i.test(p.status||'') ? 'leave' : p.grp;
+  /* operators by type; "Grader & Excavator Operator" counts once, as grader */
+  const OPS = [['excavator','Excavator'],['bobcat','Bobcat'],['grader','Grader'],['jcb','JCB'],['roller','Roller'],
+    ['dozer','Wheel dozer'],['crane','Crane'],['forklift','Forklift'],['more','Other']];
+  const opType = n => { const r = (PEOPLE[n].role||'').toLowerCase(); return ['grader','excavator','bobcat','jcb','roller','dozer','crane','forklift'].find(k=>r.includes(k)) || 'more'; };
+  /* the Fleet page colour code; Staff is green like their cars */
+  const DIVCOL = {'3xl':'#2f52a8', six:'#4aa8e0', other:'#ffd21e', plant:'#a81f1f', staff:'#2e9e4f', leave:'#e07b24', left:'#8a8f98'};
+  const COLW = {name:2.6, role:2, sec:1.4, status:1, veh:2, site:1.3, lic:1.5, code:.9, emp:1.1, since:1.2};
   let curAll = false, pQ = '';
   const hay = n => { const p = PEOPLE[n]||{}; return [n, p.role, p.code, p.emp, p.site, ...(p.runs||[]).map(r=>r.plate)].join(' ').toLowerCase(); };
   const qOK = n => !pQ || pQ.split(/\s+/).every(w => hay(n).includes(w));
@@ -5086,7 +5265,7 @@ let drawLeads = ()=>{};
     if(!ns0.length){ el('uCards').innerHTML = '<div class="empty">Nobody matches that search.</div>'; return; }
     if(!curAll){ el('uCards').innerHTML = `<div class="people">${ns0.map(personRow).join('')}</div>`; return; }
     el('uCards').innerHTML = divided(ns0).map(([k,l,w,ns])=>
-      divHead(l,w,ns.length) + `<div class="people">${ns.map(personRow).join('')}</div>`).join('');
+      `<div class="ujmark" data-div="${k}"></div>` + divHead(l,w,ns.length) + `<div class="people">${ns.map(personRow).join('')}</div>`).join('');
   }
 
   function setPeopleView(v){
@@ -5109,7 +5288,7 @@ let drawLeads = ()=>{};
     const ua = el('uAdd'); if(ua) el('uHome').appendChild(ua);
     const away = curAll ? awayNow() : [];
     el('uList').innerHTML = `
-      ${curAll ? `<h2 style="margin-top:6px">Drivers on leave</h2><p class="cap">${leaveCap(away)}</p>${leaveBox(away)}`
+      ${curAll ? `<div id="uStrip" class="fstrip"></div><h2 style="margin-top:6px">Drivers on leave</h2><p class="cap">${leaveCap(away)}</p>${leaveBox(away)}`
         : `<div class="ucrumb"><a data-u="home">People</a><span>›</span><b>${esc(g.lab)}</b></div>`}
       <h2>${esc(g.lab)} <span class="sm">— <span id="uCount">${g.n}</span></span></h2>
       <p class="cap">${esc(g.what)}. The plate each person is on comes straight from the
@@ -5125,13 +5304,38 @@ let drawLeads = ()=>{};
       <div id="uCards"></div>
       <div id="uTable" class="scroll" hidden></div>
       ${curAll ? '' : '<div class="linkrow"><a class="btn" data-u="home">← All people</a></div>'}`;
-    if(ua && curAll) el('uAddSlot').appendChild(ua);
+    if(curAll) paintStrip(ua);
     paintCards(); paintTable();
     el('uQ').oninput = ()=>{ pQ = el('uQ').value.trim().toLowerCase(); paintCards(); paintTable(); };
     el('uvGrid').onclick = ()=>setPeopleView('grid');
     el('uvList').onclick = ()=>setPeopleView('list');
     el('uvCols').onclick = ()=>{ const p = el('uColsPop'); p.hidden = !p.hidden; el('uvCols').setAttribute('aria-expanded', !p.hidden); };
     setPeopleView(peopleView);     // the choice survives moving between groups
+  }
+
+  /* One line of facts, the same look as the Fleet page (15 Dec 2026) */
+  function paintStrip(ua){
+    const strip = el('uStrip'); if(!strip) return;
+    const all = Object.values(PEOPLE), here = all.filter(p=>p.grp!=='left');
+    const names = new Set(here.map(p=>p.name));
+    const docs = (((window.APPDATA||{}).R||{}).items||[]).filter(i=>i.k==='p' && !i.seas && (i.st==='e'||i.st==='so') && names.has(i.s));
+    const ex = docs.filter(i=>i.st==='e').length, so = docs.filter(i=>i.st==='so').length;
+    const exP = new Set(docs.filter(i=>i.st==='e').map(i=>i.s)), soP = new Set(docs.filter(i=>i.st==='so' && !exP.has(i.s)).map(i=>i.s));
+    const pct = n => here.length ? (n/here.length*100).toFixed(2) : 0, okN = here.length - exP.size - soP.size;
+    strip.innerHTML = `<span class="fs"><b>${here.length}</b>people</span>`
+      + `<span class="fs ${ex?'fs-crit':''}"><b>${ex}</b>expired papers</span><span class="fs ${so?'fs-warn':''}"><b>${so}</b>due soon</span>`
+      + `<span class="fs-sp"></span>`
+      + `<span class="fbar" title="${okN} people with nothing expired or due, ${soP.size} with something due soon, ${exP.size} with expired papers"><i style="width:${pct(okN)}%;background:#2e9e4f"></i><i style="width:${pct(soP.size)}%;background:#e6a800"></i><i style="width:${pct(exP.size)}%;background:#b3261e"></i></span>`;
+    if(ua) strip.appendChild(ua);
+    /* one button per table, in the Fleet page colour code; press to go to it */
+    const chips = DIVS.map(([k,l])=>[k,l,all.filter(p=>divOf(p)===k).length]).filter(c=>c[2]);
+    strip.insertAdjacentHTML('beforeend', `<div class="ujump">${chips.map(([k,l,n])=>
+      `<button type="button" data-jump="${k}" style="border-bottom-color:${DIVCOL[k]}"><b>${n}</b>${esc(l)}</button>`).join('')}</div>`);
+    strip.querySelectorAll('[data-jump]').forEach(b=>b.onclick = ()=>{
+      const find = ()=> document.querySelector(peopleView==='list' ? `#uTable [data-div="${b.dataset.jump}"]` : `#uCards [data-div="${b.dataset.jump}"]`);
+      if(!find() && pQ){ el('uQ').value = ''; el('uQ').oninput(); }
+      const t = find(); if(t) t.scrollIntoView({behavior:'smooth', block:'start'});
+    });
   }
 
   function goU(view){
@@ -5544,32 +5748,102 @@ let drawLeads = ()=>{};
               : esc(x.drv))
           : '<span class="dash">not named</span>');
 
-  function renderTiles(){
-    const t = D.tally;
-    el('nTiles').innerHTML = [
-      ['Traffic fines', t.n, `on ${t.vehicles} vehicle${t.vehicles===1?'':'s'}`, ''],
-      ['Paid', money(t.fee), 'total of the tickets shown', ''],
-      ['Accidents', t.acc, `on ${t.accVehicles} vehicle${t.accVehicles===1?'':'s'}`, t.acc?'t-crit':''],
-    ].map(([l,v,n,k])=>`<div class="tile ${k}"><div class="lbl">${l}</div>
-      <div class="val">${v}</div><div class="note">${n}</div>
-      <a class="llink" href="#lists/finemonths">Per month &rsaquo;</a></div>`).join('');
+  /* Period: a day, a month or a year by the ticket date, or the tickets that have none (14 Dec 2026). */
+  const lastT = T.map(x => x.date || '').sort().pop() || new Date().toISOString().slice(0, 10);
+  const Q = {mode:'month', day:lastT, cm:lastT.slice(0, 7), year:lastT.slice(0, 4), find:''};
+  const utc = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', Object.assign({timeZone:'UTC'}, o));
+  const inPeriod = x => Q.mode === 'nodate' ? !x.date : !!x.date && x.date.startsWith(Q.mode === 'day' ? Q.day : Q.mode === 'month' ? Q.cm : Q.year);
+  const periodName = () => Q.mode === 'nodate' ? 'No ticket date' : Q.mode === 'day' ? utc(Q.day, {day:'numeric', month:'long', year:'numeric'})
+    : Q.mode === 'month' ? utc(Q.cm + '-01', {month:'long', year:'numeric'}) : Q.year;
+  const hit = x => !Q.find || [x.plate, x.drv, x.who, x.what, x.rcpt].some(f => (f||'').toLowerCase().includes(Q.find));
+
+  function renderCal(){
+    let body;
+    if(Q.mode === 'year'){
+      body = `<div class="dh"><button type="button" class="dn" data-fn="-1" aria-label="Previous year">&#8249;</button><b>${Q.year}</b><button type="button" class="dn" data-fn="1" aria-label="Next year">&#8250;</button></div>
+        <div class="fnyear">${Array.from({length:12}, (_, i) => { const m = Q.year + '-' + String(i + 1).padStart(2, '0'), n = T.filter(x => (x.date||'').startsWith(m)).length;
+          return `<button type="button" class="dc" data-fmo="${m}"${n ? '' : ' disabled'}><b>${utc(m + '-01', {month:'short'})}</b><span>${n || '—'}</span></button>`; }).join('')}</div>`;
+    } else {
+      const [y, m] = Q.cm.split('-').map(Number), lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const has = new Set(T.map(x => x.date)), now = new Date(), tod = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      let cells = '<span></span>'.repeat(lead);
+      for(let d = 1; d <= dim; d++){ const ds = Q.cm + '-' + String(d).padStart(2, '0');
+        cells += `<button type="button" class="dc${ds === tod ? ' today' : ''}${Q.mode === 'day' && ds === Q.day ? ' pick' : ''}" data-fd="${ds}" aria-label="${utc(ds, {day:'numeric', month:'long', year:'numeric'})}">${d}${has.has(ds) ? '<i></i>' : ''}</button>`; }
+      body = `<div class="dh"><button type="button" class="dn" data-fn="-1" aria-label="Previous month">&#8249;</button><b>${utc(Q.cm + '-01', {month:'long', year:'numeric'})}</b><button type="button" class="dn" data-fn="1" aria-label="Next month">&#8250;</button></div>
+        <div class="dg">${['M','T','W','T','F','S','S'].map(x => '<em>' + x + '</em>').join('')}${cells}</div>
+        <div class="sm" style="margin-top:6px"><i class="fndot"></i> ticket on this day</div>`;
+    }
+    const nd = T.filter(x => !x.date).length;
+    el('fnCal').innerHTML = `<div class="dl-pop">${body}</div>` + (nd ? `<button type="button" class="btn fnnd" data-fnd aria-pressed="${Q.mode === 'nodate'}">No date (${nd})</button>` : '');
+    el('fnMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.fm === Q.mode));
   }
 
-  function paintFines(q){
-    const mine = T.filter(x => !q || [x.plate, x.drv, x.who, x.what, x.rcpt]
-      .some(f => (f||'').toLowerCase().includes(q)));
-    el('nFound').textContent = q ? `${mine.length} of ${T.length}` : '';
-    el('nBody').innerHTML = mine.length ? mine.slice().reverse().map(x=>`<tr>
-      <td class="n id">${day(x.paid)}</td>
+  function paintFines(){
+    const per = T.filter(inPeriod), mine = per.filter(hit)
+      .sort((a, b) => (b.date||'').localeCompare(a.date||'') || a.plate.localeCompare(b.plate));
+    const cars = new Set(per.map(x => x.plate)).size;
+    el('nTiles').innerHTML = `<span><b>${per.length}</b> <span class="sm">ticket${per.length===1?'':'s'}</span></span>
+      <span><b>${cars}</b> <span class="sm">vehicle${cars===1?'':'s'}</span></span>
+      <span><b>${money(per.reduce((a, x) => a + x.fee, 0))}</b> <span class="sm">paid</span></span>
+      <span class="sm">${periodName()}${Q.find ? ` · ${mine.length} of ${per.length} shown` : ''}</span>`;
+    paintMonths();
+    el('nBody').innerHTML = mine.length ? mine.map(x=>`<tr>
+      <td class="n id">${x.date ? day(x.date) : '<span class="dash">—</span>'}</td>
       <td>${plink(x.plate)}</td>
       <td>${who(x)}</td>
       <td class="sm">${x.what ? esc(x.what) : '<span class="dash">not stated</span>'}${
         x.with.length ? `<div class="sm">shared with ${x.with.map(plink).join(', ')}</div>` : ''}</td>
-      <td class="n">${x.date ? day(x.date) : '<span class="dash">—</span>'}</td>
       <td class="n"><b>${money(x.fee)}</b>${
         x.full ? `<div class="sm">half of ${money(x.full)}</div>` : ''}</td></tr>`).join('')
-      : `<tr><td colspan="6" class="sm" style="text-align:center;padding:22px">Nothing matches that.</td></tr>`;
+      : `<tr><td colspan="5" class="sm" style="text-align:center;padding:22px">${per.length ? 'Nothing matches that.' : 'No ticket in this period.'}</td></tr>`;
+    renderVeh(mine);
   }
+  /* Per month (14 Dec 2026): sits inside the Year view; it replaced the separate page. */
+  function monthRows(year){
+    const by = {};
+    const slot = d => by[d.slice(0, 7)] || (by[d.slice(0, 7)] = {f:0, aed:0, a:0, seen:{}});
+    for(const t of T){ if(!t.date || (year && !t.date.startsWith(year))) continue;
+      const m = slot(t.date), k = t.full ? t.rcpt + '|' + t.full + '|' + t.date : null;
+      if(!k || !m.seen[k]){ m.f++; if(k) m.seen[k] = 1; } m.aed += t.fee; }
+    for(const c of A){ if(!c.date || (year && !c.date.startsWith(year))) continue;
+      const m = slot(c.date), k = c.with.length ? 'A|' + c.date + '|' + c.cause : null;
+      if(!k || !m.seen[k]){ m.a++; if(k) m.seen[k] = 1; } }
+    return Object.keys(by).sort().reverse().map(k => ({k, f:by[k].f, aed:by[k].aed, a:by[k].a}));
+  }
+  const monthName = k => new Date(k + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', year:'numeric', timeZone:'UTC'});
+  function paintMonths(){
+    const rows = Q.mode === 'year' && !window.NOMONEY ? monthRows(Q.year) : [];
+    const sum = k => rows.reduce((a, r) => a + r[k], 0), n = v => v ? v.toLocaleString('en-GB') : '<span class="dash">—</span>';
+    el('fnPm').innerHTML = !rows.length ? '' : `<h3 style="margin:14px 0 6px">Per month</h3><div class="fnpm"><table><thead><tr><th>Month</th><th class="n">Fines</th><th class="n">AED</th><th class="n">Accidents</th></tr></thead><tbody>${
+      rows.map(r => `<tr><td>${monthName(r.k)}</td><td class="n">${n(r.f)}</td><td class="n">${n(r.aed)}</td><td class="n">${n(r.a)}</td></tr>`).join('')}
+      <tr><td><b>Total</b></td><td class="n"><b>${n(sum('f'))}</b></td><td class="n"><b>${n(sum('aed'))}</b></td><td class="n"><b>${n(sum('a'))}</b></td></tr></tbody></table></div>`;
+  }
+  /* what the Download Excel button takes from this page */
+  const iso = d => d ? {iso:d} : '';
+  const ticketSheet = (rows, sub) => ({name:'Fines', title:'Traffic fines', sub,
+    cols:[['d','Ticket date'],['p','Plate'],['w','Driver'],['o','Offence'],['aed','AED'],['s','Shared with']],
+    rows:rows.map(x => ({d:iso(x.date), p:x.plate, w:x.who || x.drv || '', o:x.what || 'not stated', aed:x.fee, s:x.with.join(', ')}))});
+  const monthSheet = (year, sub) => ({name:'Per month', title:'Fines and accidents per month', sub,
+    cols:[['m','Month'],['f','Fines'],['aed','AED'],['a','Accidents']],
+    rows:monthRows(year).map(r => ({m:monthName(r.k), f:r.f, aed:r.aed, a:r.a}))});
+  const vehSheet = (rows, sub) => { const by = {};
+    rows.forEach(x => { const d = by[x.plate] || (by[x.plate] = {n:0, fee:0}); d.n++; d.fee += x.fee; });
+    return {name:'By vehicle', title:'Traffic fines by vehicle', sub, cols:[['p','Plate'],['t','Type'],['n','Tickets'],['aed','AED'],['w','Driver']],
+      rows:Object.entries(by).sort((a, b) => b[1].fee - a[1].fee).map(([p, d]) => ({p, t:(V[p] || {}).type || '', n:d.n, aed:d.fee, w:(V[p] || {}).driver || ''}))}; };
+  window.XLREP = window.XLREP || {};
+  window.XLREP.fines = all => {
+    const newest = list => list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.plate.localeCompare(b.plate));
+    if(all){ const sh = [ticketSheet(newest(T.slice()), 'All tickets')];
+      if(!window.NOMONEY) sh.push(monthSheet('', 'All months with a date')); return sh; }
+    const rows = newest(T.filter(inPeriod).filter(hit)), sub = periodName() + (Q.find ? ' · search: ' + Q.find : '');
+    const sh = [view === 'veh' ? vehSheet(rows, sub) : ticketSheet(rows, sub)];
+    if(Q.mode === 'year' && !window.NOMONEY) sh.push(monthSheet(Q.year, Q.year));
+    return sh;
+  };
+  window.XLREP.acc = () => [{name:'Accidents', title:'Accidents', sub:'All on record',
+    cols:[['d','Date'],['p','Plate'],['w','Driver'],['c','What happened'],['g','Damage'],['s','Also involved']],
+    rows:A.map(x => ({d:x.date ? iso(x.date) : (x.wrote || ''), p:x.plate, w:x.who || x.drv || '', c:x.cause || '', g:x.dmg || '', s:x.with.join(', ')}))}];
+  const draw = () => { renderCal(); paintFines(); };
 
   el('nOff').innerHTML = (D.offFleet||[]).length || (D.offFleetAcc||[]).length ? `
     <div class="banner plain"><b>Left out — no such plate on the VEHICLES sheet:</b>
@@ -5595,43 +5869,61 @@ let drawLeads = ()=>{};
       </section>`).join('') : '<div class="empty">Nothing on record.</div>';
   }
 
-  function renderVeh(){
-    const rows = Object.entries(D.per)
-      .sort((a,b)=> b[1].fee - a[1].fee || b[1].acc - a[1].acc);
-    el('nVeh').innerHTML = rows.map(([p,d])=>{
+  function renderVeh(list){
+    const by = {};
+    list.forEach(x => { const d = by[x.plate] || (by[x.plate] = {n:0, fee:0}); d.n++; d.fee += x.fee; });
+    el('nVeh').innerHTML = Object.entries(by).sort((a,b)=> b[1].fee - a[1].fee).map(([p,d])=>{
       const v = V[p] || {};
       return `<tr class="rowlink" data-n="veh" data-plate="${esc(p)}">
         <td>${dot(p)}<b>${esc(p)}</b></td>
         <td>${esc(v.type||'')}</td>
-        <td class="n">${d.n||'<span class="dash">—</span>'}</td>
-        <td class="n">${d.fee?money(d.fee):'<span class="dash">—</span>'}</td>
-        <td class="n">${d.acc?`<span class="pill p-crit">${d.acc}</span>`:'<span class="dash">—</span>'}</td>
+        <td class="n">${d.n}</td>
+        <td class="n">${money(d.fee)}</td>
         <td>${v.driver?esc(v.driver):'<span class="dash">—</span>'}</td></tr>`;
-    }).join('');
+    }).join('') || '<tr><td colspan="5" class="sm" style="text-align:center;padding:22px">No ticket in this period.</td></tr>';
   }
 
   let view = 'fines';
   function setView(v){
     view = v;
     el('nByFine').hidden = v !== 'fines';
-    el('nByAcc').hidden  = v !== 'acc';
     el('nByVeh').hidden  = v !== 'veh';
     [...el('nPick').children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.nv === v));
   }
 
-  renderTiles(); paintFines(''); renderAcc(); renderVeh();
-  el('nFind').oninput = e => paintFines(e.target.value.trim().toLowerCase());
+  draw(); renderAcc();
+  el('nFind').oninput = e => { Q.find = e.target.value.trim().toLowerCase(); paintFines(); };
+  const latestIn = m => T.map(x => x.date || '').filter(d => d.startsWith(m)).sort().pop() || m + '-01';
+  document.addEventListener('click', e => {
+    const t = e.target.closest('#pgFines [data-fm], #pgFines [data-fd], #pgFines [data-fmo], #pgFines [data-fn], #pgFines [data-fnd]'); if(!t) return;
+    const d = t.dataset;
+    if(d.fm){ Q.mode = d.fm; if(d.fm === 'year') Q.year = Q.cm.slice(0, 4); if(d.fm === 'day' && !Q.day.startsWith(Q.cm)) Q.day = latestIn(Q.cm); }
+    else if(d.fd){ Q.mode = 'day'; Q.day = d.fd; }
+    else if(d.fmo){ Q.mode = 'month'; Q.cm = d.fmo; }
+    else if(d.fn){ if(Q.mode === 'year') Q.year = String(+Q.year + +d.fn);
+      else { const [y, m] = Q.cm.split('-').map(Number); Q.cm = new Date(Date.UTC(y, m - 1 + +d.fn, 1)).toISOString().slice(0, 7); if(Q.mode === 'nodate') Q.mode = 'month'; if(Q.mode === 'day') Q.day = latestIn(Q.cm); } }
+    else Q.mode = 'nodate';
+    draw();
+  });
 
   document.addEventListener('click', e=>{
     const v = e.target.closest('#nPick [data-nv]');
     if(v){ setView(v.dataset.nv); return; }
-    const n = e.target.closest('#pgFines [data-n]');
+    const n = e.target.closest('#pgFines [data-n], #pgAcc [data-n]');
     if(!n) return;
     e.preventDefault();
     if(n.dataset.n === 'veh')         location.hash = '#v/' + encodeURIComponent(n.dataset.plate);
     else if(n.dataset.n === 'person') location.hash = '#p/' + encodeURIComponent(n.dataset.name);
   });
   el('cntFines').textContent = D.tally.n;
+  /* last update line, from the traffic and fines sheet (both kinds of row come from it) */
+  const rf = (window.APPREPORTS || []).filter(r => r.kind === 'Fines');
+  const up = rf.map(r => r.uploaded_at || '').sort().pop();
+  const upTo = list => list.map(x => x.date || '').sort().pop();
+  const full = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+  const line = last => up ? 'Last update ' + full(new Date(Date.parse(up) + 4 * 3600e3).toISOString().slice(0, 10))
+    + (last ? ' · latest one on record ' + full(last) : '') : 'No report loaded yet';
+  el('fnUpd').textContent = line(upTo(T)); el('acUpd').textContent = line(upTo(A));
   window.FINEBY = D.byVehicle;
 })();
 
@@ -5664,11 +5956,11 @@ let drawLeads = ()=>{};
   const LISTS = {
     diesel:{ title:'Diesel sensors',
       cap:'Vehicles with a diesel level sensor fitted, by category. Factory-fitted units (UD original) are listed apart.',
-      cols:['Plate','Type','Driver','Site'],
+      cols:['Plate','Type','Driver','Sensor no.','Site'],
       secs:()=>[
         ...groups(OURS.filter(v=>tagv(v,'Diesel Sensor')==='Installed'),'Installed'),
         ...groups(OURS.filter(v=>tagv(v,'Diesel Sensor')==='UD Original'),'UD original (factory-fitted)')],
-      row:v=>[plate(v),esc(v.type),txt(v.driver),txt(v.site)] },
+      row:v=>[plate(v),esc(v.type),txt(v.driver),txt(tagv(v,'Diesel Sensor No.')),txt(v.site)] },
     gps:{ title:'GPS',
       cap:'Vehicles with GPS, by category. Factory-fitted units (UD) are listed apart.',
       get cols(){ return ['Plate','Type','Driver','Site'].concat(['admin','editor'].includes(window.MYROLE||'') ? ['Status'] : []); },
@@ -5682,20 +5974,6 @@ let drawLeads = ()=>{};
       secs:()=>flat(OURS.filter(v=>real(tagv(v,'Tahseel Sharjah'))||real(tagv(v,'Masar Sharjah')))),
       row:v=>{const a=tagv(v,'Tahseel Sharjah'),b=tagv(v,'Masar Sharjah');
         return [plate(v),esc(v.type),real(a)?esc(a):dash,real(b)?esc(b):dash,txt(v.site)];} },
-    fnrc:{ title:'FNRC tags',
-      cap:'FNRC tag numbers with their expiry, soonest first.',
-      cols:['Plate','Type','FNRC tag no.','Expiry','Status'],
-      secs:()=>flat(OURS.filter(v=>real(tagv(v,'FNRC Tag No.'))).sort(byDate('FNRC WB tag'))),
-      row:v=>{const d=dateOf(v,'FNRC WB tag');
-        return [plate(v),esc(v.type),esc(tagv(v,'FNRC Tag No.')),exp(d),stat(d)];},
-      foot:()=>{const x=OURS.filter(v=>dateOf(v,'FNRC WB tag') && !real(tagv(v,'FNRC Tag No.')));
-        return x.length ? `${x.length} with an FNRC expiry date but no tag number on file: ${x.map(v=>esc(v.plate)).join(', ')}.` : '';} },
-    fujairah:{ title:'Fujairah permit',
-      cap:'Fujairah permit expiry by category, soonest first.',
-      cols:['Plate','Type','Site','Expiry','Status'],
-      secs:()=>groups(OURS.filter(v=>dateOf(v,'Fujaira permit')),'',byDate('Fujaira permit')),
-      row:v=>{const d=dateOf(v,'Fujaira permit');
-        return [plate(v),esc(v.type),txt(v.site),exp(d),stat(d)];} }
   };
   /* Last service and the odometer / hour-meter reading at the last engine-oil
      change — the same two figures the vehicle card headlines. */
@@ -5723,77 +6001,9 @@ let drawLeads = ()=>{};
   /* Fines and accidents per month, by the date the ticket was issued / the
      accident happened. A ticket or accident shared by two trucks is one event
      (its AED adds back to the full amount); undated ones are listed apart. */
-  function fineEvents(){
-    const D = (typeof FINES!=='undefined') ? FINES : null; if(!D) return [];
-    const ev = [], seen = {};
-    for(const t of D.tickets){
-      const k = t.full ? 'T|'+t.rcpt+'|'+t.full+'|'+(t.date||'') : null;
-      if(k && seen[k]){ seen[k].fee += t.fee; seen[k].plates.push(t.plate); continue; }
-      const e = {kind:'Fine', date:t.date||'', plates:[t.plate], fee:t.fee,
-                 what:t.what||'not stated', drv:t.who||t.drv||''};
-      if(k) seen[k]=e; ev.push(e);
-    }
-    for(const a of D.accidents){
-      const k = a.with.length ? 'A|'+(a.date||'')+'|'+a.cause : null;
-      if(k && seen[k]){ seen[k].plates.push(a.plate); continue; }
-      const e = {kind:'Accident', date:a.date||'', plates:[a.plate], fee:0,
-                 what:a.cause+(a.dmg?' — '+a.dmg:''), drv:a.who||a.drv||''};
-      if(k) seen[k]=e; ev.push(e);
-    }
-    return ev;
-  }
-  const MONTH = new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric'});
-  const money0 = n => n ? 'AED '+Math.round(n).toLocaleString('en-GB') : dash;
-  const plink = p => `<a class="vlink" href="#v/${encodeURIComponent(p)}">${esc(p)}</a>`;
-  function fineMonths(){
-    const ev = fineEvents(), by = {};
-    for(const e of ev){ const m = e.date ? e.date.slice(0,7) : 'none'; (by[m] = by[m]||[]).push(e); }
-    const keys = Object.keys(by).filter(k=>k!=='none').sort().reverse();
-    if(by.none) keys.push('none');
-    return {ev, by, keys};
-  }
-  LISTS.finemonths = { title:'Fines and accidents per month', unit:'events',
-      cap:'Tickets by the date they were issued and accidents by the date they happened, newest month first. Undated ones are listed last.',
-      custom:true,
-      count:()=>fineEvents().length,
-      render:()=>{
-        const {by, keys} = fineMonths();
-        const lab = k => k==='none' ? 'Date not on the sheet' : MONTH.format(new Date(k+'-01T00:00:00'));
-        const tot = keys.reduce((a,k)=>{const f=by[k].filter(e=>e.kind==='Fine'),c=by[k].filter(e=>e.kind==='Accident');
-          a.f+=f.length; a.a+=c.length; a.m+=f.reduce((x,e)=>x+e.fee,0); return a;},{f:0,a:0,m:0});
-        const sum = `<div class="lsec"><div class="scroll"><table><thead><tr><th class="n">#</th><th>Month</th>
-          <th class="n">Fines</th><th class="n">AED</th><th class="n">Accidents</th></tr></thead><tbody>${
-          keys.map((k,i)=>{const f=by[k].filter(e=>e.kind==='Fine'),c=by[k].filter(e=>e.kind==='Accident');
-            return `<tr><td class="n sm">${i+1}</td><td>${esc(lab(k))}</td><td class="n">${f.length||dash}</td>
-              <td class="n">${money0(f.reduce((x,e)=>x+e.fee,0))}</td><td class="n">${c.length||dash}</td></tr>`;}).join('')}
-          <tr><td></td><td><b>Total</b></td><td class="n"><b>${tot.f}</b></td><td class="n"><b>${money0(tot.m)}</b></td><td class="n"><b>${tot.a}</b></td></tr>
-          </tbody></table></div></div>`;
-        const det = keys.map(k=>{
-          const rows = by[k].slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-          return `<div class="lsec"><h3>${esc(lab(k))} <span class="sm">${rows.length}</span></h3><div class="scroll"><table>
-            <thead><tr><th class="n">#</th><th style="width:9%">Date</th><th style="width:38%">What</th><th style="width:10%">Plate</th><th style="width:10%">Type</th><th style="width:15%">Driver</th><th class="n" style="width:10%">AED</th></tr></thead><tbody>${
-            rows.map((e,i)=>`<tr><td class="n sm">${i+1}</td>
-              <td>${e.date?fmt.format(parse(e.date)):dash}</td>
-              <td>${e.kind==='Accident'?'<span class="pill p-crit">Accident</span> ':''}${esc(e.what)}</td>
-              <td>${e.plates.map(plink).join(', ')}</td>
-              <td>${e.plates.map(p=>V[p]?esc(V[p].type):'').filter(Boolean).filter((x,j,a)=>a.indexOf(x)===j).join(', ')||dash}</td>
-              <td>${txt(e.drv)}</td><td class="n">${e.kind==='Fine'?money0(e.fee):dash}</td></tr>`).join('')}
-            </tbody></table></div></div>`;}).join('');
-        return `<h2 class="lpart">By month <span>${keys.length}</span></h2>${sum}<h2 class="lpart">Month by month</h2>${det}`;
-      } };
-  if(window.NOMONEY) delete LISTS.finemonths;
-  const ORDER = ['diesel','gps','tahseel','fnrc','fujairah','service','finemonths'].filter(k=>LISTS[k]);
+  const ORDER = ['diesel','gps','tahseel','service'].filter(k=>LISTS[k]);
   const count = k => LISTS[k].count ? LISTS[k].count() : LISTS[k].secs().reduce((n,g)=>n+g.vs.length,0);
 
-  const PRINTER = '<svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6V2h8v4M4.5 12.5h-2v-6h12v6h-2M4.5 10h8v5h-8z"/></svg>';
-
-  function index(){
-    el('lBody').innerHTML = `<h2>Lists</h2>
-      <p class="cap">One printable sheet for each tag, fitting or record.</p>
-      <div class="lgrid">${ORDER.map(k=>`<a class="lcard" href="#lists/${k}">
-        <b>${esc(LISTS[k].title)}</b><div class="big">${count(k)}</div>
-        <span class="sm">${esc(LISTS[k].cap)}</span></a>`).join('')}</div>`;
-  }
 
   function sheet(k){
     const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+g.vs.length,0);
@@ -5813,8 +6023,7 @@ let drawLeads = ()=>{};
     }
     const foot = L.foot ? L.foot() : '';
     el('lBody').innerHTML = `
-      <div class="lbar"><a href="#lists">&larr; All lists</a>
-        <button class="btn" id="lPrint" type="button">${PRINTER} Print</button></div>
+      <div class="lbar"><span></span><span class="xlb" data-xlb="list"></span></div>
       <div class="phd"><b>FALA &middot; ${esc(L.title)}</b><span>${n} ${L.unit||'vehicles'} &middot; ${LONG.format(T0)}</span></div>
       <h2 class="lscr" style="margin-top:6px">${esc(L.title)} <span class="sm" style="font-weight:500">${n}</span></h2>
       <p class="cap">${esc(L.cap)}</p>
@@ -5822,15 +6031,17 @@ let drawLeads = ()=>{};
       ${foot?`<p class="sm lfoot">${foot}</p>`:''}`;
   }
 
-  window.openLists = key => { if(LISTS[key]) sheet(key); else index(); scrollTo({top:0}); };
-  document.addEventListener('click', e=>{ if(e.target.closest('#lPrint')) window.print(); });
+  window.openLists = key => { if(key === 'finemonths'){ location.replace('#fines'); return; }
+    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } window.LISTNOW = key; el('lBody').dataset.k = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
+  setTimeout(() => ['gps','diesel','tahseel'].forEach(k => { const c = document.getElementById('cntL_' + k); try{ if(c && LISTS[k]) c.textContent = count(k); }catch(e){ console.warn('count', k, e); } }), 0);
 })();
 
 /* ============================= tabs ============================= */
 /* ============================= HOME (Admin only) =============================
    Opens first for an Admin: Last update, Download Excel, four numbers and the
    change log. The log is read from the change_log table (Admin can read it). */
-function homeWho(e){ return (e || '').split('@')[0] || '—'; }
+/* A daily-location save records the account ID, not the email: look the name up. */
+function homeWho(e){ e = (window.APPWHO || {})[e] || e || ''; if(/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(e)) return 'daily locations'; return e.split('@')[0] || '—'; }
 function homeWhen(t){
   const d = new Date(t); if(isNaN(d)) return '';
   return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) + ' · ' +
@@ -5955,25 +6166,7 @@ async function homeExcelRun(pick){
 const XL_PARTS = [['fleet','Fleet (every vehicle, by class)'],['renewals','Renewals'],['people','People and drivers'],['sites','Sites and projects'],['hire','Hired in'],
   ['fines','Fines and accidents'],['tyres','Tyres'],['service','Service'],['diesel','Diesel'],['log','Change log'],['raw','Full raw data and notes for AI tools (hidden tabs, for backup)']];
 function homeExcel(){
-  if(document.getElementById('xlDlg')) return;
-  const d = document.createElement('div'); d.id = 'xlDlg';
-  d.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
-  d.innerHTML = `<div role="dialog" aria-modal="true" style="width:min(460px,100%);background:var(--surface,#fff);color:var(--ink,inherit);border-radius:16px;border:1px solid var(--rule,#d9d6cc);padding:22px 24px;box-sizing:border-box">
-    <h2 style="margin:0 0 4px;font-size:20px">Download Excel</h2><div class="sm" style="margin-bottom:12px">Choose what goes in the file.</div>
-    <div style="display:flex;gap:8px;margin-bottom:8px"><button type="button" class="btn" id="xlAll">Select all</button><button type="button" class="btn" id="xlNone">Clear</button></div>
-    <div id="xlList" style="display:flex;flex-direction:column;gap:2px">${XL_PARTS.map(p => `<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 4px;cursor:pointer"><input type="checkbox" data-xl="${p[0]}" checked style="margin-top:3px"><span>${p[1]}</span></label>`).join('')}</div>
-    <div class="sm" style="margin-top:8px">The first tab (Home) is always included. For a complete backup tick everything.</div>
-    <div id="xlErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px;margin-top:6px"></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px"><button type="button" class="btn" id="xlX">Cancel</button><button type="button" class="btn" id="xlGo" style="background:var(--navy,#16315c);color:#fff">Download</button></div></div>`;
-  document.body.appendChild(d);
-  const q = id => document.getElementById(id), boxes = () => [...d.querySelectorAll('[data-xl]')];
-  d.addEventListener('click', e => { if(e.target === d) d.remove(); }); q('xlX').onclick = () => d.remove();
-  q('xlAll').onclick = () => boxes().forEach(b => b.checked = true); q('xlNone').onclick = () => boxes().forEach(b => b.checked = false);
-  q('xlGo').onclick = () => {
-    const pick = boxes().filter(b => b.checked).map(b => b.dataset.xl);
-    if(!pick.length){ q('xlErr').textContent = 'Tick at least one part.'; return; }
-    d.remove(); homeExcelStart(pick);
-  };
+  window.DLW.open({ title: 'Fleet data', checks: XL_PARTS, pdfOff: 'This full file is Excel only.', run: (fmt, v, pick) => homeExcelStart(pick) });
 }
 function homeExcelStart(pick){
   const b = el('homeXl') || {}; b.disabled = true; b.textContent = 'Preparing…';
@@ -6444,7 +6637,7 @@ document.addEventListener('click', e => {
       const can = canEdit(S.chip), setup = S.mode === 'setup';
       const chips = setup ? CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('') : '';
       const right = setup
-        ? status() + (S.xl ? '<button class="dl-b" data-a="xltoday">Today</button><button class="dl-b" data-a="xlmonth">This month</button><button class="dl-b" data-a="xl">Cancel</button>' : '<button class="dl-b" data-a="xl">Download Excel</button>') + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
+        ? status() + '<button class="dl-b" data-a="xl">Download</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
         : '<span class="dl-sm">Viewing only</span> ' + status() + '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
       h.innerHTML = `<div class="dl-tool">${setup ? '<b class="dl-day">' + longD(S.day) + '</b>' : '<button type="button" class="dl-date" data-a="calt" data-w="' + w + '" aria-haspopup="true">' + longD(S.day) + ' &#9662;</button>'}<button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips + '<span class="dl-gap"></span><input id="dlFind" class="dl-find" type="search" placeholder="Truck no. or driver name" aria-label="Find a truck or driver" autocomplete="off" value="' + e(S.find) + '"><span id="dlFindN" class="dl-sm"></span>' : ''}<span class="dl-sp"></span>
         ${right}
@@ -6534,7 +6727,7 @@ document.addEventListener('click', e => {
     }catch(x){ S.err = x.message || String(x); }
     S.busy = false; paint();
   }
-  async function download(which){
+  async function download(which, fmt){
     S.xl = false;
     const to = todayD(), from = which === 'month' ? to.slice(0, 7) + '-01' : to;
     let all = [], f = 0;
@@ -6551,6 +6744,11 @@ document.addEventListener('click', e => {
     const tabs = keys.map(d => ({ name: shortD(d), title: 'FALA FLEET LOCATIONS ' + longD(d),
       rows: days[d].sort((a, b) => (a.v.cls < b.v.cls ? -1 : a.v.cls > b.v.cls ? 1 : 0) || rank(a.r) - rank(b.r) || placeIdx(a.r.place) - placeIdx(b.r.place) || nat(a.v.plate, b.v.plate))
         .map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: stOf(r), place: r.place || '', activity: r.activity || '', note: r.note || '', accident: /accident/i.test(r.activity || '') })) }));
+    const fname = 'Truck Tracker ' + (which === 'month' ? from + ' to ' + to : to) + (S.chip === 'trucks' ? '' : ' ' + S.chip);
+    if(fmt === 'pdf'){
+      const sheets = tabs.map(t => ({ title: t.title, sub: t.rows.length + ' rows', cols: [['plate','Plate'],['type','Type'],['make','Make'],['driver','Driver'],['status','Status'],['place','Location'],['activity','Activity'],['note','Note']], rows: t.rows }));
+      await window.DLW.savePdf(sheets, fname); return paint();
+    }
     const run = async () => {
       const bytes = await window.FalaLoc.make({ tabs });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
@@ -6590,9 +6788,8 @@ document.addEventListener('click', e => {
       if(ck){ S.prefs[k] = Object.assign({ s: 0 }, S.prefs[k], { c: ck.value }); persistPrefs(); }
       S.msg = 'Box added. Drag a truck into it.'; return paint(); }
     if(a === 'save') return save();
-    if(a === 'xl'){ S.xl = !S.xl; return paint(); }
-    if(a === 'xltoday') return download('today');
-    if(a === 'xlmonth') return download('month');
+    if(a === 'xl') return window.DLW.open({ title: 'Daily locations', options: [['today','Today'],['month','This month']], value: 'today', run: (fmt, v) => download(v, fmt) });
+    
     if(a === 'clear'){ S.clr = true; return paint(); }
     if(a === 'clearno'){ S.clr = false; return paint(); }
     if(a === 'clearyes'){ S.clr = false; const r = await sb.rpc('loc_test_clear'); if(r.error) S.err = r.error.message; else { S.msg = 'Test days cleared.'; S.draft = {}; await fetchDays(); } return paint(); }
@@ -6627,8 +6824,8 @@ el('cntRenew').textContent = renewFlagged;
 el('cntMap').textContent = M.fleet;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
                map:['tabMap','pgMap'], people:['tabPeople','pgPeople'],
-               hired:['tabHired','pgHired'], fines:['tabFines','pgFines'],
-               lists:['tabLists','pgLists'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
+               hired:['tabHired','pgHired'], fines:['tabFines','pgFines'], acc:['tabRec','pgAcc'],
+               lists:['tabLists','pgLists'], rnw:['tabRenew','pgRnw'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], dsl:['tabRec','pgDsl'], svc:['tabRec','pgSvc'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
 /* One router. The hash carries the tab AND, on the Fleet tab, which view
    inside it — so a plate can be linked to directly:
        #fleet            the category home
@@ -6641,25 +6838,159 @@ const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
    Without this the tab router and the fleet router both wrote the hash and
    overwrote each other on every click. */
 function show(name, push){
-  if(!PAGES[name] || (window.NOMONEY && name === 'fines')) name = 'fleet';
+  if(!PAGES[name] || (window.NOMONEY && (name === 'fines' || name === 'acc'))) name = 'fleet';
   for(const [k,[t,p]] of Object.entries(PAGES)){
     const on = k===name;
-    el(t).setAttribute('aria-selected', on);
+    el(t).setAttribute('aria-selected', on && k !== 'lists' && k !== 'rnw' && k !== 'soon' && k !== 'tyres' && k !== 'acc' && k !== 'dsl' && k !== 'svc');
     el(p).hidden = !on;
   }
   document.body.classList.toggle('lv', name==='lists');
+  if(name !== 'rnw' && window.__rnView) window.__rnView('own');
+  markSub();
   { const bb = document.getElementById('bellBtn'); if(bb) bb.classList.toggle('on', name==='home'); }
   { const hn = name==='home' ? 'notifications' : name; if(push && route() !== hn) history.replaceState(null,'','#'+hn); }
   if(name==='map'){ requestAnimationFrame(drawLeads); if(window.openDaily) openDaily(); if(window.MAPFIT) requestAnimationFrame(MAPFIT); }
 }
 function route(){ return decodeURIComponent(location.hash.slice(1)); }
+/* Records > Tyres (14 Dec 2026): each truck with its own trailer beside it, drawn by the same panel as the card. */
+let tySel = '', tyCss = false;
+function listPageCss(pg){
+  const p = '#' + pg;
+    let out = '';
+    const walk = rs => { for(const r of rs){ if(r.selectorText){ if(r.selectorText.includes('#pgFleet')) out += r.cssText.split('#pgFleet').join(p); }
+      else if(r.media){ const before = out; out = ''; walk(r.cssRules); out = before + (out ? '@media ' + r.media.mediaText + '{' + out + '}' : ''); } } };
+    for(const sh of document.styleSheets){ try{ walk(sh.cssRules); }catch(e){} }
+    const t = document.createElement('style');
+    t.textContent = out + p + ' .typ{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}' + p + ' .typlist{width:230px;flex:none}'
+      + p + ' input[type=search]{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--rule);border-radius:8px;margin-bottom:8px;font:inherit;background:var(--card,#fff);color:inherit}'
+      + p + ' .tyrows{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:calc(100vh - 220px)}'
+      + p + ' .tyr{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}'
+      + p + ' .tyr.on{background:rgba(37,58,137,.09);box-shadow:inset 3px 0 #253A89}'
+      + p + ' .tyshow{flex:1;min-width:0;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}' + p + ' .tycol{flex:1 1 320px;min-width:0}' + p + ' .tycol h3.tyh{margin:0 0 8px}'
+      + p + ' .tyrewrap{grid-template-columns:minmax(0,1fr)}'
+      + '@media (max-width:720px){' + p + ' .typlist{width:100%}' + p + ' .tyrows{max-height:240px}' + p + ' .tyshow{flex-basis:100%}}';
+    document.head.appendChild(t);
+}
+function openTyres(){
+  if(!tyCss){ tyCss = true; listPageCss('pgTyres');
+    el('tyFind').oninput = drawTyres;
+  }
+  drawTyres();
+}
+let dsSel = '', dsCss = false;
+function openDiesel(){
+  if(!dsCss){ dsCss = true; listPageCss('pgDsl'); el('dsFind').oninput = drawDiesel; }
+  drawDiesel();
+}
+/* Records > Diesel (14 Dec 2026): each own truck or machine with diesel on record, and the same monthly table as its card. */
+function drawDiesel(){
+  const all = ((window.APPDATA || {}).F || {}).vehicles || {};
+  const x = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmtD = (d, o) => new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', Object.assign({timeZone:'UTC'}, o));
+  const rec = v => (v.mm && v.mm.length ? v.mm : v.diesel || []).filter(r => r.l > 0);
+  const rows = Object.values(all).filter(v => v.fleet !== 'Out of fleet' && rec(v).length).map(v => {
+    const m = rec(v).map(r => r.f).sort().pop().slice(0, 7);
+    return {v, m, l: rec(v).filter(r => r.f.slice(0, 7) === m).reduce((a, r) => a + r.l, 0)}; });
+  const newest = rows.map(r => r.m).sort().pop();
+  rows.sort((a, b) => b.m.localeCompare(a.m) || b.l - a.l || a.v.plate.localeCompare(b.v.plate));
+  const q = el('dsFind').value.trim().toLowerCase().replace(/\s+/g, '');
+  const seen = rows.filter(r => !q || r.v.plate.toLowerCase().replace(/\s+/g, '').includes(q));
+  if(!seen.some(r => r.v.plate === dsSel)) dsSel = seen.length ? seen[0].v.plate : '';
+  el('dsRows').innerHTML = seen.map(r => `<button type="button" class="tyr${r.v.plate === dsSel ? ' on' : ''}" data-p="${x(r.v.plate)}"><span><b>${x(r.v.plate)}</b><div class="sm">${x(r.v.cls)}</div></span><span class="sm" style="text-align:right">${Math.round(r.l).toLocaleString('en-GB')} L${r.m === newest ? '' : '<div>' + fmtD(r.m + '-01', {month:'short'}) + '</div>'}</span></button>`).join('') || '<p class="sm" style="padding:12px;margin:0">No diesel record for that number.</p>';
+  el('dsRows').querySelectorAll('.tyr').forEach(b => b.onclick = () => { dsSel = b.dataset.p; const top = el('dsRows').scrollTop; drawDiesel(); el('dsRows').scrollTop = top; });
+  const cur = seen.find(r => r.v.plate === dsSel);
+  el('dsShow').innerHTML = !cur ? '' : `<div class="tycol"><h3 class="tyh">${/Truck/.test(cur.v.cls) ? 'Truck' : x(cur.v.cls)} ${x(cur.v.plate)}</h3>${window.dieselPanel(cur.v)}</div>`;
+  const rf = (window.APPREPORTS || []).filter(r => r.kind === 'Diesel');
+  const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
+  const full = {day:'numeric', month:'short', year:'numeric'};
+  el('dsUpd').textContent = up ? 'Last update ' + fmtD(new Date(Date.parse(up) + 4 * 3600e3).toISOString(), full) + (to ? ' · report up to ' + fmtD(to, full) : '') : 'No diesel report loaded yet';
+}
+let svSel = '', svCss = false;
+function openService(){
+  if(!svCss){ svCss = true; listPageCss('pgSvc'); el('svFind').oninput = drawService; }
+  drawService();
+}
+/* Records > Service and maintenance (14 Dec 2026): each own truck or machine with a service on record, and the same panel as its card. */
+function drawService(){
+  const all = ((window.APPDATA || {}).F || {}).vehicles || {};
+  const x = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmtD = (d, o) => new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', Object.assign({timeZone:'UTC'}, o));
+  const last = v => (v.svc || []).reduce((m, r) => r.d > m ? r.d : m, '');
+  const rows = Object.values(all).filter(v => v.fleet !== 'Out of fleet' && last(v)).map(v => ({v, d: last(v)}))
+    .sort((a, b) => b.d.localeCompare(a.d) || b.v.svc.length - a.v.svc.length || a.v.plate.localeCompare(b.v.plate));
+  const q = el('svFind').value.trim().toLowerCase().replace(/\s+/g, '');
+  const seen = rows.filter(r => !q || r.v.plate.toLowerCase().replace(/\s+/g, '').includes(q));
+  if(!seen.some(r => r.v.plate === svSel)) svSel = seen.length ? seen[0].v.plate : '';
+  el('svRows').innerHTML = seen.map(r => `<button type="button" class="tyr${r.v.plate === svSel ? ' on' : ''}" data-p="${x(r.v.plate)}"><span><b>${x(r.v.plate)}</b><div class="sm">${x(r.v.cls)}</div></span><span class="sm">${fmtD(r.d, {day:'numeric', month:'short'})}</span></button>`).join('') || '<p class="sm" style="padding:12px;margin:0">No service record for that number.</p>';
+  el('svRows').querySelectorAll('.tyr').forEach(b => b.onclick = () => { svSel = b.dataset.p; const top = el('svRows').scrollTop; drawService(); el('svRows').scrollTop = top; });
+  const cur = seen.find(r => r.v.plate === svSel);
+  el('svShow').innerHTML = !cur ? '' : `<div class="tycol"><h3 class="tyh">${/Truck/.test(cur.v.cls) ? 'Truck' : x(cur.v.cls)} ${x(cur.v.plate)}</h3>${window.servicePanel(cur.v)}</div>`;
+  const rf = (window.APPREPORTS || []).filter(r => r.kind === 'Service');
+  const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
+  const full = {day:'numeric', month:'short', year:'numeric'};
+  el('svUpd').textContent = up ? 'Last update ' + fmtD(new Date(Date.parse(up) + 4 * 3600e3).toISOString(), full) + (to ? ' · report up to ' + fmtD(to, full) : '') : 'No service report loaded yet';
+}
+function drawTyres(){
+  const all = ((window.APPDATA || {}).F || {}).vehicles || {};
+  const x = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const day = d => new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+  const last = v => (v.tyreHist || []).reduce((m, h) => h.date > m ? h.date : m, '');
+  const live = Object.values(all).filter(v => v.fleet !== 'Out of fleet');
+  const kidsOf = v => (v.kids || []).map(k => all[k]).filter(Boolean);
+  const pulled = new Set(); live.forEach(v => kidsOf(v).forEach(k => pulled.add(k.plate)));
+  const rows = live.filter(v => !pulled.has(v.plate)).map(v => { const set = [v, ...kidsOf(v)];
+    return {v, set, d: set.map(last).sort().pop()}; }).filter(r => r.d).sort((a, b) => b.d.localeCompare(a.d) || a.v.plate.localeCompare(b.v.plate));
+  const q = el('tyFind').value.trim().toLowerCase().replace(/\s+/g, '');
+  const seen = rows.filter(r => !q || r.set.some(v => v.plate.toLowerCase().replace(/\s+/g, '').includes(q)));
+  if(!seen.some(r => r.v.plate === tySel)) tySel = seen.length ? seen[0].v.plate : '';
+  const sub = r => r.set.length > 1 ? '+ ' + r.set.slice(1).map(k => k.plate).join(', ') : r.v.cls === '3XL Truck' ? 'no trailer' : r.v.cls;
+  el('tyRows').innerHTML = seen.map(r => `<button type="button" class="tyr${r.v.plate === tySel ? ' on' : ''}" data-p="${x(r.v.plate)}"><span><b>${x(r.v.plate)}</b><div class="sm">${x(sub(r))}</div></span><span class="sm">${day(r.d).replace(/ \d{4}$/, '')}</span></button>`).join('') || '<p class="sm" style="padding:12px;margin:0">No tyre record for that number.</p>';
+  el('tyRows').querySelectorAll('.tyr').forEach(b => b.onclick = () => { tySel = b.dataset.p; const top = el('tyRows').scrollTop; drawTyres(); el('tyRows').scrollTop = top; });
+  const cur = seen.find(r => r.v.plate === tySel);
+  const table = v => !(v.tyreHist || []).length ? '<p class="sm">No change on record.</p>' : `<div class="scroll"><table><thead><tr><th class="n">Date</th><th>Pos</th><th>Brand</th><th>Serial</th></tr></thead><tbody>${v.tyreHist.map(h => `<tr><td class="n">${day(h.date)}</td><td>${x(h.pos)}</td><td>${x(h.brand)}</td><td>${x(h.ser)}</td></tr>`).join('')}</tbody></table></div>`;
+  el('tyShow').innerHTML = !cur ? '' : cur.set.map((v, i) => `<div class="tycol"><h3 class="tyh">${i ? 'Trailer' : v.cls === 'Trailer' ? 'Trailer' : 'Truck'} ${x(v.plate)}</h3>${window.tyrePanel(v, i > 0)
+    || `<div class="panel"><p class="sm">No tyre diagram for a ${x(v.cls)} yet.</p>${table(v)}</div>`}</div>`).join('');
+  const rf = (window.APPREPORTS || []).filter(r => r.kind === 'Tyres');
+  const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
+  el('tyUpd').textContent = up ? 'Last update ' + day(new Date(Date.parse(up) + 4 * 3600e3).toISOString()) + (to ? ' · report up to ' + day(to) : '') : 'No tyre report loaded yet';
+}
+const SOON = {};
+function markSub(){ const h = route() === 'lists/service' ? 'records/service' : route(); document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === h)); }
+/* Lists and Records open and close; the choice is remembered on this device. */
+(function(){
+  const set = (g, btn, open, keep) => { el(g).classList.toggle('shut', !open); el(btn).classList.toggle('shutg', !open); el(btn).setAttribute('aria-expanded', open);
+    if(keep){ try{ localStorage.setItem('fala.' + g, open ? '1' : '0'); }catch(e){} } };
+  [['grpRenew','tabRenew'], ['grpLists','tabLists'], ['grpRec','tabRec']].forEach(([g, btn]) => { let v = null; try{ v = localStorage.getItem('fala.' + g); }catch(e){} set(g, btn, v !== '0'); });
+  const slim = () => document.body.classList.contains('railclosed') && window.matchMedia('(min-width:901px)').matches;
+  const noFly = () => [['grpRenew','tabRenew'], ['grpLists','tabLists'], ['grpRec','tabRec']].forEach(([g, btn]) => { el(g).classList.remove('fly'); el(btn).classList.remove('flyon'); });
+  const fly = (g, btn) => { const was = el(g).classList.contains('fly'); noFly(); if(was) return;
+    el(g).classList.add('fly'); el(btn).classList.add('flyon');
+    el(g).style.top = Math.max(8, Math.min(el(btn).getBoundingClientRect().top - 6, window.innerHeight - el(g).offsetHeight - 8)) + 'px'; };
+  const press = (g, btn) => slim() ? fly(g, btn) : set(g, btn, el(g).classList.contains('shut'), true);
+  el('tabRec').onclick = () => press('grpRec', 'tabRec');
+  window.toggleRenew = () => press('grpRenew', 'tabRenew');
+  window.openRenewGrp = () => set('grpRenew', 'tabRenew', true, true);
+  window.toggleLists = () => press('grpLists', 'tabLists');
+  document.addEventListener('click', e => { if(!e.target.closest('#tabRenew,#tabLists,#tabRec')) noFly(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') noFly(); });
+  window.addEventListener('resize', noFly); window.addEventListener('scroll', noFly, {passive:true});
+  document.querySelectorAll('.rail [data-go]').forEach(b => b.onclick = () => { location.hash = '#' + b.dataset.go; markSub(); });
+})();
 
 function apply(hash){
-  const h = decodeURIComponent(hash || '');
+  let h = decodeURIComponent(hash || '');
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
   if(h === 'notifications' && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
   if(h === '' || h === 'home'){ show('map', false); return; }
-  if(h === 'lists' || h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
+  if(h === 'renewals/hired'){ show('renewals', false); openRenewGrp(); if(window.__rnView) window.__rnView('hired'); return; }
+  if(h.startsWith('renewals/')){ show('rnw', false); openRenewGrp(); if(window.openRnw) window.openRnw(h.slice(9)); return; }
+  if(h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
+  if(h === 'lists'){ show('fleet', false); openFleet('home'); return; }
+  if(h === 'records/accidents'){ show('acc', false); return; }
+  if(h === 'records/diesel'){ show('dsl', false); openDiesel(); return; }
+  if(h === 'records/service'){ show('svc', false); openService(); return; }
+  if(h === 'records/tyres'){ show('tyres', false); openTyres(); return; }
+  if(h.startsWith('records/') && SOON[h.slice(8)]){ show('soon', false); el('soonT').textContent = SOON[h.slice(8)]; return; }
   if(h.startsWith('v/')){ show('fleet', false); openFleet('card', h.slice(2)); return; }
   if(h.startsWith('p/')){ show('fleet', false); openFleet('person', h.slice(2)); return; }
   if(h.startsWith('fleet/')){ show('fleet', false); openFleet('list', h.slice(6)); return; }
@@ -6674,12 +7005,13 @@ function apply(hash){
   show(h, false);
 }
 el('tabFleet').onclick = ()=>{ location.hash='#fleet'; show('fleet', true); openFleet('home'); };
-el('tabRenew').onclick = ()=>{ location.hash='#renewals'; show('renewals', true); };
+el('tabRenew').onclick = ()=>{ if(route() === 'renewals'){ toggleRenew(); return; } location.hash='#renewals'; show('renewals', true);
+  if(document.body.classList.contains('railclosed') && window.matchMedia('(min-width:901px)').matches) toggleRenew(); else openRenewGrp(); };
 el('tabMap').onclick   = ()=>{ location.hash='#map';      show('map', true); };
 el('tabPeople').onclick= ()=>{ location.hash='#people';   show('people', true); openPeople('home'); };
 el('tabHired').onclick = ()=>{ location.hash='#hired';    show('hired', true);  openHired('home'); };
 el('tabFines').onclick = ()=>{ location.hash='#fines';    show('fines', true); };
-el('tabLists').onclick = ()=>{ location.hash='#lists';    show('lists', true); openLists(''); };
+el('tabLists').onclick = ()=>{ toggleLists(); };
 addEventListener('hashchange', ()=>apply(location.hash.slice(1)));
 apply(location.hash.slice(1));
 if(window.MYROLE === 'admin') homeRefreshLog();
@@ -6698,15 +7030,22 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   const isDate = x => /^\d{4}-\d{2}-\d{2}/.test(x || '');
   function list(){
     const A = window.APPDATA || {}, F2 = A.F || {}, out = [];
-    const add = (name, what, hash, days) => out.push({name, what, hash, days});
+    const add = (name, what, hash, days, soon) => out.push({name, what, hash, days, soon: !!soon});
+    /* 15 Dec 2026: the same expired and due soon items the Renewals number counts */
+    const WHAT = {'Registration':'Registration', 'Insurance':'Insurance', 'Airport landside':'Landside gate pass', 'Fujaira permit':'Fujaira permit', 'FNRC WB ticket':'FNRC WB ticket',
+      'Driver licence':'Driving licence', 'Driver landside':'Landside gate pass', 'DCD':'Diesel Tanker Permit (DCDD)'};
+    ((A.R || {}).items || []).forEach(i => {
+      if(i.seas || !(i.st === 'e' || i.st === 'so')) return;
+      if(AMIA && !/landside/i.test(i.c)) return;
+      add(i.s, WHAT[i.c] || i.c, (i.k === 'p' ? 'p/' : 'v/') + i.s, i.d, i.st === 'so');
+    });
     const veh = Object.values(F2.vehicles || {}).filter(v => v.fleet !== 'Out of fleet');
     const sites = {};
     Object.values(F2.vehicles || {}).forEach(v => [v.driver, v.driver2].forEach(w => { if(w) (sites[w] = sites[w] || []).push(v._yard); }));
     veh.forEach(v => VF.forEach(([k, lab, land]) => {
       if(AMIA && !land) return;
       const d = (v.dates || []).find(x => x.k === k), st = d ? d.st : 'blank';
-      if(st === 'date'){ const n = until(d.v); if(n < 0) add(v.plate, lab, 'v/' + v.plate, n); }
-      else if(FULL && land && st === 'blank' && v._yard === 'AMIA') add(v.plate, lab, 'v/' + v.plate, null);
+      if(FULL && land && st === 'blank' && v._yard === 'AMIA') add(v.plate, lab, 'v/' + v.plate, null);
     }));
     (window.APPPEOPLE || []).forEach(x => {
       const nm = String(x.passport_name || '').trim(), p = (F2.persons || {})[nm];
@@ -6714,8 +7053,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       PF.forEach(([k, lab, land]) => {
         if(AMIA && !land) return;
         const val = String(p[k] || '').trim();
-        if(isDate(val)){ const n = until(val.slice(0, 10)); if(n < 0) add(nm, lab, 'p/' + nm, n); }
-        else if(FULL && land && !val && (sites[nm] || []).includes('AMIA')) add(nm, lab, 'p/' + nm, null);
+        if(FULL && land && !val && (sites[nm] || []).includes('AMIA')) add(nm, lab, 'p/' + nm, null);
       });
     });
     ((A.HIRE || {}).rows || []).forEach(m => {
@@ -6723,11 +7061,12 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       [['pass', 'Landside gate pass · hired machine'], ['dpass', 'Landside gate pass · hired driver ' + drv]].forEach(([k, lab]) => {
         if(k === 'dpass' && !drv) return;
         const p = m[k];
-        if(p && p.exp){ const n = until(p.exp); if(n < 0) add(m.plate, lab, 'h/' + m.plate, n); }
+        if(p && p.exp){ const n = until(p.exp); if(n <= 10) add(m.plate, lab, 'h/' + m.plate, n, n >= 0); }
         else if(req) add(m.plate, lab, 'h/' + m.plate, null);
       });
     });
-    return out.sort((a, b) => (a.days === null) - (b.days === null) || a.days - b.days || String(a.name).localeCompare(String(b.name)));
+    const rank = x => x.days === null ? 1 : x.soon ? 2 : 0;   // expired, then missing, then due soon
+    return out.sort((a, b) => rank(a) - rank(b) || a.days - b.days || String(a.name).localeCompare(String(b.name)));
   }
   let box = null;
   const badge = () => { const n = list().length; el('todoCnt').textContent = n || ''; };
@@ -6735,8 +7074,8 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   function open(){
     const L = list(); badge();
     box = document.createElement('div'); box.className = 'todopanel'; box.id = 'todoPanel';
-    box.innerHTML = `<h3>To do</h3><p>${AMIA ? 'Landside gate passes: expired, and missing on hired machines' : 'Expired documents, and missing gate passes'}</p>`
-      + (L.length ? L.map(i => `<a href="#${esc(encodeURI(i.hash))}"><div><b>${esc(i.name)}</b><span>${esc(i.what)}</span></div>${i.days === null ? '<i class="miss">Missing</i>' : `<i>Expired ${-i.days} d</i>`}</a>`).join('') : '<p>Nothing to do.</p>');
+    box.innerHTML = `<h3>To do</h3><p>${AMIA ? 'Landside gate passes: expired, due soon, and missing on hired machines' : 'Expired and due soon documents, and missing gate passes'}</p>`
+      + (L.length ? L.map(i => `<a href="#${esc(encodeURI(i.hash))}"><div><b>${esc(i.name)}</b><span>${esc(i.what)}</span></div>${i.days === null ? '<i class="miss">Missing</i>' : i.soon ? `<i class="miss">${i.days === 0 ? 'Due today' : 'Due in ' + i.days + ' d'}</i>` : `<i>Expired ${-i.days} d</i>`}</a>`).join('') : '<p>Nothing to do.</p>');
     document.body.appendChild(box);
     const r = btn.getBoundingClientRect();
     box.style.top = (r.bottom + 8) + 'px';
@@ -6960,7 +7299,7 @@ addEventListener('load', ()=>requestAnimationFrame(drawLeads));
    right-click shows "Open in new tab" and "Copy link". The look of the page is not changed. */
 (function(){
   const enc = encodeURIComponent, base = () => location.href.split('#')[0];
-  const TAB = {tabHome:'#home', tabFleet:'#fleet', tabRenew:'#renewals', tabMap:'#map', tabSettings:'#settings', tabPeople:'#people', tabHired:'#hired', tabFines:'#fines', tabLists:'#lists'};
+  const TAB = {tabHome:'#home', tabFleet:'#fleet', tabRenew:'#renewals', tabMap:'#map', tabSettings:'#settings', tabPeople:'#people', tabHired:'#hired', tabFines:'#fines'};
   function hashFor(n){
     if(!n || !n.closest) return '';
     const q = n.closest('.qrow[data-hash]'); if(q) return q.dataset.hash;
@@ -7052,7 +7391,7 @@ async function start() {
   const X = window.TESTDATA || {};
   const F = AppData.buildF(db, iso);
   window.APPDATA = Object.assign({}, X, { F, R: AppData.buildR(F, db, iso), M: AppData.buildM(F, db, iso, window.GEO), PPL: AppData.buildPPL(F), HIRE: AppData.buildHIRE(db, iso), FINES: AppData.buildFINES(db) });   // HIRE, FINES: next steps
-  window.APPPEOPLE = db.people; window.APPSITES = db.sites; window.APPPROJECTS = db.projects; window.APPSUPPLIERS = (db.suppliers || []).map(x => ({ id: x.id, name: x.name }));
+  window.APPREPORTS = db.report_files || []; window.APPPEOPLE = db.people; window.APPSITES = db.sites; window.APPPROJECTS = db.projects; window.APPSUPPLIERS = (db.suppliers || []).map(x => ({ id: x.id, name: x.name }));
   try { const u = (await sb.auth.getUser()).data.user; const r = await sb.from('app_users').select('role').eq('id', u.id).maybeSingle(); window.MYROLE = r.data ? r.data.role : ''; } catch (e) { window.MYROLE = ''; }
   try { const u2 = (await sb.auth.getUser()).data.user; const em = (u2 && u2.email) || ''; const nm = (u2 && u2.user_metadata && (u2.user_metadata.full_name || u2.user_metadata.name)) || em.split('@')[0];
     const parts = nm.split(/[\s._\-]+/).filter(Boolean); const ini = ((parts[0] || '?')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : (parts[0] || '')[1] || '')).toUpperCase();
@@ -7089,6 +7428,8 @@ async function start() {
   window.APPGPS = {};
   try { const g = await sb.from(['admin','editor','manager'].includes(window.MYROLE||'') ? 'gps_positions' : 'gps_odometer').select('*'); if (!g.error) g.data.forEach(r => { window.APPGPS[r.vehicle_id] = r; }); } catch (e) {}
   if (window.MYROLE === 'admin') { try { const r = await sb.from('change_log').select('*').order('id', { ascending: false }).limit(500); if (!r.error) window.APPLOG = r.data; } catch (e) {} }
+  window.APPWHO = {};
+  if (window.MYROLE === 'admin') { try { const u = await sb.from('app_users').select('id,email'); if (!u.error) u.data.forEach((x) => { window.APPWHO[x.id] = x.email; }); } catch (e) {} }
   try { const ll = await sb.from('loc_days').select('saved_at,saved_by').eq('env','live').not('saved_at','is',null).order('saved_at',{ascending:false}).limit(1); window.LOCLAST = !ll.error && ll.data && ll.data[0] ? {at: ll.data[0].saved_at, by: ll.data[0].saved_by} : null; } catch (e) {}
   const s = document.createElement('script'); s.textContent = document.getElementById('pagejs').textContent;
   document.body.appendChild(s);
@@ -7212,7 +7553,7 @@ function cellOf(c){   // {t:text, iso:'2027-03-12'|null, s:'ok'|'so'|'ex'|''}
   return c;
 }
 function colsFor(inc){ const out = []; INC.forEach(g=>{ if(inc.includes(g[0])) g[2].forEach(c=>{ if(g[0]!=='trailer' || S.tsub.has(c[0])) out.push(c); }); }); return out; }
-function textOf(r, k){ const v = r[k]; return v && typeof v === 'object' ? v.t : (v || ''); }
+function textOf(r, k){ const v = r[k]; return v && typeof v === 'object' ? (v.t || (v.iso ? v.iso + ' ' : '')) : typeof v === 'number' ? String(v) : (v || ''); }
 
 /* ---------- Excel ---------- */
 const CRC = (()=>{ const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320 ^ (c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
@@ -7236,7 +7577,7 @@ const xe = t => String(t==null?'':t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\
 const colL = i => { let s = ''; i++; while(i>0){ const m = (i-1)%26; s = String.fromCharCode(65+m)+s; i = Math.floor((i-1)/26); } return s; };
 
 async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row], logo:Uint8Array|null}
-  const enc = new TextEncoder(), cols = o.cols;
+  const enc = new TextEncoder(), list = o.sheets || [o];
   // style ids: 0 normal, 1 title, 2 sub, 3 header, 4 body, 5 body red, 6 body amber, 7 date, 8 date red, 9 date amber, 10 body shaded? (not used)
   const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
     + '<numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\ mmm\\ yyyy"/></numFmts>'
@@ -7264,6 +7605,7 @@ async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row],
     + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   const strCell = (ref, s, t) => '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xe(t)+'</t></is></c>';
   const HR = 4;   // header row
+  const build = (o, n) => { const cols = o.cols;
   let rowsX = '';
   rowsX += '<row r="1" ht="42" customHeight="1">' + strCell('B1', 1, o.title) + '</row>';
   rowsX += '<row r="2" ht="16" customHeight="1">' + strCell('B2', 2, o.sub) + '</row>';
@@ -7276,11 +7618,12 @@ async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row],
         if(v.iso) return '<c r="'+ref+'" s="'+(v.s==='ex'?8:v.s==='so'?9:7)+'"><v>'+dateSerial(v.iso)+'</v></c>';
         return strCell(ref, v.s==='ex'?5:v.s==='so'?6:4, v.t);
       }
+      if(typeof v === 'number') return '<c r="'+ref+'" s="4"><v>'+v+'</v></c>';
       return v ? strCell(ref, 4, v) : '<c r="'+ref+'" s="4"/>';
     }).join('') + '</row>';
   });
   const widths = cols.map((c,i)=>{ let m = c[1].length; o.rows.forEach(r=>{ m = Math.max(m, textOf(r,c[0]).length + 2); }); return Math.min(Math.max(m+2, 11), 38); });
-  const lastRef = colL(cols.length-1) + (HR + o.rows.length);
+  const lastRef = colL(cols.length-1) + (HR + Math.max(o.rows.length, 1));
   const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
     + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
     + '<sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="'+HR+'" topLeftCell="A'+(HR+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
@@ -7289,14 +7632,17 @@ async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row],
     + '<sheetData>' + rowsX + '</sheetData>'
     + '<autoFilter ref="A'+HR+':'+lastRef+'"/>'
     + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
-    + (o.logo ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
+    + (logo && n === 0 ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
+  const name = String(o.name || 'Fleet Registry').replace(/[\\\/?*\[\]:']/g, ' ').slice(0, 31);
+  return {sheet, lastRef, name}; };
+  const logo = o.logo, made = list.map(build);
   const files = [
-    {name:'[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + (o.logo ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '</Types>')},
+    {name:'[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+made.map((m,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + (o.logo ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '</Types>')},
     {name:'_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
-    {name:'xl/workbook.xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Fleet Registry" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'Fleet Registry\'!$A$'+HR+':$'+lastRef.replace(/(\d+)$/,'$$$1')+'</definedName></definedNames></workbook>')},
-    {name:'xl/_rels/workbook.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
+    {name:'xl/workbook.xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + made.map((m,i)=>'<sheet name="'+xe(m.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('') + '</sheets><definedNames>' + made.map((m,i)=>'<definedName name="_xlnm._FilterDatabase" localSheetId="'+i+'" hidden="1">\''+xe(m.name)+'\'!$A$'+HR+':$'+m.lastRef.replace(/(\d+)$/,'$$$1')+'</definedName>').join('') + '</definedNames></workbook>')},
+    {name:'xl/_rels/workbook.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + made.map((m,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('') + '<Relationship Id="rId'+(made.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
     {name:'xl/styles.xml', data: enc.encode(styles)},
-    {name:'xl/worksheets/sheet1.xml', data: enc.encode(sheet)},
+    ...made.map((m,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml', data: enc.encode(m.sheet)})),
   ];
   if(o.logo){
     files.push({name:'xl/worksheets/_rels/sheet1.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>')});
@@ -7308,12 +7654,18 @@ async function makeXlsx(o){   // o: {title, sub, cols:[[key,label]], rows:[row],
 }
 
 /* ---------- PDF (A4 landscape, Helvetica, the logo as a JPEG) ---------- */
-function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
+function makePdf(O, jpeg){   // jpeg: {w,h,bytes}|null
   const W = 842, H = 595, M = 28, FS = 8, RH = 15, HEADH = 50;
   const cv = document.createElement('canvas').getContext('2d');
   const meas = (s, bold) => { cv.font = (bold?'bold ':'') + FS + 'px Helvetica, Arial, sans-serif'; return cv.measureText(s).width; };
   const avail = W - 2*M, LFS = 6.5, CH = 23;
   const lmeas = s => { cv.font = 'bold ' + LFS + 'px Helvetica, Arial, sans-serif'; return cv.measureText(s).width; };
+  const fit = (s, w, bold) => { s = String(s); if(meas(s,bold) <= w-8) return s; while(s.length > 1 && meas(s+'...',bold) > w-8) s = s.slice(0,-1); return s + '...'; };
+  const lat = s => { let t = ''; for(const ch of String(s)){ const c = ch.charCodeAt(0); t += c < 256 ? ch : '?'; } return t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); };
+  const f2 = n => (Math.round(n*100)/100).toString();
+  const colOf = s => s==='ex' ? '0.753 0.224 0.169' : s==='so' ? '0.478 0.353 0.024' : (s==='na'||s==='blank'||s==='task'||s==='note') ? '0.37 0.37 0.35' : '0.078 0.094 0.114';
+  const pages = []; let cur = null, y = 0;
+  (O.sheets || [O]).forEach(o => {
   const nat = c => { let m = lmeas(c[1]); o.rows.forEach(r=>{ m = Math.max(m, meas(textOf(r,c[0]))); }); return Math.min(m + 14, 200); };
   // all the details of one vehicle stay together in one block: the plate at the left, the other details in rows right under each other,
   // every value with its small heading above it
@@ -7323,10 +7675,6 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
     if(cur0.length) lines.push(cur0); }
   lines.forEach(ln=>{ const tw = ln.reduce((a,x)=>a+x[1],0), k = (avail - fw) / tw; ln.forEach(x=>{ x[1] *= k; }); });
   const R = lines.length, BH = R * CH + 4;
-  const fit = (s, w, bold) => { s = String(s); if(meas(s,bold) <= w-8) return s; while(s.length > 1 && meas(s+'...',bold) > w-8) s = s.slice(0,-1); return s + '...'; };
-  const lat = s => { let t = ''; for(const ch of String(s)){ const c = ch.charCodeAt(0); t += c < 256 ? ch : '?'; } return t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); };
-  const f2 = n => (Math.round(n*100)/100).toString();
-  const pages = []; let cur = null, y = 0;
   const newPage = isFirst => { cur = []; pages.push(cur); y = H - M;
     if(isFirst){
       if(jpeg) cur.push('q 36 0 0 36 '+M+' '+f2(y-36)+' cm /Im1 Do Q');
@@ -7336,7 +7684,6 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
     }
   };
   newPage(true);
-  const colOf = s => s==='ex' ? '0.753 0.224 0.169' : s==='so' ? '0.478 0.353 0.024' : (s==='na'||s==='blank'||s==='task'||s==='note') ? '0.37 0.37 0.35' : '0.078 0.094 0.114';
   o.rows.forEach((r,ri)=>{
     if(y - BH < M + 14) newPage(false);
     cur.push(ri % 2 ? '0.965 0.973 0.984 rg '+M+' '+f2(y-BH)+' '+f2(avail)+' '+BH+' re f' : '1 1 1 rg');
@@ -7354,6 +7701,7 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
     cur.push('0.882 0.902 0.925 RG 0.4 w '+M+' '+f2(y-BH)+' m '+f2(M+avail)+' '+f2(y-BH)+' l S');
     y -= BH;
   });
+  });
   const objs = []; const add = s => { objs.push(s); return objs.length; };
   const enc = new TextEncoder();
   const fontReg = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
@@ -7370,7 +7718,7 @@ function makePdf(o, jpeg){   // jpeg: {w,h,bytes}|null
   const pg = add('<< /Type /Pages /Kids [' + pageIds.map(i=>i+' 0 R').join(' ') + '] /Count ' + np + ' >>');
   if(pg !== pagesId) throw new Error('pdf ids');
   const cat = add('<< /Type /Catalog /Pages ' + pg + ' 0 R >>');
-  const info = add('<< /Title (' + lat(o.title) + ') /Producer (Fleet Registry app) >>');
+  const info = add('<< /Title (' + lat(O.title || (O.sheets[0] || {}).title || '') + ') /Producer (Fleet Registry app) >>');
   const chunks = []; let len = 0; const offs = [];
   const push = u8 => { chunks.push(u8); len += u8.length; };
   const lt = s => { const u = new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i] = s.charCodeAt(i) & 255; return u; };
@@ -7405,7 +7753,7 @@ async function logoJpeg(){
 }
 
 /* ---------- the dialog ---------- */
-const S = {fmt:'pdf', scope:'list', classes:new Set(), tsub:new Set(['trplate','trreg','trins','trfuj']), inc:INC.map(g=>g[0]), err:'', busy:false};
+const S = {fmt:'xlsx', scope:'list', classes:new Set(), tsub:new Set(['trplate','trreg','trins','trfuj']), inc:INC.map(g=>g[0]), err:'', busy:false};
 let ov = null;
 function close(){ if(ov){ ov.remove(); ov = null; } }
 function paintDlg(){
@@ -7413,20 +7761,17 @@ function paintDlg(){
   const cls = F.classes(), cur = F.cur();
   const nList = F.rows([cur]).length, nAll = F.rows(cls.map(c=>c[0])).length;
   const nSel = S.scope==='list' ? nList : S.scope==='all' ? nAll : F.rows([...S.classes]).length;
+  const pill = (attr, on, text) => '<button type="button" class="dlw-p'+(on?' on':'')+'" '+attr+'>'+text+'</button>';
   ov.querySelector('.fdl').innerHTML = `
-    <div class="fh"><h3>Download</h3><button class="fx" type="button" data-x aria-label="Close">&times;</button></div>
-    <div class="fl">Format</div>
-    <div class="seg"><button type="button" data-fmt="pdf" class="${S.fmt==='pdf'?'on':''}">PDF</button><button type="button" data-fmt="xlsx" class="${S.fmt==='xlsx'?'on':''}">Excel</button></div>
-    <div class="fl">Which vehicles</div>
-    <label class="r"><input type="radio" name="sc" value="list" ${S.scope==='list'?'checked':''}><span class="n">This list: ${esc(cur)}</span><span class="c">${nList}</span></label>
-    <label class="r"><input type="radio" name="sc" value="all" ${S.scope==='all'?'checked':''}><span class="n">Whole fleet</span><span class="c">${nAll}</span></label>
-    <label class="r"><input type="radio" name="sc" value="pick" ${S.scope==='pick'?'checked':''}><span class="n">Choose classes</span><span class="c">${S.scope==='pick'?nSel:''}</span></label>
+    <h3>Download Fleet</h3>
+    <div class="dlw-l">File</div>${pill('data-fmt="pdf"', S.fmt==='pdf', 'PDF')}${pill('data-fmt="xlsx"', S.fmt==='xlsx', 'Excel')}
+    <div class="dlw-l">Which vehicles</div>${pill('data-sc="list"', S.scope==='list', 'This list: '+esc(cur)+' · '+nList)}${pill('data-sc="all"', S.scope==='all', 'Whole fleet · '+nAll)}${pill('data-sc="pick"', S.scope==='pick', 'Choose classes'+(S.scope==='pick'?' · '+nSel:''))}
     ${S.scope==='pick' ? '<div class="cls">'+cls.map(c=>'<label><input type="checkbox" data-cl="'+esc(c[0])+'" '+(S.classes.has(c[0])?'checked':'')+'>'+esc(c[0])+' <span class="c">'+c[1]+'</span></label>').join('')+'</div>' : ''}
-    <div class="fl">Include (plate is always there)</div>
+    <div class="dlw-l">Include (plate is always there)</div>
     ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>'
       + (g[0]==='trailer' && S.inc.includes('trailer') ? '<div class="cls">'+g[2].map(c=>'<label><input type="checkbox" data-tsub="'+c[0]+'" '+(S.tsub.has(c[0])?'checked':'')+'>'+esc(c[1].replace(' expiry',''))+'</label>').join('')+'</div>' : '')).join('')}
     ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
-    <button class="go" type="button" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download '+(S.fmt==='pdf'?'PDF':'Excel')}</button>`;
+    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download'}</button></div>`;
 }
 function open(){
   if(ov) return; S.err = ''; S.busy = false; S.classes = new Set([window.FLEETDL.cur()]);
@@ -7435,6 +7780,7 @@ function open(){
   ov.addEventListener('click', e=>{
     if(e.target === ov || e.target.closest('[data-x]')){ close(); return; }
     const f = e.target.closest('[data-fmt]'); if(f){ S.fmt = f.dataset.fmt; paintDlg(); return; }
+    const sc = e.target.closest('[data-sc]'); if(sc){ S.scope = sc.dataset.sc; S.err = ''; paintDlg(); return; }
     if(e.target.closest('[data-go]')) go();
   });
   ov.addEventListener('change', e=>{
@@ -7468,7 +7814,314 @@ async function go(){
   }catch(x){ console.error(x); S.busy = false; S.err = 'Could not make the file. Try again.'; paintDlg(); }
 }
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-fdl]'); if(b && window.FLEETDL){ e.preventDefault(); open(); } });
-window.FLEETDL_TEST = {makePdf, makeXlsx};
+window.FLEETDL_TEST = {makePdf, makeXlsx, logoJpeg, logoBytes, save};
 })();
 
 </script>
+<style id="xlbcss">
+.xlh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.xlh h2{flex:1 1 auto}
+.xlb{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.fnpm{overflow-x:auto;background:var(--surface,#fff);border:1px solid var(--rule,#d9d6cc);border-radius:10px;margin-bottom:14px}
+.fnpm table{width:100%;border-collapse:collapse}
+.fnpm th,.fnpm td{padding:7px 12px;border-bottom:1px solid var(--rule,#e3e0d6);text-align:left}
+.fnpm th{font-size:11px;text-transform:uppercase}
+.fnpm .n{text-align:right}
+</style>
+<script>
+/* Download Excel on every list and report (14 Dec 2026), like the one on the Map:
+   press it, then choose "Shown now" or "All". */
+(function(){
+'use strict';
+const DL = '<button type="button" class="btn" data-xla="open">Download</button>';
+const fill = () => document.querySelectorAll('.xlb:empty').forEach(b => { b.innerHTML = DL; });
+const today = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+const nice = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+const MON = {Jan:1, Feb:2, Mar:3, Apr:4, May:5, Jun:6, Jul:7, Aug:8, Sep:9, Sept:9, Oct:10, Nov:11, Dec:12};
+function asValue(t){
+  const m = t.match(/^(\d{1,2}) ([A-Z][a-z]{2,3}) (\d{4}|\d{2})$/);
+  if(m && MON[m[2]]) return {iso:(m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + String(MON[m[2]]).padStart(2, '0') + '-' + m[1].padStart(2, '0')};
+  return t === '—' ? '' : t;
+}
+/* a list page: take the tables as they are on the page; "All" also takes the hidden columns */
+function fromList(all){
+  const body = document.getElementById('lBody'), title = body.querySelector('h2.lscr').firstChild.textContent.trim();
+  const cols = [], rows = []; let grouped = false;
+  body.querySelectorAll('.lsec').forEach(sec => {
+    const t = sec.querySelector('table'); if(!t || !t.tHead) return;
+    const h3 = sec.querySelector('h3'), group = h3 ? h3.firstChild.textContent.trim() : '';
+    let part = '', e = sec.previousElementSibling; while(e && !e.matches('h2')) e = e.previousElementSibling;
+    if(e && e.classList.contains('lpart')) part = e.firstChild.textContent.trim();
+    const heads = [...t.tHead.rows[0].cells];
+    const use = heads.map((c, i) => [c, i]).filter(([c, i]) => i > 0 && (all || c.style.display !== 'none'))
+      .map(([c, i]) => [c.textContent.replace(/[▲▼↑↓]/g, '').trim(), i]);
+    use.forEach(([name]) => { if(!cols.includes(name)) cols.push(name); });
+    [...t.tBodies[0].rows].forEach(r => { if(r.cells.length !== heads.length) return;
+      const o = {}; o._g = [part, group].filter(Boolean).join(' · '); if(o._g) grouped = true;
+      use.forEach(([name, i]) => { o[name] = asValue(r.cells[i].textContent.replace(/\s+/g, ' ').trim()); }); rows.push(o); });
+  });
+  return [{name:title, title, sub:all ? 'All columns' : 'As shown', cols:(grouped ? [['_g', 'Group']] : []).concat(cols.map(c => [c, c])), rows}];
+}
+const veh = () => Object.values((((window.APPDATA || {}).F || {}).vehicles) || {}).filter(v => v.fleet !== 'Out of fleet')
+  .sort((a, b) => a.plate.localeCompare(b.plate, undefined, {numeric:true}));
+const chosen = id => { const b = document.querySelector('#' + id + ' .tyr.on'); return b ? b.dataset.p : ''; };
+const iso = d => d ? {iso:String(d).slice(0, 10)} : '';
+const num = n => n == null || n === '' ? '' : Number(n);
+function pick(all, rowsId){
+  if(all) return {list:veh(), sub:'All vehicles'};
+  const p = chosen(rowsId), list = veh().filter(v => v.plate === p);
+  return {list, sub:p};
+}
+const REP = {
+  diesel(all){
+    const {list, sub} = pick(all, 'dsRows'), rows = [];
+    list.forEach(v => (v.mm && v.mm.length ? v.mm : v.diesel || []).forEach(r => rows.push({p:v.plate, t:v.type || v.cls, m:String(r.f).slice(0, 7), pr:r.p || '',
+      l:num(r.l), fd:num(r.fd), last:iso(r.last), h:num(r.h), wd:num(r.wd), tr:num(r.tr), lh:r.h && r.l ? Math.round(r.l / r.h * 10) / 10 : ''})));
+    rows.sort((a, b) => a.p.localeCompare(b.p, undefined, {numeric:true}) || b.m.localeCompare(a.m));
+    rows.forEach(r => { r.m = new Date(r.m + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', year:'numeric', timeZone:'UTC'}); });
+    return [{name:'Diesel', title:'Diesel and hours', sub, cols:[['p','Plate'],['t','Type'],['m','Month'],['pr','Project'],['l','Litres'],['fd','Fuel days'],['last','Last fuel'],['h','Hours'],['wd','Working days'],['tr','Trips'],['lh','L / hour']], rows}];
+  },
+  svc(all){
+    const {list, sub} = pick(all, 'svRows'), rows = [];
+    list.forEach(v => (v.svc || []).forEach(r => { const oil = /engine\s*oil/i.test(r.j || '') && r.r != null;
+      rows.push({p:v.plate, t:v.type || v.cls, d:iso(r.d), r:oil ? Number(r.r) : '', u:oil ? (r.u === 'HM' ? 'h' : 'km') : '', j:r.j || '', k:r.t || '', w:r.by || ''}); }));
+    return [{name:'Service', title:'Service and maintenance', sub, cols:[['p','Plate'],['t','Type'],['d','Date'],['r','Reading at oil change'],['u','Unit'],['j','Job'],['k','Type of service'],['w','Where']], rows}];
+  },
+  tyres(all){
+    let list, sub;
+    if(all){ list = veh(); sub = 'All vehicles'; }
+    else { const p = chosen('tyRows'), F = window.APPDATA.F.vehicles, v = veh().find(x => x.plate === p);
+      list = v ? [v, ...(v.kids || []).map(k => F[k]).filter(Boolean)] : []; sub = list.map(x => x.plate).join(' + '); }
+    const on = [], hist = [];
+    list.forEach(v => {
+      Object.entries(v.tyres || {}).sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric:true})).forEach(([pos, r]) =>
+        on.push({p:v.plate, t:v.type || v.cls, pos, b:r.b || '', s:r.s || '', d:iso(r.d)}));
+      (v.tyreHist || []).forEach(r => hist.push({p:v.plate, d:iso(r.date), pos:r.pos || '', b:r.brand || '', s:r.ser || '', z:r.size || '', pr:r.proj || ''}));
+    });
+    return [{name:'On the vehicle now', title:'Tyres on the vehicle now', sub, cols:[['p','Plate'],['t','Type'],['pos','Position'],['b','Brand'],['s','Serial'],['d','Fitted']], rows:on},
+      {name:'All changes', title:'Tyre changes on record', sub, cols:[['p','Plate'],['d','Date'],['pos','Position'],['b','Brand'],['s','Serial'],['z','Size'],['pr','Project']], rows:hist}];
+  }
+};
+const XT = () => window.FLEETDL_TEST;
+/* every page sheet ends with its row count and today's date under the title */
+const dress = sheets => { if(!sheets.some(s => s.rows.length)) throw new Error('empty');
+  sheets.forEach(s => { s.sub = s.sub + ' · ' + s.rows.length + (s.rows.length === 1 ? ' row · ' : ' rows · ') + nice(today()); }); return sheets; };
+/* PDF has no number or date cells: everything becomes text, the group column goes to the end */
+const forPdf = sheets => sheets.filter(s => s.rows.length).map(s => ({ title:s.title, sub:s.sub,
+  cols: s.cols.filter(c => c[0] !== '_g').concat(s.cols.filter(c => c[0] === '_g')),
+  rows: s.rows.map(r => { const o = {}; s.cols.forEach(([k]) => { let v = r[k];
+      if(v && typeof v === 'object') v = v.t || (v.iso ? nice(v.iso) : '');
+      o[k] = v == null ? '' : String(v).replace(/[—–]/g, '-').replace(/[›▸]/g, '>'); }); return o; }) }));
+async function savePdf(sheets, name){
+  XT().save(XT().makePdf({sheets:forPdf(sheets)}, await XT().logoJpeg()), name + '.pdf', 'application/pdf');
+}
+async function saveSheets(sheets, fmt){
+  dress(sheets);
+  const name = sheets[0].title + ' ' + today();
+  if(fmt === 'pdf') return savePdf(sheets, name);
+  const bytes = await XT().makeXlsx({sheets, logo: await XT().logoBytes()});
+  XT().save(bytes, name + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+const sheetsFor = (kind, all) => kind === 'list' ? fromList(all) : (REP[kind] || (window.XLPAGE || {})[kind] || (window.XLREP || {})[kind])(all);
+
+/* ---- the one download window, used all over the app ---- */
+function open(c){
+  if(document.querySelector('.dlw-ov')) return;
+  const ov = document.createElement('div'); ov.className = 'dlw-ov';
+  let fmt = c.pdfOff ? 'xlsx' : 'xlsx', val = c.value, err = '';
+  const ticks = new Set((c.checks || []).map(x => x[0]));
+  const pill = (attr, on, text, off) => `<button type="button" class="dlw-p${on ? ' on' : ''}" ${attr} ${off ? 'disabled' : ''}>${text}</button>`;
+  const paint = () => { ov.innerHTML = `<div class="dlw" role="dialog" aria-modal="true" aria-label="Download ${c.title}">
+    <h3>Download ${c.title}</h3>
+    <div class="dlw-l">File</div>${pill('data-f="pdf"', fmt === 'pdf', 'PDF', c.pdfOff)}${pill('data-f="xlsx"', fmt === 'xlsx', 'Excel')}
+    ${c.pdfOff ? `<div class="dlw-n">${c.pdfOff}</div>` : ''}
+    <div class="dlw-l">What to include</div>
+    ${c.options ? c.options.map(([v, t]) => pill(`data-v="${v}"`, val === v, t)).join('') : ''}
+    ${c.checks ? `${pill('data-every', false, 'Select all')}${pill('data-none', false, 'Clear')}<div>${c.checks.map(([k, t]) => `<label class="dlw-c"><input type="checkbox" data-k="${k}" ${ticks.has(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>` : ''}
+    <div class="dlw-e" role="alert">${err}</div>
+    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-ok>Download</button></div></div>`; };
+  const shut = () => { ov.remove(); document.removeEventListener('keydown', key); };
+  const key = e => { if(e.key === 'Escape') shut(); };
+  ov.addEventListener('click', async e => {
+    if(e.target === ov || e.target.closest('[data-x]')) return shut();
+    const f = e.target.closest('[data-f]'); if(f){ fmt = f.dataset.f; return paint(); }
+    const v = e.target.closest('[data-v]'); if(v){ val = v.dataset.v; err = ''; return paint(); }
+    if(e.target.closest('[data-every]')){ c.checks.forEach(x => ticks.add(x[0])); return paint(); }
+    if(e.target.closest('[data-none]')){ ticks.clear(); return paint(); }
+    if(e.target.closest('[data-ok]')){
+      if(c.checks && !ticks.size){ err = 'Tick at least one part.'; return paint(); }
+      try{ await c.run(fmt, val, c.checks ? c.checks.map(x => x[0]).filter(k => ticks.has(k)) : null); shut(); }
+      catch(x){ if(x.message !== 'empty') console.error(x); err = x.message === 'empty' ? 'Nothing to download in that choice.' : 'Could not make the file. Try again.'; paint(); }
+    }
+  });
+  ov.addEventListener('change', e => { const k = e.target.closest('[data-k]'); if(k){ k.checked ? ticks.add(k.dataset.k) : ticks.delete(k.dataset.k); } });
+  document.addEventListener('keydown', key);
+  paint(); document.body.appendChild(ov);
+}
+window.DLW = {open, savePdf, saveSheets};
+document.addEventListener('click', e => {
+  const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
+  const kind = b.closest('.xlb').dataset.xlb, own = (window.XLPAGE || {})[kind];
+  if(own){ const c = own(); return open({title:c.title, options:c.options, value:c.value, run:(fmt, v) => saveSheets(c.sheets(v), fmt)}); }
+  const h = b.closest('section').querySelector('h2'), title = h ? h.firstChild.textContent.trim() : 'list';
+  open({title, options:[['all', 'All'], ['now', 'Shown now']], value:'all', run:(fmt, v) => saveSheets(sheetsFor(kind, v === 'all'), fmt)});
+});
+new MutationObserver(fill).observe(document.body, {childList:true, subtree:true});
+fill();
+window.XLBTN = {fromList, REP};
+})();
+</script>
+<style id="rnwcss">
+.dlw-ov{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlw,.fdl{background:var(--surface,#fff);color:var(--ink,#152238);border:1px solid var(--ring,#d9d6cc);border-radius:16px;width:min(500px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px;box-sizing:border-box;font-size:14px}
+.fdl{width:min(500px,100%);font-size:13.5px}
+.dlw h3,.fdl h3{margin:0;font-size:19px}
+.dlw-l{color:var(--ink2,#667);margin:14px 0 8px}
+.dlw-p{font:inherit;font-weight:700;cursor:pointer;padding:8px 14px;margin:0 7px 7px 0;border-radius:9px;border:1.5px solid var(--rule,#d9d6cc);background:var(--surface,#fff);color:inherit}
+.dlw-p.on{background:#17305c;border-color:#17305c;color:#fff}
+.dlw-p:disabled{opacity:.4;cursor:default}
+.dlw-n{color:var(--ink2,#667);font-size:12.5px}
+.dlw-c{display:flex;gap:10px;align-items:flex-start;padding:5px 2px;cursor:pointer}
+.dlw-e{color:#b3261e;font-size:13px;min-height:16px;margin-top:6px}
+.dlw-f{display:flex;justify-content:flex-end;gap:4px;margin-top:10px}
+.rnstrip{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--surface,#fff);border:1px solid var(--rule,#e3e0d6);border-radius:14px;padding:10px 20px;margin:0 0 14px}
+.rnstrip .rg{position:relative;width:116px;height:116px;flex:none;cursor:pointer}
+.rnstrip .rg svg{display:block;transform:rotate(-90deg)}
+.rnstrip .rg div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.rnstrip .rg b{font-size:25px}
+.rnstrip .rg span{font-size:8px;text-transform:uppercase;color:var(--ink2,#667)}
+.rnstrip .tl{flex:1;min-width:96px;font:inherit;text-align:left;cursor:pointer;background:none;border:0;border-left:4px solid;border-radius:0 10px 10px 0;padding:6px 0 6px 14px;color:inherit}
+.rnstrip .tl b{display:block;font-size:30px}
+.rnstrip .tl span{color:var(--ink2,#667)}
+.rnstrip .tl.on{background:rgba(23,48,92,.10)}
+#pgRnw td.n,#pgRnw th.n{width:44px}
+@media(max-width:700px){#pgRnw .lsec table{table-layout:auto}#pgRnw .lsec th,#pgRnw .lsec td{white-space:nowrap}}
+</style>
+<script>
+/* Renewals: one page per document (14 Dec 2026). The circles page stays as it was;
+   each name under Renewals opens its own list with a small circle and All first. */
+(function(){
+'use strict';
+const PAGES = {reg:['Registration','Registration','Registration'], ins:['Insurance','Insurance','Insurance'], landside:['Airport landside','Airport landside','Airport landside pass'],
+  fuj:['Fujaira permit','Fujairah permit','Fujairah permit'], fnrc:['FNRC WB ticket','FNRC WB ticket','FNRC WB ticket'], lic:['Driver licence','Driver licence','Driver licence'],
+  dland:['Driver landside','Driver landside','Driver landside pass'], airside:['Airside driving permit','Airside driving permit','Airside driving permit'], dcd:['DCD','DCD','DCD']};
+const ST = [['e','Expired','var(--crit)','p-crit'], ['so','Due soon','var(--warn)','p-warn'], ['ok','Valid','var(--good)','p-ok'],
+  ['task','To chase','var(--task)','p-task'], ['note','Noted','var(--note)','p-note'], ['blank','Not recorded','var(--seg-gap)','p-gap']];
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dmy = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'2-digit', timeZone:'UTC'});
+const data = () => window.APPDATA;
+const catOf = k => data().R.cats.find(c => c.name === PAGES[k][0]) || {};
+const itemsOf = k => data().R.items.filter(i => i.c === PAGES[k][0]);
+const needOf = k => catOf(k).opt === true ? 0 : itemsOf(k).filter(i => i.st === 'e' || i.st === 'so').length;
+let KEY = 'reg', ON = '';
+
+window.rnStrip = o => {
+  const R = 54, C = 2 * Math.PI * R, parts = o.tiles.slice(1), tot = parts.reduce((a, t) => a + t[1], 0);
+  let off = 0, arcs = '';
+  if(tot) parts.forEach(t => { if(!t[1]) return; const l = C * t[1] / tot;
+    arcs += `<circle cx="63" cy="63" r="${R}" fill="none" style="stroke:${t[3]}" stroke-width="17" stroke-dasharray="${l} ${C - l}" stroke-dashoffset="${-off}"></circle>`; off += l; });
+  return `<div class="rnstrip"><div class="rg" data-strip="" title="Show all"><svg width="116" height="116" viewBox="0 0 126 126"><circle cx="63" cy="63" r="${R}" fill="none" stroke="var(--line)" stroke-width="17"></circle>${arcs}</svg>
+    <div><b style="color:${o.need ? 'var(--crit)' : 'var(--good)'}">${o.need}</b><span>${o.label}</span></div></div>
+    ${o.tiles.map(([k, n, lab, col]) => `<button type="button" class="tl${o.on === k ? ' on' : ''}" data-strip="${k}" aria-pressed="${o.on === k}" style="border-color:${col}"><b>${n}</b><span>${lab}</span></button>`).join('')}</div>`;
+};
+
+/* the rows of one document, with what the vehicle or driver card says about them */
+function rowsOf(k){
+  const F = data().F, vs = F.vehicles, byName = {};
+  Object.values(vs).forEach(v => { if(v.fleet !== 'Out of fleet') [v.driver, v.driver2].forEach(w => { if(w) (byName[w] = byName[w] || []).push(v); }); });
+  const tag = v => { const t = (v.tags || []).find(t => t.k === 'FNRC Tag No.'), x = t ? String(t.v == null ? '' : t.v).trim() : ''; return ['', 'NA', 'N/A', 'NO', 'NONE', '-', '—'].includes(x.toUpperCase()) ? '' : x; };
+  return itemsOf(k).map(i => {
+    const person = i.k === 'p', v = person ? null : vs[i.s], mine = person ? (byName[i.s] || []) : [];
+    return {i, person, name:i.s, plate:i.s, cls:v ? v.cls : '', type:v ? v.type : '', make:v && window.makeOf ? window.makeOf(v.model) : '',
+      site:person ? (i.site || (mine[0] || {}).site || '') : (v ? v.site : ''), truck:mine.map(x => x.plate), tag:v ? tag(v) : ''};
+  }).sort((a, b) => (a.i.d == null ? 1e9 : a.i.d) - (b.i.d == null ? 1e9 : b.i.d) || a.name.localeCompare(b.name, undefined, {numeric:true}));
+}
+const left = i => i.st === 'e' ? (-i.d) + 'd ago' : i.d != null ? (i.d === 0 ? 'today' : i.d + 'd left') : (i.st === 'blank' ? 'Not recorded' : i.st === 'task' ? 'To chase' : 'Noted');
+const link = p => `<a class="vlink" href="#v/${encodeURIComponent(p)}">${esc(p)}</a>`;
+const dash = '<span class="dash">—</span>';
+
+function paint(){
+  const k = KEY, [cat, title, long] = PAGES[k], c = catOf(k), all = rowsOf(k), person = all.length ? all[0].person : ['lic','dland','airside','dcd'].includes(k);
+  const n = st => all.filter(r => r.i.st === st).length;
+  const tiles = [['', all.length, 'All', '#16315c']].concat(ST.filter(s => ['e','so','ok','blank'].includes(s[0]) || n(s[0])).map(s => [s[0], n(s[0]), s[1], s[2]]));
+  const list = ON ? all.filter(r => r.i.st === ON) : all;
+  const cols = person ? ['Driver', 'Truck', 'Site', 'Expiry', 'Status'] : ['Plate', 'Type', 'Make'].concat(k === 'fnrc' ? ['FNRC tag no.'] : [], ['Site', 'Expiry', 'Status']);
+  const cells = r => { const i = r.i, p = (ST.find(s => s[0] === i.st) || [])[3] || 'p-gap';
+    const exp = i.e ? dmy(i.e) : (i.txt ? esc(i.txt) : dash), st = `<span class="pill ${p}">${left(i)}</span>`;
+    return person ? [`<a class="vlink" href="#p/${encodeURIComponent(r.name)}">${esc(r.name)}</a>`, r.truck.map(link).join(', ') || dash, esc(r.site) || dash, exp, st]
+      : [link(r.plate), esc(r.type), esc(r.make) || dash].concat(k === 'fnrc' ? [esc(r.tag) || dash] : [], [esc(r.site) || dash, exp, st]); };
+  const groups = [];
+  if(person) groups.push(['', list]);
+  else { const order = data().F.classes.map(c => c.name || c);
+    const names = [...new Set(all.map(r => r.cls))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b));
+    names.forEach(g => { const rs = list.filter(r => r.cls === g); if(rs.length) groups.push([g, rs]); }); }
+  const table = ([g, rs]) => `<div class="lsec">${g ? `<h3>${esc(g)} <span class="sm">${rs.length}</span></h3>` : ''}<div class="scroll"><table><thead><tr><th class="n">#</th>${cols.map(x => `<th>${x}</th>`).join('')}</tr></thead>
+    <tbody>${rs.map((r, x) => `<tr><td class="n sm">${x + 1}</td>${cells(r).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  let foot = '';
+  if(k === 'fnrc'){ const have = new Set(all.map(r => r.plate)), F = data().F;
+    const extra = Object.values(F.vehicles).filter(v => v.fleet !== 'Out of fleet' && !have.has(v.plate)).map(v => { const t = (v.tags || []).find(t => t.k === 'FNRC Tag No.'), x = t ? String(t.v || '').trim() : '';
+      return ['', 'NA', 'N/A', 'NO', 'NONE', '-', '—'].includes(x.toUpperCase()) ? '' : esc(v.plate) + ' (' + esc(x) + ')'; }).filter(Boolean);
+    if(extra.length) foot = `<p class="sm lfoot">Tag number on file, no FNRC ticket needed: ${extra.join(', ')}.</p>`; }
+  const seas = c.opt === true;
+  document.getElementById('pgRnw').innerHTML = `<div class="xlh"><h2 style="margin-bottom:2px">${esc(title)} <span class="sm" style="font-weight:500">${all.length}</span></h2><span class="xlb" data-xlb="rnw"></span></div>
+    <p class="cap">${esc(long)} expiry${person ? '' : ' by category'}, soonest first.${seas ? ' Seasonal: handed back at expiry.' : ''}</p>
+    ${window.rnStrip({need:seas ? n('e') + n('so') : needOf(k), label:seas ? 'ending soon' : 'need action', on:ON, tiles})}
+    ${groups.filter(g => g[1].length).map(table).join('') || '<p class="cap">Nothing to list.</p>'}${foot}`;
+  window.XLPAGE = window.XLPAGE || {};
+  window.XLPAGE.rnw = () => ({title, value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
+    sheets:v => { const rs = v ? all.filter(r => r.i.st === v) : all;
+      const cl = person ? [['a', 'Driver'], ['b', 'Truck'], ['s', 'Site'], ['e', 'Expiry'], ['st', 'Status']]
+        : [['a', 'Plate'], ['c', 'Category'], ['b', 'Type'], ['m', 'Make']].concat(k === 'fnrc' ? [['t', 'FNRC tag no.']] : [], [['s', 'Site'], ['e', 'Expiry'], ['st', 'Status']]);
+      return [{name:title, title, sub:v ? (ST.find(s => s[0] === v) || [])[1] : 'All', cols:cl,
+        rows:rs.map(r => ({a:r.name, b:person ? r.truck.join(', ') : r.type, c:r.cls, m:r.make, t:r.tag, s:r.site || '', e:r.i.e ? {iso:r.i.e} : (r.i.txt || ''), st:left(r.i)}))}]; }});
+}
+window.openRnw = k => { if(!PAGES[k]){ location.replace('#renewals'); return; } if(k !== KEY){ KEY = k; ON = ''; } paint(); scrollTo({top:0}); };
+document.getElementById('pgRnw').addEventListener('click', e => { const b = e.target.closest('[data-strip]'); if(!b) return; ON = ON === b.dataset.strip ? '' : b.dataset.strip; paint(); });
+/* the numbers beside the names, and the styles the list pages use */
+function counts(){ try{ Object.keys(PAGES).forEach(k => { const e = document.getElementById('cntR_' + k); if(e) e.textContent = needOf(k); });
+  const h = document.getElementById('cntR_hired'); if(h && window.__rnHiredCount) h.textContent = window.__rnHiredCount(); }catch(x){ console.warn('renewal counts', x); } }
+(function css(){ let out = '';
+  const walk = rs => { for(const r of rs){ if(r.selectorText){ if(r.selectorText.includes('#pgLists') && !r.selectorText.startsWith('body.lv')) out += r.cssText.split('#pgLists').join('#pgRnw'); }
+    else if(r.media && !/print/.test(r.media.mediaText)){ const before = out; out = ''; walk(r.cssRules); out = before + (out ? '@media ' + r.media.mediaText + '{' + out + '}' : ''); } } };
+  for(const sh of document.styleSheets){ try{ walk(sh.cssRules); }catch(e){} }
+  const t = document.createElement('style'); t.textContent = out; document.head.appendChild(t); })();
+window.rnwBoot = () => { counts(); const h = decodeURIComponent(location.hash.slice(1)); if(h.startsWith('renewals/')) window.dispatchEvent(new HashChangeEvent('hashchange')); };
+window.rnwBoot();
+})();
+</script>
+<style id="railscrollcss">
+/* The mouse wheel over the left menu moves the menu only (14 Dec 2026). Desktop; the phone menu is a row. */
+@media (min-width:901px){
+  .rail{min-height:0;height:var(--railh,100vh);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+  .rail>*{flex:none}
+}
+</style>
+<script>
+(function(){
+  const rail = document.querySelector('.rail'); if(!rail) return;
+  const wide = window.matchMedia('(min-width:901px)');
+  /* as tall as the window below the top bar, so its last line is always reachable */
+  const size = () => { if(wide.matches) rail.style.setProperty('--railh', (innerHeight - Math.max(rail.getBoundingClientRect().top, 0)) + 'px'); };
+  rail.addEventListener('wheel', e => {
+    if(!wide.matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    rail.scrollTop += e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? rail.clientHeight : 1);
+  }, {passive:false});
+  addEventListener('scroll', size, {passive:true}); addEventListener('resize', size); addEventListener('hashchange', size);
+  new ResizeObserver(size).observe(document.body);
+  size();
+})();
+</script>
+<style id="sncss">
+/* the sensor numbers are long: on a phone the table scrolls sideways instead of squeezing */
+@media(max-width:700px){#pgLists #lBody[data-k="diesel"] .lsec table{table-layout:auto}#pgLists #lBody[data-k="diesel"] .lsec th,#pgLists #lBody[data-k="diesel"] .lsec td{white-space:nowrap}}
+</style>
+<style id="titlecss">
+/* the app name in the lettering of his FALA LOGISTICS title (14 Dec 2026) */
+.mast .mast-head h1{font-family:Arial,'Liberation Sans',Helvetica,sans-serif;font-weight:700;font-size:17px;letter-spacing:.1em}
+</style>
+<style id="hamcss">
+/* computer: three lines open and close the menu; phone keeps the logo (14 Dec 2026) */
+.mbtn .ham{display:none}
+@media (min-width:901px){.mbtn img{display:none}.mbtn .ham{display:block;width:24px;height:24px;margin:8px}}
+</style>
