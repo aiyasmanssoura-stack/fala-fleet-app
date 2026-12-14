@@ -1789,7 +1789,7 @@ let renewFlagged = 0;
     /* opt is three-state: true = seasonal (airside), 'site' = required at the
        airport only (landside), false = required of everyone. Only the first
        suppresses chasing — a landside pass that is held must still be renewed. */
-    return {...c, e, so, ok: mine.length-e-so, seas: c.opt===true};
+    return {...c, e, so, ok: mine.filter(i=>i.d>c.thr).length, seas: c.opt===true};
   });
   /* Seasonal documents (the airside passes) are shown and dated, but never
      chased: they are handed back at expiry on purpose, because the next season
