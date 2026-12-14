@@ -5877,11 +5877,11 @@ let drawLeads = ()=>{};
   const LISTS = {
     diesel:{ title:'Diesel sensors',
       cap:'Vehicles with a diesel level sensor fitted, by category. Factory-fitted units (UD original) are listed apart.',
-      cols:['Plate','Type','Driver','Site'],
+      cols:['Plate','Type','Driver','Sensor no.','Site'],
       secs:()=>[
         ...groups(OURS.filter(v=>tagv(v,'Diesel Sensor')==='Installed'),'Installed'),
         ...groups(OURS.filter(v=>tagv(v,'Diesel Sensor')==='UD Original'),'UD original (factory-fitted)')],
-      row:v=>[plate(v),esc(v.type),txt(v.driver),txt(v.site)] },
+      row:v=>[plate(v),esc(v.type),txt(v.driver),txt(tagv(v,'Diesel Sensor No.')),txt(v.site)] },
     gps:{ title:'GPS',
       cap:'Vehicles with GPS, by category. Factory-fitted units (UD) are listed apart.',
       get cols(){ return ['Plate','Type','Driver','Site'].concat(['admin','editor'].includes(window.MYROLE||'') ? ['Status'] : []); },
@@ -5953,7 +5953,7 @@ let drawLeads = ()=>{};
   }
 
   window.openLists = key => { if(key === 'finemonths'){ location.replace('#fines'); return; }
-    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } window.LISTNOW = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
+    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } window.LISTNOW = key; el('lBody').dataset.k = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
   setTimeout(() => ['gps','diesel','tahseel'].forEach(k => { const c = document.getElementById('cntL_' + k); try{ if(c && LISTS[k]) c.textContent = count(k); }catch(e){ console.warn('count', k, e); } }), 0);
 })();
 
@@ -8026,3 +8026,7 @@ window.rnwBoot();
   size();
 })();
 </script>
+<style id="sncss">
+/* the sensor numbers are long: on a phone the table scrolls sideways instead of squeezing */
+@media(max-width:700px){#pgLists #lBody[data-k="diesel"] .lsec table{table-layout:auto}#pgLists #lBody[data-k="diesel"] .lsec th,#pgLists #lBody[data-k="diesel"] .lsec td{white-space:nowrap}}
+</style>
