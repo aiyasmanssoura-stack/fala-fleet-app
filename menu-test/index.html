@@ -6830,11 +6830,11 @@ function pjCssOnce(){
   if(pjCss) return; pjCss = true;
   const t = document.createElement('style');
   t.textContent = `
-#pgProjects .pjgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
-#pgProjects .pjc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--ring);border-radius:13px;padding:14px 16px;cursor:pointer;font:inherit;color:inherit}
+#pgProjects .pjgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:16px}
+#pgProjects .pjc{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:left;min-height:220px;background:linear-gradient(135deg,#1a2d57,#0f1a36) center/cover;border:1px solid var(--ring);border-radius:16px;padding:18px 20px;cursor:pointer;font:inherit;color:#fff;position:relative;overflow:hidden}#pgProjects .pjc::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0b1430ee 0%,#0b143099 45%,#0b143033 100%)}#pgProjects .pjc>*{position:relative}
 #pgProjects .pjc:hover{border-color:var(--brand)}
-#pgProjects .pjc b{font-size:16px} #pgProjects .pjc .big{font-size:30px;font-weight:650;line-height:1}
-#pgProjects .pjc small{color:var(--muted);font-size:12px}
+#pgProjects .pjc b{font-size:19px;letter-spacing:.02em} #pgProjects .pjc .big{font-size:38px;font-weight:650;line-height:1}
+#pgProjects .pjc small{color:#d4dbef;font-size:12.5px}
 #pgProjects .pjhero{position:relative;height:590px;border-radius:18px;overflow:hidden;color:#fff;margin:0 0 14px;background:radial-gradient(1200px 500px at 70% 10%,#35508f 0%,#1a2d57 45%,#0f1a36 100%) center/cover}
 #pgProjects .pjhero.ph{height:430px}
 #pgProjects .pjhero .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0b1430dd 0%,#0b143099 30%,#0b143000 60%),linear-gradient(0deg,#0b1430ee 0%,#0b143000 38%)}
@@ -6918,7 +6918,8 @@ function pjHome(ids, body){
   const rows = ids.map(i => PJ[i]).sort((a, b) => a.name.localeCompare(b.name));
   body.innerHTML = `<h2 style="margin-bottom:2px">Projects</h2><p class="cap">Where each machine works this month, from the daily timesheets. Own and hired together.</p>
   <div class="pjgrid">${rows.map(P => { const hrs = P.list.reduce((a, m) => a + Object.values(m.d).reduce((b, c) => b + (c.h || 0), 0), 0); const last = P.dates.length ? P.dates[P.dates.length - 1] : '';
-    return `<button type="button" class="pjc" data-pj="${P.id}"><b>${pjX(P.name)}</b><span class="big">${pjFmt(hrs)}</span><small>hours this month</small><small>${P.list.length} machines · ${P.list.filter(m => m.fala).length} Fala · ${P.list.filter(m => !m.fala).length} hired</small>${last ? `<small>timesheet up to ${new Date(last + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'})}</small>` : ''}</button>`; }).join('')}</div>`;
+    const ph = (PJ_PHOTO.find(p => p[0].test(P.name)) || [])[1] || '';
+    return `<button type="button" class="pjc" data-pj="${P.id}"${ph ? ` style="background-image:url('${ph}')"` : ''}><b>${pjX(P.name)}</b><span class="big">${pjFmt(hrs)}</span><small>hours this month</small><small>${P.list.length} machines · ${P.list.filter(m => m.fala).length} Fala · ${P.list.filter(m => !m.fala).length} hired</small>${last ? `<small>timesheet up to ${new Date(last + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'})}</small>` : ''}</button>`; }).join('')}</div>`;
   body.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { location.hash = '#projects/' + b.dataset.pj; });
 }
 function pjDraw(body){
