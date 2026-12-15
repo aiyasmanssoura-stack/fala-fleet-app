@@ -1564,6 +1564,13 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </section>
 
 <style id="map15">
+/* Hired in: one facts line, class cards (15 Dec 2026) */
+#pgHired .hfacts{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:12px 16px;margin:14px 0 12px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;font-size:13px;color:var(--ink2)}
+#pgHired .hfacts b{font-size:20px;color:var(--ink);margin-right:5px}
+#pgHired #hByKind .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pgHired #hByKind .shv{border-bottom:0;padding:22px 10px 20px;gap:6px}
+#pgHired #hByKind .shv:nth-child(3n){border-right:0}
+#pgHired #hByKind .shv img{height:105px}
 /* Map: one facts line, one filter row, calendar and places beside the map (15 Dec 2026) */
 #pgMap .mcard{background:var(--surface);border:1px solid var(--ring);border-radius:12px;margin:0 0 10px}
 #pgMap .mfacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px 16px}
@@ -1690,15 +1697,15 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <section id="pgHired" role="tabpanel" hidden>
   <!-- ---------------- HOME: suppliers and projects ---------------- -->
   <div id="hHome">
-    <div class="tiles" id="hTiles"></div>
+    <div class="hfacts" id="hTiles"></div>
 
     <div class="hpick" id="hPick" role="group" aria-label="How to group the hired machines">
-      <button type="button" data-hv="firm" aria-pressed="true">By supplier</button>
+      <button type="button" data-hv="kind" aria-pressed="true">By category</button>
       <button type="button" data-hv="proj" aria-pressed="false">By project</button>
-      <button type="button" data-hv="kind" aria-pressed="false">By category</button>
+      <button type="button" data-hv="firm" aria-pressed="false">By supplier</button>
     </div>
 
-    <div id="hBySupplier">
+    <div id="hBySupplier" hidden>
       <h2>Who we rent from</h2>
       <p class="cap">Every supplier and what they have on hire. Servicing is in the lease on
       everything except the JCBs.</p>
@@ -1720,9 +1727,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
       <div class="ptiles" id="hProjects"></div>
     </div>
 
-    <div id="hByKind" hidden>
-      <h2>By category</h2>
-      <p class="cap">The same six categories as the Fleet tab. Click one to see the machines in it.</p>
+    <div id="hByKind">
       <div class="cgrid" id="hGroups"></div>
     </div>
 
@@ -5219,15 +5224,13 @@ let drawLeads = ()=>{};
   function renderHome(){
     const t = HR.tally;
     el('hTiles').innerHTML = [
-      ['Hired in', t.n, 'machines on hire'],
-      ...(window.NOMONEY ? [] : [['Monthly rent', money(t.rate), `${t.rated} of ${t.n} have a rate`]]),
-      ['Suppliers', t.firms, `across ${t.projects} projects`],
-      ['With a driver', t.withDriver, 'the rest we operate'],
-      ['Service on us', t.svcOnUs, 'the JCBs — all else included'],
-      ['Diesel on us', t.dieselOurs, (HR.dieselBy||[]).filter(([k])=>k!=='FALA')
-        .map(([k,v])=>`${v} fuelled by ${k}`).join(' · ') || 'we fuel every one'],
-    ].map(([l,v,n])=>`<div class="tile"><div class="lbl">${l}</div>
-      <div class="val">${v}</div><div class="note">${n}</div></div>`).join('');
+      [t.n, 'machines on hire'],
+      ...(window.NOMONEY ? [] : [[money(t.rate), `monthly rent (${t.rated} with a rate)`]]),
+      [t.firms, `suppliers · ${t.projects} projects`],
+      [t.withDriver, 'with a driver'],
+      [t.svcOnUs, 'serviced by us (JCBs)'],
+      [t.dieselOurs, 'diesel on us'],
+    ].map(([v,l])=>`<span><b>${v}</b>${l}</span>`).join('');
 
     /* ---- by supplier: the table Aiyas asked for ---- */
     el('hFirms').innerHTML = HR.firms.map(f=>{
@@ -5287,35 +5290,13 @@ let drawLeads = ()=>{};
       </button>`).join('');
 
     /* ---- by category ---- */
-    el('hGroups').innerHTML = HR.groups.map(g=>{
-      const col = CLSCOL[g.cls] || 'gap', n = g.types.length;
-      const bar = g.types.map(([t,c],i)=>
-        `<i style="width:${(100*c/g.n).toFixed(2)}%;background:${shade(col,i,n)}"></i>`).join('');
-      const chips = g.types.map(([t,c],i)=>
-        `<span><span class="sw" style="background:${shade(col,i,n)}"></span>${esc(t)}
-         <b>${c}</b></span>`).join('');
+    const HCOL = {'Equipment':'#a81f1f','Six Wheel':'#4aa8e0','Other Vehicle':'#ffd21e','3XL Truck':'#2f52a8','Trailer':'#ef7d1a','Car / Light Vehicle':'#2e9e4f'};
+    el('hGroups').innerHTML = `<div class="shelf">${HR.groups.slice().sort((x,y)=>['Equipment','Six Wheel','Other Vehicle'].indexOf(x.cls)-['Equipment','Six Wheel','Other Vehicle'].indexOf(y.cls)).map(g=>{
       const art = g.art && ICONS[g.art] ? ICONS[g.art] : '';
-      return `<button class="ccat" type="button" data-h="cls" data-cls="${esc(g.cls)}">
-        <span class="cathead">
-          <span class="catart">${art?`<img src="${art}" alt="">`:''}</span>
-          <span style="min-width:0"><span class="catname"><span class="clsdot hire"
-              style="background:var(--${col})"></span>${esc(g.cls)}</span>
-            <span class="catmeta">hired in · ${g.firms} supplier${g.firms>1?'s':''}
-              · ${g.projects.length} project${g.projects.length>1?'s':''}</span></span>
-          <span class="catn" style="color:var(--${col})">${g.n}</span>
-        </span>
-        <span>
-          <span class="stack">${bar}</span>
-          <span class="types">${chips}</span>
-        </span>
-        <span class="catfoot">
-          ${window.NOMONEY?'':g.rate?`<span class="pill p-hire">${money(g.rate)} / month</span>`
-                  :'<span class="pill p-gap">no rate recorded</span>'}
-          ${g.dieselOurs === g.n ? '<span class="pill p-task">diesel on us</span>'
-            : g.dieselOurs ? `<span class="pill p-task">${g.dieselOurs} of ${g.n} diesel on us</span>`
-            : '<span class="pill p-ok">they fuel it</span>'}
-        </span></button>`;
-    }).join('');
+      return `<button class="shv" type="button" data-h="cls" data-cls="${esc(g.cls)}" data-c="${esc(g.cls)}">
+        ${art?`<img src="${art}" alt="">`:''}<span class="shn">${g.n}</span><span class="shl">${esc(g.cls)}</span>
+        <span class="shbar" style="background:${HCOL[g.cls]||'#888'}"></span></button>`;
+    }).join('')}</div>`;
 
     el('hOrphan').innerHTML = (HR.orphanServices||[]).length ? `<div class="waiting">
       <b>Serviced by the workshop but on no list.</b>
@@ -5340,7 +5321,7 @@ let drawLeads = ()=>{};
   el('fvfGrid').onclick = ()=>setFirmView('grid');
   el('fvfList').onclick = ()=>setFirmView('list');
 
-  let homeView = 'firm';
+  let homeView = 'kind';
   function setHomeView(v){
     homeView = v;
     el('hBySupplier').hidden = v !== 'firm';

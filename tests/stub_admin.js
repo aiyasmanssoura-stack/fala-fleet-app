@@ -27,7 +27,14 @@ for(let i=0;i<24;i++){ const id=20+i; people.push({id:100+i,passport_name:LN[i%5
  papers.push({id:pid++,vehicle_id:id,paper_type_id:9,expiry:null,note:'Yes',is_current:true,state:'Note'});
  if(i<20){ const tid=200+i; const tv=V(tid,(31700+i)+' HIGH','Trailer','Trailer','Lowbed',(i%3)+1,null); tv.pulled_by_id=id; vehicles.push(tv); P(tid,1,'2027-03-0'+(1+i%9));P(tid,2,'2027-05-1'+(i%9));P(tid,6,'2027-08-20'); P(tid,3,'2027-02-14'); } }
 const days=[{env:'live',vehicle_id:1,day:'2026-12-08',status:'Active',place:'Fala Road',activity:'Sand haul'},{env:'live',vehicle_id:2,day:'2026-12-08',status:'Maintenance',place:null,activity:null},{env:'live',vehicle_id:4,day:'2026-12-07',status:'Active',place:'AMIA',activity:null}];
-const T={vehicles,people,sites,paper_types:pt,papers,loc_days:days,loc_options:[],loc_boxes:[],app_users:[{id:'u',role:'admin'}]};
+/* made-up hired-in machines (so the Hired in page has something to show) */
+const HV=(id,n,cls,type)=>Object.assign(V(id,n,cls,type,'Made-up',null,null),{ownership:'Hired in'});
+vehicles.push(HV(500,'H-1','Equipment','Excavator'),HV(501,'H-2','Equipment','Roller'),HV(502,'H-3','Equipment','JCB'),HV(503,'H-4','Six Wheel','Six Wheel'),HV(504,'H-5','Other Vehicle','Water Tanker'));
+const hire_terms=[500,501,502,503,504].map((v,i)=>({id:600+i,vehicle_id:v,supplier_id:1+i%2,monthly_rate:i<4?9000+i*500:null,operator:i%2?'With Operator':'Without operator',diesel_by:i<3?'FALA':'BCG',jack_hammer:false,start_date:'2026-10-01',end_date:null}));
+const hire_postings=[500,501,502,503,504].map((v,i)=>({id:700+i,hire_terms_id:600+i,project_id:1+i%2,note:null}));
+const projects=[{id:1,name:'TEST PROJECT A',site_id:1,status:'current'},{id:2,name:'TEST PROJECT B',site_id:2,status:'current'}];
+const suppliers=[{id:1,name:'Supplier One'},{id:2,name:'Supplier Two'}];
+const T={vehicles,people,sites,paper_types:pt,papers,loc_days:days,loc_options:[],loc_boxes:[],hire_terms,hire_terms_open:hire_terms,hire_postings,projects,suppliers,app_users:[{id:'u',role:'admin'}]};
 function qb(t){ let rows=(T[t]||[]).slice(), single=false;
   const b={select(){return b},eq(c,v){rows=rows.filter(r=>r[c]===v);return b},in(c,a){rows=rows.filter(r=>a.includes(r[c]));return b},not(c,o,v){rows=rows.filter(r=>r[c]!==v);return b},gte(c,v){rows=rows.filter(r=>r[c]>=v);return b},lte(c,v){rows=rows.filter(r=>r[c]<=v);return b},order(c,o){const asc=!o||o.ascending!==false;rows.sort((x,y)=>(x[c]<y[c]?-1:x[c]>y[c]?1:0)*(asc?1:-1));return b},range(a,z){rows=rows.slice(a,z+1);return b},limit(n){rows=rows.slice(0,n);return b},maybeSingle(){single=true;return b},
    insert(){return b},update(){return b},upsert(){return b},delete(){return b},
