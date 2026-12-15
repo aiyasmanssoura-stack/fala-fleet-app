@@ -2065,7 +2065,7 @@ let drawLeads = ()=>{};
   const ALL  = D.sites.flatMap(s=>flat(s.v)).concat(flat(D.unplaced))
                  .concat(HV.filter(v=>!v.site))
                  .concat(D.sites.flatMap(s=>flat(s.held||[])));
-  const FILT = new Set(), DFLT = ['3XL Truck','Six Wheel','Trailer'];   // what the map opens on
+  const FILT = new Set(), DFLT = ['3XL Truck','Six Wheel'];   // what the map opens on
   const ownOK = v => OWN === 'all' || (OWN === 'hired' ? !!v.hired : !v.hired);
   const keep = v => (!FILT.size || FILT.has(v.cls)) && ownOK(v);
   const tally = list => {
@@ -2130,11 +2130,11 @@ let drawLeads = ()=>{};
     const own = ALL.filter(v=>!v.hired);
     const shown = D.sites.reduce((a,s)=>a+tally(s.v).n, 0);
     const atMaint = new Set(D.sites.filter(s=>/maintenance/i.test(s.name)).flatMap(s=>flat(s.v)).map(v=>v.plate));
-    const maint = own.filter(v=>v.garage || MAINT.has(v.plate) || atMaint.has(v.plate)).length;
+    const maint = own.filter(v=>MAINT.has(v.plate) || atMaint.has(v.plate)).length;
     const dflt = OWN==='ours' && FILT.size===DFLT.length && DFLT.every(c=>FILT.has(c));
     el('mTiles').innerHTML =
         `<span><b>${own.filter(v=>v.fleet==='In fleet').length}</b>in the fleet</span>`
-      + `<span><b>${shown}</b>${dflt?'trucks and trailers shown':'shown'}</span>`
+      + `<span><b>${shown}</b>${dflt?'trucks shown':'shown'}</span>`
       + `<span><b>${maint}</b>in maintenance</span>`
       + `<a href="#people"><b>${D.leave.length}</b>drivers on leave</a>`;
   }
