@@ -5197,11 +5197,11 @@ let drawLeads = ()=>{};
       + `<span class="fs-sp"></span>`
       + `<span class="fbar" title="${okN} people with nothing expired or due, ${soP.size} with something due soon, ${exP.size} with expired papers"><i style="width:${pct(okN)}%;background:#2e9e4f"></i><i style="width:${pct(soP.size)}%;background:#e6a800"></i><i style="width:${pct(exP.size)}%;background:#b3261e"></i></span>`;
     strip.insertAdjacentHTML('beforeend', '<button type="button" class="dlbtn" id="uDl">Download</button>');
-    el('uDl').onclick = () => window.DLW && window.DLW.open({title:'People', options:[['all','Everyone']].concat(DIVS.filter(d=>all.some(p=>divOf(p)===d[0])).map(d=>[d[0], d[1]])), value:'all', run:(fmt, v) => {
-      const r = all.filter(p => v === 'all' || divOf(p) === v);
-      return window.DLW.saveSheets([{name:'People', title:'People', sub:(v === 'all' ? 'Everyone' : (DIVS.find(d=>d[0]===v)||[])[1]) + ' · ' + r.length,
+    el('uDl').onclick = () => { const gs = DIVS.filter(d=>all.some(p=>divOf(p)===d[0])); window.DLW && window.DLW.open({title:'People', checks:gs.map(d=>[d[0], d[1]]), run:(fmt, v, keys) => {
+      const r = all.filter(p => keys.includes(divOf(p)));
+      return window.DLW.saveSheets([{name:'People', title:'People', sub:gs.filter(d=>keys.includes(d[0])).map(d=>d[1]).join(', ') + ' · ' + r.length,
         cols:[['n','Name'],['g','Group'],['r','Role'],['c','Code'],['e','Employee no.'],['s','Site'],['t','Status'],['v','Vehicle']],
-        rows:r.map(p => ({n:p.name, g:(DIVS.find(d=>d[0]===divOf(p))||[])[1]||'', r:p.role||'', c:p.code||'', e:p.emp||'', s:p.site||'', t:p.status||'', v:(p.runs||[]).map(x=>x.plate).join(', ')}))}], fmt); }});
+        rows:r.map(p => ({n:p.name, g:(DIVS.find(d=>d[0]===divOf(p))||[])[1]||'', r:p.role||'', c:p.code||'', e:p.emp||'', s:p.site||'', t:p.status||'', v:(p.runs||[]).map(x=>x.plate).join(', ')}))}], fmt); }}); };
     if(ua) strip.appendChild(ua);
     /* one button per table, in the Fleet page colour code; press to go to it */
     const chips = DIVS.map(([k,l])=>[k,l,all.filter(p=>divOf(p)===k).length]).filter(c=>c[2]);
