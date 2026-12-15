@@ -43,9 +43,10 @@
   --shadow:0 1px 2px rgba(20,24,29,.06), 0 6px 18px rgba(20,24,29,.05);
   --r:6px;
   --s1:#2f52a8; --s2:#4aa8e0; --s3:#a81f1f; --s4:#ef7d1a; --s5:#ffd21e; --s5-ink:#d9a400; --s6:#2e9e4f;
+  --bgart:url(assets/bg-fala.png), linear-gradient(180deg,#f8f9fb,#eceff4);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  color-scheme:dark;
+  color-scheme:dark; --bgart:none;
   --navy:#0C1526; --navy-2:#16233A;
   --plane:#101620; --surface:#161D29; --raise:#1C2432; --panel-2:#1C2432;
   --ink:#E7ECF3; --ink2:#AEB9C8; --muted:#7E8A9A;
@@ -65,7 +66,7 @@
   --s1:#7f8ff0; --s2:#33c9e0; --s3:#f2506a; --s4:#f79b2e; --s5:#fbe04e; --s5-ink:#fbe04e; --s6:#4cb96c;
 }}
 :root[data-theme="dark"]{
-  color-scheme:dark;
+  color-scheme:dark; --bgart:none;
   --navy:#0C1526; --navy-2:#16233A;
   --plane:#101620; --surface:#161D29; --raise:#1C2432; --panel-2:#1C2432;
   --ink:#E7ECF3; --ink2:#AEB9C8; --muted:#7E8A9A;
@@ -95,7 +96,7 @@
   :root:not([data-theme="light"]) .clsdot,
   :root:not([data-theme="light"]) #pgMap .clsdot{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--plane);color:var(--ink);
+body{margin:0;background:var(--plane);background-image:var(--bgart);background-size:180px 180px,auto;background-attachment:scroll,fixed;color:var(--ink);
   font:14px/1.55 "IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   -webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif}
