@@ -1564,6 +1564,27 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </section>
 
 <style id="map15">
+/* Hired in: one facts line, class cards (15 Dec 2026) */
+#pgHired .hpick{margin:12px 0 12px;background:none;padding:0;gap:10px}
+#pgHired .hpick button{background:var(--surface);border:1px solid var(--ring);border-radius:20px;padding:7px 18px;font-size:13px}
+#pgHired .hpick button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+#pgHired .hprow{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
+#pgHired .hpp{background:var(--surface);border:1px solid var(--ring);border-bottom:4px solid var(--brand);border-radius:12px;padding:9px 14px 10px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+#pgHired .hpp b{font-size:21px;margin-right:6px}
+#pgHired .hpp.arch{border-bottom-color:#9a9a9a}
+#pgHired .hpp:hover{background:var(--soft,#f4f2ec)}
+#pgHired .hquiet{margin-top:18px;border-top:1px solid var(--ring);padding-top:10px;font-size:13px;color:var(--ink2)}
+#pgHired .hquiet>summary{cursor:pointer;list-style:none;opacity:.75;margin-bottom:8px}
+#pgHired .hquiet>summary::after{content:' ›'}
+#pgHired .hquiet[open]>summary::after{content:' ⌄'}
+#pgHired .hquiet>summary::-webkit-details-marker{display:none}
+#pgHired .hbackbox{margin-top:30px}
+#pgHired .hfacts{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:12px 16px;margin:14px 0 12px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;font-size:13px;color:var(--ink2)}
+#pgHired .hfacts b{font-size:20px;color:var(--ink);margin-right:5px}
+#pgHired #hByKind .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pgHired #hByKind .shv{border-bottom:0;padding:22px 10px 20px;gap:6px}
+#pgHired #hByKind .shv:nth-child(3n){border-right:0}
+#pgHired #hByKind .shv img{height:105px}
 /* Map: one facts line, one filter row, calendar and places beside the map (15 Dec 2026) */
 #pgMap .mcard{background:var(--surface);border:1px solid var(--ring);border-radius:12px;margin:0 0 10px}
 #pgMap .mfacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px 16px}
@@ -1690,15 +1711,14 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <section id="pgHired" role="tabpanel" hidden>
   <!-- ---------------- HOME: suppliers and projects ---------------- -->
   <div id="hHome">
-    <div class="tiles" id="hTiles"></div>
+    <div class="hfacts" id="hTiles"></div>
 
     <div class="hpick" id="hPick" role="group" aria-label="How to group the hired machines">
-      <button type="button" data-hv="firm" aria-pressed="true">By supplier</button>
-      <button type="button" data-hv="proj" aria-pressed="false">By project</button>
-      <button type="button" data-hv="kind" aria-pressed="false">By category</button>
+      <button type="button" data-hv="proj" aria-pressed="false">Project</button>
+      <button type="button" data-hv="firm" aria-pressed="false">Supplier</button>
     </div>
 
-    <div id="hBySupplier">
+    <div id="hBySupplier" hidden>
       <h2>Who we rent from</h2>
       <p class="cap">Every supplier and what they have on hire. Servicing is in the lease on
       everything except the JCBs.</p>
@@ -1715,14 +1735,11 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     </div>
 
     <div id="hByProject" hidden>
-      <h2>By project</h2>
-      <p class="cap">DUTCO 1B, DUTCO 3A.2 and FIBREX 3A1 are separate projects at Oasis Emaar; EXPO ANGOLA is at Expo Dubai.</p>
-      <div class="ptiles" id="hProjects"></div>
+      <div class="hprow" id="hProjects"></div>
+      <details class="hquiet" id="hArch"><summary id="hArchSum"></summary><div class="hprow" id="hArchRow"></div></details>
     </div>
 
-    <div id="hByKind" hidden>
-      <h2>By category</h2>
-      <p class="cap">The same six categories as the Fleet tab. Click one to see the machines in it.</p>
+    <div id="hByKind">
       <div class="cgrid" id="hGroups"></div>
     </div>
 
@@ -3642,13 +3659,13 @@ let drawLeads = ()=>{};
     const last = (r)=>{ const a = (r.mm||[]).find(x=>(x.l||0)>0 || (x.h||0)>0); return a ? mon(a.f) : '<span class="dash">—</span>'; };
     const lit = (r)=>(r.mm||[]).reduce((s,x)=>s+(x.l||0),0), hrs = (r)=>(r.mm||[]).reduce((s,x)=>s+(x.h||0),0);
     const adm = (window.MYROLE||'') === 'admin';
-    host.innerHTML = `<h2 style="margin-top:34px">Sent back</h2>
+    host.innerHTML = `<details class="hquiet hbackbox"><summary>Sent back · ${back.length} machine${back.length>1?'s':''}</summary>
       <p class="cap">${back.length} machine${back.length>1?'s':''} no longer on hire. They are not counted above. Click a machine to see its hire details and its diesel and hours by month.</p>
       <div id="hBackMsg" role="status"></div>
       <div class="scroll"><table><thead><tr><th>Machine</th><th>Type</th><th>Supplier</th><th>Project</th><th class="n">Sent back</th><th class="n">Last active</th><th class="n">Litres</th><th class="n">Hours</th></tr></thead>
       <tbody>${back.map((r,i)=>`<tr data-bk="${i}" tabindex="0" role="button" style="cursor:pointer"><td class="id"><b>${e(r.plate)}</b></td><td>${e(r.type)}</td><td class="sm">${e(r.firm)}</td><td class="sm">${e(r.proj)}</td>
         <td class="n">${day(r.end)}</td><td class="n">${last(r)}</td><td class="n">${lit(r)?nf.format(Math.round(lit(r))):'<span class="dash">—</span>'}</td><td class="n">${hrs(r)?nf.format(Math.round(hrs(r))):'<span class="dash">—</span>'}</td></tr>`).join('')}</tbody></table></div>
-      <div id="hBackDetail"></div>`;
+      <div id="hBackDetail"></div></details>`;
     const open = (i)=>{
       const r = back[i], d = document.getElementById('hBackDetail');
       d.innerHTML = `<div class="panel" style="margin-top:14px"><div class="ph"><h3>${e(r.plate)} · ${e(r.type)}</h3><span class="pill p-gap">sent back ${day(r.end)}</span></div>
@@ -5219,15 +5236,13 @@ let drawLeads = ()=>{};
   function renderHome(){
     const t = HR.tally;
     el('hTiles').innerHTML = [
-      ['Hired in', t.n, 'machines on hire'],
-      ...(window.NOMONEY ? [] : [['Monthly rent', money(t.rate), `${t.rated} of ${t.n} have a rate`]]),
-      ['Suppliers', t.firms, `across ${t.projects} projects`],
-      ['With a driver', t.withDriver, 'the rest we operate'],
-      ['Service on us', t.svcOnUs, 'the JCBs — all else included'],
-      ['Diesel on us', t.dieselOurs, (HR.dieselBy||[]).filter(([k])=>k!=='FALA')
-        .map(([k,v])=>`${v} fuelled by ${k}`).join(' · ') || 'we fuel every one'],
-    ].map(([l,v,n])=>`<div class="tile"><div class="lbl">${l}</div>
-      <div class="val">${v}</div><div class="note">${n}</div></div>`).join('');
+      [t.n, 'machines on hire'],
+      ...(window.NOMONEY ? [] : [[money(t.rate), `monthly rent (${t.rated} with a rate)`]]),
+      [t.firms, `suppliers · ${t.projects} projects`],
+      [t.withDriver, 'with a driver'],
+      [t.svcOnUs, 'serviced by us (JCBs)'],
+      [t.dieselOurs, 'diesel on us'],
+    ].map(([v,l])=>`<span><b>${v}</b>${l}</span>`).join('');
 
     /* ---- by supplier: the table Aiyas asked for ---- */
     el('hFirms').innerHTML = HR.firms.map(f=>{
@@ -5278,44 +5293,21 @@ let drawLeads = ()=>{};
     }).join('');
 
     /* ---- by project ---- */
-    el('hProjects').innerHTML = HR.projects.slice().sort((a,b)=>(a.status==='archived')-(b.status==='archived')).map(p=>`
-      <button class="ptile" type="button" data-h="proj" data-proj="${esc(p.proj)}"${p.status==='archived'?' style="opacity:.7;border-style:dashed"':''}>
-        <div class="pn">${esc(p.proj)}${p.status==='archived'?' <span class="pill p-crit">Archived</span>':''}</div>
-        <div class="pv">${p.n}</div>
-        ${window.NOMONEY?'':`<div class="pr">${p.rate ? money(p.rate)+' / month' : 'rate not recorded'}</div>`}
-        <div class="pj"><span>at ${esc(p.site)} · ${p.firms} supplier${p.firms>1?'s':''}</span></div>
-      </button>`).join('');
+    const pbtn = p=>`<button class="hpp${p.status==='archived'?' arch':''}" type="button" data-h="proj" data-proj="${esc(p.proj)}"><b>${p.n}</b>${esc(p.proj)}</button>`;
+    const curP = HR.projects.filter(p=>p.status!=='archived'), arcP = HR.projects.filter(p=>p.status==='archived');
+    el('hProjects').innerHTML = curP.map(pbtn).join('');
+    el('hArch').hidden = !arcP.length;
+    el('hArchSum').textContent = `Archived projects · ${arcP.length} (${arcP.reduce((a,p)=>a+p.n,0)} machines)`;
+    el('hArchRow').innerHTML = arcP.map(pbtn).join('');
 
     /* ---- by category ---- */
-    el('hGroups').innerHTML = HR.groups.map(g=>{
-      const col = CLSCOL[g.cls] || 'gap', n = g.types.length;
-      const bar = g.types.map(([t,c],i)=>
-        `<i style="width:${(100*c/g.n).toFixed(2)}%;background:${shade(col,i,n)}"></i>`).join('');
-      const chips = g.types.map(([t,c],i)=>
-        `<span><span class="sw" style="background:${shade(col,i,n)}"></span>${esc(t)}
-         <b>${c}</b></span>`).join('');
+    const HCOL = {'Equipment':'#a81f1f','Six Wheel':'#4aa8e0','Other Vehicle':'#ffd21e','3XL Truck':'#2f52a8','Trailer':'#ef7d1a','Car / Light Vehicle':'#2e9e4f'};
+    el('hGroups').innerHTML = `<div class="shelf">${HR.groups.slice().sort((x,y)=>['Equipment','Six Wheel','Other Vehicle'].indexOf(x.cls)-['Equipment','Six Wheel','Other Vehicle'].indexOf(y.cls)).map(g=>{
       const art = g.art && ICONS[g.art] ? ICONS[g.art] : '';
-      return `<button class="ccat" type="button" data-h="cls" data-cls="${esc(g.cls)}">
-        <span class="cathead">
-          <span class="catart">${art?`<img src="${art}" alt="">`:''}</span>
-          <span style="min-width:0"><span class="catname"><span class="clsdot hire"
-              style="background:var(--${col})"></span>${esc(g.cls)}</span>
-            <span class="catmeta">hired in · ${g.firms} supplier${g.firms>1?'s':''}
-              · ${g.projects.length} project${g.projects.length>1?'s':''}</span></span>
-          <span class="catn" style="color:var(--${col})">${g.n}</span>
-        </span>
-        <span>
-          <span class="stack">${bar}</span>
-          <span class="types">${chips}</span>
-        </span>
-        <span class="catfoot">
-          ${window.NOMONEY?'':g.rate?`<span class="pill p-hire">${money(g.rate)} / month</span>`
-                  :'<span class="pill p-gap">no rate recorded</span>'}
-          ${g.dieselOurs === g.n ? '<span class="pill p-task">diesel on us</span>'
-            : g.dieselOurs ? `<span class="pill p-task">${g.dieselOurs} of ${g.n} diesel on us</span>`
-            : '<span class="pill p-ok">they fuel it</span>'}
-        </span></button>`;
-    }).join('');
+      return `<button class="shv" type="button" data-h="cls" data-cls="${esc(g.cls)}" data-c="${esc(g.cls)}">
+        ${art?`<img src="${art}" alt="">`:''}<span class="shn">${g.n}</span><span class="shl">${esc(g.cls)}</span>
+        <span class="shbar" style="background:${HCOL[g.cls]||'#888'}"></span></button>`;
+    }).join('')}</div>`;
 
     el('hOrphan').innerHTML = (HR.orphanServices||[]).length ? `<div class="waiting">
       <b>Serviced by the workshop but on no list.</b>
@@ -5340,7 +5332,7 @@ let drawLeads = ()=>{};
   el('fvfGrid').onclick = ()=>setFirmView('grid');
   el('fvfList').onclick = ()=>setFirmView('list');
 
-  let homeView = 'firm';
+  let homeView = 'kind';
   function setHomeView(v){
     homeView = v;
     el('hBySupplier').hidden = v !== 'firm';
@@ -5524,7 +5516,7 @@ let drawLeads = ()=>{};
 
   document.addEventListener('click', e=>{
     const v = e.target.closest('#hPick [data-hv]');
-    if(v){ setHomeView(v.dataset.hv); return; }
+    if(v){ setHomeView(homeView === v.dataset.hv ? 'kind' : v.dataset.hv); return; }
     const n = e.target.closest('#pgHired [data-h]');
     if(!n) return;
     e.preventDefault();
@@ -5983,7 +5975,7 @@ async function homeExcelRun(pick){
   const bytes = await XL.make({ pick, tables, errors, drawings: window.ICONS_DATA || {}, logos, today, madeAt: now, madeBy: window.MYEMAIL || 'admin', source });
   const p = n => String(n).padStart(2, '0');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-  a.download = `Fala Fleet ${pick && pick.length < XL_PARTS.length ? 'SELECTED' : 'FULL'} ${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}.xlsx`;
+  a.download = window.ffName('Full-Registry') + '.xlsx';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
 const XL_PARTS = [['fleet','Fleet (every vehicle, by class)'],['renewals','Renewals'],['people','People and drivers'],['sites','Sites and projects'],['hire','Hired in'],
@@ -6572,7 +6564,7 @@ document.addEventListener('click', e => {
     const tabs = keys.map(d => ({ name: shortD(d), title: 'FALA FLEET LOCATIONS ' + longD(d),
       rows: days[d].sort((a, b) => (a.v.cls < b.v.cls ? -1 : a.v.cls > b.v.cls ? 1 : 0) || rank(a.r) - rank(b.r) || placeIdx(a.r.place) - placeIdx(b.r.place) || nat(a.v.plate, b.v.plate))
         .map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: stOf(r), place: r.place || '', activity: r.activity || '', note: r.note || '', accident: /accident/i.test(r.activity || '') })) }));
-    const fname = 'Truck Tracker ' + (which === 'month' ? from + ' to ' + to : to) + (S.chip === 'trucks' ? '' : ' ' + S.chip);
+    const fname = window.ffName('Truck-Tracker');
     if(fmt === 'pdf'){
       const sheets = tabs.map(t => ({ title: t.title, sub: t.rows.length + ' rows', cols: [['plate','Plate'],['type','Type'],['make','Make'],['driver','Driver'],['status','Status'],['place','Location'],['activity','Activity'],['note','Note']], rows: t.rows }));
       await window.DLW.savePdf(sheets, fname); return paint();
@@ -6580,7 +6572,7 @@ document.addEventListener('click', e => {
     const run = async () => {
       const bytes = await window.FalaLoc.make({ tabs });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-      a.download = 'Truck Tracker ' + (which === 'month' ? from + ' to ' + to : to) + (S.chip === 'trucks' ? '' : ' ' + S.chip) + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      a.download = fname + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
       paint();
     };
     if(window.FalaLoc) return run();
@@ -7650,7 +7642,7 @@ async function go(){
     colsFor(S.inc).forEach(c=>cols.push(c));
     const scopeName = S.scope==='all' ? 'Whole fleet' : names.length===1 ? names[0] : names.length + ' classes';
     const o = {title:'Fleet Registry', sub: scopeName + ' · ' + rows.length + ' vehicle' + (rows.length===1?'':'s') + ' · ' + dLong, cols, rows};
-    const base = 'Fleet Registry ' + scopeName.replace(/[^A-Za-z0-9 ._-]/g,'') + ' ' + dIso;
+    const base = window.ffName('Fleet');
     if(S.fmt==='pdf'){ const j = await logoJpeg(); save(makePdf(o, j), base + '.pdf', 'application/pdf'); }
     else { o.logo = await logoBytes(); save(await makeXlsx(o), base + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
     close();
@@ -7760,7 +7752,7 @@ async function savePdf(sheets, name){
 }
 async function saveSheets(sheets, fmt){
   dress(sheets);
-  const name = sheets[0].title + ' ' + today();
+  const name = window.ffName(sheets[0].title);
   if(fmt === 'pdf') return savePdf(sheets, name);
   const bytes = await XT().makeXlsx({sheets, logo: await XT().logoBytes()});
   XT().save(bytes, name + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -7801,6 +7793,15 @@ function open(c){
   document.addEventListener('keydown', key);
   paint(); document.body.appendChild(ov);
 }
+/* One file name for every download: FFReg_<category>_YYMMDD_NN (NN counts per device, per category, per day). */
+const FF_CAT = {'traffic fines':'Traffic-Fines','traffic fines by vehicle':'Traffic-Fines','fines and accidents per month':'Traffic-Fines','accidents':'Accidents','diesel and hours':'Diesel','service and maintenance':'Service-Maintenance','tyres on the vehicle now':'Tyres','tyre changes on record':'Tyres','tahseel cards and masar numbers':'Tahseel-Masar','last service and odometer':'Last-Service','diesel sensors':'Diesel-Sensors','gps':'GPS','hired in landside':'Hired-Landside','hired in landside passes':'Hired-Landside','renewals':'Renewals','registration':'Registration','insurance':'Insurance','airport landside':'Truck-Landside','fujaira permit':'Fujairah','fujairah permit':'Fujairah','fnrc wb ticket':'FNRC','driver licence':'Driver-Licence','driver landside':'Driver-Landside','airside driving permit':'Airside-Permit','dcd':'DCD','fleet registry':'Fleet','fleet':'Fleet'};
+window.ffName = function(cat){
+  const key = String(cat || '').toLowerCase().trim();
+  const c = FF_CAT[key] || String(cat || 'Report').trim().replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const d = today().slice(2).replace(/-/g, ''), k = 'ffreg_' + c + '_' + d; let n = 1;
+  try{ n = (parseInt(localStorage.getItem(k), 10) || 0) + 1; localStorage.setItem(k, String(n)); }catch(x){}
+  return 'FFReg_' + c + '_' + d + '_' + String(n).padStart(2, '0');
+};
 window.DLW = {open, savePdf, saveSheets};
 document.addEventListener('click', e => {
   const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
