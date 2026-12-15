@@ -1565,6 +1565,29 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 
 <style id="map15">
 /* Hired in: one facts line, class cards (15 Dec 2026) */
+#pgHired .crumb{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12.5px;color:var(--muted);margin:0 0 4px}
+#pgHired .crumb a{color:var(--brand);text-decoration:none;cursor:pointer}
+#pgHired .crumb a:hover{text-decoration:underline}
+#pgHired .crumb span{color:var(--rule)}
+#pgHired .fsearch{display:flex;gap:11px;align-items:center;margin:0 0 13px;flex-wrap:wrap}
+#pgHired .fsearch input{flex:1 1 240px;min-width:0;background:var(--surface);border:1px solid var(--ring);border-radius:9px;padding:8px 12px;font:inherit;font-size:13px;color:var(--ink)}
+#pgHired .fsearch input:focus{outline:2px solid var(--brand);outline-offset:-1px}
+@media (min-width:901px){
+  #pgHired #hList:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:14px;align-items:center}
+  #pgHired #hList > .coltools{grid-column:5;grid-row:2;margin:6px 0 0}
+  #pgHired #hList > .crumb{grid-column:1/-1;grid-row:1}
+  #pgHired #hList > h2#hListTitle{grid-column:1;grid-row:2;border-bottom:0;margin:6px 0 0;padding-bottom:8px}
+  #pgHired #hList > .listbar{display:contents}
+  #pgHired #hList .listbar .fsearch{grid-column:2;grid-row:2;justify-self:center;width:100%;max-width:520px;margin:6px 0 0;flex:none}
+  #pgHired #hList .listbar .viewsw{grid-column:3;grid-row:2;margin:6px 0 0}
+  #pgHired #hList .listbar .dlb{grid-column:4;grid-row:2;margin:6px 0 0}
+  #pgHired #hList > .fhline{grid-column:1/-1;grid-row:3;height:2px;background:var(--navy,#16315c);margin:0 0 8px}
+  #pgHired #hList > .cap{grid-column:1/-1;grid-row:4}
+  #pgHired #hList > .tboxes{grid-column:1/-1;grid-row:5}
+  #pgHired #hList > #hTable,#pgHired #hList > #hGrid{grid-column:1/-1;grid-row:6}
+  #pgHired #hList > .linkrow{grid-column:1/-1;grid-row:7}
+}
+@media (max-width:900px){#pgHired #hList .fhline{display:none}}
 #pgHired .hpick{margin:12px 0 12px;background:none;padding:0;gap:10px}
 #pgHired .hpick button{background:var(--surface);border:1px solid var(--ring);border-radius:20px;padding:7px 18px;font-size:13px}
 #pgHired .hpick button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
@@ -5428,7 +5451,8 @@ let drawLeads = ()=>{};
         <a class="btn" data-h="cls" data-cls="${esc(m.cls)}">All ${esc(m.cls)}</a></div>`;
   }
 
-  let listView = 'grid';
+  const CLASS_ART_H = {'Equipment':'Equipment - Excavator','Six Wheel':'Sixwheel','Other Vehicle':'Other Tanker'};
+  let listView = 'list';
   function setView(v){
     listView = v;
     const t = el('hTable'), g = el('hGrid');
@@ -5480,24 +5504,49 @@ let drawLeads = ()=>{};
       <td class="sm">${m.lpo?esc(m.lpo):'<span class="dash">no LPO</span>'}</td>
       <td class="n mny">${m.rate?money(m.rate):'<span class="dash">—</span>'}</td></tr>`;
 
+    /* same page as a Fleet category: crumb, title + count, filter, Download, type strip, navy table (15 Dec 2026) */
+    let typeSel = null, q = '';
+    const tmap = new Map(); mine.forEach(m => { const t = tmap.get(m.type) || {n:0, art:m.art}; t.n++; tmap.set(m.type, t); });
+    const types = [...tmap.entries()].sort((x,y)=>y[1].n-x[1].n);
+    const hay = m => [m.plate, m.type, m.make, m.firm, m.proj, m.drv, m.lpo].join(' ').toLowerCase();
+    const shown = () => mine.filter(m => (!typeSel || m.type===typeSel) && (!q || hay(m).includes(q)));
+    const allArt = ICONS[CLASS_ART_H[mine[0].cls]] || '';
     el('hList').innerHTML = `
-      <div class="hcrumb"><a data-h="home">Hired In</a><span>›</span><b>${esc(key)}</b></div>
-      <h2>${esc(key)} <span class="sm">— ${mine.length} machine${mine.length>1?'s':''}</span></h2>
+      <div class="crumb"><a data-h="home">Hired in</a><span>›</span><b>${esc(key)}</b></div>
+      <h2 id="hListTitle">${esc(key)} <span class="ver" id="hCount">${mine.length}</span></h2>
+      <div class="fhline"></div>
       <p class="cap">${window.NOMONEY?'':(rate?money(rate)+' a month':'No rate recorded')+' · '}${sub}</p>
-      <div class="listbar"><span class="sm" style="flex:1"></span>
+      <div class="tboxes" id="hTypes"><button type="button" class="trow on" data-type=""><img src="${allArt}" alt=""><b>${mine.length}</b><span>All</span></button>${types.map(([t,x])=>`<button type="button" class="trow" data-type="${esc(t)}"><img src="${x.art&&ICONS[x.art]?ICONS[x.art]:allArt}" alt=""><b>${x.n}</b><span>${esc(t)}</span></button>`).join('')}</div>
+      <div class="listbar">
+        <div class="fsearch"><input id="hFind" type="search" placeholder="Filter by plate, type, supplier or driver" autocomplete="off" aria-label="Filter this list"></div>
         <div class="viewsw" role="group" aria-label="How to show this list">
-          <button type="button" id="hvGrid" aria-pressed="true">Grid</button>
-          <button type="button" id="hvList" aria-pressed="false">List</button>
-        </div></div>
-      <div id="hGrid" class="vgrid">${mine.map(card).join('')}</div>
-      <div id="hTable" class="scroll" hidden><table>
+          <button type="button" id="hvGrid" aria-pressed="false">Grid</button>
+          <button type="button" id="hvList" aria-pressed="true">List</button>
+        </div>
+        <button type="button" class="btn dlb" id="hDl">Download</button>
+      </div>
+      <div id="hGrid" class="vgrid" hidden></div>
+      <div id="hTable" class="scroll"><table>
         <thead><tr><th>Plate</th><th>Type</th><th>Make</th><th>${midHead}</th>
           <th>Operator</th><th>Terms</th><th>Diesel</th><th>LPO</th>
           <th class="n mny">Rate</th></tr></thead>
-        <tbody>${mine.map(row).join('')}</tbody></table></div>
+        <tbody id="hBody"></tbody></table></div>
       <div class="linkrow"><a class="btn" data-h="home">← Back</a></div>`;
+    const paintH = () => { const r = shown();
+      el('hBody').innerHTML = r.length ? r.map(row).join('') : '<tr><td colspan="9" class="empty">Nothing matches.</td></tr>';
+      el('hGrid').innerHTML = r.map(card).join(''); el('hCount').textContent = r.length; };
+    el('hTypes').onclick = e => { const b = e.target.closest('.trow'); if(!b) return;
+      typeSel = (!b.dataset.type || typeSel===b.dataset.type) ? null : b.dataset.type;
+      el('hTypes').querySelectorAll('.trow').forEach(x => x.classList.toggle('on', x.dataset.type===(typeSel||''))); paintH(); };
+    el('hFind').oninput = e => { q = e.target.value.trim().toLowerCase(); paintH(); };
+    el('hDl').onclick = () => window.DLW && window.DLW.open({title:'Hired in', options:[['all','All'],['now','Shown now']], value:'all', run:(fmt, v) => {
+      const r = v === 'now' ? shown() : mine, man = !window.NOMONEY;
+      return window.DLW.saveSheets([{name:'Hired in', title:'Hired in', sub:key,
+        cols:[['p','Plate'],['t','Type'],['k','Make'],['f','Supplier'],['j','Project'],['o','Operator'],['d','Diesel'],['l','LPO']].concat(man ? [['r','Rate']] : []),
+        rows:r.map(m => ({p:m.plate, t:m.type, k:m.make||'', f:m.firm, j:m.proj, o:m.drv && m.drv.toUpperCase()!=='NA' ? m.drv : '', d:m.diesel ? (m.dieselOurs ? 'on us' : m.diesel) : '', l:m.lpo||'', r:m.rate||''}))}], fmt); }});
     el('hvGrid').onclick = ()=>setView('grid');
     el('hvList').onclick = ()=>setView('list');
+    paintH();
     setView(listView);
   }
 
@@ -7794,7 +7843,7 @@ function open(c){
   paint(); document.body.appendChild(ov);
 }
 /* One file name for every download: FFReg_<category>_YYMMDD_NN (NN counts per device, per category, per day). */
-const FF_CAT = {'traffic fines':'Traffic-Fines','traffic fines by vehicle':'Traffic-Fines','fines and accidents per month':'Traffic-Fines','accidents':'Accidents','diesel and hours':'Diesel','service and maintenance':'Service-Maintenance','tyres on the vehicle now':'Tyres','tyre changes on record':'Tyres','tahseel cards and masar numbers':'Tahseel-Masar','last service and odometer':'Last-Service','diesel sensors':'Diesel-Sensors','gps':'GPS','hired in landside':'Hired-Landside','hired in landside passes':'Hired-Landside','renewals':'Renewals','registration':'Registration','insurance':'Insurance','airport landside':'Truck-Landside','fujaira permit':'Fujairah','fujairah permit':'Fujairah','fnrc wb ticket':'FNRC','driver licence':'Driver-Licence','driver landside':'Driver-Landside','airside driving permit':'Airside-Permit','dcd':'DCD','fleet registry':'Fleet','fleet':'Fleet'};
+const FF_CAT = {'traffic fines':'Traffic-Fines','traffic fines by vehicle':'Traffic-Fines','fines and accidents per month':'Traffic-Fines','accidents':'Accidents','diesel and hours':'Diesel','service and maintenance':'Service-Maintenance','tyres on the vehicle now':'Tyres','tyre changes on record':'Tyres','tahseel cards and masar numbers':'Tahseel-Masar','last service and odometer':'Last-Service','diesel sensors':'Diesel-Sensors','gps':'GPS','hired in landside':'Hired-Landside','hired in landside passes':'Hired-Landside','renewals':'Renewals','registration':'Registration','insurance':'Insurance','airport landside':'Truck-Landside','fujaira permit':'Fujairah','fujairah permit':'Fujairah','fnrc wb ticket':'FNRC','driver licence':'Driver-Licence','driver landside':'Driver-Landside','airside driving permit':'Airside-Permit','dcd':'DCD','fleet registry':'Fleet','fleet':'Fleet','hired in':'Hired-In'};
 window.ffName = function(cat){
   const key = String(cat || '').toLowerCase().trim();
   const c = FF_CAT[key] || String(cat || 'Report').trim().replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
