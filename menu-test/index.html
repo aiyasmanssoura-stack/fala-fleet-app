@@ -1311,6 +1311,9 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <button role="tab" id="tabPeople" aria-selected="false" aria-controls="pgPeople">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>
       People <span class="cnt" id="cntPeople"></span></button>
+    <button role="tab" id="tabProjects" aria-selected="false" aria-controls="pgProjects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-7h6v7"/><path d="M2 21h20"/></svg>
+      Projects <span class="cnt" id="cntProjects"></span></button>
     <span class="railsect">Papers</span>
     <button role="tab" id="tabRenew" aria-selected="false" aria-controls="pgRenew">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="mkR"><rect width="32" height="32" fill="#fff"/><circle cx="22.5" cy="23" r="7.5" fill="#000"/></mask></defs><g transform="scale(0.75)" stroke-width="2.4"><g mask="url(#mkR)"><path d="M17 4H9a2.5 2.5 0 0 0-2.5 2.5v19A2.5 2.5 0 0 0 9 28h6"/><path d="M17 4l7.5 7.5V15"/><path d="M17 4v5.5a2 2 0 0 0 2 2h5.5"/><path d="M10.5 15h6"/><path d="M10.5 19.5h3"/></g><path d="M27.2 21a5.2 5.2 0 0 0-9.3-1"/><path d="M17.7 17.2v3h3"/><path d="M17.8 25a5.2 5.2 0 0 0 9.3 1"/><path d="M27.3 28.8v-3h-3"/></g></svg>
@@ -1398,6 +1401,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 
 <section id="pgHome" role="tabpanel" hidden><div id="homeBody"></div></section>
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
+<section id="pgProjects" role="tabpanel" hidden><div id="pjBody"></div></section>
 <section id="pgTyres" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Tyres</h2><span class="xlb" data-xlb="tyres"></span></div><div class="sm" id="tyUpd" style="margin-bottom:12px"></div>
 <div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows" class="tyrows"></div></div><div id="tyShow" class="tyshow"></div></div></section>
 <section id="pgDsl" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Diesel</h2><span class="xlb" data-xlb="diesel"></span></div><div class="sm" id="dsUpd" style="margin-bottom:12px"></div>
@@ -1569,7 +1573,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 #fTiles .dlbtn,#uStrip .dlbtn{font-weight:600!important;font-size:13px!important;padding:6px 12px!important;margin:0!important}
 .dlbtn:hover,.btn[data-xla="open"]:hover,#hDl:hover,#homeXl:hover,.dl-b[data-a="xl"]:hover{border-color:var(--brand)}
 /* Guest (viewer): no downloads (15 Dec 2026) */
-html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeXl,html.noDl .dl-b[data-a="xl"],html.noDl #uDl{display:none!important}
+html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeXl,html.noDl .dl-b[data-a="xl"],html.noDl #uDl,html.noDl #pjDl{display:none!important}
 /* Hired in: one facts line, class cards (15 Dec 2026) */
 #pgHired .crumb{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12.5px;color:var(--muted);margin:0 0 4px}
 #pgHired .crumb a{color:var(--brand);text-decoration:none;cursor:pointer}
@@ -6705,7 +6709,7 @@ document.addEventListener('click', e => {
 el('cntRenew').textContent = renewFlagged;
 el('cntMap').textContent = M.fleet;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
-               map:['tabMap','pgMap'], people:['tabPeople','pgPeople'],
+               map:['tabMap','pgMap'], people:['tabPeople','pgPeople'], projects:['tabProjects','pgProjects'],
                hired:['tabHired','pgHired'], fines:['tabFines','pgFines'], acc:['tabRec','pgAcc'],
                lists:['tabLists','pgLists'], rnw:['tabRenew','pgRnw'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], dsl:['tabRec','pgDsl'], svc:['tabRec','pgSvc'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
 /* One router. The hash carries the tab AND, on the Fleet tab, which view
@@ -6773,6 +6777,211 @@ function openTyres(){
     el('tyFind').oninput = drawTyres;
   }
   drawTyres();
+}
+/* ---- Projects (16 Dec 2026): one page per project, built from the daily timesheets (table timesheet_days) ---- */
+let PJ = null, pjId = '', pjView = 'time', pjMetric = 'h', pjDay = 0, pjMonth = '', pjFind = '', pjType = '', pjCss = false;
+const PJ_PHOTO = [[/amia/i, 'assets/proj-amia.jpg'], [/vindera|rmc/i, 'assets/proj-rmc.jpg']];
+const pjX = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const PJ_COL = {'Excavator':'#a81f1f','Bobcat':'#a81f1f','Roller':'#a81f1f','Grader':'#a81f1f','Shovel / Loader':'#a81f1f','JCB':'#a81f1f','Compactor':'#a81f1f','Six Wheel':'#4aa8e0','3XL Truck':'#2f52a8','Trailer':'#ef7d1a','Water Tanker':'#ffd21e','Bus':'#ffd21e','Other':'#ffd21e'};
+function pjKind(t){
+  const s = String(t || '').toLowerCase();
+  if(/water|tanker/.test(s)) return 'Water Tanker';
+  if(/six|6 ?wheel/.test(s)) return 'Six Wheel';
+  if(/trailer/.test(s)) return 'Trailer';
+  if(/[23] ?xl/.test(s)) return '3XL Truck';
+  if(/bobcat/.test(s)) return 'Bobcat';
+  if(/roller|rollar|ptr/.test(s)) return 'Roller';
+  if(/grader/.test(s)) return 'Grader';
+  if(/shovel|loader|dozer/.test(s)) return 'Shovel / Loader';
+  if(/exc/.test(s)) return 'Excavator';
+  if(/jcb|j c b/.test(s)) return 'JCB';
+  if(/compactor/.test(s)) return 'Compactor';
+  if(/\bbus\b/.test(s)) return 'Bus';
+  return 'Other';
+}
+const pjFala = o => /fala/i.test(o || '');
+const pjDigits = p => String(p || '').replace(/[^0-9]/g, '');
+async function pjLoad(){
+  if(PJ) return PJ;
+  const rows = [];
+  for(let f = 0; ; f += 1000){
+    const { data, error } = await sb.from('timesheet_days').select('project_id,work_date,plate_text,vehicle_id,machine_type,owner_text,operator_text,hours,diesel,trips,status_text').order('work_date', {ascending:true}).range(f, f + 999);
+    if(error) throw error;
+    rows.push(...(data || [])); if(!data || data.length < 1000) break;
+  }
+  const names = {}; { const r = await sb.from('projects').select('id,name'); (r.data || []).forEach(p => names[p.id] = p.name); }
+  const by = {};
+  rows.forEach(r => {
+    const P = by[r.project_id] || (by[r.project_id] = {id:r.project_id, name:names[r.project_id] || ('Project ' + r.project_id), m:{}, dates:new Set()});
+    const key = r.plate_text + '|' + (r.machine_type || '');
+    const m = P.m[key] || (P.m[key] = {plate:r.plate_text, type:r.machine_type || '', kind:pjKind(r.machine_type), owner:r.owner_text || '', fala:pjFala(r.owner_text), op:r.operator_text || '', vid:r.vehicle_id, d:{}});
+    const dt = String(r.work_date).slice(0, 10), c = m.d[dt] || (m.d[dt] = {h:null, d:null, t:null, s:''});
+    if(r.hours != null) c.h = (c.h || 0) + Number(r.hours);
+    if(r.diesel != null) c.d = (c.d || 0) + Number(r.diesel);
+    if(r.trips != null) c.t = (c.t || 0) + Number(r.trips);
+    if(r.status_text && !c.s) c.s = r.status_text;
+    if(r.hours != null) P.dates.add(dt);
+    if(r.operator_text && !m.op) m.op = r.operator_text;
+  });
+  Object.values(by).forEach(P => { P.list = Object.values(P.m); P.dates = [...P.dates].sort(); });
+  return PJ = by;
+}
+function pjCssOnce(){
+  if(pjCss) return; pjCss = true;
+  const t = document.createElement('style');
+  t.textContent = `
+#pgProjects .pjgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+#pgProjects .pjc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--ring);border-radius:13px;padding:14px 16px;cursor:pointer;font:inherit;color:inherit}
+#pgProjects .pjc:hover{border-color:var(--brand)}
+#pgProjects .pjc b{font-size:16px} #pgProjects .pjc .big{font-size:30px;font-weight:650;line-height:1}
+#pgProjects .pjc small{color:var(--muted);font-size:12px}
+#pgProjects .pjhero{position:relative;height:590px;border-radius:18px;overflow:hidden;color:#fff;margin:0 0 14px;background:radial-gradient(1200px 500px at 70% 10%,#35508f 0%,#1a2d57 45%,#0f1a36 100%) center/cover}
+#pgProjects .pjhero.ph{height:430px}
+#pgProjects .pjhero .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0b1430dd 0%,#0b143099 30%,#0b143000 60%),linear-gradient(0deg,#0b1430ee 0%,#0b143000 38%)}
+#pgProjects .pjhero .cap{position:absolute;left:26px;top:22px;font-size:14px;letter-spacing:3px;color:#d7def0;text-transform:uppercase}
+#pgProjects .pjhero .live{position:absolute;left:26px;top:52px;font-size:14px;letter-spacing:3px;color:#c4cde6;text-transform:uppercase}
+#pgProjects .pjhero .live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a3c;margin-right:8px}
+#pgProjects .pjhero .bign{position:absolute;left:26px;top:82px;font-family:Georgia,serif;font-size:84px;line-height:1}
+#pgProjects .pjhero .bign small{font-size:26px;font-style:italic;color:#d7def0;margin-left:6px}
+#pgProjects .pjhero .sub{position:absolute;left:26px;top:182px;font-family:Georgia,serif;font-style:italic;font-size:28px;color:#e6ebf7}
+#pgProjects .pjhero .mono{position:absolute;left:26px;top:226px;font-family:Consolas,monospace;font-size:14px;color:#aab6d6;letter-spacing:.04em}
+#pgProjects .pjhero .mono b{color:#fff;font-weight:400}
+#pgProjects .pjhero .seg{position:absolute;right:92px;top:24px;background:#0b1430bb;border-radius:30px;padding:6px;display:flex;gap:4px}
+#pgProjects .pjhero .seg button{font:inherit;font-size:16px;padding:9px 20px;border-radius:24px;border:0;background:transparent;color:#c9d2ea;cursor:pointer}
+#pgProjects .pjhero .seg button.on{background:#ffffff44;color:#fff}
+#pgProjects .pjhero #pjDl{position:absolute;right:24px;top:28px;width:52px;height:52px;border-radius:50%;border:0;background:#0b1430bb;color:#fff;font-size:22px;padding:0;cursor:pointer}
+#pgProjects .pjhero .panel{position:absolute;left:18px;right:18px;bottom:18px;height:150px;border-radius:18px;background:#0b1430aa;backdrop-filter:blur(6px);border:1px solid #ffffff22}
+#pgProjects .pjhero .row1{position:absolute;left:24px;top:12px;display:flex;gap:10px;align-items:center;font-size:16px;color:#cdd6ee;flex-wrap:wrap}
+#pgProjects .pjhero .row1 button{font:inherit;font-size:15px;border:0;border-radius:20px;padding:7px 14px;background:transparent;color:#cdd6ee;cursor:pointer}
+#pgProjects .pjhero .row1 button.on{background:#ffffff33;color:#fff}
+#pgProjects .pjhero .row1 .arr{width:40px;height:40px;border-radius:50%;background:#ffffff22;padding:0}
+#pgProjects .pjhero .row1 .now{border:1.5px solid #e8905a;color:#fff}
+#pgProjects .pjhero .rt{position:absolute;right:24px;top:24px;font-size:15px;color:#a9b5d4}
+#pgProjects .pjhero .rt b{color:#fff;font-weight:600}
+#pgProjects .pjhero .bar{position:absolute;left:26px;right:26px;top:76px;height:12px;border-radius:6px;background:#243a6e}
+#pgProjects .pjhero .bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#4a6bb8}
+#pgProjects .pjhero .tk{position:absolute;top:-10px;height:32px;padding:0;border:0;background:transparent;cursor:pointer}
+#pgProjects .pjhero .tk i{position:absolute;left:50%;top:6px;width:2px;height:20px;margin-left:-1px;background:#ffffff33}
+#pgProjects .pjhero .tk.r i{background:#ffd21e}
+#pgProjects .pjhero .tk.t i{background:#fff;height:26px;top:3px}
+#pgProjects .pjhero .knob{position:absolute;top:-5px;width:22px;height:22px;border-radius:50%;background:#fff;margin-left:-11px;box-shadow:0 0 0 4px #ffffff33;pointer-events:none}
+#pgProjects .pjhero .lab{position:absolute;left:26px;right:26px;top:102px;display:flex;justify-content:space-between;font-size:15px;color:#a9b5d4}
+#pgProjects .pjhero .lab em{font-family:Georgia,serif;color:#cdd6ee}
+#pgProjects .pjhero .note{position:absolute;left:26px;bottom:3px;font-family:Georgia,serif;font-style:italic;font-size:13px;color:#9aa7c8}
+#pgProjects{min-width:0;max-width:100%}#pgProjects .pjrow{display:flex;gap:14px;align-items:flex-start;min-width:0}#pgProjects .pjmain{max-width:100%}
+#pgProjects .pjside{width:200px;flex:none;background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:8px}
+#pgProjects .pjside button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:7px;font:inherit;font-size:13px;color:inherit;cursor:pointer}
+#pgProjects .pjside button.on{background:var(--gap-w,#eef1f8)}
+#pgProjects .pjside .dot{width:10px;height:10px;border-radius:50%;flex:none}
+#pgProjects .pjmain{flex:1;min-width:0;background:var(--surface);border:1px solid var(--ring);border-radius:12px;overflow:hidden}
+#pgProjects .pjbar{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+#pgProjects .pjbar input{flex:1;min-width:0;height:34px;border:1px solid var(--ring);border-radius:8px;padding:0 12px;font:inherit;background:var(--surface);color:inherit}
+#pgProjects .pjscroll{overflow-x:auto}
+#pgProjects table.pjt{border-collapse:collapse;width:100%;font-size:12.5px}
+#pgProjects .pjt th{background:var(--navy);color:#fff;padding:8px 6px;text-align:center;font-size:12px;white-space:nowrap;position:sticky;top:0}
+#pgProjects .pjt th.l,#pgProjects .pjt td.l{text-align:left}
+#pgProjects .pjt td{padding:6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+#pgProjects .pjt td.st{color:var(--muted);font-size:11px}
+#pgProjects .pjt td.sel,#pgProjects .pjt th.sel{background:rgba(232,144,90,.22);color:inherit}
+#pgProjects .pjt th.sel{background:#b3641f;color:#fff}
+#pgProjects .pjt td.tot{background:var(--gap-w,#eef1f8);font-weight:700}
+#pgProjects .pjt tr.foot td{background:var(--gap-w,#eef1f8);font-weight:700}
+#pgProjects .pjt a{color:var(--brand);text-decoration:none;font-weight:650;cursor:pointer}
+#pgProjects .own{font-size:11px;border-radius:9px;padding:1px 8px;font-weight:700;margin-right:6px}
+#pgProjects .own.f{background:#d8ecd9;color:#1d6b2c} #pgProjects .own.h{background:#fde5cc;color:#9a5410}
+#pgProjects .nia{font-size:11px;color:var(--muted);margin-left:6px}
+#pgProjects .pjnote{font-size:12px;color:var(--muted);padding:8px 12px}
+@media (max-width:760px){#pgProjects .pjhero{height:auto;min-height:560px}#pgProjects .pjhero .bign{font-size:56px;top:92px}#pgProjects .pjhero .sub{top:164px;font-size:22px}#pgProjects .pjhero .mono{top:204px;left:26px;right:16px;font-size:12px}#pgProjects .pjhero .seg{left:16px;right:16px;top:250px;justify-content:space-between}#pgProjects .pjhero .seg button{padding:8px 12px;font-size:14px}#pgProjects .pjhero #pjDl{top:16px;right:16px;width:40px;height:40px}#pgProjects .pjhero .panel{height:170px}#pgProjects .pjhero .rt{display:none}#pgProjects .pjhero .panel{height:190px}#pgProjects .pjhero .row1{left:12px;right:12px;gap:4px;flex-wrap:nowrap;font-size:14px}#pgProjects .pjhero .row1 button{padding:6px 9px;font-size:13px}#pgProjects .pjhero .row1 .arr{width:32px;height:32px;flex:none}#pgProjects .pjhero .bar{top:88px}#pgProjects .pjhero .lab{top:114px}#pgProjects .pjhero .note{display:none}#pgProjects .pjhero .row1>span{display:none}#pgProjects .pjhero .panel{height:150px}#pgProjects .pjhero .bar{top:66px}#pgProjects .pjhero .lab{top:92px}#pgProjects .pjrow{flex-direction:column}#pgProjects .pjside{width:100%;display:flex;flex-wrap:wrap}#pgProjects .pjside button{width:auto}}`;
+  document.head.appendChild(t);
+}
+function pjMonthDays(mon){ const [y, m] = mon.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+const pjMetricLabel = {h:['hours', 'Hrs'], d:['litres', 'Diesel'], t:['trips', 'Trips']};
+function pjFmt(n){ return n == null ? '' : Number(n).toLocaleString('en-GB', {maximumFractionDigits:1}); }
+function pjLink(m){
+  const dg = pjDigits(m.plate); if(!dg) return '';
+  const H = (((window.APPDATA || {}).HIRE || {}).rows || []).filter(r => pjDigits(r.plate) === dg);
+  if(H.length === 1) return '#h/' + encodeURIComponent(H[0].plate);
+  const F = Object.values(((window.APPDATA || {}).F || {}).vehicles || {}).filter(v => pjDigits(v.plate) === dg);
+  if(F.length === 1) return '#v/' + encodeURIComponent(F[0].plate);
+  return '';
+}
+async function openProjects(arg){
+  pjCssOnce();
+  const body = el('pjBody');
+  if(!PJ){ body.innerHTML = '<p class="sm">Loading the timesheets…</p>'; try{ await pjLoad(); }catch(e){ body.innerHTML = '<p class="sm">Could not load the timesheets. Try again.</p>'; return; } }
+  const ids = Object.keys(PJ);
+  if(!arg || !PJ[arg]){ pjId = ''; return pjHome(ids, body); }
+  if(pjId !== arg){ pjId = arg; pjView = 'time'; pjMetric = 'h'; pjDay = 0; pjFind = ''; pjType = ''; pjMonth = ''; }
+  pjDraw(body);
+}
+function pjHome(ids, body){
+  const rows = ids.map(i => PJ[i]).sort((a, b) => a.name.localeCompare(b.name));
+  body.innerHTML = `<h2 style="margin-bottom:2px">Projects</h2><p class="cap">Where each machine works this month, from the daily timesheets. Own and hired together.</p>
+  <div class="pjgrid">${rows.map(P => { const hrs = P.list.reduce((a, m) => a + Object.values(m.d).reduce((b, c) => b + (c.h || 0), 0), 0); const last = P.dates.length ? P.dates[P.dates.length - 1] : '';
+    return `<button type="button" class="pjc" data-pj="${P.id}"><b>${pjX(P.name)}</b><span class="big">${pjFmt(hrs)}</span><small>hours this month</small><small>${P.list.length} machines · ${P.list.filter(m => m.fala).length} Fala · ${P.list.filter(m => !m.fala).length} hired</small>${last ? `<small>timesheet up to ${new Date(last + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'})}</small>` : ''}</button>`; }).join('')}</div>`;
+  body.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { location.hash = '#projects/' + b.dataset.pj; });
+}
+function pjDraw(body){
+  const P = PJ[pjId]; if(!P) return;
+  const photo = (PJ_PHOTO.find(p => p[0].test(P.name)) || [])[1] || '';
+  const months = [...new Set(P.dates.map(d => d.slice(0, 7)))]; if(!months.length) months.push(new Date().toISOString().slice(0, 7));
+  if(!pjMonth || !months.includes(pjMonth)) pjMonth = months[months.length - 1];
+  const mi = months.indexOf(pjMonth), nd = pjMonthDays(pjMonth);
+  const dates = P.dates.filter(d => d.startsWith(pjMonth)), last = dates.length ? +dates[dates.length - 1].slice(8) : 0;
+  const rep = new Set(dates.map(d => +d.slice(8)));
+  const iso = d => pjMonth + '-' + String(d).padStart(2, '0');
+  const mval = (m, d) => { const c = m.d[iso(d)]; return c ? c[pjMetric] : null; };
+  const kinds = {}; P.list.forEach(m => kinds[m.kind] = (kinds[m.kind] || 0) + 1);
+  const q = pjFind.trim().toLowerCase();
+  let vis = P.list.filter(m => (!pjType || m.kind === pjType) && (!q || (m.plate + ' ' + m.owner + ' ' + m.op + ' ' + m.type).toLowerCase().includes(q)));
+  if(pjView === 'hire') vis = vis.filter(m => !m.fala);
+  const total = (ms, d) => ms.reduce((a, m) => a + (d ? (mval(m, d) || 0) : Array.from({length:nd}, (_, i) => mval(m, i + 1) || 0).reduce((x, y) => x + y, 0)), 0);
+  const big = pjDay ? total(P.list, pjDay) : total(P.list, 0);
+  const todayD = new Date().toISOString().slice(0, 10), isThisMonth = todayD.startsWith(pjMonth), todayN = isThisMonth ? +todayD.slice(8) : 0;
+  const knobDay = pjDay || todayN || last || 1;
+  const dn = d => new Date(iso(d) + 'T00:00:00Z').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+  const monLabel = new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', year:'numeric', timeZone:'UTC'});
+  const lastLabel = last ? new Date(iso(last) + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'}) : '';
+  const nF = P.list.filter(m => m.fala).length;
+  const ticks = Array.from({length:nd}, (_, i) => { const d = i + 1; return `<button type="button" class="tk${rep.has(d) ? ' r' : ''}${d === todayN ? ' t' : ''}" style="left:${(i / nd * 100).toFixed(3)}%;width:${(100 / nd).toFixed(3)}%" data-d="${d}" title="${dn(d)}" aria-label="${dn(d)}"><i></i></button>`; }).join('');
+  const dayCols = Array.from({length:(mi === months.length - 1 ? Math.max(last, 1) : nd)}, (_, i) => i + 1);
+  let main = '';
+  if(pjView === 'time'){
+    main = `<div class="pjscroll"><table class="pjt"><thead><tr><th>#</th><th class="l">Plate</th><th class="l">Type</th><th class="l">Owner</th>${dayCols.map(d => `<th class="${d === pjDay ? 'sel' : ''}">${d}</th>`).join('')}<th>Total</th></tr></thead><tbody>${vis.map((m, i) => `<tr><td>${i + 1}</td><td class="l">${(() => { const l = pjLink(m); return `<b>${l ? `<a href="${l}">${pjX(m.plate)}</a>` : pjX(m.plate)}</b>${l || /^(Plate|Compactor|Hand|Serial|-)/.test(m.plate) ? '' : '<span class="nia">not in the app yet</span>'}`; })()}</td><td class="l">${pjX(m.type)}</td><td class="l"><span class="own ${m.fala ? 'f' : 'h'}">${m.fala ? 'Fala' : 'Hired'}</span>${pjX(m.owner)}</td>${dayCols.map(d => { const c = m.d[iso(d)], v = c ? c[pjMetric] : null; return `<td class="${d === pjDay ? 'sel' : ''}${v == null && c && c.s ? ' st' : ''}">${v != null ? pjFmt(v) : (c && c.s ? pjX(c.s) : '')}</td>`; }).join('')}<td class="tot">${pjFmt(total([m], 0))}</td></tr>`).join('')}<tr class="foot"><td></td><td class="l" colspan="3">${vis.length} machines · ${pjMetricLabel[pjMetric][0]} per day</td>${dayCols.map(d => `<td class="${d === pjDay ? 'sel' : ''}">${pjFmt(total(vis, d))}</td>`).join('')}<td class="tot">${pjFmt(total(vis, 0))}</td></tr></tbody></table></div><div class="pjnote">Grey letters = status that day (TR transport, H holiday, BD breakdown, A absent). Press a day on the slider to mark it.</div>`;
+  }else{
+    main = `<div class="pjscroll"><table class="pjt"><thead><tr><th>#</th><th class="l">Plate</th><th class="l">Type</th><th class="l">Owner</th><th class="l">Operator</th><th>Days worked</th><th>Hours</th><th>Diesel</th></tr></thead><tbody>${vis.map((m, i) => { const cs = Object.entries(m.d).filter(e => e[0].startsWith(pjMonth)).map(e => e[1]), l = pjLink(m);
+      return `<tr><td>${i + 1}</td><td class="l"><b>${l ? `<a href="${l}">${pjX(m.plate)}</a>` : pjX(m.plate)}</b>${l || /^(Plate|Compactor|Hand|Serial|-)/.test(m.plate) ? '' : '<span class="nia">not in the app yet</span>'}</td><td class="l">${pjX(m.type)}</td><td class="l"><span class="own ${m.fala ? 'f' : 'h'}">${m.fala ? 'Fala' : 'Hired'}</span>${pjX(m.owner)}</td><td class="l">${pjX(m.op)}</td><td>${cs.filter(c => c.h > 0).length}</td><td>${pjFmt(cs.reduce((a, c) => a + (c.h || 0), 0))}</td><td>${pjFmt(cs.reduce((a, c) => a + (c.d || 0), 0)) || ''}</td></tr>`; }).join('')}</tbody></table></div>${pjView === 'hire' ? '<div class="pjnote">Hire history and rates are in the Hired in pages. This list shows the machines on this project that are not Fala\'s.</div>' : ''}`;
+  }
+  body.innerHTML = `<div class="crumb" style="margin:0 0 8px;font-size:12.5px"><a href="#projects" style="color:var(--brand);text-decoration:none">Projects</a> › <b>${pjX(P.name)}</b></div>
+  <div class="pjhero${photo ? '' : ' ph'}"${photo ? ` style="background-image:url('${photo}')"` : ''}><div class="shade"></div>
+    <div class="cap">${pjX(P.name)} · Project</div>
+    <div class="live"><i></i>Timesheet${lastLabel ? ' · up to ' + lastLabel : ''}</div>
+    <div class="bign">${pjFmt(big) || 0}<small>${pjMetricLabel[pjMetric][0]}</small></div>
+    <div class="sub">${pjDay ? dn(pjDay) : monLabel}</div>
+    <div class="mono">MACHINES <b>${P.list.length}</b> &nbsp; FALA <b>${nF}</b> &nbsp; HIRED <b>${P.list.length - nF}</b> &nbsp; DAYS REPORTED <b>${rep.size}</b></div>
+    <div class="seg" role="tablist"><button type="button" data-v="time" class="${pjView === 'time' ? 'on' : ''}">Timesheet</button><button type="button" data-v="mach" class="${pjView === 'mach' ? 'on' : ''}">Machines</button><button type="button" data-v="hire" class="${pjView === 'hire' ? 'on' : ''}">Hire</button></div>
+    <button type="button" id="pjDl" class="dlbtn" aria-label="Download" title="Download">&#8681;</button>
+    <div class="panel"><div class="row1"><button type="button" class="arr" data-mo="-1" ${mi === 0 ? 'disabled' : ''} aria-label="Earlier month">&lsaquo;</button><span>${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', timeZone:'UTC'})}</span><button type="button" class="arr" data-mo="1" ${mi === months.length - 1 ? 'disabled' : ''} aria-label="Later month">&rsaquo;</button>${['h', 'd', 't'].map(k => `<button type="button" data-m="${k}" class="${pjMetric === k ? 'on' : ''}">${pjMetricLabel[k][1]}</button>`).join('')}<button type="button" class="now" data-now>Today</button></div>
+      <div class="rt">Fala <b>${nF}</b> · Hired <b>${P.list.length - nF}</b> · from the daily timesheets</div>
+      <div class="bar"><div class="fill" style="width:${((knobDay - 0.5) / nd * 100).toFixed(2)}%"></div>${ticks}<span class="knob" style="left:${((knobDay - 0.5) / nd * 100).toFixed(2)}%"></span></div>
+      <div class="lab"><span>1 ${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'})}</span><em>${pjDay ? dn(pjDay) : (todayN ? 'Today ' + todayN + ' ' + new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'}) : '')}</em><span>${nd} ${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'})}</span></div>
+      <div class="note">Yellow marks = days with a report · press a day to mark it</div></div></div>
+  <div class="pjrow"><div class="pjside"><button type="button" data-t="" class="${pjType ? '' : 'on'}"><b>${P.list.length}</b> All</button>${Object.keys(kinds).sort((a, b) => kinds[b] - kinds[a]).map(k => `<button type="button" data-t="${pjX(k)}" class="${pjType === k ? 'on' : ''}"><span class="dot" style="background:${PJ_COL[k] || '#999'}"></span><b>${kinds[k]}</b> ${pjX(k)}</button>`).join('')}</div>
+  <div class="pjmain"><div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div>${main}</div></div>`;
+  body.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { pjView = b.dataset.v; pjDraw(body); });
+  body.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { pjMetric = b.dataset.m; pjDraw(body); });
+  body.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { pjType = b.dataset.t; pjDraw(body); });
+  body.querySelectorAll('.tk').forEach(b => b.onclick = () => { pjDay = pjDay === +b.dataset.d ? 0 : +b.dataset.d; pjDraw(body); });
+  body.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { pjMonth = months[mi + +b.dataset.mo]; pjDay = 0; pjDraw(body); });
+  const nb = body.querySelector('[data-now]'); if(nb) nb.onclick = () => { pjDay = todayN || 0; pjDraw(body); };
+  const f = el('pjFind'); f.oninput = () => { pjFind = f.value; const pos = f.selectionStart; pjDraw(body); const g = el('pjFind'); g.focus(); g.setSelectionRange(pos, pos); };
+  el('pjDl').onclick = () => {
+    if(window.MYROLE === 'viewer' || !window.DLW) return;
+    window.DLW.open({title:'Project ' + P.name, options:[['all', 'All machines'], ['fala', 'Fala only'], ['hired', 'Hired only']], value:'all', run:(fmt, v) => {
+      const r = P.list.filter(m => v === 'all' || (v === 'fala') === m.fala);
+      const cols = [['p', 'Plate'], ['t', 'Type'], ['o', 'Owner']].concat(dayCols.map(d => ['d' + d, String(d)])).concat([['tot', 'Total']]);
+      return window.DLW.saveSheets([{name:'Timesheet', title:'Project ' + P.name, sub:monLabel + ' · ' + pjMetricLabel[pjMetric][0] + ' · ' + r.length + ' machines', cols, rows:r.map(m => { const o = {p:m.plate, t:m.type, o:m.owner}; dayCols.forEach(d => { const v = mval(m, d); o['d' + d] = v != null ? v : ((m.d[iso(d)] || {}).s || ''); }); o.tot = total([m], 0); return o; })}], fmt); }});
+  };
 }
 let dsSel = '', dsCss = false;
 function openDiesel(){
@@ -6893,6 +7102,7 @@ function apply(hash){
   if(h.startsWith('fleet/')){ show('fleet', false); openFleet('list', h.slice(6)); return; }
   if(h.startsWith('people/')){ show('people', false); openPeople('list', h.slice(7)); return; }
   if(h === 'people'){ show('people', false); openPeople('home'); return; }
+  if(h === 'projects' || h.startsWith('projects/')){ show('projects', false); openProjects(h.slice(9)); return; }
   if(h.startsWith('h/')){ show('hired', false); openHired('card', h.slice(2)); return; }
   if(h.startsWith('hired/f/')){ show('hired', false); openHired('firm', h.slice(8)); return; }
   if(h.startsWith('hired/p/')){ show('hired', false); openHired('proj', h.slice(8)); return; }
@@ -6906,6 +7116,7 @@ el('tabRenew').onclick = ()=>{ if(route() === 'renewals'){ toggleRenew(); return
   if(document.body.classList.contains('railclosed') && window.matchMedia('(min-width:901px)').matches) toggleRenew(); else openRenewGrp(); };
 el('tabMap').onclick   = ()=>{ location.hash='#map';      show('map', true); };
 el('tabPeople').onclick= ()=>{ location.hash='#people';   show('people', true); openPeople('home'); };
+el('tabProjects').onclick= ()=>{ location.hash='#projects'; show('projects', true); openProjects(''); };
 el('tabHired').onclick = ()=>{ location.hash='#hired';    show('hired', true);  openHired('home'); };
 el('tabFines').onclick = ()=>{ location.hash='#fines';    show('fines', true); };
 el('tabLists').onclick = ()=>{ toggleLists(); };
@@ -7196,7 +7407,7 @@ addEventListener('load', ()=>requestAnimationFrame(drawLeads));
    right-click shows "Open in new tab" and "Copy link". The look of the page is not changed. */
 (function(){
   const enc = encodeURIComponent, base = () => location.href.split('#')[0];
-  const TAB = {tabHome:'#home', tabFleet:'#fleet', tabRenew:'#renewals', tabMap:'#map', tabSettings:'#settings', tabPeople:'#people', tabHired:'#hired', tabFines:'#fines'};
+  const TAB = {tabHome:'#home', tabFleet:'#fleet', tabRenew:'#renewals', tabMap:'#map', tabSettings:'#settings', tabPeople:'#people', tabProjects:'#projects', tabHired:'#hired', tabFines:'#fines'};
   function hashFor(n){
     if(!n || !n.closest) return '';
     const q = n.closest('.qrow[data-hash]'); if(q) return q.dataset.hash;
@@ -7868,7 +8079,7 @@ window.ffName = function(cat){
 };
 const noGuest = f => function(){ if(window.MYROLE === 'viewer') return; return f.apply(this, arguments); };
 window.DLW = {open: noGuest(open), savePdf: noGuest(savePdf), saveSheets: noGuest(saveSheets)};
-document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.target.closest('[data-fdl],.xlb [data-xla],.dl-b[data-a="xl"],#hDl,#homeXl,#uDl')){ e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.target.closest('[data-fdl],.xlb [data-xla],.dl-b[data-a="xl"],#hDl,#homeXl,#uDl,#pjDl')){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
   const kind = b.closest('.xlb').dataset.xlb, own = (window.XLPAGE || {})[kind];

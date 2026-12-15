@@ -34,7 +34,12 @@ const hire_terms=[500,501,502,503,504].map((v,i)=>({id:600+i,vehicle_id:v,suppli
 const hire_postings=[500,501,502,503,504].map((v,i)=>({id:700+i,hire_terms_id:600+i,project_id:1+i%2,note:null}));
 const projects=[{id:1,name:'TEST PROJECT A',site_id:1,status:'current'},{id:2,name:'TEST PROJECT B',site_id:2,status:'current'}];
 const suppliers=[{id:1,name:'Supplier One'},{id:2,name:'Supplier Two'}];
-const T={vehicles,people,sites,paper_types:pt,papers,loc_days:days,loc_options:[],loc_boxes:[],hire_terms,hire_terms_open:hire_terms,hire_postings,projects,suppliers,app_users:[{id:'u',role:'admin'}]};
+
+const tsd=[]; { const mk=(pid,plate,type,owner,op,days)=>days.forEach(d=>tsd.push({project_id:pid,work_date:'2026-12-'+String(d).padStart(2,'0'),plate_text:plate,vehicle_id:null,machine_type:type,owner_text:owner,operator_text:op,hours:(d%7===6?null:(d%5===0?6:10)),diesel:(d%3===0?120:null),trips:type==='Six Wheel'?20+d%5:null,status_text:(d%7===6?'H':null)}));
+  const D=[1,2,3,4,5,6,7,8,9,10,11,12];
+  mk(1,'10001','Excavator','Fala','Test Operator A',D); mk(1,'10002','Excavator','Supplier One','Test Operator B',D); mk(1,'10003','Six Wheel','Fala','Test Operator C',D); mk(1,'10004','Six Wheel','Supplier Two','Test Operator D',D); mk(1,'10005','Bobcat','Supplier One','Test Operator E',D); mk(1,'10006','Roller','Fala','Test Operator F',D); mk(1,'10007','Water Tanker','Supplier Two','Test Operator G',D); mk(1,'Compactor','Compactor','Supplier One','',D); mk(1,'10008','3XL Truck','Fala','Test Operator H',D.slice(0,4));
+  mk(2,'20001','Excavator','Supplier One','Test Operator I',D.slice(0,6)); mk(2,'20002','Grader','Fala','Test Operator J',D.slice(0,6)); }
+const T={timesheet_days:tsd,vehicles,people,sites,paper_types:pt,papers,loc_days:days,loc_options:[],loc_boxes:[],hire_terms,hire_terms_open:hire_terms,hire_postings,projects,suppliers,app_users:[{id:'u',role:'admin'}]};
 function qb(t){ let rows=(T[t]||[]).slice(), single=false;
   const b={select(){return b},eq(c,v){rows=rows.filter(r=>r[c]===v);return b},in(c,a){rows=rows.filter(r=>a.includes(r[c]));return b},not(c,o,v){rows=rows.filter(r=>r[c]!==v);return b},gte(c,v){rows=rows.filter(r=>r[c]>=v);return b},lte(c,v){rows=rows.filter(r=>r[c]<=v);return b},order(c,o){const asc=!o||o.ascending!==false;rows.sort((x,y)=>(x[c]<y[c]?-1:x[c]>y[c]?1:0)*(asc?1:-1));return b},range(a,z){rows=rows.slice(a,z+1);return b},limit(n){rows=rows.slice(0,n);return b},maybeSingle(){single=true;return b},
    insert(){return b},update(){return b},upsert(){return b},delete(){return b},
