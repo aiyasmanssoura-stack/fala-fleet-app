@@ -1564,6 +1564,12 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </section>
 
 <style id="map15">
+/* ONE Download button look everywhere (15 Dec 2026) */
+.dlbtn,.btn[data-xla="open"],#hDl,#homeXl,.dl-b[data-a="xl"]{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;line-height:1.3;cursor:pointer;margin:0}
+#fTiles .dlbtn,#uStrip .dlbtn{font-weight:600!important;font-size:13px!important;padding:6px 12px!important;margin:0!important}
+.dlbtn:hover,.btn[data-xla="open"]:hover,#hDl:hover,#homeXl:hover,.dl-b[data-a="xl"]:hover{border-color:var(--brand)}
+/* Guest (viewer): no downloads (15 Dec 2026) */
+html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeXl,html.noDl .dl-b[data-a="xl"],html.noDl #uDl{display:none!important}
 /* Hired in: one facts line, class cards (15 Dec 2026) */
 #pgHired .crumb{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12.5px;color:var(--muted);margin:0 0 4px}
 #pgHired .crumb a{color:var(--brand);text-decoration:none;cursor:pointer}
@@ -2604,6 +2610,7 @@ let drawLeads = ()=>{};
       <span class="fbar" title="${fvOk} vehicles with papers all valid, ${fvSoon} with something due soon, ${fvExp} with expired papers"><i style="width:${fvPct(fvOk)}%;background:#2e9e4f"></i><i style="width:${fvPct(fvSoon)}%;background:#e6a800"></i><i style="width:${fvPct(fvExp)}%;background:#b3261e"></i></span>
       `;
     el('fTiles').appendChild(el('vAdd'));
+    { const dlb = document.createElement('button'); dlb.type = 'button'; dlb.className = 'dlbtn'; dlb.setAttribute('data-fdl', ''); dlb.textContent = 'Download'; el('fTiles').insertBefore(dlb, el('vAdd')); }
 
     const catCard = (c,i)=>{
       const mine = all.filter(v=>v.cls===c.name);
@@ -5189,6 +5196,12 @@ let drawLeads = ()=>{};
       + `<span class="fs ${ex?'fs-crit':''}"><b>${ex}</b>expired papers</span><span class="fs ${so?'fs-warn':''}"><b>${so}</b>due soon</span>`
       + `<span class="fs-sp"></span>`
       + `<span class="fbar" title="${okN} people with nothing expired or due, ${soP.size} with something due soon, ${exP.size} with expired papers"><i style="width:${pct(okN)}%;background:#2e9e4f"></i><i style="width:${pct(soP.size)}%;background:#e6a800"></i><i style="width:${pct(exP.size)}%;background:#b3261e"></i></span>`;
+    strip.insertAdjacentHTML('beforeend', '<button type="button" class="dlbtn" id="uDl">Download</button>');
+    el('uDl').onclick = () => { const gs = DIVS.filter(d=>all.some(p=>divOf(p)===d[0])); window.DLW && window.DLW.open({title:'People', checks:gs.map(d=>[d[0], d[1]]), run:(fmt, v, keys) => {
+      const r = all.filter(p => keys.includes(divOf(p)));
+      return window.DLW.saveSheets([{name:'People', title:'People', sub:gs.filter(d=>keys.includes(d[0])).map(d=>d[1]).join(', ') + ' · ' + r.length,
+        cols:[['n','Name'],['g','Group'],['r','Role'],['c','Code'],['e','Employee no.'],['s','Site'],['t','Status'],['v','Vehicle']],
+        rows:r.map(p => ({n:p.name, g:(DIVS.find(d=>d[0]===divOf(p))||[])[1]||'', r:p.role||'', c:p.code||'', e:p.emp||'', s:p.site||'', t:p.status||'', v:(p.runs||[]).map(x=>x.plate).join(', ')}))}], fmt); }}); };
     if(ua) strip.appendChild(ua);
     /* one button per table, in the Fleet page colour code; press to go to it */
     const chips = DIVS.map(([k,l])=>[k,l,all.filter(p=>divOf(p)===k).length]).filter(c=>c[2]);
@@ -6034,7 +6047,7 @@ function homeExcel(){
 }
 function homeExcelStart(pick){
   const b = el('homeXl') || {}; b.disabled = true; b.textContent = 'Preparing…';
-  const done = () => { b.disabled = false; b.textContent = 'Download Excel'; };
+  const done = () => { b.disabled = false; b.textContent = 'Download'; };
   const go2 = () => { homeExcelRun(pick).then(done).catch(e => { alert('Could not make the Excel file: ' + e.message); done(); }); };
   if(window.FalaXlsx) return go2();
   const s = document.createElement('script'); s.src = 'xlexport.js'; s.onload = go2;
@@ -6228,7 +6241,7 @@ function renderSettings(){
       `<a href="#settings/${c[0]}" class="setcard" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;text-decoration:none">${ICON[c[0]]}<span style="flex:1"><b style="display:block;font-size:15px">${c[1]}</b><span class="sm">${c[2]}</span></span><span class="sm" style="font-size:18px">&rsaquo;</span></a>`).join('')}</div>
       <style>.setcard:hover{background:var(--soft,#f4f2ec)!important}</style>`;
     root.firstElementChild.nextElementSibling.insertAdjacentHTML('beforeend',
-      `<div class="setcard" id="setXl" role="button" tabindex="0" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M12 17v-6"/><path d="M9.5 14.5l2.5 2.5l2.5 -2.5"/></svg><span style="flex:1"><b style="display:block;font-size:15px">Download Excel</b><span class="sm">The whole app in one Excel file, to keep as a backup or to work with</span></span><button type="button" class="btn" id="homeXl" style="background:var(--navy,#16315c);color:#fff">Download Excel</button></div>`);
+      `<div class="setcard" id="setXl" role="button" tabindex="0" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M12 17v-6"/><path d="M9.5 14.5l2.5 2.5l2.5 -2.5"/></svg><span style="flex:1"><b style="display:block;font-size:15px">Download Excel</b><span class="sm">The whole app in one Excel file, to keep as a backup or to work with</span></span><button type="button" class="btn dlbtn" id="homeXl">Download</button></div>`);
     el('setXl').onclick = e => { if(e.target.closest('button')) return; homeExcel(); };
     el('homeXl').onclick = homeExcel;
   }
@@ -7277,6 +7290,7 @@ async function start() {
   window.APPDATA = Object.assign({}, X, { F, R: AppData.buildR(F, db, iso), M: AppData.buildM(F, db, iso, window.GEO), PPL: AppData.buildPPL(F), HIRE: AppData.buildHIRE(db, iso), FINES: AppData.buildFINES(db) });   // HIRE, FINES: next steps
   window.APPREPORTS = db.report_files || []; window.APPPEOPLE = db.people; window.APPSITES = db.sites; window.APPPROJECTS = db.projects; window.APPSUPPLIERS = (db.suppliers || []).map(x => ({ id: x.id, name: x.name }));
   try { const u = (await sb.auth.getUser()).data.user; const r = await sb.from('app_users').select('role').eq('id', u.id).maybeSingle(); window.MYROLE = r.data ? r.data.role : ''; } catch (e) { window.MYROLE = ''; }
+  document.documentElement.classList.toggle('noDl', window.MYROLE === 'viewer');
   try { const u2 = (await sb.auth.getUser()).data.user; const em = (u2 && u2.email) || ''; const nm = (u2 && u2.user_metadata && (u2.user_metadata.full_name || u2.user_metadata.name)) || em.split('@')[0];
     const parts = nm.split(/[\s._\-]+/).filter(Boolean); const ini = ((parts[0] || '?')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : (parts[0] || '')[1] || '')).toUpperCase();
     const RN = {admin: 'Admin', editor: 'Editor', manager: 'Manager', viewer: 'Guest', amia_editor: 'AMIA Project Editor'};
@@ -7637,19 +7651,19 @@ async function logoJpeg(){
 }
 
 /* ---------- the dialog ---------- */
-const S = {fmt:'xlsx', scope:'list', classes:new Set(), tsub:new Set(['trplate','trreg','trins','trfuj']), inc:INC.map(g=>g[0]), err:'', busy:false};
+const S = {home:false, fmt:'xlsx', scope:'list', classes:new Set(), tsub:new Set(['trplate','trreg','trins','trfuj']), inc:INC.map(g=>g[0]), err:'', busy:false};
 let ov = null;
 function close(){ if(ov){ ov.remove(); ov = null; } }
 function paintDlg(){
   const F = window.FLEETDL; if(!F || !ov) return;
-  const cls = F.classes(), cur = F.cur();
-  const nList = F.rows([cur]).length, nAll = F.rows(cls.map(c=>c[0])).length;
+  const cls = F.classes(), cur = S.home ? '' : F.cur();
+  const nList = cur ? F.rows([cur]).length : 0, nAll = F.rows(cls.map(c=>c[0])).length;
   const nSel = S.scope==='list' ? nList : S.scope==='all' ? nAll : F.rows([...S.classes]).length;
   const pill = (attr, on, text) => '<button type="button" class="dlw-p'+(on?' on':'')+'" '+attr+'>'+text+'</button>';
   ov.querySelector('.fdl').innerHTML = `
     <h3>Download Fleet</h3>
     <div class="dlw-l">File</div>${pill('data-fmt="pdf"', S.fmt==='pdf', 'PDF')}${pill('data-fmt="xlsx"', S.fmt==='xlsx', 'Excel')}
-    <div class="dlw-l">Which vehicles</div>${pill('data-sc="list"', S.scope==='list', 'This list: '+esc(cur)+' · '+nList)}${pill('data-sc="all"', S.scope==='all', 'Whole fleet · '+nAll)}${pill('data-sc="pick"', S.scope==='pick', 'Choose classes'+(S.scope==='pick'?' · '+nSel:''))}
+    <div class="dlw-l">Which vehicles</div>${cur ? pill('data-sc="list"', S.scope==='list', 'This list: '+esc(cur)+' · '+nList) : ''}${pill('data-sc="all"', S.scope==='all', 'Whole fleet · '+nAll)}${pill('data-sc="pick"', S.scope==='pick', 'Choose classes'+(S.scope==='pick'?' · '+nSel:''))}
     ${S.scope==='pick' ? '<div class="cls">'+cls.map(c=>'<label><input type="checkbox" data-cl="'+esc(c[0])+'" '+(S.classes.has(c[0])?'checked':'')+'>'+esc(c[0])+' <span class="c">'+c[1]+'</span></label>').join('')+'</div>' : ''}
     <div class="dlw-l">Include (plate is always there)</div>
     ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>'
@@ -7658,7 +7672,8 @@ function paintDlg(){
     <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download'}</button></div>`;
 }
 function open(){
-  if(ov) return; S.err = ''; S.busy = false; S.classes = new Set([window.FLEETDL.cur()]);
+  if(ov) return; S.err = ''; S.busy = false; S.classes = new Set(S.home ? [] : [window.FLEETDL.cur()]);
+  S.scope = S.home ? 'all' : (S.scope === 'list' ? 'list' : S.scope);
   ov = document.createElement('div'); ov.className = 'fdl-ov'; ov.innerHTML = '<div class="fdl" role="dialog" aria-modal="true" aria-label="Download"></div>';
   document.body.appendChild(ov); paintDlg();
   ov.addEventListener('click', e=>{
@@ -7681,7 +7696,7 @@ function save(bytes, name, mime){
 }
 async function go(){
   const F = window.FLEETDL; let names;
-  if(S.scope==='list') names = [F.cur()]; else if(S.scope==='all') names = F.classes().map(c=>c[0]); else names = F.classes().map(c=>c[0]).filter(c=>S.classes.has(c));
+  if(S.scope==='list' && !S.home) names = [F.cur()]; else if(S.scope==='all') names = F.classes().map(c=>c[0]); else names = F.classes().map(c=>c[0]).filter(c=>S.classes.has(c));
   if(!names.length){ S.err = 'Choose at least one class.'; paintDlg(); return; }
   const rows = F.rows(names);
   if(!rows.length){ S.err = 'No vehicles in that choice.'; paintDlg(); return; }
@@ -7697,7 +7712,7 @@ async function go(){
     close();
   }catch(x){ console.error(x); S.busy = false; S.err = 'Could not make the file. Try again.'; paintDlg(); }
 }
-document.addEventListener('click', e=>{ const b = e.target.closest('[data-fdl]'); if(b && window.FLEETDL){ e.preventDefault(); open(); } });
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-fdl]'); if(b && window.FLEETDL){ e.preventDefault(); S.home = !!b.closest('#fHome'); open(); } });
 window.FLEETDL_TEST = {makePdf, makeXlsx, logoJpeg, logoBytes, save};
 })();
 
@@ -7851,7 +7866,9 @@ window.ffName = function(cat){
   try{ n = (parseInt(localStorage.getItem(k), 10) || 0) + 1; localStorage.setItem(k, String(n)); }catch(x){}
   return 'FFReg_' + c + '_' + d + '_' + String(n).padStart(2, '0');
 };
-window.DLW = {open, savePdf, saveSheets};
+const noGuest = f => function(){ if(window.MYROLE === 'viewer') return; return f.apply(this, arguments); };
+window.DLW = {open: noGuest(open), savePdf: noGuest(savePdf), saveSheets: noGuest(saveSheets)};
+document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.target.closest('[data-fdl],.xlb [data-xla],.dl-b[data-a="xl"],#hDl,#homeXl,#uDl')){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
   const kind = b.closest('.xlb').dataset.xlb, own = (window.XLPAGE || {})[kind];
