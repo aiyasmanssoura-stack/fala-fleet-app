@@ -1565,6 +1565,20 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 
 <style id="map15">
 /* Hired in: one facts line, class cards (15 Dec 2026) */
+#pgHired .hpick{margin:12px 0 12px;background:none;padding:0;gap:10px}
+#pgHired .hpick button{background:var(--surface);border:1px solid var(--ring);border-radius:20px;padding:7px 18px;font-size:13px}
+#pgHired .hpick button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+#pgHired .hprow{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
+#pgHired .hpp{background:var(--surface);border:1px solid var(--ring);border-bottom:4px solid var(--brand);border-radius:12px;padding:9px 14px 10px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+#pgHired .hpp b{font-size:21px;margin-right:6px}
+#pgHired .hpp.arch{border-bottom-color:#9a9a9a}
+#pgHired .hpp:hover{background:var(--soft,#f4f2ec)}
+#pgHired .hquiet{margin-top:18px;border-top:1px solid var(--ring);padding-top:10px;font-size:13px;color:var(--ink2)}
+#pgHired .hquiet>summary{cursor:pointer;list-style:none;opacity:.75;margin-bottom:8px}
+#pgHired .hquiet>summary::after{content:' ›'}
+#pgHired .hquiet[open]>summary::after{content:' ⌄'}
+#pgHired .hquiet>summary::-webkit-details-marker{display:none}
+#pgHired .hbackbox{margin-top:30px}
 #pgHired .hfacts{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:12px 16px;margin:14px 0 12px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;font-size:13px;color:var(--ink2)}
 #pgHired .hfacts b{font-size:20px;color:var(--ink);margin-right:5px}
 #pgHired #hByKind .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1700,9 +1714,8 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <div class="hfacts" id="hTiles"></div>
 
     <div class="hpick" id="hPick" role="group" aria-label="How to group the hired machines">
-      <button type="button" data-hv="kind" aria-pressed="true">By category</button>
-      <button type="button" data-hv="proj" aria-pressed="false">By project</button>
-      <button type="button" data-hv="firm" aria-pressed="false">By supplier</button>
+      <button type="button" data-hv="proj" aria-pressed="false">Project</button>
+      <button type="button" data-hv="firm" aria-pressed="false">Supplier</button>
     </div>
 
     <div id="hBySupplier" hidden>
@@ -1722,9 +1735,8 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     </div>
 
     <div id="hByProject" hidden>
-      <h2>By project</h2>
-      <p class="cap">DUTCO 1B, DUTCO 3A.2 and FIBREX 3A1 are separate projects at Oasis Emaar; EXPO ANGOLA is at Expo Dubai.</p>
-      <div class="ptiles" id="hProjects"></div>
+      <div class="hprow" id="hProjects"></div>
+      <details class="hquiet" id="hArch"><summary id="hArchSum"></summary><div class="hprow" id="hArchRow"></div></details>
     </div>
 
     <div id="hByKind">
@@ -3647,13 +3659,13 @@ let drawLeads = ()=>{};
     const last = (r)=>{ const a = (r.mm||[]).find(x=>(x.l||0)>0 || (x.h||0)>0); return a ? mon(a.f) : '<span class="dash">—</span>'; };
     const lit = (r)=>(r.mm||[]).reduce((s,x)=>s+(x.l||0),0), hrs = (r)=>(r.mm||[]).reduce((s,x)=>s+(x.h||0),0);
     const adm = (window.MYROLE||'') === 'admin';
-    host.innerHTML = `<h2 style="margin-top:34px">Sent back</h2>
+    host.innerHTML = `<details class="hquiet hbackbox"><summary>Sent back · ${back.length} machine${back.length>1?'s':''}</summary>
       <p class="cap">${back.length} machine${back.length>1?'s':''} no longer on hire. They are not counted above. Click a machine to see its hire details and its diesel and hours by month.</p>
       <div id="hBackMsg" role="status"></div>
       <div class="scroll"><table><thead><tr><th>Machine</th><th>Type</th><th>Supplier</th><th>Project</th><th class="n">Sent back</th><th class="n">Last active</th><th class="n">Litres</th><th class="n">Hours</th></tr></thead>
       <tbody>${back.map((r,i)=>`<tr data-bk="${i}" tabindex="0" role="button" style="cursor:pointer"><td class="id"><b>${e(r.plate)}</b></td><td>${e(r.type)}</td><td class="sm">${e(r.firm)}</td><td class="sm">${e(r.proj)}</td>
         <td class="n">${day(r.end)}</td><td class="n">${last(r)}</td><td class="n">${lit(r)?nf.format(Math.round(lit(r))):'<span class="dash">—</span>'}</td><td class="n">${hrs(r)?nf.format(Math.round(hrs(r))):'<span class="dash">—</span>'}</td></tr>`).join('')}</tbody></table></div>
-      <div id="hBackDetail"></div>`;
+      <div id="hBackDetail"></div></details>`;
     const open = (i)=>{
       const r = back[i], d = document.getElementById('hBackDetail');
       d.innerHTML = `<div class="panel" style="margin-top:14px"><div class="ph"><h3>${e(r.plate)} · ${e(r.type)}</h3><span class="pill p-gap">sent back ${day(r.end)}</span></div>
@@ -5281,13 +5293,12 @@ let drawLeads = ()=>{};
     }).join('');
 
     /* ---- by project ---- */
-    el('hProjects').innerHTML = HR.projects.slice().sort((a,b)=>(a.status==='archived')-(b.status==='archived')).map(p=>`
-      <button class="ptile" type="button" data-h="proj" data-proj="${esc(p.proj)}"${p.status==='archived'?' style="opacity:.7;border-style:dashed"':''}>
-        <div class="pn">${esc(p.proj)}${p.status==='archived'?' <span class="pill p-crit">Archived</span>':''}</div>
-        <div class="pv">${p.n}</div>
-        ${window.NOMONEY?'':`<div class="pr">${p.rate ? money(p.rate)+' / month' : 'rate not recorded'}</div>`}
-        <div class="pj"><span>at ${esc(p.site)} · ${p.firms} supplier${p.firms>1?'s':''}</span></div>
-      </button>`).join('');
+    const pbtn = p=>`<button class="hpp${p.status==='archived'?' arch':''}" type="button" data-h="proj" data-proj="${esc(p.proj)}"><b>${p.n}</b>${esc(p.proj)}</button>`;
+    const curP = HR.projects.filter(p=>p.status!=='archived'), arcP = HR.projects.filter(p=>p.status==='archived');
+    el('hProjects').innerHTML = curP.map(pbtn).join('');
+    el('hArch').hidden = !arcP.length;
+    el('hArchSum').textContent = `Archived projects · ${arcP.length} (${arcP.reduce((a,p)=>a+p.n,0)} machines)`;
+    el('hArchRow').innerHTML = arcP.map(pbtn).join('');
 
     /* ---- by category ---- */
     const HCOL = {'Equipment':'#a81f1f','Six Wheel':'#4aa8e0','Other Vehicle':'#ffd21e','3XL Truck':'#2f52a8','Trailer':'#ef7d1a','Car / Light Vehicle':'#2e9e4f'};
@@ -5505,7 +5516,7 @@ let drawLeads = ()=>{};
 
   document.addEventListener('click', e=>{
     const v = e.target.closest('#hPick [data-hv]');
-    if(v){ setHomeView(v.dataset.hv); return; }
+    if(v){ setHomeView(homeView === v.dataset.hv ? 'kind' : v.dataset.hv); return; }
     const n = e.target.closest('#pgHired [data-h]');
     if(!n) return;
     e.preventDefault();
