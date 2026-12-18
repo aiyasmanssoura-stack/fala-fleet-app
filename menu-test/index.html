@@ -2919,9 +2919,10 @@ let drawLeads = ()=>{};
     const tagRows = v.tags.filter(t=>t.v && !['NA','N/A'].includes(t.v.toUpperCase()) && !(newDesign && MAINK.includes(t.k)));
     /* New Papers design (19 Dec 2026): one Edit button for all numbers; rare details in "Main information" with Settings (Admin) */
     const rowsAll = newDesign && window.numTagRows ? window.numTagRows(v, tagRows) : tagRows;
-    const editAll = () => { if(!newDesign || !window.numTagBtn || !IS_ADMIN()) return ''; const items = [];
-      rowsAll.forEach(t=>{ const m = String(window.numTagBtn(v, t) || '').match(/data-no="([^"]*)"/); if(!m) return;
-        try{ items.push(...JSON.parse(m[1].replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')).items); }catch(_){} });
+    const editAll = () => { if(!newDesign || !window.numTagBtn) return ''; const items = [];
+      const grab = html => { const m = String(html || '').match(/data-no="([^"]*)"/); if(!m) return; try{ JSON.parse(m[1].replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')).items.forEach(it => { if(!items.some(x => x.field === it.field && x.type === it.type && x.label === it.label)) items.push(it); }); }catch(_){} };
+      rowsAll.forEach(t => grab(window.numTagBtn(v, t)));
+      if(window.numPaperBtn) (v.dates || []).filter(d => (d.st === 'date' || d.st === 'note') && d.tid && !(d.k === 'FNRC WB tag' && items.some(x => /FNRC/.test(x.label)))).forEach(d => grab(window.numPaperBtn('v', d.vid || v._id, d.tid, d.k + ' no.', v.plate)));
       return items.length ? `<button type="button" class="btn" data-f="editno" data-no="${esc(JSON.stringify({title: v.plate, items}))}" style="margin-left:auto">Edit</button>` : ''; };
     const tg = k => { const t = (v.tags||[]).find(x=>x.k===k && x.v && !['NA','N/A'].includes(String(x.v).toUpperCase())); return t ? t.v : ''; };
     const mainRow = (l, val, mono) => val ? `<div><div class="lbl">${l}</div><div class="v${mono?' mono':''}">${esc(val)}</div></div>` : '';
