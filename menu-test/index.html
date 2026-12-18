@@ -4595,9 +4595,9 @@ let drawLeads = ()=>{};
           ${kids.map(k=>`<div class="vbox"><h4>Coupled trailer</h4><div class="vbv"><b><a data-f="card" data-plate="${esc(k.plate)}" style="color:var(--brand);cursor:pointer">${esc(k.plate)}</a></b>${k.high?' <span class="pill p-brand">HIGH body</span>':''}</div>
             <div class="sm">${[k.type,k.model,k.year].filter(Boolean).map(esc).join(' · ')}</div></div>`).join('')}
           ${isTrailer && v.trailer ? `<div class="vbox"><h4>Pulled by</h4><div class="vbv"><b><a data-f="card" data-plate="${esc(v.trailer)}" style="color:var(--brand);cursor:pointer">${esc(v.trailer)}</a></b></div>${v.psince ? `<div class="sm">since ${fmt.format(parse(v.psince))} · ${ago(v.psince)} days</div>` : ''}</div>` : ''}
-          ${isTrailer ? '' : `<div class="vbox"><h4>Assigned ${word}</h4><div class="vbv">${v.driver ? `<b>${esc(v.driver)}</b>` : '<span class="dash">none</span>'}</div>
+          ${isTrailer ? '' : `<div class="vbox"><h4>Assigned ${word}</h4><div class="vbv">${v.driver ? `<b><a href="#p/${encodeURIComponent(v.driver)}" style="color:var(--brand);text-decoration:none">${esc(v.driver)}</a></b>` : '<span class="dash">none</span>'}</div>
             <div class="sm">${v.driver ? (v.dsince ? 'since ' + fmt.format(parse(v.dsince)) + ' · ' + ago(v.dsince) + ' days' : 'start date not recorded') : (v.dsince ? 'vacant since ' + fmt.format(parse(v.dsince)) + ' · ' + ago(v.dsince) + ' days' : 'vacant')}</div>
-            ${[v.driver2,...(v.driver2x||[])].filter(Boolean).map(n=>`<div class="sm" style="margin-top:4px">Second ${word}: <b>${esc(n)}</b></div>`).join('')}</div>`}
+            ${[v.driver2,...(v.driver2x||[])].filter(Boolean).map(n=>`<div class="sm" style="margin-top:4px">Second ${word}: <b><a href="#p/${encodeURIComponent(n)}" style="color:var(--brand);text-decoration:none">${esc(n)}</a></b></div>`).join('')}</div>`}
         </div>
         <div class="upd ${uk}"><span class="lbl">Last updated</span><b>${esc(uw)}</b><span class="sm">${esc(uy)}</span></div></div>
       </div>
