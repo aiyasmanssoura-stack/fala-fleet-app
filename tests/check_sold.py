@@ -19,10 +19,12 @@ async def run(who):
         await pg.route(re.compile(r'supabase-js'), lambda r: r.fulfill(body=S, content_type='application/javascript'))
         await pg.route(re.compile(r'fonts\.'), lambda r: r.abort())
         await pg.goto('http://localhost:8123/' + page_path + '#v/21759%20FF'); await pg.wait_for_timeout(3000)
-        has = await pg.evaluate("()=>!!document.querySelector('[data-f=\"sold\"]')")
+        await pg.click('[data-ctab=pp]') if who == 'admin' else None
+        if who == 'admin': await pg.click('[data-f="settings"]'); await pg.wait_for_timeout(200)
+        has = await pg.evaluate("()=>!!document.getElementById('stSold')")
         out = {'who': who, 'sold_button': has, 'errs': errs}
         if who == 'admin' and has:
-            await pg.click('[data-f="sold"]'); await pg.wait_for_timeout(300)
+            await pg.click('#stSold'); await pg.wait_for_timeout(300)
             out['dialog'] = await pg.evaluate("()=>!!document.getElementById('sdBuy') && !!document.getElementById('sdTy')")
             await pg.click('#chgOk'); out['err1'] = await pg.inner_text('#chgErr')
             await pg.fill('#sdBuy', 'Test Buyer LLC'); await pg.click('#chgOk'); out['err2'] = await pg.inner_text('#chgErr')
