@@ -3004,7 +3004,13 @@ let drawLeads = ()=>{};
          ['T17','Axle 2 inner right',126,156,'Axle 2'],['T18','Axle 2 outer right',140,156,'Axle 2'],
          ['T19','Axle 3 outer left',30,192,'Axle 3'],['T20','Axle 3 inner left',44,192,'Axle 3'],
          ['T21','Axle 3 inner right',126,192,'Axle 3'],['T22','Axle 3 outer right',140,192,'Axle 3']]};
-  const TY_LAYOUT = {'3XL Truck':TY_TRUCK, 'Six Wheel':TY_SIX, 'Trailer':TY_TRAILER};
+  const TY_CAR = {
+    lab:'car · 4 tyres · plan view, front at the top', w:170, h:250,
+    body:[['r',43,20,84,222,30],['t','FRONT',85,44],['t','REAR',85,226]],
+    axles:[[36,70,134,70],[36,180,134,180]],
+    pos:[['T1','Front left',36,70,'Front'],['T2','Front right',134,70,'Front'],
+         ['T3','Rear left',36,180,'Rear'],['T4','Rear right',134,180,'Rear']]};
+  const TY_LAYOUT = {'3XL Truck':TY_TRUCK, 'Six Wheel':TY_SIX, 'Trailer':TY_TRAILER, 'Car / Light Vehicle':TY_CAR};
 
   /* Age colours the tyre, because age is the thing you act on.  Under three
      months is fresh, under six is watch, beyond that it is old enough to look
@@ -3313,7 +3319,7 @@ let drawLeads = ()=>{};
     const lit = (n)=>n===null||n===undefined?'<span class="dash">—</span>':NUM.format(Math.round(n))+'<span class="sm"> L</span>';
     const total = rows.reduce((a,r)=>a+(r.l||0),0);
     return `<div class="panel">
-      <div class="ph"><h3>Diesel</h3>
+      <div class="ph"><h3>${v.cls==='Car / Light Vehicle'?'Fuel':'Diesel'}</h3>
         <span class="pill p-ok">${new Set(rows.map(r=>r.f)).size} month${new Set(rows.map(r=>r.f)).size>1?'s':''} on record</span>
         <span class="note">${NUM.format(Math.round(total))} L in total</span></div>
       <div class="scroll"><table>
@@ -4563,7 +4569,7 @@ let drawLeads = ()=>{};
         ? `<div class="tyboth"><div class="tycol"><h3 class="tyh">${esc(v.cls === 'Equipment' ? 'Machine' : 'Truck')} ${esc(v.plate)}</h3>${tyrePanel(v, false)}</div>${kids.map(k=>`<div class="tycol"><h3 class="tyh">Trailer ${esc(k.plate)}</h3>${tyrePanel(k, true)}</div>`).join('')}</div>`
         : tyrePanel(v, false)},
       ...(isTrailer ? [] : [{k:'sv', t:'Service and maintenance', n:nSv, h:servicePanel(v)},
-      {k:'di', t:'Diesel', h:dieselPanel(v) || none}]),
+      {k:'di', t:(v.cls==='Car / Light Vehicle'?'Fuel':'Diesel'), h:dieselPanel(v) || none}]),
       ...(window.NOMONEY || isTrailer ? [] : [{k:'fi', t:'Fines', n:tick + acc, h:finesPanel(v) + accidentPanel(v)}]),
       {k:'hi', t:'History', h:(driverLogPanel(v) + trlHist + sitesPanel(v) + paperHistPanel(v)) || none}
     ];
@@ -4741,7 +4747,7 @@ let drawLeads = ()=>{};
     ${(()=>{
       const bits = [];
       if(!TY_LAYOUT[v.cls]) bits.push(`No tyre layout for a <b>${esc(v.cls)}</b> yet —
-        3XL, Six Wheel and Trailer are drawn.`);
+        3XL, Six Wheel, Trailer and Car are drawn.`);
       bits.push(`Scanned documents — registration cards, insurance, accident reports — still
         need the <code>docs\\</code> folder.`);
       return bits.length ? `<div class="waiting">${bits.join(' ')}</div>` : '';
