@@ -2924,6 +2924,7 @@ let drawLeads = ()=>{};
     const editAll = () => { if(!newDesign || !window.numTagBtn) return ''; const items = [];
       const grab = html => { const m = String(html || '').match(/data-no="([^"]*)"/); if(!m) return; try{ JSON.parse(m[1].replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')).items.forEach(it => { if(!items.some(x => x.field === it.field && x.type === it.type && x.label === it.label)) items.push(it); }); }catch(_){} };
       rowsAll.forEach(t => grab(window.numTagBtn(v, t)));
+      if(!CAN_EDIT()) return '';
       (v.ntags || []).forEach(n => items.push({ field: 'paper_note', vehicle: v._id, person: null, type: n.tid, label: n.k, cur: n.v || '' }));
       if(!isKid && v.cls !== 'Trailer' && v._id) items.unshift({ field: 'tracking', vehicle: v._id, person: null, type: null, label: 'Diesel Sensor', cur: v.trackingRaw || '',
         options: [['', 'Not set'], ['Diesel sensor', 'Installed'], ['UD Original', 'UD Original'], ['None', 'None (NA)']] });

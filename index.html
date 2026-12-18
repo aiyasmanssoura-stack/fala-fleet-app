@@ -2507,7 +2507,9 @@ let drawLeads = ()=>{};
     el2.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="numT" style="width:min(560px,100%);background:var(--card,#fff);color:var(--ink,inherit);border-radius:16px;border:1px solid var(--line,#d9d6cc);padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
       <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Edit number</div>
         <h2 id="numT" style="margin:4px 0 0;font-size:22px">${e(spec.title)}</h2></div>
-      ${spec.items.map((it, i) => `<div><label for="num${i}" style="${lab}">${e(it.label)}</label><input id="num${i}" type="text" value="${e(it.cur)}" style="${fld}" autocomplete="off"></div>`).join('')}
+      ${spec.items.map((it, i) => `<div><label for="num${i}" style="${lab}">${e(it.label)}</label>${it.options
+        ? `<select id="num${i}" style="${fld}">${it.options.map(o => `<option value="${e(o[0])}"${o[0] === (it.cur || '') ? ' selected' : ''}>${e(o[1])}</option>`).join('')}</select>`
+        : `<input id="num${i}" type="text" value="${e(it.cur)}" style="${fld}" autocomplete="off">`}</div>`).join('')}
       <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">${ADM
         ? 'Saved at once. The old number stays in the change history.'
         : 'The administrator must approve this before the number changes.'}</div>
@@ -2915,9 +2917,14 @@ let drawLeads = ()=>{};
     const tagRows = v.tags.filter(t=>t.v && !['NA','N/A'].includes(t.v.toUpperCase()) && !(newDesign && MAINK.includes(t.k)));
     /* New Papers design (19 Dec 2026): one Edit button for all numbers; rare details in "Main information" with Settings (Admin) */
     const rowsAll = newDesign && window.numTagRows ? window.numTagRows(v, tagRows) : tagRows;
-    const editAll = () => { if(!newDesign || !window.numTagBtn || !IS_ADMIN()) return ''; const items = [];
-      rowsAll.forEach(t=>{ const m = String(window.numTagBtn(v, t) || '').match(/data-no="([^"]*)"/); if(!m) return;
-        try{ items.push(...JSON.parse(m[1].replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')).items); }catch(_){} });
+    const editAll = () => { if(!newDesign || !window.numTagBtn) return ''; const items = [];
+      const grab = html => { const m = String(html || '').match(/data-no="([^"]*)"/); if(!m) return; try{ JSON.parse(m[1].replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')).items.forEach(it => { if(!items.some(x => x.field === it.field && x.type === it.type && x.label === it.label)) items.push(it); }); }catch(_){} };
+      rowsAll.forEach(t => grab(window.numTagBtn(v, t)));
+      if(!CAN_EDIT()) return '';
+      (v.ntags || []).forEach(n => items.push({ field: 'paper_note', vehicle: v._id, person: null, type: n.tid, label: n.k, cur: n.v || '' }));
+      if(!isKid && v.cls !== 'Trailer' && v._id) items.unshift({ field: 'tracking', vehicle: v._id, person: null, type: null, label: 'Diesel Sensor', cur: v.trackingRaw || '',
+        options: [['', 'Not set'], ['Diesel sensor', 'Installed'], ['UD Original', 'UD Original'], ['None', 'None (NA)']] });
+      if(window.numPaperBtn) (v.dates || []).filter(d => (d.st === 'date' || d.st === 'note') && d.tid && !(d.k === 'FNRC WB tag' && items.some(x => /FNRC/.test(x.label)))).forEach(d => grab(window.numPaperBtn('v', d.vid || v._id, d.tid, d.k + ' no.', v.plate)));
       return items.length ? `<button type="button" class="btn" data-f="editno" data-no="${esc(JSON.stringify({title: v.plate, items}))}" style="margin-left:auto">Edit</button>` : ''; };
     const tg = k => { const t = (v.tags||[]).find(x=>x.k===k && x.v && !['NA','N/A'].includes(String(x.v).toUpperCase())); return t ? t.v : ''; };
     const mainRow = (l, val, mono) => val ? `<div><div class="lbl">${l}</div><div class="v${mono?' mono':''}">${esc(val)}</div></div>` : '';
@@ -4250,7 +4257,7 @@ let drawLeads = ()=>{};
       el2.innerHTML = `<div role="dialog" aria-modal="true" style="${card}"><div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Settings</div><h2 style="margin:4px 0 0;font-size:22px">${esc(v.plate)}</h2>
         <div class="sm" style="margin-top:4px">For rare changes only.</div></div><div>
         ${SETTINGS_DB ? row('stOwn', 'Owner / registration', esc([v.owner, v.regEm, v.plate].filter(Boolean).join(' · ')) || dash)
-          + row('stEng', 'Engine', engine ? esc(engine) : dash)
+          + (v.cls === 'Trailer' ? '' : row('stEng', 'Engine', engine ? esc(engine) : dash))
           + row('stMor', 'Mortgage', tag('Mortgage') ? esc(tag('Mortgage')) : 'none recorded')
           + (inFleet ? row('stOut', 'Out of the fleet', 'Leaves the fleet list. History stays.') : '')
           + (out ? row('stIn', 'Back in the fleet', 'Out of the fleet now.') : '') : ''}
@@ -4489,7 +4496,7 @@ let drawLeads = ()=>{};
       ${v.chassis ? `<div><div class="lbl">Chassis no</div><div class="v mono">${esc(v.chassis)}</div></div>` : ''}
       ${v.engine && !['NA','N/A'].includes(v.engine.toUpperCase()) ? `<div><div class="lbl">Engine no</div><div class="v mono">${esc(v.engine)}</div></div>` : ''}
       ${v.owner ? `<div><div class="lbl">Registered to</div><div class="v">${esc(v.owner)}</div></div>` : ''}
-      ${(window.numTagRows ? window.numTagRows(v, tagRows) : tagRows).map(t=>`<div><div class="lbl">${esc(t.k)}</div><div class="v mono">${t.v ? esc(t.v) : '<span class="dash">not recorded</span>'}${window.numTagBtn ? window.numTagBtn(v, t) : ''}</div></div>`).join('')}</div></div>`;
+      ${(window.numTagRows ? window.numTagRows(v, tagRows) : tagRows).map(t=>`<div><div class="lbl">${esc(t.k)}</div><div class="v mono">${t.v ? esc(t.v) : '<span class="dash">not recorded</span>'}</div></div>`).join('')}</div></div>`;
 
     const kpi = (l,n,cls) => `<div class="ckpi"><div class="lbl">${l}</div><b class="${cls||''}">${n}</b></div>`;
     const strip = `<div class="panel ckpis">${kpi('Papers', ex.length ? ex.length + ' expired' : so.length ? so.length + ' due soon' : 'all valid', ex.length ? 'bad' : so.length ? 'warn' : '')}
@@ -4508,7 +4515,7 @@ let drawLeads = ()=>{};
       ${live.slice().sort((a,b)=>order[state(a)]-order[state(b)]).map(d=>`<tr><td><b>${esc(d.k)}</b></td>
         <td class="sm" style="word-break:break-all">${window.refCell ? window.refCell('v', d.vid, d.tid) : ''}</td>
         <td class="n id">${d.st==='date' ? fmt.format(parse(d.v)) : (d.st==='note' ? esc(d.v) : '<span class="dash">—</span>')}</td>
-        <td>${statusPill(d)}</td><td class="n">${(CAN_EDIT() || (AMIA_PAPER(d.k) && d.st === 'date')) && d.tid ? `<button type="button" class="btn" data-f="renew" data-vid="${d.vid}" data-tid="${d.tid}" style="padding:3px 10px;min-height:28px;font-size:12px">Renew</button>` : ''}${window.numPaperBtn && (d.st === 'date' || d.st === 'note') ? window.numPaperBtn('v', d.vid, d.tid, d.k + ' no.', v.plate) : ''}</td></tr>`).join('')}
+        <td>${statusPill(d)}</td><td class="n">${(CAN_EDIT() || (AMIA_PAPER(d.k) && d.st === 'date')) && d.tid ? `<button type="button" class="btn" data-f="renew" data-vid="${d.vid}" data-tid="${d.tid}" style="padding:3px 10px;min-height:28px;font-size:12px">Renew</button>` : ''}</td></tr>`).join('')}
       </tbody></table></div></div>`;
 
     const attn = [...ex.map(d=>`<div class="catt"><span class="pill p-crit">Expired</span> ${esc(d.k)} — ${-until(d.v)} days ago</div>`),
@@ -4545,13 +4552,13 @@ let drawLeads = ()=>{};
     const tabs = [
       {k:'ov', t:'Overview', h:overview},
       {k:'pp', t:'Papers', n:ex.length, hot:true, h:block(v, false, true)},
-      ...((kids.length || v.trailer || hist.length) ? [{k:'tl', t:'Trailer', h:(coupled + pulled) || none}] : []),
+      ...((!isTrailer && (kids.length || v.trailer || hist.length)) ? [{k:'tl', t:'Trailer', h:(coupled + pulled) || none}] : []),
       {k:'ty', t:'Tyres', n:nTy, h:kids.length
         ? `<div class="tyboth"><div class="tycol"><h3 class="tyh">${esc(v.cls === 'Equipment' ? 'Machine' : 'Truck')} ${esc(v.plate)}</h3>${tyrePanel(v, false)}</div>${kids.map(k=>`<div class="tycol"><h3 class="tyh">Trailer ${esc(k.plate)}</h3>${tyrePanel(k, true)}</div>`).join('')}</div>`
         : tyrePanel(v, false)},
-      {k:'sv', t:'Service and maintenance', n:nSv, h:servicePanel(v)},
-      {k:'di', t:'Diesel', h:dieselPanel(v) || none},
-      ...(window.NOMONEY ? [] : [{k:'fi', t:'Fines', n:tick + acc, h:finesPanel(v) + accidentPanel(v)}]),
+      ...(isTrailer ? [] : [{k:'sv', t:'Service and maintenance', n:nSv, h:servicePanel(v)},
+      {k:'di', t:'Diesel', h:dieselPanel(v) || none}]),
+      ...(window.NOMONEY || isTrailer ? [] : [{k:'fi', t:'Fines', n:tick + acc, h:finesPanel(v) + accidentPanel(v)}]),
       {k:'hi', t:'History', h:(driverLogPanel(v) + trlHist + sitesPanel(v) + paperHistPanel(v)) || none}
     ];
     const cur = (window.__cardTab && tabs.some(t=>t.k===window.__cardTab.k && window.__cardTab.p===v.plate)) ? window.__cardTab.k : 'ov';
@@ -4585,9 +4592,9 @@ let drawLeads = ()=>{};
           ${kids.map(k=>`<div class="vbox"><h4>Coupled trailer</h4><div class="vbv"><b><a data-f="card" data-plate="${esc(k.plate)}" style="color:var(--brand);cursor:pointer">${esc(k.plate)}</a></b>${k.high?' <span class="pill p-brand">HIGH body</span>':''}</div>
             <div class="sm">${[k.type,k.model,k.year].filter(Boolean).map(esc).join(' · ')}</div></div>`).join('')}
           ${isTrailer && v.trailer ? `<div class="vbox"><h4>Pulled by</h4><div class="vbv"><b><a data-f="card" data-plate="${esc(v.trailer)}" style="color:var(--brand);cursor:pointer">${esc(v.trailer)}</a></b></div>${v.psince ? `<div class="sm">since ${fmt.format(parse(v.psince))} · ${ago(v.psince)} days</div>` : ''}</div>` : ''}
-          ${isTrailer ? '' : `<div class="vbox"><h4>Assigned ${word}</h4><div class="vbv">${v.driver ? `<b>${esc(v.driver)}</b>` : '<span class="dash">none</span>'}</div>
+          ${isTrailer ? '' : `<div class="vbox"><h4>Assigned ${word}</h4><div class="vbv">${v.driver ? `<b><a href="#p/${encodeURIComponent(v.driver)}" style="color:var(--brand);text-decoration:none">${esc(v.driver)}</a></b>` : '<span class="dash">none</span>'}</div>
             <div class="sm">${v.driver ? (v.dsince ? 'since ' + fmt.format(parse(v.dsince)) + ' · ' + ago(v.dsince) + ' days' : 'start date not recorded') : (v.dsince ? 'vacant since ' + fmt.format(parse(v.dsince)) + ' · ' + ago(v.dsince) + ' days' : 'vacant')}</div>
-            ${[v.driver2,...(v.driver2x||[])].filter(Boolean).map(n=>`<div class="sm" style="margin-top:4px">Second ${word}: <b>${esc(n)}</b></div>`).join('')}</div>`}
+            ${[v.driver2,...(v.driver2x||[])].filter(Boolean).map(n=>`<div class="sm" style="margin-top:4px">Second ${word}: <b><a href="#p/${encodeURIComponent(n)}" style="color:var(--brand);text-decoration:none">${esc(n)}</a></b></div>`).join('')}</div>`}
         </div>
         <div class="upd ${uk}"><span class="lbl">Last updated</span><b>${esc(uw)}</b><span class="sm">${esc(uy)}</span></div></div>
       </div>
