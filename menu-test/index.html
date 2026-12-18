@@ -4254,7 +4254,7 @@ let drawLeads = ()=>{};
       el2.innerHTML = `<div role="dialog" aria-modal="true" style="${card}"><div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Settings</div><h2 style="margin:4px 0 0;font-size:22px">${esc(v.plate)}</h2>
         <div class="sm" style="margin-top:4px">For rare changes only.</div></div><div>
         ${SETTINGS_DB ? row('stOwn', 'Owner / registration', esc([v.owner, v.regEm, v.plate].filter(Boolean).join(' · ')) || dash)
-          + row('stEng', 'Engine', engine ? esc(engine) : dash)
+          + (v.cls === 'Trailer' ? '' : row('stEng', 'Engine', engine ? esc(engine) : dash))
           + row('stMor', 'Mortgage', tag('Mortgage') ? esc(tag('Mortgage')) : 'none recorded')
           + (inFleet ? row('stOut', 'Out of the fleet', 'Leaves the fleet list. History stays.') : '')
           + (out ? row('stIn', 'Back in the fleet', 'Out of the fleet now.') : '') : ''}
