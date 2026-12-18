@@ -2919,7 +2919,7 @@ let drawLeads = ()=>{};
     const tagRows = v.tags.filter(t=>t.v && !['NA','N/A'].includes(t.v.toUpperCase()) && !(newDesign && MAINK.includes(t.k)));
     /* New Papers design (19 Dec 2026): one Edit button for all numbers; rare details in "Main information" with Settings (Admin) */
     const rowsAll = newDesign && window.numTagRows ? window.numTagRows(v, tagRows) : tagRows;
-    const editAll = () => { if(!newDesign || !window.numTagBtn) return ''; const items = [];
+    const editAll = () => { if(!newDesign || !window.numTagBtn || !IS_ADMIN()) return ''; const items = [];
       rowsAll.forEach(t=>{ const m = String(window.numTagBtn(v, t) || '').match(/data-no="([^"]*)"/); if(!m) return;
         try{ items.push(...JSON.parse(m[1].replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')).items); }catch(_){} });
       return items.length ? `<button type="button" class="btn" data-f="editno" data-no="${esc(JSON.stringify({title: v.plate, items}))}" style="margin-left:auto">Edit</button>` : ''; };
