@@ -4233,7 +4233,7 @@ let drawLeads = ()=>{};
   /* ================= SETTINGS (Papers page > Main information, Admin only) =====
      Rare changes: owner / registration, engine, mortgage, out of the fleet, sold.
      Rows that need the database functions of supabase/032_vehicle_settings.sql show only when SETTINGS_DB is true. */
-  const SETTINGS_DB = false;
+  const SETTINGS_DB = true;
   function openSettings(plate){
     const v = V[plate]; if(!v || !v._id || !IS_ADMIN() || document.getElementById('chgDlg')) return;
     const el2 = document.createElement('div'); el2.id = 'chgDlg';
