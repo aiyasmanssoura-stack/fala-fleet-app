@@ -110,7 +110,7 @@
 
       vehicles[plate] = {
         plate, cls, type: s(v.vehicle_type), code: s(v.code), year: s(v.year), model: s(v.make_model),
-        chassis: s(v.chassis_no), engine: s(v.engine_no), owner: s(v.owner), fleet: s(v.fleet_status),
+        chassis: s(v.chassis_no), engine: s(v.engine_no), owner: s(v.owner), fleet: s(v.fleet_status), regEm: s(v.registration_emirate), soldOn: v.sold_on ? iso(v.sold_on) : null, soldTo: s(v.sold_to),
         cond: s(v.condition), cnote: s(v.condition_note),
         _yard: site || '', _raw: s(v.board_status), _coupled: s(v.board_coupled), site: /garage/i.test(s(v.board_status)) ? s(v.board_status) : (site || ''), since: v.site_since ? iso(v.site_since) : null,
         dsince: v.driver_since ? iso(v.driver_since) : null,

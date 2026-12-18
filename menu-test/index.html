@@ -2683,7 +2683,7 @@ let drawLeads = ()=>{};
     el('fOut').innerHTML = out.length ? `<h2>Out of the fleet</h2>
       <div class="soon"><div class="tile"><div class="lbl">Out of the fleet</div>
         <div class="val">${out.length}</div>
-        <div class="note">listed under OUT OF THE FLEET on the board. Not counted in the figures above:<br>${out.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>${v.note?` <span class="sm">· ${esc(v.note)}</span>`:''}`).join('<br>')}</div></div></div>` : '';
+        <div class="note">listed under OUT OF THE FLEET on the board. Not counted in the figures above:<br>${out.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>${v.soldOn?` <span class="sm">· Sold · ${new Date(v.soldOn).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${v.soldTo?' · '+esc(v.soldTo):''}</span>`:(v.note?` <span class="sm">· ${esc(v.note)}</span>`:'')}`).join('<br>')}</div></div></div>` : '';
   }
 
   /* ---------------- A CATEGORY, LISTED ---------------- */
@@ -4144,6 +4144,60 @@ let drawLeads = ()=>{};
     if((window.MYROLE||'') === 'admin'){ h.innerHTML = '<button type="button" class="btn" id="vAddBtn" style="margin:2px 0 14px;background:var(--navy,#16315c);color:#fff">+ Add vehicle</button>'; }
     else if(window.MYROLE === undefined && n < 40) setTimeout(() => showVAdd(n + 1), 500); })(0);
 
+  /* ================= SOLD (18 Dec 2026) ========================================
+     Admin only. Own vehicle in the fleet. mark_vehicle_sold takes it out of the fleet, keeps every record,
+     sets the buyer, sale date and registration details, and sells or uncouples the coupled trailer. */
+  function openSold(plate){
+    const v = V[plate]; if(!v || document.getElementById('chgDlg')) return;
+    const kids = (v.kids || []).map(k => V[k]).filter(x => x && x._id);
+    const el2 = document.createElement('div'); el2.id = 'chgDlg';
+    el2.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+    const fld = 'font:inherit;padding:11px 12px;border:1px solid var(--line,#c9c6bb);border-radius:8px;min-height:44px;box-sizing:border-box;width:100%;background:var(--card,#fff);color:inherit';
+    const lab = 'display:block;font-weight:600;font-size:13px;margin-bottom:5px';
+    const emirates = ['Dubai','Abu Dhabi','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'];
+    const trl = kids.length ? `<div style="border:1px solid var(--line,#d9d6cc);border-radius:8px;padding:10px 12px"><div style="font-size:13px;margin-bottom:8px">Coupled trailer ${esc(kids.map(k=>k.plate).join(', '))}. Sold with it?</div>
+      <div style="display:flex;gap:8px"><button type="button" class="btn" id="sdTy" style="flex:1">Yes, sold with it</button><button type="button" class="btn" id="sdTn" style="flex:1">No, stays with us</button></div>
+      <div id="sdTmsg" class="sm" style="margin-top:6px;min-height:16px"></div></div>` : '';
+    el2.innerHTML = `<div role="dialog" aria-modal="true" style="width:min(520px,100%);background:var(--card,#fff);color:var(--ink,inherit);border-radius:16px;border:1px solid var(--line,#d9d6cc);padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;max-height:92vh;overflow:auto">
+      <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Sold</div><h2 style="margin:4px 0 0;font-size:22px">Mark ${esc(v.plate)} as sold</h2></div>
+      <div><label for="sdBuy" style="${lab}">Buyer</label><input id="sdBuy" type="text" placeholder="Company or person" style="${fld}"></div>
+      <div><label for="sdDate" style="${lab}">Sale date</label><input id="sdDate" type="date" style="${fld}"></div>
+      <div style="font-weight:600;font-size:13px">Registration</div>
+      <div><label for="sdOwn" style="${lab}">Registered to</label><input id="sdOwn" type="text" placeholder="Same as buyer" style="${fld}"></div>
+      <div><label for="sdEm" style="${lab}">Emirate</label><select id="sdEm" style="${fld}"><option value="">Not known</option>${emirates.map(e=>`<option${e===v.regEm?' selected':''}>${e}</option>`).join('')}</select></div>
+      <div><label for="sdNo" style="${lab}">Plate number</label><input id="sdNo" type="text" value="${esc(v.plate)}" style="${fld}"></div>
+      ${trl}
+      <div class="sm">Leaves the fleet, clears driver and site. History stays on the card.</div>
+      <div id="chgErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" id="chgX">Cancel</button>
+        <button type="button" class="btn" id="chgOk" style="background:var(--navy,#16315c);color:#fff">Mark as sold</button></div></div>`;
+    document.body.appendChild(el2);
+    const $ = id => document.getElementById(id), close = () => el2.remove();
+    let withTrl = null;
+    const pick = yes => { withTrl = yes; $('sdTy').style.fontWeight = yes ? '700' : '400'; $('sdTn').style.fontWeight = yes ? '400' : '700';
+      $('sdTy').style.outline = yes ? '2px solid var(--navy,#16315c)' : ''; $('sdTn').style.outline = yes ? '' : '2px solid var(--navy,#16315c)'; $('sdTmsg').textContent = ''; };
+    if(kids.length){ $('sdTy').onclick = () => pick(true); $('sdTn').onclick = () => pick(false); }
+    el2.addEventListener('click', e => { if(e.target === el2) close(); }); $('chgX').onclick = close; $('sdBuy').focus();
+    $('chgOk').onclick = async () => {
+      const btn = $('chgOk'), err = $('chgErr'); err.textContent = '';
+      if(!$('sdBuy').value.trim()){ err.textContent = 'Enter the buyer'; return; }
+      if(!$('sdDate').value){ err.textContent = 'Choose the sale date'; return; }
+      if(kids.length && withTrl === null){ err.textContent = 'Say whether the trailer was sold with it'; $('sdTmsg').textContent = 'Choose one'; return; }
+      btn.disabled = true; btn.textContent = 'Saving…';
+      const { data, error } = await sb.rpc('mark_vehicle_sold', { p_vehicle: v._id, p_buyer: $('sdBuy').value, p_date: $('sdDate').value,
+        p_owner: $('sdOwn').value.trim() || null, p_emirate: $('sdEm').value || null, p_number: $('sdNo').value.trim() || null, p_with_trailer: !!withTrl });
+      if(error){ err.textContent = error.message; btn.disabled = false; btn.textContent = 'Mark as sold'; return; }
+      const d = el2.firstElementChild, fr = (data.trailer_freed || []);
+      d.innerHTML = `<div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Saved</div>
+        <h2 style="margin:4px 0 0;font-size:22px">${esc((data.sold || []).join(' and '))} ${(data.sold || []).length > 1 ? 'are' : 'is'} sold</h2></div>
+        <p style="margin:0">Out of the fleet now. Its history stays on the card.</p>
+        ${fr.length ? `<p class="sm" style="margin:0">Trailer ${esc(fr.join(', '))} is uncoupled and stays in our fleet.</p>` : ''}
+        <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" id="sdDone" style="background:var(--navy,#16315c);color:#fff">Done</button></div>`;
+      $('sdDone').onclick = () => { location.hash = ''; location.reload(); };
+    };
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-f="sold"]'); if(b) openSold(b.dataset.plate); });
+
   /* ================= FIX HISTORY LINES (Admin only) ==========================
      Edit or remove a past driver / site / paper line. Every fix is logged
      with the old values by the database function. */
@@ -4339,7 +4393,7 @@ let drawLeads = ()=>{};
       ${v.trailer ? `<div><div class="lbl">Pulled by</div><div class="v"><a data-f="card" data-plate="${esc(v.trailer)}" style="color:var(--brand);cursor:pointer">${esc(v.trailer)}</a></div></div>` : ''}
       ${kids.length ? `<div><div class="lbl">Trailer</div><div class="v">${kids.map(k=>`<a data-f="card" data-plate="${esc(k.plate)}" style="color:var(--brand);cursor:pointer">${esc(k.plate)}</a>`).join(', ')}</div></div>` : ''}
       ${v.note ? `<div><div class="lbl">Note</div><div class="v sm">${esc(v.note)}</div></div>` : ''}</div>
-      ${CAN_EDIT() ? `<div class="linkrow" style="margin-top:12px">${isTrailer ? '' : btn('chgdrv', 'Change ' + word)}${btn('chgsite', 'Change site')}${['3XL Truck','Six Wheel','Other Vehicle'].includes(v.cls) ? btn('chgtrl', kids.length ? 'Change trailer' : 'Add trailer') : ''}</div>` : ''}</div>`;
+      ${CAN_EDIT() ? `<div class="linkrow" style="margin-top:12px">${isTrailer ? '' : btn('chgdrv', 'Change ' + word)}${btn('chgsite', 'Change site')}${['3XL Truck','Six Wheel','Other Vehicle'].includes(v.cls) ? btn('chgtrl', kids.length ? 'Change trailer' : 'Add trailer') : ''}${IS_ADMIN() && v.fleet === 'In fleet' && v._id ? btn('sold', 'Sold') : ''}</div>` : ''}</div>`;
 
     const tagRows = (v.tags || []).filter(t=>t.v && !['NA','N/A'].includes(t.v.toUpperCase()));
     const details = `<div class="panel"><div class="ph"><h3>Details</h3></div><div class="ckv">
