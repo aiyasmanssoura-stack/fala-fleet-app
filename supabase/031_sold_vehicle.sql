@@ -14,7 +14,7 @@ begin
   if not app.is_admin() then raise exception 'Only the administrator can mark a vehicle as sold'; end if;
   select * into v from vehicles where id = p_vehicle for update;
   if not found then raise exception 'Vehicle not found'; end if;
-  if v.ownership <> 'Own' or v.fleet_status <> 'In fleet' then raise exception 'Only a vehicle that is in our fleet can be marked as sold'; end if;
+  if v.ownership <> 'Own' or v.fleet_status not in ('In fleet','Rented to Fala Road') then raise exception 'Only a vehicle in our fleet, or rented out to Fala Road, can be marked as sold'; end if;
   if buyer is null then raise exception 'Enter the buyer'; end if;
   if p_date is null then raise exception 'Choose the sale date'; end if;
   if nn is not null and nn is distinct from v.number then
