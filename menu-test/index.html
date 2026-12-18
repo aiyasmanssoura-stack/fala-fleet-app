@@ -2929,6 +2929,8 @@ let drawLeads = ()=>{};
       if(!isKid && v.cls !== 'Trailer' && v._id) items.unshift({ field: 'tracking', vehicle: v._id, person: null, type: null, label: 'Diesel Sensor', cur: v.trackingRaw || '',
         options: [['', 'Not set'], ['Diesel sensor', 'Installed'], ['UD Original', 'UD Original'], ['None', 'None (NA)']] });
       if(window.numPaperBtn) (v.dates || []).filter(d => (d.st === 'date' || d.st === 'note') && d.tid && !(d.k === 'FNRC WB tag' && items.some(x => /FNRC/.test(x.label)))).forEach(d => grab(window.numPaperBtn('v', d.vid || v._id, d.tid, d.k + ' no.', v.plate)));
+      if(!isKid && v._id) (v.dates || []).filter(d => d.tid && (d.st === 'na' || d.st === 'blank')).forEach(d => items.push({ field: 'paper_na', vehicle: v._id, person: null, type: d.tid, label: d.k + ' applies?', cur: d.st === 'na' ? 'NA' : '',
+        options: [['', 'Applies'], ['NA', 'Does not apply']] }));
       return items.length ? `<button type="button" class="btn" data-f="editno" data-no="${esc(JSON.stringify({title: v.plate, items}))}" style="margin-left:auto">Edit</button>` : ''; };
     const tg = k => { const t = (v.tags||[]).find(x=>x.k===k && x.v && !['NA','N/A'].includes(String(x.v).toUpperCase())); return t ? t.v : ''; };
     const mainRow = (l, val, mono) => val ? `<div><div class="lbl">${l}</div><div class="v${mono?' mono':''}">${esc(val)}</div></div>` : '';
