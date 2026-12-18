@@ -2511,7 +2511,9 @@ let drawLeads = ()=>{};
     el2.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="numT" style="width:min(560px,100%);background:var(--card,#fff);color:var(--ink,inherit);border-radius:16px;border:1px solid var(--line,#d9d6cc);padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
       <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Edit number</div>
         <h2 id="numT" style="margin:4px 0 0;font-size:22px">${e(spec.title)}</h2></div>
-      ${spec.items.map((it, i) => `<div><label for="num${i}" style="${lab}">${e(it.label)}</label><input id="num${i}" type="text" value="${e(it.cur)}" style="${fld}" autocomplete="off"></div>`).join('')}
+      ${spec.items.map((it, i) => `<div><label for="num${i}" style="${lab}">${e(it.label)}</label>${it.options
+        ? `<select id="num${i}" style="${fld}">${it.options.map(o => `<option value="${e(o[0])}"${o[0] === (it.cur || '') ? ' selected' : ''}>${e(o[1])}</option>`).join('')}</select>`
+        : `<input id="num${i}" type="text" value="${e(it.cur)}" style="${fld}" autocomplete="off">`}</div>`).join('')}
       <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">${ADM
         ? 'Saved at once. The old number stays in the change history.'
         : 'The administrator must approve this before the number changes.'}</div>
@@ -2922,6 +2924,9 @@ let drawLeads = ()=>{};
     const editAll = () => { if(!newDesign || !window.numTagBtn) return ''; const items = [];
       const grab = html => { const m = String(html || '').match(/data-no="([^"]*)"/); if(!m) return; try{ JSON.parse(m[1].replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')).items.forEach(it => { if(!items.some(x => x.field === it.field && x.type === it.type && x.label === it.label)) items.push(it); }); }catch(_){} };
       rowsAll.forEach(t => grab(window.numTagBtn(v, t)));
+      (v.ntags || []).forEach(n => items.push({ field: 'paper_note', vehicle: v._id, person: null, type: n.tid, label: n.k, cur: n.v || '' }));
+      if(!isKid && v.cls !== 'Trailer' && v._id) items.unshift({ field: 'tracking', vehicle: v._id, person: null, type: null, label: 'Diesel Sensor', cur: v.trackingRaw || '',
+        options: [['', 'Not set'], ['Diesel sensor', 'Installed'], ['UD Original', 'UD Original'], ['None', 'None (NA)']] });
       if(window.numPaperBtn) (v.dates || []).filter(d => (d.st === 'date' || d.st === 'note') && d.tid && !(d.k === 'FNRC WB tag' && items.some(x => /FNRC/.test(x.label)))).forEach(d => grab(window.numPaperBtn('v', d.vid || v._id, d.tid, d.k + ' no.', v.plate)));
       return items.length ? `<button type="button" class="btn" data-f="editno" data-no="${esc(JSON.stringify({title: v.plate, items}))}" style="margin-left:auto">Edit</button>` : ''; };
     const tg = k => { const t = (v.tags||[]).find(x=>x.k===k && x.v && !['NA','N/A'].includes(String(x.v).toUpperCase())); return t ? t.v : ''; };

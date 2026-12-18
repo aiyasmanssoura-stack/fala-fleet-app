@@ -126,7 +126,9 @@
         driver: drv ? drv.passport_name : '', driver2: drv2 ? drv2.passport_name : '', driver2x: (/^Secondary:/i.test(s(v.board_driver_text)) ? s(v.board_driver_text).replace(/^Secondary:\s*/i, '').split('/').slice(1).map(s).filter(Boolean) : []),
         trailer: pull ? plateOf(pull) : '', kids, psince: v.pulled_since ? iso(v.pulled_since) : null, coupLog: [],
         high: plate.toUpperCase().includes('HIGH'),
-        dates, tags, upd, log: logOf[v.id] || [], art, artfit, _id: v.id
+        dates, tags, upd, log: logOf[v.id] || [], art, artfit, _id: v.id,
+        trackingRaw: s(v.tracking),
+        ntags: ['Aber Registered', 'Tahseel Sharjah', 'Masar Sharjah', 'Sharjah RTA Reg'].filter((n) => pp[n] && pp[n].state !== 'NA' && vtypeId[n]).map((n) => ({ k: n, tid: vtypeId[n], v: s(pp[n].note) }))
       };
     });
 
