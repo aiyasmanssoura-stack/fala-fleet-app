@@ -907,6 +907,11 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 #pgFleet .upd.stamp{background:var(--good-w);color:var(--good-ink)}
 #pgFleet .upd.none{background:var(--warn-w);color:var(--warn-ink)}
 #pgFleet .upd b{font-variant-numeric:tabular-nums}
+.pgUpdLine{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;width:fit-content;padding:7px 12px;border-radius:10px;background:var(--gap-w);font-size:12.5px;z-index:2}
+.pgUpdLine.stamp{background:var(--good-w);color:var(--good-ink)}
+.pgUpdLine.none{background:var(--warn-w);color:var(--warn-ink)}
+.pgUpdLine b{font-variant-numeric:tabular-nums}
+.pgUpdLine .lbl{font-size:12px}
 /* Card header (19 Dec 2026): Action button top right, coupled trailer and assigned driver boxes, Last updated bar bottom right */
 #pgFleet .vmain{position:relative}
 #pgFleet .vmain.hasact .vtitle,#pgFleet .vmain.hasact .vsub{padding-right:130px}
@@ -7362,6 +7367,14 @@ function markSub(){ const h = route() === 'lists/service' ? 'records/service' : 
   document.querySelectorAll('.rail [data-go]').forEach(b => b.onclick = () => { location.hash = '#' + b.dataset.go; markSub(); });
 })();
 
+/* The pages re-draw themselves when a number is pressed; put the line back if it was wiped. */
+(function(){ let busy = false;
+  const mo = new MutationObserver(() => { if(busy) return; const h = decodeURIComponent(location.hash.slice(1));
+    if(!(h.startsWith('renewals/') || (h.startsWith('lists/') && h !== 'lists/service'))) return;
+    const host = document.getElementById(h === 'renewals/hired' ? 'pgRenew' : h.startsWith('renewals/') ? 'pgRnw' : 'pgLists');
+    if(host && !host.hidden && !host.querySelector('.pgUpdLine')){ busy = true; setTimeout(() => { pageUpd(h); busy = false; }, 0); } });
+  ['pgRnw','pgLists','pgRenew'].forEach(id => { const n = document.getElementById(id); if(n) mo.observe(n, {childList: true, subtree: true}); });
+})();
 /* Last update line on the Renewals and Lists pages (19 Dec 2026): time of the newest change-log entry of the kinds that feed that page. */
 const UPDKINDS = { rn: ['paper','person','number','vehicle','vehicle_added','person_start_date'], rnh: ['paper','hire','number'], ls: ['vehicle','vehicle_added','number','machine_details'] };
 function pageUpd(h){
@@ -7371,9 +7384,17 @@ function pageUpd(h){
     if(!kinds) return;
     const host = el(h === 'renewals/hired' ? 'pgRenew' : h.startsWith('renewals/') ? 'pgRnw' : 'pgLists'); if(!host) return;
     const last = (window.APPLOG || []).filter(x => kinds.includes(x.kind)).sort((a, b) => new Date(b.at) - new Date(a.at))[0];
-    const d = document.createElement('div'); d.className = 'sm pgUpdLine'; d.style.cssText = 'margin:0 0 10px';
-    d.innerHTML = last ? 'Last update <b>' + esc(homeWhen(last.at)) + '</b>' + (window.MYROLE === 'admin' ? ' by ' + esc(homeWho(last.by_email)) : '') : 'No change recorded yet';
-    host.insertBefore(d, host.firstChild);
+    const d = document.createElement('div'); d.className = 'pgUpdLine ' + (last ? 'stamp' : 'none');
+    d.innerHTML = '<span class="lbl">Last updated</span>' + (last ? '<b>' + esc(homeWhen(last.at)) + '</b>' + (window.MYROLE === 'admin' ? '<span class="sm">by ' + esc(homeWho(last.by_email)) + '</span>' : '') : '<b>Never recorded</b><span class="sm">no change on this page yet</span>');
+    const strip = host.querySelector('.rnstrip');
+    if(strip){
+      host.style.position = 'relative';
+      host.insertBefore(d, host.firstChild);
+      d.style.cssText = 'position:absolute;right:18px;top:0';
+      const place = () => { if(!d.isConnected) return; const hr = host.getBoundingClientRect(), sr = strip.getBoundingClientRect(), dh = d.getBoundingClientRect().height; if(!dh || !sr.height) return;
+        d.style.top = Math.max(6, Math.round(sr.bottom - hr.top - dh - 6)) + 'px'; };
+      place(); setTimeout(place, 60); setTimeout(place, 400); window.addEventListener('resize', place);
+    } else { d.style.cssText = 'margin:0 0 12px auto'; host.insertBefore(d, host.firstChild); }
   }catch(e){}
 }
 function apply(hash){
