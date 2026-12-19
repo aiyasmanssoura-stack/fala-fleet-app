@@ -1433,15 +1433,14 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <section id="pgHome" role="tabpanel" hidden><div id="homeBody"></div></section>
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
 <section id="pgProjects" role="tabpanel" hidden><div id="pjBody"></div></section>
-<section id="pgTyres" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Tyres</h2><span class="xlb" data-xlb="tyres"></span></div><div class="sm" id="tyUpd" style="margin-bottom:12px"></div>
+<section id="pgTyres" role="tabpanel" hidden><div class="rnstrip pbox"><h2>Tyres</h2><span class="pbt" id="tyT"></span><span class="xlb" data-xlb="tyres"></span><div class="sm" id="tyUpd"></div></div>
 <div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows" class="tyrows"></div></div><div id="tyShow" class="tyshow"></div></div></section>
-<section id="pgDsl" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Diesel</h2><span class="xlb" data-xlb="diesel"></span></div><div class="sm" id="dsUpd" style="margin-bottom:12px"></div>
+<section id="pgDsl" role="tabpanel" hidden><div class="rnstrip pbox"><h2>Diesel</h2><span class="pbt" id="dsT"></span><span class="xlb" data-xlb="diesel"></span><div class="sm" id="dsUpd"></div></div>
 <div class="typ"><div class="typlist"><input id="dsFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="dsRows" class="tyrows"></div></div><div id="dsShow" class="tyshow"></div></div></section>
-<section id="pgSvc" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Service and maintenance</h2><span class="xlb" data-xlb="svc"></span></div><div class="sm" id="svUpd" style="margin-bottom:12px"></div>
+<section id="pgSvc" role="tabpanel" hidden><div class="rnstrip pbox"><h2>Service and maintenance</h2><span class="pbt" id="svT"></span><span class="xlb" data-xlb="svc"></span><div class="sm" id="svUpd"></div></div>
 <div class="typ"><div class="typlist"><input id="svFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="svRows" class="tyrows"></div></div><div id="svShow" class="tyshow"></div></div></section>
 <section id="pgAcc" role="tabpanel" hidden>
-  <div class="xlh"><h2 style="margin-bottom:2px">Accidents</h2><span class="xlb" data-xlb="acc"></span></div>
-  <div class="sm" id="acUpd" style="margin-bottom:8px"></div>
+  <div class="rnstrip pbox"><h2>Accidents</h2><span class="pbt" id="acT"></span><span class="xlb" data-xlb="acc"></span><div class="sm" id="acUpd"></div></div>
   <p class="cap">What happened, to which vehicle, and what it cost.</p>
   <div id="nAcc"></div>
 </section>
@@ -1826,8 +1825,7 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
 <section id="pgRnw" role="tabpanel" hidden></section>
 
 <section id="pgFines" role="tabpanel" hidden>
-  <div class="xlh"><h2 style="margin-bottom:2px">Fines</h2><span class="xlb" data-xlb="fines"></span></div>
-  <div class="sm" id="fnUpd" style="margin:0 0 12px"></div>
+  <div class="rnstrip pbox"><h2>Fines</h2><span class="pbt" id="fnT"></span><span class="xlb" data-xlb="fines"></span><div class="sm" id="fnUpd"></div></div>
   <div class="dl-two">
     <aside class="dl-cal">
       <div class="hpick" id="fnMode" role="group" aria-label="Period">
@@ -6087,6 +6085,7 @@ let drawLeads = ()=>{};
   const line = last => up ? 'Last update ' + full(new Date(Date.parse(up) + 4 * 3600e3).toISOString().slice(0, 10))
     + (last ? ' · latest one on record ' + full(last) : '') : 'No report loaded yet';
   el('fnUpd').textContent = line(upTo(T)); el('acUpd').textContent = line(upTo(A));
+  try{ pbTile('fnT', [[new Set(T.map((x, i) => x.rcpt || 'r' + i)).size, 'tickets']]); pbTile('acT', [[A.length, 'accident records']]); }catch(e){}
   window.FINEBY = D.byVehicle;
 })();
 
@@ -7293,6 +7292,7 @@ function drawDiesel(){
   const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
   const full = {day:'numeric', month:'short', year:'numeric'};
   el('dsUpd').textContent = up ? 'Last update ' + fmtD(new Date(Date.parse(up) + 4 * 3600e3).toISOString(), full) + (to ? ' · report up to ' + fmtD(to, full) : '') : 'No diesel report loaded yet';
+  try{ pbTile('dsT', [[rows.length, 'vehicles']]); }catch(e){}
 }
 let svSel = '', svCss = false;
 function openService(){
@@ -7318,6 +7318,7 @@ function drawService(){
   const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
   const full = {day:'numeric', month:'short', year:'numeric'};
   el('svUpd').textContent = up ? 'Last update ' + fmtD(new Date(Date.parse(up) + 4 * 3600e3).toISOString(), full) + (to ? ' · report up to ' + fmtD(to, full) : '') : 'No service report loaded yet';
+  try{ pbTile('svT', [[rows.length, 'vehicles']]); }catch(e){}
 }
 function drawTyres(){
   const all = ((window.APPDATA || {}).F || {}).vehicles || {};
@@ -7342,7 +7343,9 @@ function drawTyres(){
   const rf = (window.APPREPORTS || []).filter(r => r.kind === 'Tyres');
   const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
   el('tyUpd').textContent = up ? 'Last update ' + day(new Date(Date.parse(up) + 4 * 3600e3).toISOString()) + (to ? ' · report up to ' + day(to) : '') : 'No tyre report loaded yet';
+  try{ pbTile('tyT', [[rows.length, 'vehicles']]); }catch(e){}
 }
+function pbTile(id, a){ const n = document.getElementById(id); if(n) n.innerHTML = a.map(t => '<span class="tl"><b>' + t[0] + '</b><span>' + t[1] + '</span></span>').join(''); }
 const SOON = {};
 function markSub(){ const h = route() === 'lists/service' ? 'records/service' : route(); document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === h)); }
 /* Lists and Records open and close; the choice is remembered on this device. */
@@ -7389,7 +7392,24 @@ function pageUpd(h){
     if(strip){
       strip.style.position = 'relative'; strip.appendChild(d);
       d.style.cssText = 'position:absolute;right:18px;bottom:8px';
-    } else { const h2 = host.querySelector('h2'); d.style.cssText = 'margin:8px 0 12px auto'; if(h2) h2.insertAdjacentElement('afterend', d); else host.insertBefore(d, host.firstChild); }
+    } else {
+      const h2 = host.querySelector('h2.lscr');
+      if(h2){
+        let box = host.querySelector('.pbl');
+        if(!box){
+          const cnt = h2.querySelector('.sm'), n = cnt ? cnt.textContent.trim() : '';
+          const ttl = Array.from(h2.childNodes).filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim();
+          box = document.createElement('div'); box.className = 'rnstrip pbox pbl';
+          box.innerHTML = '<h2>' + esc(ttl) + '</h2>' + (n ? '<span class="pbt"><span class="tl"><b>' + esc(n) + '</b><span>' + (h === 'lists/tahseel' || h === 'lists/gps' || h === 'lists/diesel' ? 'vehicles' : 'rows') + '</span></span></span>' : '');
+          const bar = host.querySelector('.lbar'), xlb = bar && bar.querySelector('.xlb');
+          if(xlb) box.appendChild(xlb);
+          if(bar) bar.style.display = 'none';
+          h2.style.display = 'none';
+          h2.insertAdjacentElement('beforebegin', box);
+        }
+        d.style.cssText = ''; box.appendChild(d);
+      } else { d.style.cssText = 'margin:8px 0 12px auto'; host.insertBefore(d, host.firstChild); }
+    }
   }catch(e){}
 }
 function apply(hash){
@@ -8439,6 +8459,11 @@ window.XLBTN = {fromList, REP};
 .rnstrip .tl b{font-size:22px}
 .rnstrip .tl span{font-size:13px;color:var(--ink2,#667)}
 .rnstrip .tl.on{background:rgba(23,48,92,.10)}
+.pbox{position:relative;min-height:92px;padding-bottom:10px;margin-bottom:14px}
+.pbox .pbt{display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pbox .pbt .tl{cursor:default;border-bottom-color:#9aa3b2}
+.pbox>#tyUpd,.pbox>#dsUpd,.pbox>#svUpd,.pbox>#fnUpd,.pbox>#acUpd,.pbox>.pgUpdLine{position:absolute!important;right:18px;bottom:8px;margin:0!important}
+@media (max-width:700px){.pbox{padding-bottom:52px}}
 .rnstrip .xlb{margin-left:auto;align-self:flex-start;margin-top:2px}
 @media (max-width:700px){.rnstrip:has(.pgUpdLine){padding-bottom:52px}}
 #pgRnw td.n,#pgRnw th.n{width:44px}
