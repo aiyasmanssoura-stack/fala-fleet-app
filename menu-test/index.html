@@ -6680,12 +6680,12 @@ document.addEventListener('click', e => {
   const boardHost = () => document.getElementById('dayBoard');
   const barHosts = () => [['dayBar1', 'map']].map(x => [document.getElementById(x[0]), x[1]]).filter(x => x[0]);
 
-  const vehicles = chip => { const cl = (CHIPS.find(c => c[0] === chip) || CHIPS[0])[2]; return Object.values(window.APPDATA.F.vehicles).filter(v => cl.includes(v.cls) && v.fleet !== 'Out of fleet'); };
+  const vehicles = (chip, day) => { const cl = (CHIPS.find(c => c[0] === chip) || CHIPS[0])[2], dd = day || S.day; return Object.values(window.APPDATA.F.vehicles).filter(v => cl.includes(v.cls) && (v.fleet !== 'Out of fleet' || (v.soldOn && dd < v.soldOn))); };
   const allVehicles = () => CHIPS.flatMap(c => vehicles(c[0]));
   const byId = {}; const vById = id => { if(!byId[id]) Object.values(window.APPDATA.F.vehicles).forEach(v => { byId[v._id] = v; }); return byId[id]; };
   const rowOf = (day, vid) => (S.days[day] || {})[vid] || null;
   /* A day with more than half of the saved trucks in Day OFF is a day off: it is never copied. */
-  const offDay = d => { const rs = vehicles('trucks').map(v => rowOf(d, v._id)).filter(r => r && r.status); return rs.filter(r => stOf(r) === 'Day OFF').length * 2 > rs.length; };
+  const offDay = d => { const rs = vehicles('trucks', d).map(v => rowOf(d, v._id)).filter(r => r && r.status); return rs.filter(r => stOf(r) === 'Day OFF').length * 2 > rs.length; };
   const carried = vid => { const ds = Object.keys(S.days).filter(d => d < S.day && !offDay(d)).sort().reverse(); for(const d of ds){ const r = (S.days[d] || {})[vid]; if(r && r.status) return r; } return null; };
   const effective = vid => { const sv = rowOf(S.day, vid), base = sv || carried(vid); return S.draft[vid] ? Object.assign({}, base || {}, S.draft[vid]) : base; };
   const optOf = (kind, name) => S.opts[kind].find(o => o.name === name);
