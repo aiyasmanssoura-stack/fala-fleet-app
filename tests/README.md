@@ -7,6 +7,9 @@ They are for the check BEFORE a publish. Aiyas still tests the test copy on the 
 - `stub_viewer.js` same, signed in as a viewer (with a saved_at date)
 - `check_page.py`  opens a page at 1300 px and 390 px, clicks every menu tab, checks errors and sideways scrolling
 - `check_pages.py` checks the Map, the Renewals page, every sub page, the Hired in switch and one Excel download
+- `check_people_docs.py` checks that a Left person is not chased for documents, and the "Other documents" tick in Add person and Edit details
+- `check_card.py <page> [shots_dir]` checks the vehicle card tabs (admin and viewer); `check_sold.py` checks the Sold flow
+- `../tools/reports/fines_by_month_paid.py rows.txt` makes the "Driver fines by month paid.xlsx" (rows come from the database, never stored in the repo)
 
 Run (from the repo root; needs `pip install playwright` and `playwright install chromium`):
 
@@ -19,9 +22,14 @@ Good result: `errs []` and the two scroll numbers equal.
 The page JS also has to parse: take the text of `<script type="text/plain" id="pagejs">` and run it through `new Function(...)` in node.
 
 ## Publish steps (only after Aiyas names the action, e.g. "publish")
+0. A change is only visible to him on the test copy after `git push` of `menu-test/`. Building it on the workspace is not enough: push, wait for the Pages deploy, then tell him.
 1. Work in `menu-test/index.html` (the red TEST copy); push it; Aiyas tests it.
-2. On "publish": `cp menu-test/index.html index.html` and `cp menu-test/appdata.js appdata.js` (plus any new files in assets/).
-3. Run `check_page.py index.html` and `check_pages.py index.html`, and confirm the LIVE label, `errs []`, equal widths.
-4. `git add`, `git commit`, `git push origin main`. Never force-push.
+2. SELECTIVE publish (since Dec 2026 the Projects pages stay test-only, so never `cp` the whole test file):
+   `L=$(git log --format=%h --grep='^Publish' -1)`
+   `git diff $L HEAD -- menu-test/index.html menu-test/appdata.js | sed 's#menu-test/##g' > /tmp/patch`
+   `git apply --check /tmp/patch && git apply /tmp/patch`, then `grep -c pgProjects index.html` must be 0.
+   If he ever approves Projects pages for live, go back to copying the two files.
+3. Run `check_page.py index.html`, `check_pages.py index.html`, `check_people_docs.py index.html`; page JS and `node --check appdata.js` must parse.
+4. `git add`, `git commit -m "Publish: ..."`, `git push origin main`. Never force-push.
 5. GitHub Pages takes 1-2 minutes (sometimes 5); browsers cache about 10 minutes (Ctrl+F5).
-   Check the served file (status and size) before asking him to look.
+   `sleep 70; gh run list --limit 2` must show success (the cloud shell cannot open github.io).
