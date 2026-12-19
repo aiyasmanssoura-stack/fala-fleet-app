@@ -172,7 +172,7 @@
         'Start / Leave': iso(p.status === 'Left' ? (p.left_date || p.start_date) : p.start_date),
         'Licence Expiry': pc('Driver Licence'), 'Diesel Tanker Permit (DCDD)': pc('Diesel Tanker Permit (DCDD)'),
         'Landside Gate Pass': pc('Landside Gate Pass'), 'Leave note': s(p.leave_note),
-        'Left date': iso(p.left_date), 'Note': s(p.note), 'Leave from': iso(p.leave_from), 'Leave to': iso(p.leave_to), 'Airside Driving Permit': pc('Airside Driving Permit')
+        _dcd: pa['Diesel Tanker Permit (DCDD)'] ? s(pa['Diesel Tanker Permit (DCDD)'].state) : 'none', 'Left date': iso(p.left_date), 'Note': s(p.note), 'Leave from': iso(p.leave_from), 'Leave to': iso(p.leave_to), 'Airside Driving Permit': pc('Airside Driving Permit')
       };
     });
     // person-level Landside Gate Pass shares its name with the vehicle one: pick the person's
@@ -325,6 +325,7 @@
         if (c.st === 'task') { task++; notes.push({ s: String(subj), c: name, kind: 'task', txt: c.v }); items.push(Object.assign({}, base, { st: 'task', txt: c.v })); return; }
         if (c.st === 'note') { note++; notes.push({ s: String(subj), c: name, kind: 'note', txt: c.v }); items.push(Object.assign({}, base, { st: 'note', txt: c.v })); return; }
         if (c.st === 'blank') {
+          if (name === 'DCD' && F.persons[subj]._dcd !== 'Empty') { na++; return; }   // 19 Dec 2026: DCD only for people it was chosen for
           if (opt === true) { na++; return; }
           if (opt === 'site' && String(site) !== AIRPORT) { na++; return; }
           if (opt === '3xl' && sheet === 'V' && r.cls !== '3XL Truck') { na++; return; }   // 17 Nov 2026: needed for 3XL trucks only
@@ -345,7 +346,7 @@
         if (opt === 'site' && here !== AIRPORT) return;
         if (opt === '3xl' && sheet === 'V' && r.cls !== '3XL Truck') return;
         const c = sheet === 'V' ? (r.dates.find((x) => x.k === field) || { st: 'blank' }) : textCell(F.persons[subj][field]);
-        if (c.st === 'blank') open.push({ s: String(subj), c: name, kind: 'blank', txt: '' });
+        if (c.st === 'blank' && !(name === 'DCD' && F.persons[subj]._dcd !== 'Empty')) open.push({ s: String(subj), c: name, kind: 'blank', txt: '' });
       });
     });
     const ORD = { blank: 0, task: 1, note: 2 };
