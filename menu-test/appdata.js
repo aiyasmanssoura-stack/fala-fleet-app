@@ -545,7 +545,7 @@
         tickets.push({ plate, paid: r.paid_date ? iso(r.paid_date) : '', date: r.fine_date ? iso(r.fine_date) : '', rcpt: s(r.ticket_no),
           fee: num(r.amount), full: num(r.full_amount), with: withOf(r), drv: s(r.name_as_written), who: s(r.note), what: s(r.offence) });
       } else {
-        if (!plate) { offFleetAcc.push({ wrote: s(r.vehicle_as_written), r: r.sheet_row }); return; }
+        if (!plate) { offFleetAcc.push({ wrote: s(r.vehicle_as_written), r: r.sheet_row, off: true, plate: s(r.vehicle_as_written), date: r.fine_date ? iso(r.fine_date) : '', dwrote: s(r.date_as_written), drv: s(r.name_as_written), who: s(r.note), with: withOf(r), cause: s(r.cause), dmg: s(r.damage) }); return; }
         accidents.push({ plate, date: r.fine_date ? iso(r.fine_date) : '', wrote: s(r.date_as_written), drv: s(r.name_as_written), who: s(r.note),
           with: withOf(r), cause: s(r.cause), dmg: s(r.damage) });
       }

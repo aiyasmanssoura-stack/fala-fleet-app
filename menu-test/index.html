@@ -4775,7 +4775,7 @@ let drawLeads = ()=>{};
      (Records > Fines): a row belongs here when its linked name is this person. */
   function personFines(name){
     if(window.NOMONEY || typeof FINES === 'undefined') return '';
-    const T = FINES.tickets.filter(t => t.who === name), A = FINES.accidents.filter(a => a.who === name);
+    const T = FINES.tickets.filter(t => t.who === name), A = FINES.accidents.concat(FINES.offFleetAcc || []).filter(a => a.who === name);
     const d = x => x ? fmt.format(parse(x)) : '<span class="dash">—</span>';
     const tot = T.reduce((n,t) => n + (t.fee || 0), 0);
     const tb = T.length ? `<div class="scroll"><table>
@@ -4789,7 +4789,7 @@ let drawLeads = ()=>{};
     const ab = A.length ? `<h4 style="margin:14px 0 6px;font-size:13px">Accidents</h4><div class="scroll"><table>
         <thead><tr><th>Date</th><th>Plate</th><th>What happened</th><th>Damage</th></tr></thead>
         <tbody>${A.map(a => `<tr><td>${a.date ? d(a.date) : esc(a.wrote || 'not recorded')}</td>
-          <td><a data-f="card" data-plate="${esc(a.plate)}" style="color:var(--brand);cursor:pointer">${esc(a.plate)}</a></td>
+          <td>${a.off ? `${esc(a.plate)} <span class="sm">(not in the app)</span>` : `<a data-f="card" data-plate="${esc(a.plate)}" style="color:var(--brand);cursor:pointer">${esc(a.plate)}</a>`}</td>
           <td class="sm">${a.cause ? esc(a.cause) : '<span class="dash">—</span>'}</td>
           <td class="sm">${a.dmg ? esc(a.dmg) : '<span class="dash">—</span>'}</td></tr>`).join('')}</tbody></table></div>`
       : '<p class="sm" style="margin:12px 0 0">No accidents recorded.</p>';
@@ -5951,16 +5951,17 @@ let drawLeads = ()=>{};
     rows:A.map(x => ({d:x.date ? iso(x.date) : (x.wrote || ''), p:x.plate, w:x.who || x.drv || '', c:x.cause || '', g:x.dmg || '', s:x.with.join(', ')}))}];
   const draw = () => { renderCal(); paintFines(); };
 
-  el('nOff').innerHTML = (D.offFleet||[]).length || (D.offFleetAcc||[]).length ? `
+  el('nOff').innerHTML = (D.offFleet||[]).length || (D.offFleetAcc||[]).some(o=>!o.who) ? `
     <div class="banner plain"><b>Left out — no such plate on the VEHICLES sheet:</b>
     ${[...(D.offFleet||[]).map(o=>`${esc(o.wrote)} (a ticket, ${money(o.fee)})`),
-       ...(D.offFleetAcc||[]).map(o=>`${esc(o.wrote)} (an accident)`)].join(' · ')}.
+       ...(D.offFleetAcc||[]).filter(o=>!o.who).map(o=>`${esc(o.wrote)} (an accident)`)].join(' · ')}.
     Add them to RAW DATA and they join the rest.</div>` : '';
 
   function renderAcc(){
-    el('nAcc').innerHTML = A.length ? A.map(a=>`
+    const AL = A.concat(D.offFleetAcc || []);
+    el('nAcc').innerHTML = AL.length ? AL.map(a=>`
       <section class="site">
-        <div class="sh"><h3>${plink(a.plate)}</h3>
+        <div class="sh"><h3>${a.off ? `${esc(a.plate)} <span class="sm" style="font-weight:400">(not in the app)</span>` : plink(a.plate)}</h3>
           <span class="meta">${a.date ? day(a.date)
             : `<span class="dash">${esc(a.wrote||'date not recorded')}</span>`}${
             a.with.length ? ` · with ${a.with.map(plink).join(', ')}` : ''}</span>
