@@ -128,6 +128,7 @@
         high: plate.toUpperCase().includes('HIGH'),
         dates, tags, upd, log: logOf[v.id] || [], art, artfit, _id: v.id,
         trackingRaw: s(v.tracking),
+        driverText: /^Secondary:/i.test(s(v.board_driver_text)) ? '' : s(v.board_driver_text),
         ntags: ['Aber Registered', 'Tahseel Sharjah', 'Masar Sharjah', 'Sharjah RTA Reg'].filter((n) => pp[n] && pp[n].state !== 'NA' && vtypeId[n]).map((n) => ({ k: n, tid: vtypeId[n], v: s(pp[n].note) }))
       };
     });
