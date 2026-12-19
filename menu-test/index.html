@@ -2705,7 +2705,7 @@ let drawLeads = ()=>{};
      These are not counted in the fleet, the categories or the map. ---- */
   function renderOut(){
     const outAll = (D.outfleet||[]).map(p=>V[p]).filter(Boolean);
-    const isCan = v => !v.soldOn && /^cancel/i.test(v.note||'');
+    const isCan = v => !v.sold && /^cancel/i.test(v.note||'');
     const out = outAll.filter(v=>!isCan(v)), can = outAll.filter(isCan);
     el('fCancel').innerHTML = can.length ? `<h2>Cancelled</h2>
       <div class="soon"><div class="tile"><div class="lbl">Cancelled</div>
@@ -2714,7 +2714,7 @@ let drawLeads = ()=>{};
     el('fOut').innerHTML = out.length ? `<h2>Out of the fleet</h2>
       <div class="soon"><div class="tile"><div class="lbl">Out of the fleet</div>
         <div class="val">${out.length}</div>
-        <div class="note">listed under OUT OF THE FLEET on the board. Not counted in the figures above:<br>${out.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>${v.soldOn?` <span class="sm">· Sold · ${new Date(v.soldOn).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${v.soldTo?' · '+esc(v.soldTo):''}</span>`:(v.note?` <span class="sm">· ${esc(v.note)}</span>`:'')}`).join('<br>')}</div></div></div>` : '';
+        <div class="note">listed under OUT OF THE FLEET on the board. Not counted in the figures above:<br>${out.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>${v.sold?` <span class="sm">· Sold${v.soldOn?' · '+new Date(v.soldOn).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}${v.soldTo?' · '+esc(v.soldTo):''}</span>`:(v.note?` <span class="sm">· ${esc(v.note)}</span>`:'')}`).join('<br>')}</div></div></div>` : '';
   }
 
   /* ---------------- A CATEGORY, LISTED ---------------- */
@@ -4249,7 +4249,7 @@ let drawLeads = ()=>{};
     el2.innerHTML = `<div role="dialog" aria-modal="true" style="width:min(520px,100%);background:var(--card,#fff);color:var(--ink,inherit);border-radius:16px;border:1px solid var(--line,#d9d6cc);padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;max-height:92vh;overflow:auto">
       <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Sold</div><h2 style="margin:4px 0 0;font-size:22px">Mark ${esc(v.plate)} as sold</h2></div>
       <div><label for="sdBuy" style="${lab}">Buyer</label><input id="sdBuy" type="text" placeholder="Company or person" style="${fld}"></div>
-      <div><label for="sdDate" style="${lab}">Sale date</label><input id="sdDate" type="date" style="${fld}"></div>
+      <div><label for="sdDate" style="${lab}">Sale date (optional)</label><input id="sdDate" type="date" style="${fld}"></div>
       <div style="font-weight:600;font-size:13px">Registration</div>
       <div><label for="sdOwn" style="${lab}">Registered to</label><input id="sdOwn" type="text" placeholder="Same as buyer" style="${fld}"></div>
       <div><label for="sdEm" style="${lab}">Emirate</label><select id="sdEm" style="${fld}"><option value="">Not known</option>${emirates.map(e=>`<option${e===v.regEm?' selected':''}>${e}</option>`).join('')}</select></div>
@@ -4269,10 +4269,9 @@ let drawLeads = ()=>{};
     $('chgOk').onclick = async () => {
       const btn = $('chgOk'), err = $('chgErr'); err.textContent = '';
       if(!$('sdBuy').value.trim()){ err.textContent = 'Enter the buyer'; return; }
-      if(!$('sdDate').value){ err.textContent = 'Choose the sale date'; return; }
       if(kids.length && withTrl === null){ err.textContent = 'Say whether the trailer was sold with it'; $('sdTmsg').textContent = 'Choose one'; return; }
       btn.disabled = true; btn.textContent = 'Saving…';
-      const { data, error } = await sb.rpc('mark_vehicle_sold', { p_vehicle: v._id, p_buyer: $('sdBuy').value, p_date: $('sdDate').value,
+      const { data, error } = await sb.rpc('mark_vehicle_sold', { p_vehicle: v._id, p_buyer: $('sdBuy').value, p_date: $('sdDate').value || null,
         p_owner: $('sdOwn').value.trim() || null, p_emirate: $('sdEm').value || null, p_number: $('sdNo').value.trim() || null, p_with_trailer: !!withTrl });
       if(error){ err.textContent = error.message; btn.disabled = false; btn.textContent = 'Mark as sold'; return; }
       const d = el2.firstElementChild, fr = (data.trailer_freed || []);
@@ -4300,7 +4299,7 @@ let drawLeads = ()=>{};
     const emirates = ['Dubai','Abu Dhabi','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'];
     const tag = k => { const x = (v.tags || []).find(y => y.k === k); return x && x.v ? x.v : ''; };
     const engine = v.engine && !['NA','N/A'].includes(String(v.engine).toUpperCase()) ? v.engine : '';
-    const inFleet = ['In fleet','Rented to Fala Road'].includes(v.fleet), out = v.fleet === 'Out of fleet' && !v.soldOn;
+    const inFleet = ['In fleet','Rented to Fala Road'].includes(v.fleet), out = v.fleet === 'Out of fleet' && !v.sold;
     const $ = id => document.getElementById(id), close = () => el2.remove();
     const row = (id, title, cur, btnTxt, red) => `<div style="display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line,#e3e0d6);padding:12px 0">
       <div style="min-width:0"><div style="font-weight:600${red ? ';color:#b3261e' : ''}">${title}</div><div class="sm">${cur}</div></div>
@@ -4630,7 +4629,7 @@ let drawLeads = ()=>{};
         <div class="vtitle"><span class="pl">${esc(v.plate)}</span>${code?`<span class="code">${esc(v.code)}</span>`:''}<span class="pill ${pc}">${ptxt}</span></div>
         <p class="vsub"><b>${esc(v.type)}</b> · ${esc(v.cls)}${v.model?' · '+esc(v.model):''}${v.year?' · '+esc(v.year):''}</p>
         <div class="vpills">
-          ${v.fleet?`<span class="pill ${v.soldOn || (v.fleet==='Out of fleet' && /^cancel/i.test(v.note||'')) ? 'p-crit' : v.fleet==='In fleet' ? 'p-ok' : 'p-gap'}">${v.soldOn ? 'Sold' : (v.fleet==='Out of fleet' && /^cancel/i.test(v.note||'')) ? 'Cancelled' : esc(v.fleet)}</span>`:''}
+          ${v.fleet?`<span class="pill ${v.sold || (v.fleet==='Out of fleet' && /^cancel/i.test(v.note||'')) ? 'p-crit' : v.fleet==='In fleet' ? 'p-ok' : 'p-gap'}">${v.sold ? 'Sold' : (v.fleet==='Out of fleet' && /^cancel/i.test(v.note||'')) ? 'Cancelled' : esc(v.fleet)}</span>`:''}
           ${v.site?`<span class="pill p-gap"${site && site.what ? ` title="${esc(site.what)}"` : ''}>At ${esc(v.site)}</span>`:'<span class="pill p-task">No location</span>'}
           ${v.gps==='Active'?'<a class="pill p-brand" href="#lists/gps" title="All vehicles with GPS">GPS active</a>':''}
           ${v.gps==='UD Active'?'<a class="pill p-brand" href="#lists/gps" title="All vehicles with GPS">GPS (UD)</a>':''}
