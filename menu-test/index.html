@@ -2604,6 +2604,7 @@ let drawLeads = ()=>{};
   }
   function pillFor(v){
     const h = health(v);
+    if(v.fleet === 'Out of fleet' && /^cancel/i.test(v.note||'')) return ['p-crit','Cancelled'];
     if(v.fleet === 'Out of fleet')       return ['p-gap','out of fleet'];
     if(h.ex)                              return ['p-crit', h.ex+' expired'];
     if(h.so)                              return ['p-warn', h.so+' due soon'];
@@ -4621,7 +4622,7 @@ let drawLeads = ()=>{};
         <div class="vtitle"><span class="pl">${esc(v.plate)}</span>${code?`<span class="code">${esc(v.code)}</span>`:''}<span class="pill ${pc}">${ptxt}</span></div>
         <p class="vsub"><b>${esc(v.type)}</b> · ${esc(v.cls)}${v.model?' · '+esc(v.model):''}${v.year?' · '+esc(v.year):''}</p>
         <div class="vpills">
-          ${v.fleet?`<span class="pill ${v.soldOn ? 'p-crit' : v.fleet==='In fleet' ? 'p-ok' : 'p-gap'}">${v.soldOn ? 'Sold' : esc(v.fleet)}</span>`:''}
+          ${v.fleet?`<span class="pill ${v.soldOn || (v.fleet==='Out of fleet' && /^cancel/i.test(v.note||'')) ? 'p-crit' : v.fleet==='In fleet' ? 'p-ok' : 'p-gap'}">${v.soldOn ? 'Sold' : (v.fleet==='Out of fleet' && /^cancel/i.test(v.note||'')) ? 'Cancelled' : esc(v.fleet)}</span>`:''}
           ${v.site?`<span class="pill p-gap"${site && site.what ? ` title="${esc(site.what)}"` : ''}>At ${esc(v.site)}</span>`:'<span class="pill p-task">No location</span>'}
           ${v.gps==='Active'?'<a class="pill p-brand" href="#lists/gps" title="All vehicles with GPS">GPS active</a>':''}
           ${v.gps==='UD Active'?'<a class="pill p-brand" href="#lists/gps" title="All vehicles with GPS">GPS (UD)</a>':''}
