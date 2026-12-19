@@ -4852,7 +4852,7 @@ let drawLeads = ()=>{};
         continue;
       }
       const left = until(v), thr = THR[k]||30;
-      const st = left<0 ? 'ex' : (left<=thr ? 'so' : 'ok');
+      const st = /^(left|cancel)/i.test(p.Status||'') ? '' : (left<0 ? 'ex' : (left<=thr ? 'so' : 'ok'));   // 19 Dec 2026: left people are not chased
       const word = left<0 ? `${-left} days ago` : (left===0?'today':`${left} days left`);
       cells.push(`<div class="dcell ${st}"><div class="lbl">${esc(k)}</div>
         <div class="d">${fmt.format(parse(v))}</div><div class="left">${word}</div>${window.prenewBtn ? window.prenewBtn(p, k) : ""}${window.numPersonBtn ? window.numPersonBtn(p, k) : ""}</div>`);

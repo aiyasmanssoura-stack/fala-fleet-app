@@ -313,6 +313,7 @@
       const rows = sheet === 'V' ? veh : ppl;
       rows.forEach((r) => {
         const subj = sheet === 'V' ? r.plate : r.passport_name;
+        if (sheet !== 'V' && /^(left|cancel)/i.test(s(F.persons[subj].Status))) return;   // 19 Dec 2026: left people are not chased
         let c;
         if (sheet === 'V') { const d = r.dates.find((x) => x.k === field); c = d ? { st: d.st, v: d.v } : { st: 'blank', v: '' }; }
         else c = textCell(F.persons[subj][field]);
@@ -342,6 +343,7 @@
       if (opt === true) return;
       (sheet === 'V' ? veh : ppl).forEach((r) => {
         const subj = sheet === 'V' ? r.plate : r.passport_name;
+        if (sheet !== 'V' && /^(left|cancel)/i.test(s(F.persons[subj].Status))) return;
         const here = sheet === 'V' ? r._yard : personSite(subj);
         if (opt === 'site' && here !== AIRPORT) return;
         if (opt === '3xl' && sheet === 'V' && r.cls !== '3XL Truck') return;
