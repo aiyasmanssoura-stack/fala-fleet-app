@@ -1457,8 +1457,10 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 #pgFleet #fLow #fGaps{flex:0 0 330px;max-width:100%}
 #pgFleet #fLow #fGaps:empty{display:none}
 #pgFleet #fLow #fGaps .soon{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#pgFleet #fLow #fOut,#pgFleet #fLow #fRent,#pgFleet #fLow #fCancel{flex:0 1 auto;min-width:330px;max-width:100%}
-#pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note{white-space:nowrap}
+#pgFleet #fLow #fOut,#pgFleet #fLow #fRent,#pgFleet #fLow #fCancel,#pgFleet #fLow #fSold{flex:0 1 auto;min-width:330px;max-width:100%}
+#pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note,#pgFleet #fLow #fSold .note{white-space:nowrap}
+#pgFleet #fLow #fSold:empty{display:none}
+#pgFleet #fLow #fSold .soon{display:grid;grid-template-columns:auto}
 #pgFleet #fLow #fCancel:empty{display:none}
 #pgFleet #fLow #fCancel .soon{display:grid;grid-template-columns:auto}
 #pgFleet #fLow #fRent:empty{display:none}
@@ -1497,7 +1499,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 .shbar{display:block;height:4px;width:62%;border-radius:3px;margin:6px 0 4px}
 .shp{display:flex;flex-direction:column;gap:4px;align-items:center;min-height:44px}
 @media (max-width:900px){
-  #pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note{white-space:normal}
+  #pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note,#pgFleet #fLow #fSold .note{white-space:normal}
   .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.shv:nth-child(3n){border-right:0}.shv{border-bottom:1px solid var(--line,#eee)}
   .fbar{width:100%;order:9}
 }
@@ -1529,7 +1531,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <div id="vAdd"></div>
     <div id="fCats"></div>
     <div id="fLow"><div id="fGaps"></div>
-    <div id="fOut"></div><div id="fRent"></div><div id="fCancel"></div></div>
+    <div id="fOut"></div><div id="fSold"></div><div id="fRent"></div><div id="fCancel"></div></div>
   </div>
 
   <!-- ---------------- a category, listed ---------------- -->
@@ -2706,7 +2708,11 @@ let drawLeads = ()=>{};
   function renderOut(){
     const outAll = (D.outfleet||[]).map(p=>V[p]).filter(Boolean);
     const isCan = v => !v.sold && /^cancel/i.test(v.note||'');
-    const out = outAll.filter(v=>!isCan(v)), can = outAll.filter(isCan);
+    const sld = outAll.filter(v=>v.sold), out = outAll.filter(v=>!isCan(v) && !v.sold), can = outAll.filter(isCan);
+    el('fSold').innerHTML = sld.length ? `<h2>Sold</h2>
+      <div class="soon"><div class="tile"><div class="lbl">Sold</div>
+        <div class="val">${sld.length}</div>
+        <div class="note">sold, out of the fleet. Not counted in the figures above:<br>${sld.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">· ${v.soldOn?new Date(v.soldOn).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'no date'}${v.soldTo?' · '+esc(v.soldTo):''}</span>`).join('<br>')}</div></div></div>` : '';
     el('fCancel').innerHTML = can.length ? `<h2>Cancelled</h2>
       <div class="soon"><div class="tile"><div class="lbl">Cancelled</div>
         <div class="val">${can.length}</div>
