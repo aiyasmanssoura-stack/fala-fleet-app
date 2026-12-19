@@ -7388,12 +7388,8 @@ function pageUpd(h){
     d.innerHTML = '<span class="lbl">Last updated</span>' + (last ? '<b>' + esc(homeWhen(last.at)) + '</b>' + (window.MYROLE === 'admin' ? '<span class="sm">by ' + esc(homeWho(last.by_email)) + '</span>' : '') : '<b>Never recorded</b><span class="sm">no change on this page yet</span>');
     const strip = host.querySelector('.rnstrip');
     if(strip){
-      host.style.position = 'relative';
-      host.insertBefore(d, host.firstChild);
-      d.style.cssText = 'position:absolute;right:18px;top:0';
-      const place = () => { if(!d.isConnected) return; const hr = host.getBoundingClientRect(), sr = strip.getBoundingClientRect(), dh = d.getBoundingClientRect().height; if(!dh || !sr.height) return;
-        d.style.top = Math.max(6, Math.round(sr.bottom - hr.top - dh - 6)) + 'px'; };
-      place(); setTimeout(place, 60); setTimeout(place, 400); window.addEventListener('resize', place);
+      strip.style.position = 'relative'; strip.appendChild(d);
+      d.style.cssText = 'position:absolute;right:18px;bottom:8px';
     } else { d.style.cssText = 'margin:0 0 12px auto'; host.insertBefore(d, host.firstChild); }
   }catch(e){}
 }
@@ -8444,7 +8440,8 @@ window.XLBTN = {fromList, REP};
 .rnstrip .tl b{font-size:22px}
 .rnstrip .tl span{font-size:13px;color:var(--ink2,#667)}
 .rnstrip .tl.on{background:rgba(23,48,92,.10)}
-.rnstrip .xlb{margin-left:auto}
+.rnstrip .xlb{margin-left:auto;align-self:flex-start;margin-top:2px}
+@media (max-width:700px){.rnstrip:has(.pgUpdLine){padding-bottom:52px}}
 #pgRnw td.n,#pgRnw th.n{width:44px}
 @media(max-width:700px){#pgRnw .lsec table{table-layout:auto}#pgRnw .lsec th,#pgRnw .lsec td{white-space:nowrap}}
 </style>
