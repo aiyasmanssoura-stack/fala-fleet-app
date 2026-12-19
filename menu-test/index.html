@@ -7362,8 +7362,23 @@ function markSub(){ const h = route() === 'lists/service' ? 'records/service' : 
   document.querySelectorAll('.rail [data-go]').forEach(b => b.onclick = () => { location.hash = '#' + b.dataset.go; markSub(); });
 })();
 
+/* Last update line on the Renewals and Lists pages (19 Dec 2026): time of the newest change-log entry of the kinds that feed that page. */
+const UPDKINDS = { rn: ['paper','person','number','vehicle','vehicle_added','person_start_date'], rnh: ['paper','hire','number'], ls: ['vehicle','vehicle_added','number','machine_details'] };
+function pageUpd(h){
+  try{
+    document.querySelectorAll('.pgUpdLine').forEach(x => x.remove());
+    const kinds = h.startsWith('renewals/') ? (h === 'renewals/hired' ? UPDKINDS.rnh : UPDKINDS.rn) : (h.startsWith('lists/') && h !== 'lists/service' ? UPDKINDS.ls : null);
+    if(!kinds) return;
+    const host = el(h === 'renewals/hired' ? 'pgRenew' : h.startsWith('renewals/') ? 'pgRnw' : 'pgLists'); if(!host) return;
+    const last = (window.APPLOG || []).filter(x => kinds.includes(x.kind)).sort((a, b) => new Date(b.at) - new Date(a.at))[0];
+    const d = document.createElement('div'); d.className = 'sm pgUpdLine'; d.style.cssText = 'margin:0 0 10px';
+    d.innerHTML = last ? 'Last update <b>' + esc(homeWhen(last.at)) + '</b>' + (window.MYROLE === 'admin' ? ' by ' + esc(homeWho(last.by_email)) : '') : 'No change recorded yet';
+    host.insertBefore(d, host.firstChild);
+  }catch(e){}
+}
 function apply(hash){
   let h = decodeURIComponent(hash || '');
+  setTimeout(() => pageUpd(h), 0);
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
   if(h === 'notifications' && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
   if(h === '' || h === 'home'){ show('map', false); return; }
