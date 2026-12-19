@@ -907,6 +907,10 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 #pgFleet .upd.stamp{background:var(--good-w);color:var(--good-ink)}
 #pgFleet .upd.none{background:var(--warn-w);color:var(--warn-ink)}
 #pgFleet .upd b{font-variant-numeric:tabular-nums}
+.pgUpdLine,#dsUpd,#svUpd,#tyUpd,#fnUpd,#acUpd{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;width:fit-content;margin-left:auto!important;padding:7px 12px;border-radius:10px;background:#e8ebf0;color:var(--ink2,#667);font-size:12.5px;z-index:2}
+.pgUpdLine b{color:var(--ink,#223)}
+.pgUpdLine b{font-variant-numeric:tabular-nums}
+.pgUpdLine .lbl{font-size:12px}
 /* Card header (19 Dec 2026): Action button top right, coupled trailer and assigned driver boxes, Last updated bar bottom right */
 #pgFleet .vmain{position:relative}
 #pgFleet .vmain.hasact .vtitle,#pgFleet .vmain.hasact .vsub{padding-right:130px}
@@ -1425,15 +1429,14 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 
 <section id="pgHome" role="tabpanel" hidden><div id="homeBody"></div></section>
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
-<section id="pgTyres" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Tyres</h2><span class="xlb" data-xlb="tyres"></span></div><div class="sm" id="tyUpd" style="margin-bottom:12px"></div>
+<section id="pgTyres" role="tabpanel" hidden><div class="rnstrip pbox"><h2>Tyres</h2><span class="pbt" id="tyT"></span><span class="xlb" data-xlb="tyres"></span><div class="sm" id="tyUpd"></div></div>
 <div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows" class="tyrows"></div></div><div id="tyShow" class="tyshow"></div></div></section>
-<section id="pgDsl" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Diesel</h2><span class="xlb" data-xlb="diesel"></span></div><div class="sm" id="dsUpd" style="margin-bottom:12px"></div>
+<section id="pgDsl" role="tabpanel" hidden><div class="rnstrip pbox"><h2>Diesel</h2><span class="pbt" id="dsT"></span><span class="xlb" data-xlb="diesel"></span><div class="sm" id="dsUpd"></div></div>
 <div class="typ"><div class="typlist"><input id="dsFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="dsRows" class="tyrows"></div></div><div id="dsShow" class="tyshow"></div></div></section>
-<section id="pgSvc" role="tabpanel" hidden><div class="xlh"><h2 style="margin-bottom:2px">Service and maintenance</h2><span class="xlb" data-xlb="svc"></span></div><div class="sm" id="svUpd" style="margin-bottom:12px"></div>
+<section id="pgSvc" role="tabpanel" hidden><div class="rnstrip pbox"><h2>Service and maintenance</h2><span class="pbt" id="svT"></span><span class="xlb" data-xlb="svc"></span><div class="sm" id="svUpd"></div></div>
 <div class="typ"><div class="typlist"><input id="svFind" type="search" autocomplete="off" placeholder="Truck or machine no."><div id="svRows" class="tyrows"></div></div><div id="svShow" class="tyshow"></div></div></section>
 <section id="pgAcc" role="tabpanel" hidden>
-  <div class="xlh"><h2 style="margin-bottom:2px">Accidents</h2><span class="xlb" data-xlb="acc"></span></div>
-  <div class="sm" id="acUpd" style="margin-bottom:8px"></div>
+  <div class="rnstrip pbox"><h2>Accidents</h2><span class="pbt" id="acT"></span><span class="xlb" data-xlb="acc"></span><div class="sm" id="acUpd"></div></div>
   <p class="cap">What happened, to which vehicle, and what it cost.</p>
   <div id="nAcc"></div>
 </section>
@@ -1453,8 +1456,10 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 #pgFleet #fLow #fGaps{flex:0 0 330px;max-width:100%}
 #pgFleet #fLow #fGaps:empty{display:none}
 #pgFleet #fLow #fGaps .soon{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#pgFleet #fLow #fOut,#pgFleet #fLow #fRent,#pgFleet #fLow #fCancel{flex:0 1 auto;min-width:330px;max-width:100%}
-#pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note{white-space:nowrap}
+#pgFleet #fLow #fOut,#pgFleet #fLow #fRent,#pgFleet #fLow #fCancel,#pgFleet #fLow #fSold{flex:0 1 auto;min-width:330px;max-width:100%}
+#pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note,#pgFleet #fLow #fSold .note{white-space:nowrap}
+#pgFleet #fLow #fSold:empty{display:none}
+#pgFleet #fLow #fSold .soon{display:grid;grid-template-columns:auto}
 #pgFleet #fLow #fCancel:empty{display:none}
 #pgFleet #fLow #fCancel .soon{display:grid;grid-template-columns:auto}
 #pgFleet #fLow #fRent:empty{display:none}
@@ -1493,7 +1498,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 .shbar{display:block;height:4px;width:62%;border-radius:3px;margin:6px 0 4px}
 .shp{display:flex;flex-direction:column;gap:4px;align-items:center;min-height:44px}
 @media (max-width:900px){
-  #pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note{white-space:normal}
+  #pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note,#pgFleet #fLow #fSold .note{white-space:normal}
   .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.shv:nth-child(3n){border-right:0}.shv{border-bottom:1px solid var(--line,#eee)}
   .fbar{width:100%;order:9}
 }
@@ -1525,7 +1530,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <div id="vAdd"></div>
     <div id="fCats"></div>
     <div id="fLow"><div id="fGaps"></div>
-    <div id="fOut"></div><div id="fRent"></div><div id="fCancel"></div></div>
+    <div id="fOut"></div><div id="fSold"></div><div id="fRent"></div><div id="fCancel"></div></div>
   </div>
 
   <!-- ---------------- a category, listed ---------------- -->
@@ -1816,8 +1821,7 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
 <section id="pgRnw" role="tabpanel" hidden></section>
 
 <section id="pgFines" role="tabpanel" hidden>
-  <div class="xlh"><h2 style="margin-bottom:2px">Fines</h2><span class="xlb" data-xlb="fines"></span></div>
-  <div class="sm" id="fnUpd" style="margin:0 0 12px"></div>
+  <div class="rnstrip pbox"><h2>Fines</h2><span class="pbt" id="fnT"></span><span class="xlb" data-xlb="fines"></span><div class="sm" id="fnUpd"></div></div>
   <div class="dl-two">
     <aside class="dl-cal">
       <div class="hpick" id="fnMode" role="group" aria-label="Period">
@@ -2702,7 +2706,11 @@ let drawLeads = ()=>{};
   function renderOut(){
     const outAll = (D.outfleet||[]).map(p=>V[p]).filter(Boolean);
     const isCan = v => !v.sold && /^cancel/i.test(v.note||'');
-    const out = outAll.filter(v=>!isCan(v)), can = outAll.filter(isCan);
+    const sld = outAll.filter(v=>v.sold), out = outAll.filter(v=>!isCan(v) && !v.sold), can = outAll.filter(isCan);
+    el('fSold').innerHTML = sld.length ? `<h2>Sold</h2>
+      <div class="soon"><div class="tile"><div class="lbl">Sold</div>
+        <div class="val">${sld.length}</div>
+        <div class="note">sold, out of the fleet. Not counted in the figures above:<br>${sld.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">· ${v.soldOn?new Date(v.soldOn).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'no date'}${v.soldTo?' · '+esc(v.soldTo):''}</span>`).join('<br>')}</div></div></div>` : '';
     el('fCancel').innerHTML = can.length ? `<h2>Cancelled</h2>
       <div class="soon"><div class="tile"><div class="lbl">Cancelled</div>
         <div class="val">${can.length}</div>
@@ -3976,7 +3984,7 @@ let drawLeads = ()=>{};
       <div id="pdWarn" class="sm" style="display:none;background:#fff4e0;border:1px solid #f0d49a;border-radius:10px;padding:11px 13px"></div>
       <div id="pdLeft">${f('pdLeftD','Last working day (empty if not known)',p['Left date'],'date')}</div>
       <div id="pdLv" style="display:flex;flex-direction:column;gap:14px">${f('pdLvF','Leave from (empty if not known)',p['Leave from'],'date')}${f('pdLvT','Leave to (empty if not known)',p['Leave to'],'date')}${f('pdLvN','Leave note',p['Leave note'])}</div>
-      ${f('pdRole','Role',p.Role)}${f('pdEmp','Employee no.',p['Fala Employee No'])}${f('pdNote','Note',p.Note)}
+      ${f('pdRole','Role',p.Role)}${f('pdStart','Start date (empty if not known)',p['Start date'],'date')}${f('pdEmp','Employee no.',p['Fala Employee No'])}${f('pdNote','Note',p.Note)}
       <div style="border:1px solid var(--line,#d9d6cc);border-radius:10px;padding:12px 14px">
         <label style="display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;cursor:pointer"><input type="checkbox" id="pdDcd" style="width:18px;height:18px" ${['Empty','Date','Note','TASK'].includes(p._dcd) ? 'checked' : ''} ${p._dcd === 'Date' ? 'disabled' : ''}>Other documents</label>
         <div id="pdDcdBox" style="display:${['Empty','Date','Note','TASK'].includes(p._dcd) ? 'flex' : 'none'};flex-direction:column;gap:12px;margin-top:12px">
@@ -4015,6 +4023,12 @@ let drawLeads = ()=>{};
         const r4 = await sb.rpc('renew_person_paper', { p_person: p._id, p_type: (window.APPPTYPES || {})['Diesel Tanker Permit (DCDD)'], p_expiry: dExp, p_ref: null, p_note: null });
         if(r4.error){ err.textContent = r4.error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
         p['Diesel Tanker Permit (DCDD)'] = dExp; p._dcd = 'Date';
+      }
+      const stNew = $('pdStart').value || null, stOld = p['Start date'] || null;
+      if(stNew !== stOld){
+        const r5 = await sb.rpc('set_person_start', { p_person: p._id, p_start: stNew });
+        if(r5.error){ err.textContent = (renamed ? 'The name was changed, but ' : '') + r5.error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
+        p['Start date'] = stNew || ''; if(s !== 'Left') p['Start / Leave'] = stNew || '';
       }
       const { data: pdRes, error } = await sb.rpc('edit_person_details', { p_person: p._id, p_status: s, p_left: s === 'Left' ? nv('pdLeftD') : null,
         p_leave_from: s === 'On Leave' ? nv('pdLvF') : null, p_leave_to: s === 'On Leave' ? nv('pdLvT') : null, p_leave_note: s === 'On Leave' ? nv('pdLvN') : null,
@@ -6067,6 +6081,7 @@ let drawLeads = ()=>{};
   const line = last => up ? 'Last update ' + full(new Date(Date.parse(up) + 4 * 3600e3).toISOString().slice(0, 10))
     + (last ? ' · latest one on record ' + full(last) : '') : 'No report loaded yet';
   el('fnUpd').textContent = line(upTo(T)); el('acUpd').textContent = line(upTo(A));
+  try{ pbTile('fnT', [[new Set(T.map((x, i) => x.rcpt || 'r' + i)).size, 'tickets']]); pbTile('acT', [[A.length, 'accident records']]); }catch(e){}
   window.FINEBY = D.byVehicle;
 })();
 
@@ -7067,6 +7082,7 @@ function drawDiesel(){
   const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
   const full = {day:'numeric', month:'short', year:'numeric'};
   el('dsUpd').textContent = up ? 'Last update ' + fmtD(new Date(Date.parse(up) + 4 * 3600e3).toISOString(), full) + (to ? ' · report up to ' + fmtD(to, full) : '') : 'No diesel report loaded yet';
+  try{ pbTile('dsT', [[rows.length, 'vehicles']]); }catch(e){}
 }
 let svSel = '', svCss = false;
 function openService(){
@@ -7092,6 +7108,7 @@ function drawService(){
   const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
   const full = {day:'numeric', month:'short', year:'numeric'};
   el('svUpd').textContent = up ? 'Last update ' + fmtD(new Date(Date.parse(up) + 4 * 3600e3).toISOString(), full) + (to ? ' · report up to ' + fmtD(to, full) : '') : 'No service report loaded yet';
+  try{ pbTile('svT', [[rows.length, 'vehicles']]); }catch(e){}
 }
 function drawTyres(){
   const all = ((window.APPDATA || {}).F || {}).vehicles || {};
@@ -7116,7 +7133,9 @@ function drawTyres(){
   const rf = (window.APPREPORTS || []).filter(r => r.kind === 'Tyres');
   const up = rf.map(r => r.uploaded_at || '').sort().pop(), to = rf.map(r => r.covers_to || '').sort().pop();
   el('tyUpd').textContent = up ? 'Last update ' + day(new Date(Date.parse(up) + 4 * 3600e3).toISOString()) + (to ? ' · report up to ' + day(to) : '') : 'No tyre report loaded yet';
+  try{ pbTile('tyT', [[rows.length, 'vehicles']]); }catch(e){}
 }
+function pbTile(id, a){ const n = document.getElementById(id); if(n) n.innerHTML = a.map(t => '<span class="tl"><b>' + t[0] + '</b><span>' + t[1] + '</span></span>').join(''); }
 const SOON = {};
 function markSub(){ const h = route() === 'lists/service' ? 'records/service' : route(); document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === h)); }
 /* Lists and Records open and close; the choice is remembered on this device. */
@@ -7140,8 +7159,52 @@ function markSub(){ const h = route() === 'lists/service' ? 'records/service' : 
   document.querySelectorAll('.rail [data-go]').forEach(b => b.onclick = () => { location.hash = '#' + b.dataset.go; markSub(); });
 })();
 
+/* The pages re-draw themselves when a number is pressed; put the line back if it was wiped. */
+(function(){ let busy = false;
+  const mo = new MutationObserver(() => { if(busy) return; const h = decodeURIComponent(location.hash.slice(1));
+    if(!(h.startsWith('renewals/') || (h.startsWith('lists/') && h !== 'lists/service'))) return;
+    const host = document.getElementById(h === 'renewals/hired' ? 'pgRenew' : h.startsWith('renewals/') ? 'pgRnw' : 'pgLists');
+    if(host && !host.hidden && !host.querySelector('.pgUpdLine')){ busy = true; setTimeout(() => { pageUpd(h); busy = false; }, 0); } });
+  ['pgRnw','pgLists','pgRenew'].forEach(id => { const n = document.getElementById(id); if(n) mo.observe(n, {childList: true, subtree: true}); });
+})();
+/* Last update line on the Renewals and Lists pages (19 Dec 2026): time of the newest change-log entry of the kinds that feed that page. */
+const UPDKINDS = { rn: ['paper','person','number','vehicle','vehicle_added','person_start_date'], rnh: ['paper','hire','number'], ls: ['vehicle','vehicle_added','number','machine_details'] };
+function pageUpd(h){
+  try{
+    document.querySelectorAll('.pgUpdLine').forEach(x => x.remove());
+    const kinds = h.startsWith('renewals/') ? (h === 'renewals/hired' ? UPDKINDS.rnh : UPDKINDS.rn) : (h.startsWith('lists/') && h !== 'lists/service' ? UPDKINDS.ls : null);
+    if(!kinds) return;
+    const host = el(h === 'renewals/hired' ? 'pgRenew' : h.startsWith('renewals/') ? 'pgRnw' : 'pgLists'); if(!host) return;
+    const last = (window.APPLOG || []).filter(x => kinds.includes(x.kind)).sort((a, b) => new Date(b.at) - new Date(a.at))[0];
+    const d = document.createElement('div'); d.className = 'pgUpdLine';
+    d.innerHTML = '<span class="lbl">Last updated</span>' + (last ? '<b>' + esc(homeWhen(last.at)) + '</b>' + (window.MYROLE === 'admin' ? '<span class="sm">by ' + esc(homeWho(last.by_email)) + '</span>' : '') : '<b>Never recorded</b><span class="sm">no change on this page yet</span>');
+    const strip = host.querySelector('.rnstrip');
+    if(strip){
+      strip.style.position = 'relative'; strip.appendChild(d);
+      d.style.cssText = 'position:absolute;right:18px;bottom:8px';
+    } else {
+      const h2 = host.querySelector('h2.lscr');
+      if(h2){
+        let box = host.querySelector('.pbl');
+        if(!box){
+          const cnt = h2.querySelector('.sm'), n = cnt ? cnt.textContent.trim() : '';
+          const ttl = Array.from(h2.childNodes).filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim();
+          box = document.createElement('div'); box.className = 'rnstrip pbox pbl';
+          box.innerHTML = '<h2>' + esc(ttl) + '</h2>' + (n ? '<span class="pbt"><span class="tl"><b>' + esc(n) + '</b><span>' + (h === 'lists/tahseel' || h === 'lists/gps' || h === 'lists/diesel' ? 'vehicles' : 'rows') + '</span></span></span>' : '');
+          const bar = host.querySelector('.lbar'), xlb = bar && bar.querySelector('.xlb');
+          if(xlb) box.appendChild(xlb);
+          if(bar) bar.style.display = 'none';
+          h2.style.display = 'none';
+          h2.insertAdjacentElement('beforebegin', box);
+        }
+        d.style.cssText = ''; box.appendChild(d);
+      } else { d.style.cssText = 'margin:8px 0 12px auto'; host.insertBefore(d, host.firstChild); }
+    }
+  }catch(e){}
+}
 function apply(hash){
   let h = decodeURIComponent(hash || '');
+  setTimeout(() => pageUpd(h), 0);
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
   if(h === 'notifications' && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
   if(h === '' || h === 'home'){ show('map', false); return; }
@@ -8184,7 +8247,13 @@ window.XLBTN = {fromList, REP};
 .rnstrip .tl b{font-size:22px}
 .rnstrip .tl span{font-size:13px;color:var(--ink2,#667)}
 .rnstrip .tl.on{background:rgba(23,48,92,.10)}
-.rnstrip .xlb{margin-left:auto}
+.pbox{position:relative;min-height:92px;padding-bottom:10px;margin-bottom:14px}
+.pbox .pbt{display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pbox .pbt .tl{cursor:default;border-bottom-color:#9aa3b2}
+.pbox>#tyUpd,.pbox>#dsUpd,.pbox>#svUpd,.pbox>#fnUpd,.pbox>#acUpd,.pbox>.pgUpdLine{position:absolute!important;right:18px;bottom:8px;margin:0!important}
+@media (max-width:700px){.pbox{padding-bottom:52px}}
+.rnstrip .xlb{margin-left:auto;align-self:flex-start;margin-top:2px}
+@media (max-width:700px){.rnstrip:has(.pgUpdLine){padding-bottom:52px}}
 #pgRnw td.n,#pgRnw th.n{width:44px}
 @media(max-width:700px){#pgRnw .lsec table{table-layout:auto}#pgRnw .lsec th,#pgRnw .lsec td{white-space:nowrap}}
 </style>
