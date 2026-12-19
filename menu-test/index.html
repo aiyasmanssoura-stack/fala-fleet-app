@@ -1457,8 +1457,10 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 #pgFleet #fLow #fGaps{flex:0 0 330px;max-width:100%}
 #pgFleet #fLow #fGaps:empty{display:none}
 #pgFleet #fLow #fGaps .soon{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#pgFleet #fLow #fOut,#pgFleet #fLow #fRent{flex:0 1 auto;min-width:330px;max-width:100%}
-#pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note{white-space:nowrap}
+#pgFleet #fLow #fOut,#pgFleet #fLow #fRent,#pgFleet #fLow #fCancel{flex:0 1 auto;min-width:330px;max-width:100%}
+#pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note{white-space:nowrap}
+#pgFleet #fLow #fCancel:empty{display:none}
+#pgFleet #fLow #fCancel .soon{display:grid;grid-template-columns:auto}
 #pgFleet #fLow #fRent:empty{display:none}
 #pgFleet #fLow #fRent .soon{display:grid;grid-template-columns:auto}
 #pgFleet #fLow #fOut:empty{display:none}
@@ -1495,7 +1497,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 .shbar{display:block;height:4px;width:62%;border-radius:3px;margin:6px 0 4px}
 .shp{display:flex;flex-direction:column;gap:4px;align-items:center;min-height:44px}
 @media (max-width:900px){
-  #pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note{white-space:normal}
+  #pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note{white-space:normal}
   .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.shv:nth-child(3n){border-right:0}.shv{border-bottom:1px solid var(--line,#eee)}
   .fbar{width:100%;order:9}
 }
@@ -1527,7 +1529,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <div id="vAdd"></div>
     <div id="fCats"></div>
     <div id="fLow"><div id="fGaps"></div>
-    <div id="fOut"></div><div id="fRent"></div></div>
+    <div id="fOut"></div><div id="fRent"></div><div id="fCancel"></div></div>
   </div>
 
   <!-- ---------------- a category, listed ---------------- -->
@@ -2702,7 +2704,13 @@ let drawLeads = ()=>{};
   /* ---- OUT OF THE FLEET: the board's own table, shown as its own section.
      These are not counted in the fleet, the categories or the map. ---- */
   function renderOut(){
-    const out = (D.outfleet||[]).map(p=>V[p]).filter(Boolean);
+    const outAll = (D.outfleet||[]).map(p=>V[p]).filter(Boolean);
+    const isCan = v => !v.soldOn && /^cancel/i.test(v.note||'');
+    const out = outAll.filter(v=>!isCan(v)), can = outAll.filter(isCan);
+    el('fCancel').innerHTML = can.length ? `<h2>Cancelled</h2>
+      <div class="soon"><div class="tile"><div class="lbl">Cancelled</div>
+        <div class="val">${can.length}</div>
+        <div class="note">cancelled, out of the fleet. Not counted in the figures above:<br>${can.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">· ${esc(v.note)}</span>`).join('<br>')}</div></div></div>` : '';
     el('fOut').innerHTML = out.length ? `<h2>Out of the fleet</h2>
       <div class="soon"><div class="tile"><div class="lbl">Out of the fleet</div>
         <div class="val">${out.length}</div>
