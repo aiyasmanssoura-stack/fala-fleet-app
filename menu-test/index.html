@@ -3980,7 +3980,7 @@ let drawLeads = ()=>{};
       <div id="pdWarn" class="sm" style="display:none;background:#fff4e0;border:1px solid #f0d49a;border-radius:10px;padding:11px 13px"></div>
       <div id="pdLeft">${f('pdLeftD','Last working day (empty if not known)',p['Left date'],'date')}</div>
       <div id="pdLv" style="display:flex;flex-direction:column;gap:14px">${f('pdLvF','Leave from (empty if not known)',p['Leave from'],'date')}${f('pdLvT','Leave to (empty if not known)',p['Leave to'],'date')}${f('pdLvN','Leave note',p['Leave note'])}</div>
-      ${f('pdRole','Role',p.Role)}${f('pdEmp','Employee no.',p['Fala Employee No'])}${f('pdNote','Note',p.Note)}
+      ${f('pdRole','Role',p.Role)}${f('pdStart','Start date (empty if not known)',p['Start date'],'date')}${f('pdEmp','Employee no.',p['Fala Employee No'])}${f('pdNote','Note',p.Note)}
       <div style="border:1px solid var(--line,#d9d6cc);border-radius:10px;padding:12px 14px">
         <label style="display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;cursor:pointer"><input type="checkbox" id="pdDcd" style="width:18px;height:18px" ${['Empty','Date','Note','TASK'].includes(p._dcd) ? 'checked' : ''} ${p._dcd === 'Date' ? 'disabled' : ''}>Other documents</label>
         <div id="pdDcdBox" style="display:${['Empty','Date','Note','TASK'].includes(p._dcd) ? 'flex' : 'none'};flex-direction:column;gap:12px;margin-top:12px">
@@ -4019,6 +4019,12 @@ let drawLeads = ()=>{};
         const r4 = await sb.rpc('renew_person_paper', { p_person: p._id, p_type: (window.APPPTYPES || {})['Diesel Tanker Permit (DCDD)'], p_expiry: dExp, p_ref: null, p_note: null });
         if(r4.error){ err.textContent = r4.error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
         p['Diesel Tanker Permit (DCDD)'] = dExp; p._dcd = 'Date';
+      }
+      const stNew = $('pdStart').value || null, stOld = p['Start date'] || null;
+      if(stNew !== stOld){
+        const r5 = await sb.rpc('set_person_start', { p_person: p._id, p_start: stNew });
+        if(r5.error){ err.textContent = (renamed ? 'The name was changed, but ' : '') + r5.error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
+        p['Start date'] = stNew || ''; if(s !== 'Left') p['Start / Leave'] = stNew || '';
       }
       const { data: pdRes, error } = await sb.rpc('edit_person_details', { p_person: p._id, p_status: s, p_left: s === 'Left' ? nv('pdLeftD') : null,
         p_leave_from: s === 'On Leave' ? nv('pdLvF') : null, p_leave_to: s === 'On Leave' ? nv('pdLvT') : null, p_leave_note: s === 'On Leave' ? nv('pdLvN') : null,

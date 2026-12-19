@@ -170,6 +170,7 @@
         _id: p.id, 'Name (as per passport)': p.passport_name, 'Code': s(p.code), 'Role': s(p.role), 'Status': s(p.status),
         'Fala Employee No': s(p.employee_no), 'Employer': s(p.employer),
         'Start / Leave': iso(p.status === 'Left' ? (p.left_date || p.start_date) : p.start_date),
+        'Start date': iso(p.start_date),
         'Licence Expiry': pc('Driver Licence'), 'Diesel Tanker Permit (DCDD)': pc('Diesel Tanker Permit (DCDD)'),
         'Landside Gate Pass': pc('Landside Gate Pass'), 'Leave note': s(p.leave_note),
         _dcd: pa['Diesel Tanker Permit (DCDD)'] ? s(pa['Diesel Tanker Permit (DCDD)'].state) : 'none', 'Left date': iso(p.left_date), 'Note': s(p.note), 'Leave from': iso(p.leave_from), 'Leave to': iso(p.leave_to), 'Airside Driving Permit': pc('Airside Driving Permit')
