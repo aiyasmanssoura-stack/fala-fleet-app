@@ -1652,6 +1652,8 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
 #pgHired #hByKind .shv{border-bottom:0;padding:22px 10px 20px;gap:6px}
 #pgHired #hByKind .shv:nth-child(3n){border-right:0}
 #pgHired #hByKind .shv img{height:105px}
+#pgHired .shtypes{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:13px;color:var(--ink2);align-items:stretch;width:min(240px,86%)}
+#pgHired .shtypes span{display:flex;gap:10px;align-items:baseline;text-align:left}#pgHired .shtypes b{width:30px;text-align:right;color:var(--ink);font-size:15px;flex:none}
 /* Map: one facts line, one filter row, calendar and places beside the map (15 Dec 2026) */
 #pgMap .mcard{background:var(--surface);border:1px solid var(--ring);border-radius:12px;margin:0 0 10px}
 #pgMap .mfacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px 16px}
@@ -1781,6 +1783,7 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
     <div class="hfacts" id="hTiles"></div>
 
     <div class="hpick" id="hPick" role="group" aria-label="How to group the hired machines">
+      <button type="button" data-hv="kind" aria-pressed="true">All</button>
       <button type="button" data-hv="proj" aria-pressed="false">Project</button>
       <button type="button" data-hv="firm" aria-pressed="false">Supplier</button>
     </div>
@@ -5654,7 +5657,8 @@ let drawLeads = ()=>{};
       const art = g.art && ICONS[g.art] ? ICONS[g.art] : '';
       return `<button class="shv" type="button" data-h="cls" data-cls="${esc(g.cls)}" data-c="${esc(g.cls)}">
         ${art?`<img src="${art}" alt="">`:''}<span class="shn">${g.n}</span><span class="shl">${esc(g.cls)}</span>
-        <span class="shbar" style="background:${HCOL[g.cls]||'#888'}"></span></button>`;
+        <span class="shbar" style="background:${HCOL[g.cls]||'#888'}"></span>
+        <span class="shtypes">${(g.types||[]).map(([t,c])=>`<span><b>${c}</b>${esc(t)}</span>`).join('')}</span></button>`;
     }).join('')}</div>`;
 
     el('hOrphan').innerHTML = (HR.orphanServices||[]).length ? `<div class="waiting">
@@ -5890,7 +5894,7 @@ let drawLeads = ()=>{};
 
   document.addEventListener('click', e=>{
     const v = e.target.closest('#hPick [data-hv]');
-    if(v){ setHomeView(homeView === v.dataset.hv ? 'kind' : v.dataset.hv); return; }
+    if(v){ if(v.dataset.hv === 'proj'){ location.hash = '#projects'; return; } setHomeView(v.dataset.hv); return; }
     const n = e.target.closest('#pgHired [data-h]');
     if(!n) return;
     e.preventDefault();
