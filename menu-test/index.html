@@ -7065,6 +7065,7 @@ document.addEventListener('click', e => {
     const rows = collect(), note = (document.getElementById('dlNote') || {}).value || S.note || '';
     S.note = note; S.msg = ''; S.err = '';
     if(!rows.length){ S.err = 'There is nothing to save.'; return paint(); }
+    if(S.day !== todayD() && !window.confirm('You are saving ' + longD(S.day) + '. Today is ' + longD(todayD()) + '. Save anyway?')) return;
     S.busy = true; paint();
     try{
       const r = await sb.rpc('loc_save', { p_env: ENV, p_day: S.day, p_rows: rows, p_note: note || null }); if(r.error) throw r.error;
