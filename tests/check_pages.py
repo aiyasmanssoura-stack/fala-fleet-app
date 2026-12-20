@@ -54,7 +54,7 @@ with sync_playwright() as p:
     if g.evaluate(SEEN) != {'crumb': '', 'sw': 0}: bad.append('renewals: crumb or switch on the main page')
     g.locator('#rnFacts .xlb button').click(); g.wait_for_timeout(300)
     with g.expect_download(timeout=20000) as d:
-        g.get_by_role('button', name='Download', exact=True).last.click()
+        g.get_by_role('button', name='Export', exact=True).last.click()
     if not d.value.suggested_filename.endswith('.xlsx'): bad.append('renewals: no Excel file')
 
     g.set_viewport_size({'width': 390, 'height': 800}); go('renewals/landside')

@@ -1,5 +1,5 @@
 /* ============================================================================
-   xlexport.js - Fala Fleet Registry "Download Excel" workbook maker.
+   xlexport.js - Fala Fleet Registry "Export Excel" workbook maker.
    Pure code: takes the database tables (already read) and returns the bytes of an .xlsx file.
    No library needed (writes the Excel XML and the zip itself), values only, no formulas.
    Used by home.js in the page and by the test script in node.
@@ -652,14 +652,14 @@ const TEXT = {
     ['Hire', 'Hired-in terms, one row per hired-in vehicle.', 'hire_terms, vehicles, suppliers, hire_postings, projects', 'One table.'],
     ['Log', 'History notes and the changes made in the app, newest first.', 'log_entries, change_log, vehicles, people', 'Two tables.'],
     ['Palette (the app\'s own colours)', 'Navy ' + PAL.navy + ' (title bars, big numbers), gold ' + PAL.gold + ' (heading row), page grey ' + PAL.bg + ' (Home background, zebra), borders ' + PAL.line + ', red ' + PAL.crit + ' (Expired), amber ' + PAL.warn + ' (Due soon), link blue ' + PAL.link + '. Font in Excel: Calibri (the app itself uses Archivo and IBM Plex).', '', 'Dates are real dates formatted DD-MMM-YYYY; headings wrap; gridlines off; navy tab colour.'],
-    ['App screen: Home "Fleet today"', 'Admin only. Last update, Download Excel button, four numbers, requests waiting, change log.', 'change_log, vehicles, fines, papers', ''],
+    ['App screen: Home "Fleet today"', 'Admin only. Last update, Export Excel button, four numbers, requests waiting, change log.', 'change_log, vehicles, fines, papers', ''],
     ['App screen: Fleet', 'Own fleet (Own and not Out of fleet = ' + (ctx.tables.vehicles || []).filter(v => v.ownership === 'Own' && v.fleet_status !== 'Out of fleet').length + '), cards by class with a drawing, card tabs, Change driver / Change site / Renew.', 'vehicles', ''],
     ['App screen: Renewals', 'Everything dated that is expired or due, split by kind; count ' + D.renew.length + ' for vehicles.', 'papers, paper_types', ''],
     ['App screen: Map', 'Pins of vehicles by site using sites.lat / sites.lng and vehicles.site_id (131 own vehicles).', 'sites, vehicles', ''],
     ['App screen: People', 'Team, who is on leave, Add driver / operator, Edit details (Admin).', 'people, papers', ''],
     ['App screen: Hired In', 'Hired machines by supplier / project / category; "Sent back" section.', 'hire_terms, vehicles', ''],
     ['App screen: Requests waiting', 'Approval queue for edits made by viewers / editors (plate, engine no., Registered to); Admin approves or rejects.', 'machine_change_requests', ''],
-    ['App: other', 'Dark mode, Download Excel, Sign out, global search by plate / driver / site (old plate numbers are searched too).', '', '']],
+    ['App: other', 'Dark mode, Export Excel, Sign out, global search by plate / driver / site (old plate numbers are searched too).', '', '']],
   notes: (D, ctx) => [
     ['Design', 'Design chosen by the owner on 17 Nov 2026: a workbook that looks like the app and that any AI tool can use to rebuild a similar app.'],
     ['Values only', 'Shown tabs hold values only, no formulas, no ids (names instead), one row per vehicle in Fleet.'],

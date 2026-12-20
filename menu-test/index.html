@@ -1350,7 +1350,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
       Home <span class="cnt hot" id="cntHome"></span></button>
     <span class="railsect">Fleet</span>
     <button role="tab" id="tabMap" aria-selected="false" aria-controls="pgMap">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5"/><path d="M9 4v13"/><path d="M15 7v5.5"/><path d="M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879"/><path d="M19 18v.01"/></svg>
+      <svg viewBox="0 0 32 24" fill="currentColor" stroke="none"><defs><mask id="trkMask"><rect width="32" height="24" fill="#fff"/><circle cx="7" cy="19.5" r="4.3" fill="#000"/><circle cx="21" cy="19.5" r="4.3" fill="#000"/><circle cx="27" cy="19.5" r="4.3" fill="#000"/></mask></defs><g mask="url(#trkMask)"><path fill-rule="evenodd" d="M2 18v-7l3-6h6.5v13zM6 6.7L4.3 10.5h6V6.7z"/><path d="M12.5 16V6.5H15l1.5-3H30l-1.5 12.5z"/><rect x="2" y="17.3" width="28" height="1.7"/></g><circle cx="7" cy="19.5" r="3"/><circle cx="21" cy="19.5" r="3"/><circle cx="27" cy="19.5" r="3"/></svg>
       Trucks <span class="cnt" id="cntMap"></span></button>
     <button role="tab" id="tabProjects" aria-selected="false" aria-controls="pgProjects">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18"/><path d="M15 4v17"/><path d="M19 4v17"/><path d="M15 8h4M15 12h4M15 16h4"/><path d="M6 4v5"/><path d="M4.5 9h3v2h-3z"/><path d="M21 4l-2 -2"/><path d="M2 21h20"/></svg>
@@ -1614,7 +1614,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </section>
 
 <style id="map15">
-/* ONE Download button look everywhere (15 Dec 2026) */
+/* ONE Export button look everywhere (15 Dec 2026) */
 .dlbtn,.btn[data-xla="open"],#hDl,#homeXl,.dl-b[data-a="xl"]{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;line-height:1.3;cursor:pointer;margin:0}
 #fTiles .dlbtn,#uStrip .dlbtn{font-weight:600!important;font-size:13px!important;padding:6px 12px!important;margin:0!important}
 .dlbtn:hover,.btn[data-xla="open"]:hover,#hDl:hover,#homeXl:hover,.dl-b[data-a="xl"]:hover{border-color:var(--brand)}
@@ -2125,7 +2125,7 @@ let renewFlagged = 0;
     if((e.key==='Enter' || e.key===' ') && e.target.matches && e.target.matches('#pgRenew .dcard')){ e.preventDefault(); press(e); }
   });
 
-  /* Download: every dated and undated item of our own fleet */
+  /* Export: every dated and undated item of our own fleet */
   window.XLPAGE = window.XLPAGE || {};
   window.XLPAGE.renewals = () => ({title:'Renewals', value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
     sheets:v => [{name:'Renewals', title:'Renewals', sub:v ? PILL[v][1] : 'All',
@@ -2717,7 +2717,7 @@ let drawLeads = ()=>{};
       <span class="fbar" title="${fvOk} vehicles with papers all valid, ${fvSoon} with something due soon, ${fvExp} with expired papers"><i style="width:${fvPct(fvOk)}%;background:#2e9e4f"></i><i style="width:${fvPct(fvSoon)}%;background:#e6a800"></i><i style="width:${fvPct(fvExp)}%;background:#b3261e"></i></span>
       `;
     el('fTiles').appendChild(el('vAdd'));
-    { const dlb = document.createElement('button'); dlb.type = 'button'; dlb.className = 'dlbtn'; dlb.setAttribute('data-fdl', ''); dlb.textContent = 'Download'; el('fTiles').insertBefore(dlb, el('vAdd')); }
+    { const dlb = document.createElement('button'); dlb.type = 'button'; dlb.className = 'dlbtn'; dlb.setAttribute('data-fdl', ''); dlb.textContent = 'Export'; el('fTiles').insertBefore(dlb, el('vAdd')); }
 
     const catCard = (c,i)=>{
       const mine = all.filter(v=>v.cls===c.name);
@@ -5546,7 +5546,7 @@ let drawLeads = ()=>{};
       + `<span class="fs ${ex?'fs-crit':''}"><b>${ex}</b>expired papers</span><span class="fs ${so?'fs-warn':''}"><b>${so}</b>due soon</span>`
       + `<span class="fs-sp"></span>`
       + `<span class="fbar" title="${okN} people with nothing expired or due, ${soP.size} with something due soon, ${exP.size} with expired papers"><i style="width:${pct(okN)}%;background:#2e9e4f"></i><i style="width:${pct(soP.size)}%;background:#e6a800"></i><i style="width:${pct(exP.size)}%;background:#b3261e"></i></span>`;
-    strip.insertAdjacentHTML('beforeend', '<button type="button" class="dlbtn" id="uDl">Download</button>');
+    strip.insertAdjacentHTML('beforeend', '<button type="button" class="dlbtn" id="uDl">Export</button>');
     el('uDl').onclick = () => { const gs = DIVS.filter(d=>all.some(p=>divOf(p)===d[0])); window.DLW && window.DLW.open({title:'People', checks:gs.map(d=>[d[0], d[1]]), run:(fmt, v, keys) => {
       const r = all.filter(p => keys.includes(divOf(p)));
       return window.DLW.saveSheets([{name:'People', title:'People', sub:gs.filter(d=>keys.includes(d[0])).map(d=>d[1]).join(', ') + ' · ' + r.length,
@@ -5939,7 +5939,7 @@ let drawLeads = ()=>{};
       <td class="sm">${m.lpo?esc(m.lpo):'<span class="dash">no LPO</span>'}</td>
       <td class="n mny">${m.rate?money(m.rate):'<span class="dash">—</span>'}</td></tr>`;
 
-    /* same page as a Fleet category: crumb, title + count, filter, Download, type strip, navy table (15 Dec 2026) */
+    /* same page as a Fleet category: crumb, title + count, filter, Export, type strip, navy table (15 Dec 2026) */
     let typeSel = null, q = '';
     const tmap = new Map(); mine.forEach(m => { const t = tmap.get(m.type) || {n:0, art:m.art}; t.n++; tmap.set(m.type, t); });
     const types = [...tmap.entries()].sort((x,y)=>y[1].n-x[1].n);
@@ -5958,7 +5958,7 @@ let drawLeads = ()=>{};
           <button type="button" id="hvGrid" aria-pressed="false">Grid</button>
           <button type="button" id="hvList" aria-pressed="true">List</button>
         </div>
-        <button type="button" class="btn dlb" id="hDl">Download</button>
+        <button type="button" class="btn dlb" id="hDl">Export</button>
       </div>
       <div id="hGrid" class="vgrid" hidden></div>
       <div id="hTable" class="scroll"><table>
@@ -6117,7 +6117,7 @@ let drawLeads = ()=>{};
       rows.map(r => `<tr><td>${monthName(r.k)}</td><td class="n">${n(r.f)}</td><td class="n">${n(r.aed)}</td><td class="n">${n(r.a)}</td></tr>`).join('')}
       <tr><td><b>Total</b></td><td class="n"><b>${n(sum('f'))}</b></td><td class="n"><b>${n(sum('aed'))}</b></td><td class="n"><b>${n(sum('a'))}</b></td></tr></tbody></table></div>`;
   }
-  /* what the Download Excel button takes from this page */
+  /* what the Export Excel button takes from this page */
   const iso = d => d ? {iso:d} : '';
   const ticketSheet = (rows, sub) => ({name:'Fines', title:'Traffic fines', sub,
     cols:[['d','Ticket date'],['p','Plate'],['w','Driver'],['o','Offence'],['aed','AED'],['s','Shared with']],
@@ -6339,7 +6339,7 @@ let drawLeads = ()=>{};
 
 /* ============================= tabs ============================= */
 /* ============================= HOME (Admin only) =============================
-   Opens first for an Admin: Last update, Download Excel, four numbers and the
+   Opens first for an Admin: Last update, Export Excel, four numbers and the
    change log. The log is read from the change_log table (Admin can read it). */
 /* A daily-location save records the account ID, not the email: look the name up. */
 function homeWho(e){ e = (window.APPWHO || {})[e] || e || ''; if(/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(e)) return 'daily locations'; return e.split('@')[0] || '—'; }
@@ -6417,7 +6417,7 @@ async function homeRefreshLog(){
     }
   }catch(e){}
 }
-/* Download Excel: a workbook that looks like the app (shown tabs) plus hidden notes for AI tools and the raw tables.
+/* Export Excel: a workbook that looks like the app (shown tabs) plus hidden notes for AI tools and the raw tables.
    The workbook itself is made by xlexport.js (FalaXlsx.make); this part reads the database and saves the file.
    Row counts are checked against the database before the file is saved. */
 const XL_CORE = ['vehicles','people','sites','projects','paper_types','papers','hire_terms','hire_postings','suppliers','fines','change_log','tyres','tyre_moves','service_jobs','diesel_lines','log_entries','report_files'];
@@ -6471,7 +6471,7 @@ function homeExcel(){
 }
 function homeExcelStart(pick){
   const b = el('homeXl') || {}; b.disabled = true; b.textContent = 'Preparing…';
-  const done = () => { b.disabled = false; b.textContent = 'Download'; };
+  const done = () => { b.disabled = false; b.textContent = 'Export'; };
   const go2 = () => { homeExcelRun(pick).then(done).catch(e => { alert('Could not make the Excel file: ' + e.message); done(); }); };
   if(window.FalaXlsx) return go2();
   const s = document.createElement('script'); s.src = 'xlexport.js'; s.onload = go2;
@@ -6665,7 +6665,7 @@ function renderSettings(){
       `<a href="#settings/${c[0]}" class="setcard" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;text-decoration:none">${ICON[c[0]]}<span style="flex:1"><b style="display:block;font-size:15px">${c[1]}</b><span class="sm">${c[2]}</span></span><span class="sm" style="font-size:18px">&rsaquo;</span></a>`).join('')}</div>
       <style>.setcard:hover{background:var(--soft,#f4f2ec)!important}</style>`;
     root.firstElementChild.nextElementSibling.insertAdjacentHTML('beforeend',
-      `<div class="setcard" id="setXl" role="button" tabindex="0" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M12 17v-6"/><path d="M9.5 14.5l2.5 2.5l2.5 -2.5"/></svg><span style="flex:1"><b style="display:block;font-size:15px">Download Excel</b><span class="sm">The whole app in one Excel file, to keep as a backup or to work with</span></span><button type="button" class="btn dlbtn" id="homeXl">Download</button></div>`);
+      `<div class="setcard" id="setXl" role="button" tabindex="0" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M12 17v-6"/><path d="M9.5 14.5l2.5 2.5l2.5 -2.5"/></svg><span style="flex:1"><b style="display:block;font-size:15px">Export Excel</b><span class="sm">The whole app in one Excel file, to keep as a backup or to work with</span></span><button type="button" class="btn dlbtn" id="homeXl">Export</button></div>`);
     el('setXl').onclick = e => { if(e.target.closest('button')) return; homeExcel(); };
     el('homeXl').onclick = homeExcel;
   }
@@ -6938,7 +6938,7 @@ document.addEventListener('click', e => {
     barHosts().forEach(([h, w]) => {
       if(!S.ready){ h.innerHTML = ''; if(cal) cal.innerHTML = ''; if(dayR) dayR.innerHTML = ''; return; }
       const can = canEdit(S.chip);
-      if(cal) cal.innerHTML = calendar() + '<div class="mcf"><b>' + longD(S.day) + '</b>' + status() + '<span class="sp"></span><button type="button" class="dl-p" data-a="today">Today</button><button class="dl-b" data-a="xl">Download</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '</div>';
+      if(cal) cal.innerHTML = calendar() + '<div class="mcf"><b>' + longD(S.day) + '</b>' + status() + '<span class="sp"></span><button type="button" class="dl-p" data-a="today">Today</button><button class="dl-b" data-a="xl">Export</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '</div>';
       if(dayR) dayR.innerHTML = '';
       h.innerHTML = '';
     });
@@ -7480,7 +7480,7 @@ function pjDraw(body){
     <div class="sub">${pjDay ? dn(pjDay) : monLabel}</div>
     <div class="mono">MACHINES <b>${P.list.length}</b> &nbsp; FALA <b>${nF}</b> &nbsp; HIRED <b>${P.list.length - nF}</b> &nbsp; DAYS REPORTED <b>${rep.size}</b></div>
     <div class="seg" role="tablist"><button type="button" data-v="map" class="${pjView === 'map' ? 'on' : ''}">Map</button><button type="button" data-v="time" class="${pjView === 'time' ? 'on' : ''}">Timesheet</button></div>
-    <button type="button" id="pjDl" class="dlbtn" aria-label="Download" title="Download">&#8681;</button>
+    <button type="button" id="pjDl" class="dlbtn" aria-label="Export" title="Export">&#8681;</button>
     <div class="panel"><div class="row1"><button type="button" class="arr" data-mo="-1" ${mi === 0 ? 'disabled' : ''} aria-label="Earlier month">&lsaquo;</button><span>${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', timeZone:'UTC'})}</span><button type="button" class="arr" data-mo="1" ${mi === months.length - 1 ? 'disabled' : ''} aria-label="Later month">&rsaquo;</button>${['h', 'd', 't'].map(k => `<button type="button" data-m="${k}" class="${pjMetric === k ? 'on' : ''}">${pjMetricLabel[k][1]}</button>`).join('')}<button type="button" class="now" data-now>Today</button></div>
       <div class="rt">Fala <b>${nF}</b> · Hired <b>${P.list.length - nF}</b> · from the daily timesheets</div>
       <div class="bar"><div class="fill" style="width:${((knobDay - 0.5) / nd * 100).toFixed(2)}%"></div>${ticks}<span class="knob" style="left:${((knobDay - 0.5) / nd * 100).toFixed(2)}%"></span></div>
@@ -7892,7 +7892,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
           if(!(bar && bar.classList.contains('coltools') && bar.dataset.ck === key)){
             if(bar && bar.classList.contains('coltools')) bar.remove();
             bar = document.createElement('div'); bar.className = 'coltools'; bar.dataset.ck = key;
-            bar.innerHTML = (isFleetKey(key) ? '<button type="button" class="dlbtn" data-fdl>Download</button>' : '') + '<button type="button" class="btn iconbtn" data-gear aria-expanded="false" title="Choose columns" aria-label="Choose columns">'+IC.gear+'</button><div class="colpop" hidden></div>';
+            bar.innerHTML = (isFleetKey(key) ? '<button type="button" class="dlbtn" data-fdl>Export</button>' : '') + '<button type="button" class="btn iconbtn" data-gear aria-expanded="false" title="Choose columns" aria-label="Choose columns">'+IC.gear+'</button><div class="colpop" hidden></div>';
             box.parentNode.insertBefore(bar, box);
           }
           const pop = bar.querySelector('.colpop'), sig = JSON.stringify(want);
@@ -8141,7 +8141,7 @@ sb.auth.getSession().then(({ data }) => { if (data.session) enter(); else showLo
 document.getElementById('signOutBtn').addEventListener('click', async () => { try { await sb.auth.signOut(); } catch (e) {} location.reload(); });
 </script>
 <script>
-/* Fleet list: Download (PDF or Excel) with a choice of vehicles and details, and the Site column that follows the daily map.
+/* Fleet list: Export (PDF or Excel) with a choice of vehicles and details, and the Site column that follows the daily map.
    Needs window.FLEETDL (rows, classes, cur) which the page code sets up beside the list. Values only, no formulas, no library. */
 (function(){
 'use strict';
@@ -8453,7 +8453,7 @@ function paintDlg(){
   const nSel = S.scope==='list' ? nList : S.scope==='all' ? nAll : F.rows([...S.classes]).length;
   const pill = (attr, on, text) => '<button type="button" class="dlw-p'+(on?' on':'')+'" '+attr+'>'+text+'</button>';
   ov.querySelector('.fdl').innerHTML = `
-    <h3>Download Fleet</h3>
+    <h3>Export Fleet</h3>
     <div class="dlw-l">File</div>${pill('data-fmt="pdf"', S.fmt==='pdf', 'PDF')}${pill('data-fmt="xlsx"', S.fmt==='xlsx', 'Excel')}
     <div class="dlw-l">Which vehicles</div>${cur ? pill('data-sc="list"', S.scope==='list', 'This list: '+esc(cur)+' · '+nList) : ''}${pill('data-sc="all"', S.scope==='all', 'Whole fleet · '+nAll)}${pill('data-sc="pick"', S.scope==='pick', 'Choose classes'+(S.scope==='pick'?' · '+nSel:''))}
     ${S.scope==='pick' ? '<div class="cls">'+cls.map(c=>'<label><input type="checkbox" data-cl="'+esc(c[0])+'" '+(S.classes.has(c[0])?'checked':'')+'>'+esc(c[0])+' <span class="c">'+c[1]+'</span></label>').join('')+'</div>' : ''}
@@ -8461,12 +8461,12 @@ function paintDlg(){
     ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>'
       + (g[0]==='trailer' && S.inc.includes('trailer') ? '<div class="cls">'+g[2].map(c=>'<label><input type="checkbox" data-tsub="'+c[0]+'" '+(S.tsub.has(c[0])?'checked':'')+'>'+esc(c[1].replace(' expiry',''))+'</label>').join('')+'</div>' : '')).join('')}
     ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
-    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download'}</button></div>`;
+    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Export'}</button></div>`;
 }
 function open(){
   if(ov) return; S.err = ''; S.busy = false; S.classes = new Set(S.home ? [] : [window.FLEETDL.cur()]);
   S.scope = S.home ? 'all' : (S.scope === 'list' ? 'list' : S.scope);
-  ov = document.createElement('div'); ov.className = 'fdl-ov'; ov.innerHTML = '<div class="fdl" role="dialog" aria-modal="true" aria-label="Download"></div>';
+  ov = document.createElement('div'); ov.className = 'fdl-ov'; ov.innerHTML = '<div class="fdl" role="dialog" aria-modal="true" aria-label="Export"></div>';
   document.body.appendChild(ov); paintDlg();
   ov.addEventListener('click', e=>{
     if(e.target === ov || e.target.closest('[data-x]')){ close(); return; }
@@ -8520,11 +8520,11 @@ window.FLEETDL_TEST = {makePdf, makeXlsx, logoJpeg, logoBytes, save};
 .fnpm .n{text-align:right}
 </style>
 <script>
-/* Download Excel on every list and report (14 Dec 2026), like the one on the Map:
+/* Export Excel on every list and report (14 Dec 2026), like the one on the Map:
    press it, then choose "Shown now" or "All". */
 (function(){
 'use strict';
-const DL = '<button type="button" class="btn" data-xla="open">Download</button>';
+const DL = '<button type="button" class="btn" data-xla="open">Export</button>';
 const fill = () => document.querySelectorAll('.xlb:empty').forEach(b => { b.innerHTML = DL; });
 const today = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
 const nice = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
@@ -8622,15 +8622,15 @@ function open(c){
   let fmt = c.pdfOff ? 'xlsx' : 'xlsx', val = c.value, err = '';
   const ticks = new Set((c.checks || []).map(x => x[0]));
   const pill = (attr, on, text, off) => `<button type="button" class="dlw-p${on ? ' on' : ''}" ${attr} ${off ? 'disabled' : ''}>${text}</button>`;
-  const paint = () => { ov.innerHTML = `<div class="dlw" role="dialog" aria-modal="true" aria-label="Download ${c.title}">
-    <h3>Download ${c.title}</h3>
+  const paint = () => { ov.innerHTML = `<div class="dlw" role="dialog" aria-modal="true" aria-label="Export ${c.title}">
+    <h3>Export ${c.title}</h3>
     <div class="dlw-l">File</div>${pill('data-f="pdf"', fmt === 'pdf', 'PDF', c.pdfOff)}${pill('data-f="xlsx"', fmt === 'xlsx', 'Excel')}
     ${c.pdfOff ? `<div class="dlw-n">${c.pdfOff}</div>` : ''}
     <div class="dlw-l">What to include</div>
     ${c.options ? c.options.map(([v, t]) => pill(`data-v="${v}"`, val === v, t)).join('') : ''}
     ${c.checks ? `${pill('data-every', false, 'Select all')}${pill('data-none', false, 'Clear')}<div>${c.checks.map(([k, t]) => `<label class="dlw-c"><input type="checkbox" data-k="${k}" ${ticks.has(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>` : ''}
     <div class="dlw-e" role="alert">${err}</div>
-    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-ok>Download</button></div></div>`; };
+    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-ok>Export</button></div></div>`; };
   const shut = () => { ov.remove(); document.removeEventListener('keydown', key); };
   const key = e => { if(e.key === 'Escape') shut(); };
   ov.addEventListener('click', async e => {
@@ -8642,7 +8642,7 @@ function open(c){
     if(e.target.closest('[data-ok]')){
       if(c.checks && !ticks.size){ err = 'Tick at least one part.'; return paint(); }
       try{ await c.run(fmt, val, c.checks ? c.checks.map(x => x[0]).filter(k => ticks.has(k)) : null); shut(); }
-      catch(x){ if(x.message !== 'empty') console.error(x); err = x.message === 'empty' ? 'Nothing to download in that choice.' : 'Could not make the file. Try again.'; paint(); }
+      catch(x){ if(x.message !== 'empty') console.error(x); err = x.message === 'empty' ? 'Nothing to export in that choice.' : 'Could not make the file. Try again.'; paint(); }
     }
   });
   ov.addEventListener('change', e => { const k = e.target.closest('[data-k]'); if(k){ k.checked ? ticks.add(k.dataset.k) : ticks.delete(k.dataset.k); } });
