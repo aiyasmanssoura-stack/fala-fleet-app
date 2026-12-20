@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Selective publish: test copy (menu-test/) -> live (root), WITHOUT the Projects pages.
+# Selective publish: test copy (menu-test/) -> live (root): only the changes made since the last "Publish" commit.
+# (The Projects pages went live on 21 Dec 2026 together with Trucks and Hired In; there is no test-only part now.)
 # Run from the repo root.  Default = dry run (applies the patch and runs every check, commits nothing).
 #   tools/publish_selective.sh                 dry run
 #   tools/publish_selective.sh --push "text"   commit "Publish: text", push, wait for the Pages run
@@ -28,7 +29,7 @@ git apply --check -C1 /tmp/pub.patch 2>/tmp/pub.err || { cat /tmp/pub.err | head
 git apply -C1 /tmp/pub.patch || fail "apply failed"
 rm -f ./*.rej ./*.orig
 
-[ "$(grep -c pgProjects index.html)" = 0 ] || fail "pgProjects found in live index.html (Projects pages must stay test-only)"
+[ "$(grep -c pgProjects index.html)" -gt 0 ] || fail "pgProjects missing from live index.html (the Projects pages are live since 21 Dec 2026)"
 node --check appdata.js || fail "appdata.js does not parse"
 python3 - <<'PY' || fail "page script does not parse"
 import subprocess,sys
@@ -40,18 +41,20 @@ sys.exit(r.returncode)
 PY
 
 pgrep -f "http.server 8123" >/dev/null || { setsid nohup python3 -m http.server 8123 >/dev/null 2>&1 & sleep 1; }
-for t in check_page check_pages check_people_docs; do
+for t in check_page check_pages check_people_docs check_projects check_hired_month; do
   out=$(python3 tests/$t.py index.html 2>&1 | tail -1); echo "$t: $out"
   case "$t:$out" in
     check_page:*"errs []"*) ;;
     check_pages:OK*) ;;
     check_people_docs:OK*"errs []"*) ;;
+    check_projects:OK*) ;;
+    check_hired_month:OK*) ;;
     *) fail "$t did not pass" ;;
   esac
 done
 python3 tests/check_card.py index.html 2>&1 | tail -1 | grep -qi 'error\|traceback' && fail "check_card reported errors"
 
-echo "--- Live now differs from the test copy only here (review: should be Projects lines only):"
+echo "--- Live now differs from the test copy only here (review: should be nothing, or lines you know about):"
 diff index.html menu-test/index.html | grep '^<' | cut -c1-120 | head -10
 echo "ALL CHECKS PASSED."
 if [ $PUSH = 0 ]; then echo "Dry run done (files changed in the working tree, nothing committed). Undo with: git checkout index.html appdata.js"; exit 0; fi
