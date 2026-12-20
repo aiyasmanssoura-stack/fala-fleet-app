@@ -7324,9 +7324,12 @@ function pjDraw(body){
     const img = src => src ? `<img src="${src}" alt="">` : '<span style="width:64px;flex:none"></span>';
     const fb = '';
     const nF2 = P.list.filter(m => m.fala).length;
-    timeTop = `<div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${P.list.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${nF2}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${P.list.length - nF2}</i></button></div>
+    const pr2 = (window.APPPROJECTS || []).find(x => String(x.id) === String(P.id)), st2 = pr2 && (window.APPSITES || []).find(x => x.id === pr2.site_id);
+    const at2 = st2 && window.SITEVIEW ? window.SITEVIEW.at(st2.name) : null;
+    const sm2 = at2 ? `<div class="pjsm"><div class="pjsmap">${window.SITEVIEW.small(at2.site, v => (pjOwn === 'all' || (pjOwn === 'hired') === !!v.hired) && (!pjType || pjKind(v.type) === pjType))}</div><div class="pjsmcap">${pjX(at2.site.name)}${at2.site.kind === 'archive' ? ' · finished place' : ''}</div></div>` : '';
+    timeTop = `<div class="${at2 ? 'pjmv' : ''}">${sm2}<div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${P.list.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${nF2}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${P.list.length - nF2}</i></button></div>
       <div class="tboxes"><button type="button" class="trow${pjType ? '' : ' on'}" data-t="">${img(kart(kt[0] ? kt[0][0] : '', kt[0] ? kt[0][1].art : ''))}<b>${pool.length}</b><span>All</span></button>${kt.map(([k, x]) => `<button type="button" class="trow${pjType === k ? ' on' : ''}" data-t="${pjX(k)}">${img(kart(k, x.art))}<b>${x.n}</b><span>${pjX(k)}</span></button>`).join('')}</div>
-      <div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div></div>`;
+      <div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div></div></div>`;
   }
   body.innerHTML = `<div class="crumb" style="margin:0 0 8px;font-size:12.5px"><a href="#projects" style="color:var(--brand);text-decoration:none">Projects</a> › <b>${pjX(P.name)}</b></div>
   <div class="pjhero${photo ? '' : ' ph'}"${photo ? ` style="background-image:url('${photo}')"` : ''}><div class="shade"></div>
