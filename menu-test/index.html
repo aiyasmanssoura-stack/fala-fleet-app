@@ -1799,8 +1799,7 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
     <div class="hfacts" id="hTiles"></div>
 
     <div class="hpick" id="hPick" role="group" aria-label="How to group the hired machines">
-      <button type="button" data-hv="kind" aria-pressed="true">All</button>
-      <button type="button" data-hv="proj" aria-pressed="false">Project</button>
+      <button type="button" data-hv="kind" aria-pressed="true">Current Hired In</button>
       <button type="button" data-hv="firm" aria-pressed="false">Supplier</button>
     </div>
 
@@ -7188,6 +7187,7 @@ function openTyres(){
 }
 /* ---- Projects (16 Dec 2026): one page per project, built from the daily timesheets (table timesheet_days) ---- */
 let PJ = null, pjId = '', pjView = 'map', pjOwn = 'all', pjMT = '', pjMetric = 'h', pjDay = 0, pjMonth = '', pjFind = '', pjType = '', pjCss = false;
+const SITE_PHOTO = [[/^dic/i, 'assets/site-dic.jpg'], [/jabel|fala yard/i, 'assets/site-jabelali.jpg']];
 const PJ_PHOTO = [[/amia/i, 'assets/proj-amia.jpg'], [/vindera|rmc/i, 'assets/proj-rmc.jpg'], [/dutco.*1b/i, 'assets/proj-dutco1b.jpg'], [/dutco/i, 'assets/proj-dutco.jpg'], [/fibrex.*3a/i, 'assets/proj-fibrex.jpg']];
 const pjX = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const PJ_COL = {'Excavator':'#a81f1f','Bobcat':'#a81f1f','Roller':'#a81f1f','Grader':'#a81f1f','Shovel / Loader':'#a81f1f','JCB':'#a81f1f','Compactor':'#a81f1f','Six Wheel':'#4aa8e0','3XL Truck':'#2f52a8','Trailer':'#ef7d1a','Water Tanker':'#ffd21e','Bus':'#ffd21e','Other':'#ffd21e','Car':'#2e9e4f'};
@@ -7357,7 +7357,7 @@ function pjHome(ids, body){
     const ph = (PJ_PHOTO.find(p => p[0].test(P.name)) || [])[1] || '';
     return `<button type="button" class="pjc" data-pj="${P.id}"${ph ? ` style="background-image:url('${ph}')"` : ''}><b>${pjX(P.name)}</b><span class="big">${pjFmt(hrs)}</span><small>hours this month</small><small>${P.list.length} machines · ${P.list.filter(m => m.fala).length} Fala · ${P.list.filter(m => !m.fala).length} hired</small>${last ? `<small>timesheet up to ${new Date(last + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'})}</small>` : ''}</button>`; }).join('')}</div>`;
   const sv = window.SITEVIEW, yards = ['DIC Yard', 'Fala Yard Jabel Ali'].map(n => (window.APPSITES || []).find(x => x.name === n)).filter(Boolean);
-  if(sv && yards.length) body.querySelector('.pjgrid').insertAdjacentHTML('afterend', `<h2 style="margin:26px 0 2px">Our sites</h2><p class="cap">What stands at our own yards now, from the Map page. No timesheet.</p><div class="pjgrid">${yards.map(y => { const at = sv.at(y.name); if(!at) return ''; return `<button type="button" class="pjc" data-site="${y.id}"><b>${pjX(y.name)}</b><span class="big">${at.all.length}</span><small>vehicles and machines there now</small><small>${at.own.length} ours · ${at.hired.length} hired</small></button>`; }).join('')}</div>`);
+  if(sv && yards.length) body.querySelector('.pjgrid').insertAdjacentHTML('afterend', `<h2 style="margin:26px 0 2px">Our sites</h2><p class="cap">What stands at our own yards now, from the Map page. No timesheet.</p><div class="pjgrid">${yards.map(y => { const at = sv.at(y.name); if(!at) return ''; return `<button type="button" class="pjc" data-site="${y.id}"${(SITE_PHOTO.find(p => p[0].test(y.name)) || [])[1] ? ` style="background-image:url('${SITE_PHOTO.find(p => p[0].test(y.name))[1]}')"` : ''}><b>${pjX(y.name)}</b><span class="big">${at.all.length}</span><small>vehicles and machines there now</small><small>${at.own.length} ours · ${at.hired.length} hired</small></button>`; }).join('')}</div>`);
   body.querySelectorAll('[data-site]').forEach(b => b.onclick = () => { location.hash = '#projects/s/' + b.dataset.site; });
   body.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { location.hash = '#projects/' + b.dataset.pj; });
 }
@@ -7385,7 +7385,7 @@ function pjSite(id, body){
   const oR = SV.rows(at.tops, pass), hR = SV.rows(at.hired, pass), nO = sel.filter(v => !v.hired).length, nHh = sel.filter(v => v.hired).length;
   const numbered = h => h.replace(/<td class="pjn"><\/td>/g, () => `<td class="n0">${++cn}</td>`);
   body.innerHTML = `<div class="crumb" style="margin:0 0 8px;font-size:12.5px"><a href="#projects" style="color:var(--brand);text-decoration:none">Projects</a> › <b>${pjX(st.name)}</b></div>
-  <div class="pjhero ph pjsite"><div class="shade"></div><div class="cap">${pjX(st.name)} · Our site</div><div class="live"><i></i>Standing there now</div>
+  <div class="pjhero ph pjsite"${(SITE_PHOTO.find(p => p[0].test(st.name)) || [])[1] ? ` style="background-image:url('${SITE_PHOTO.find(p => p[0].test(st.name))[1]}')"` : ''}><div class="shade"></div><div class="cap">${pjX(st.name)} · Our site</div><div class="live"><i></i>Standing there now</div>
     <div class="bign">${at.all.length}<small>vehicles and machines</small></div><div class="sub">No timesheet</div>
     <div class="mono">OURS <b>${at.own.length}</b> &nbsp; HIRED <b>${nH}</b></div></div>
   <div class="pjmv"><div class="pjsm"><div class="pjsmap">${SV.small(at.site, null, ov)}</div><div class="pjsmcap">${pjX(st.name)}</div></div>
