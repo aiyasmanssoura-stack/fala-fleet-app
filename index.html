@@ -454,6 +454,26 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
   --hire:#9b998f;--hire-w:#201f1b}}
 
 /* the three ways in — supplier, project, kind */
+#pgHired .hmsw{display:flex;gap:8px;margin:16px 0 8px;flex-wrap:wrap}
+#pgHired .hmsw button{font:inherit;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 14px;cursor:pointer}
+#pgHired .hmsw button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+#pgHired .hmstrip{margin:0}
+#pgHired .hmtop{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0 12px;align-items:start}
+#pgHired .hmmap{position:relative;height:300px;border:1px solid var(--ring);border-radius:12px;overflow:hidden;background:var(--sea,#e6eef8)}
+#pgHired .hmmap .pin{cursor:pointer}
+@media (max-width:900px){#pgHired .hmtop{grid-template-columns:1fr}#pgHired .hmmap{height:240px}}
+#pgHired .hmstrip button{font:inherit;display:flex;flex-direction:column;align-items:center;min-width:64px;border:1px solid var(--ring);background:var(--surface);border-radius:9px;padding:6px 12px;cursor:pointer;color:var(--ink);font-size:12px}
+#pgHired .hmstrip button b{font-size:17px;line-height:1.2}
+#pgHired .hmstrip button[aria-pressed="true"]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+#pgHired .hmtab{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--ring);border-radius:10px;overflow:hidden}
+#pgHired .hmtab th{background:#eee;color:#333;text-align:left;padding:7px 8px;font-size:12px;position:static}
+#pgHired .hmtab td{padding:6px 8px;border-top:1px solid var(--line);font-size:13px}
+#pgHired .hmtab tr.hmsec td{background:#e6efe9;font-weight:650}
+#pgHired .hmtab tr.hmrow td{background:#fbf3e3}
+#pgHired .hmtab .sq{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#pgHired .hmtab a.plk{color:inherit;text-decoration:none;font-weight:650;cursor:pointer}
+#pgHired .hmtab .nr{background:#eee;color:#666;border-radius:4px;padding:0 6px;font-size:11px;white-space:nowrap}
+#pgHired .hmwrap{overflow-x:auto}
 #pgHired .hpick{margin:18px 0 0}
 
 /* one supplier, one row — what they have and on what terms */
@@ -1092,6 +1112,9 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 #pgMap .mapzoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px;z-index:5}
 #pgMap .mapzoom button{width:32px;height:32px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;font:inherit;font-size:18px;font-weight:600;cursor:pointer;line-height:1}
 #pgMap .mapzoom button:hover{border-color:var(--brand)}
+#pgHired .mapzoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px;z-index:5}
+#pgHired .mapzoom button{width:32px;height:32px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;font:inherit;font-size:18px;font-weight:600;cursor:pointer;line-height:1}
+#pgHired .mapzoom button:hover{border-color:var(--brand)}
 #pgMap .uae{cursor:grab;touch-action:none}
 .dl-tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;position:relative}
 .dl-tool .dl-gap{width:6px}.dl-tool .dl-sp{flex:1}
@@ -1152,7 +1175,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 #dayBoard .dl-mx b{font-weight:700;color:var(--ink);background:none;padding:0;font-size:12.5px}
 #dayBoard .dl-sum .dl-mx{margin:0 6px 0 2px}
 #dayBoard .dl-box .bc{display:flex;flex-wrap:wrap;gap:4px}
-#dayBoard .dl-card{font-size:11px;line-height:1.25;font-weight:600;padding:3px 7px;border:1px solid var(--ring);border-left:4px solid #888;border-radius:6px;background:var(--surface);cursor:grab;user-select:none}
+#dayBoard .dl-card{font-size:11px;line-height:1.25;font-weight:600;padding:3px 7px;border:1px solid var(--ring);border-left:8px solid #888;border-radius:6px;background:var(--surface);cursor:grab;user-select:none}
 #dayBoard .dl-card i{font-style:normal;font-weight:400;color:var(--muted);display:block;white-space:nowrap}
 #dayBoard .dl-card.pick{outline:2px solid var(--brand)}
 #dayBoard .dl-card.dirty{background:rgba(248,199,18,.18)}
@@ -1323,7 +1346,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </div>
 <script>(function(){var t=/-test\/|\/next\/|\/test\//.test(location.pathname);
  if(t){document.getElementById('mast').classList.add('envtest');document.getElementById('envTxt').textContent='TEST';document.title='TEST \u00b7 '+document.title;}
- try{if(localStorage.getItem('fala.rail')==='closed')document.body.classList.add('railclosed');}catch(e){}
+ document.body.classList.add('railclosed');
  document.getElementById('menuBtn').onclick=function(){var c=document.body.classList.toggle('railclosed');try{localStorage.setItem('fala.rail',c?'closed':'open');}catch(e){}};
 })();</script>
 
@@ -1334,11 +1357,17 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
       Home <span class="cnt hot" id="cntHome"></span></button>
     <span class="railsect">Fleet</span>
     <button role="tab" id="tabMap" aria-selected="false" aria-controls="pgMap">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5"/><path d="M9 4v13"/><path d="M15 7v5.5"/><path d="M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879"/><path d="M19 18v.01"/></svg>
-      Map <span class="cnt" id="cntMap"></span></button>
+      <svg viewBox="0 0 32 24" fill="currentColor" stroke="none"><defs><mask id="trkMask"><rect width="32" height="24" fill="#fff"/><circle cx="7" cy="19.5" r="4.3" fill="#000"/><circle cx="21" cy="19.5" r="4.3" fill="#000"/><circle cx="27" cy="19.5" r="4.3" fill="#000"/></mask></defs><g mask="url(#trkMask)"><path fill-rule="evenodd" d="M2 18v-7l3-6h6.5v13zM6 6.7L4.3 10.5h6V6.7z"/><path d="M12.5 16V6.5H15l1.5-3H30l-1.5 12.5z"/><rect x="2" y="17.3" width="28" height="1.7"/></g><circle cx="7" cy="19.5" r="3"/><circle cx="21" cy="19.5" r="3"/><circle cx="27" cy="19.5" r="3"/></svg>
+      Trucks <span class="cnt" id="cntMap"></span></button>
+    <button role="tab" id="tabProjects" aria-selected="false" aria-controls="pgProjects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18"/><path d="M15 4v17"/><path d="M19 4v17"/><path d="M15 8h4M15 12h4M15 16h4"/><path d="M6 4v5"/><path d="M4.5 9h3v2h-3z"/><path d="M21 4l-2 -2"/><path d="M2 21h20"/></svg>
+      Projects <span class="cnt" id="cntProjects"></span></button>
     <button role="tab" id="tabFleet" aria-selected="true" aria-controls="pgFleet">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M12 14l0 7"/><path d="M10 12l-6.75 -2"/><path d="M14 12l6.75 -2"/></svg>
       Fleet <span class="cnt" id="cntFleet"></span></button>
+    <button role="tab" id="tabHired" aria-selected="false" aria-controls="pgHired">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>
+      Hired In <span class="cnt" id="cntHired"></span></button>
     <button role="tab" id="tabPeople" aria-selected="false" aria-controls="pgPeople">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>
       People <span class="cnt" id="cntPeople"></span></button>
@@ -1412,10 +1441,6 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 6v4.500M17.700 10.200l-4.300 1.300M15.500 16.900l-2.600-3.700M8.500 16.900l2.600-3.700M6.300 10.200l4.300 1.300"/></svg>
         Tyres</button>
     </div>
-    <span class="railsect">Cost</span>
-    <button role="tab" id="tabHired" aria-selected="false" aria-controls="pgHired">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="mkH"><rect width="24" height="24" fill="#fff"/><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z" fill="#000" stroke="#000" stroke-width="2.3" stroke-linejoin="round"/></g></mask></defs><g mask="url(#mkH)" stroke-width="1"><path d="M3 15.5V3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V10"/><path d="M6.2 6.2h5.6M6.2 9.4h3.6"/></g><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z M43.01 66.12 L44.20 67.21 L44.47 67.85 L44.47 68.68 L43.93 69.59 L42.56 71.14 L42.01 71.42 L40.73 71.32 L39.45 70.32 L39.09 69.50 L39.18 68.49 L41.19 66.12 L41.74 65.94Z M40.64 59.00 L41.19 59.45 L41.74 60.55 L41.64 61.74 L41.19 62.47 L37.44 66.94 L36.62 67.40 L35.43 67.40 L34.70 67.03 L33.97 66.21 L33.70 65.39 L33.79 64.57 L34.16 63.84 L38.26 59.00 L39.36 58.63Z M36.44 53.42 L37.08 54.06 L37.44 54.79 L37.44 55.89 L37.08 56.62 L32.15 62.65 L31.42 63.01 L30.32 63.01 L29.50 62.65 L28.77 61.83 L28.49 61.00 L28.68 59.91 L29.50 58.72 L33.79 53.52 L34.79 53.06 L35.53 53.06Z M28.49 51.42 L29.13 51.78 L29.95 52.69 L30.14 53.97 L29.86 54.61 L27.31 57.53 L26.67 57.81 L25.94 57.81 L25.02 57.44 L24.38 56.89 L23.93 56.07 L23.84 55.16 L24.02 54.70 L26.76 51.51 L27.21 51.32Z M19.18 46.58 L29.50 26.48 L30.05 26.03 L33.97 28.13 L34.98 28.40 L39.91 28.49 L40.18 28.77 L36.99 31.78 L36.53 32.42 L35.89 33.97 L35.80 36.53 L35.98 38.63 L35.98 43.84 L35.80 46.03 L36.16 47.03 L36.71 47.67 L38.36 48.40 L40.00 48.40 L41.10 48.04 L42.74 47.03 L44.11 45.57 L45.48 43.11 L46.21 40.82 L46.48 39.45 L46.48 38.45 L46.85 37.44 L48.04 36.26 L48.86 36.16 L73.06 56.99 L73.97 58.36 L73.97 59.91 L73.52 60.82 L72.24 61.83 L70.87 62.01 L69.59 61.55 L57.81 51.32 L56.99 50.87 L56.16 50.96 L55.62 51.60 L55.62 52.33 L55.89 52.79 L66.58 62.10 L67.12 63.11 L67.12 64.66 L66.58 65.66 L65.48 66.48 L64.66 66.67 L63.38 66.48 L62.19 65.66 L52.24 56.99 L51.69 56.71 L50.96 56.80 L50.41 57.35 L50.41 58.45 L59.82 66.76 L60.27 67.76 L60.27 68.58 L59.63 69.86 L59.00 70.41 L58.08 70.78 L56.80 70.68 L55.71 69.95 L47.85 63.11 L47.21 62.74 L46.30 62.83 L45.75 63.47 L45.75 64.11 L45.94 64.47 L51.78 69.59 L52.24 70.14 L52.60 70.96 L52.60 72.05 L52.24 72.88 L51.42 73.70 L50.87 73.97 L49.50 74.06 L48.49 73.61 L45.66 71.05 L45.66 70.78 L46.48 69.22 L46.48 67.31 L45.94 66.03 L44.75 64.75 L42.92 63.84 L43.74 61.92 L43.74 60.00 L43.56 59.36 L42.92 58.26 L42.19 57.53 L40.64 56.71 L39.73 56.62 L39.45 56.35 L39.54 54.98 L39.36 53.97 L39.00 53.15 L38.08 52.05 L37.17 51.42 L35.80 50.96 L34.52 50.96 L33.61 51.23 L32.33 52.05 L31.96 52.05 L31.23 50.87 L30.32 50.05 L29.32 49.50 L28.04 49.22 L26.76 49.32 L25.94 49.59 L25.11 50.14 L23.74 51.60 L22.47 50.23 L21.19 48.04 L20.09 47.21 L19.45 46.94Z M37.99 34.16 L38.36 33.42 L39.09 32.60 L45.57 26.94 L48.13 24.93 L49.95 24.20 L51.51 24.02 L55.62 24.38 L67.12 26.48 L69.77 26.48 L72.88 25.39 L73.24 25.39 L73.61 25.94 L80.55 47.12 L79.09 48.04 L77.72 49.68 L75.53 51.69 L73.06 53.42 L72.33 53.61 L51.14 35.25 L49.95 34.34 L48.77 33.97 L47.95 34.06 L46.85 34.52 L46.21 34.98 L45.11 36.26 L44.38 38.36 L44.11 40.82 L43.56 42.28 L42.37 44.38 L40.82 45.84 L39.73 46.30 L38.63 46.30 L38.17 46.12 L37.90 45.75 L38.08 40.73 L37.81 35.34Z M83.93 18.08 L85.02 18.26 L85.75 19.36 L94.06 44.47 L94.06 45.21 L93.88 45.66 L93.06 46.30 L84.75 49.04 L84.11 49.04 L83.74 48.86 L83.01 47.95 L74.61 22.56 L74.70 21.64 L75.43 20.91Z M20.18 17.44 L28.04 21.46 L28.68 22.01 L28.95 22.56 L28.95 23.11 L16.53 47.21 L15.89 47.85 L14.98 48.04 L6.76 43.84 L6.12 43.01 L6.12 42.28 L18.36 18.45 L19.18 17.53Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></g></svg>
-      Hired In <span class="cnt" id="cntHired"></span></button>
     <span class="railsect" id="secSystem" style="display:none">System</span>
     <button role="tab" id="tabSettings" aria-selected="false" aria-controls="pgSettings" style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M6 4v4"/><path d="M6 12v8"/><path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M12 4v10"/><path d="M12 18v2"/><path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M18 4v1"/><path d="M18 9v11"/></svg>
@@ -1429,6 +1454,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 
 <section id="pgHome" role="tabpanel" hidden><div id="homeBody"></div></section>
 <section id="pgSettings" role="tabpanel" hidden><div id="settingsBody"></div></section>
+<section id="pgProjects" role="tabpanel" hidden><div id="pjBody"></div></section>
 <section id="pgTyres" role="tabpanel" hidden><div class="rnstrip pbox"><h2>Tyres</h2><span class="pbt" id="tyT"></span><span class="xlb" data-xlb="tyres"></span><div class="sm" id="tyUpd"></div></div>
 <div class="typ"><div class="typlist"><input id="tyFind" type="search" autocomplete="off" placeholder="Truck or trailer no."><div id="tyRows" class="tyrows"></div></div><div id="tyShow" class="tyshow"></div></div></section>
 <section id="pgDsl" role="tabpanel" hidden><div class="rnstrip pbox"><h2>Diesel</h2><span class="pbt" id="dsT"></span><span class="xlb" data-xlb="diesel"></span><div class="sm" id="dsUpd"></div></div>
@@ -1581,29 +1607,26 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </section>
 
 <section id="pgMap" role="tabpanel" hidden>
-  <div class="mcard mfacts"><div id="mTiles"></div><span class="msp"></span><span class="mapadm" id="mapAdm" style="display:none"><a class="btn" href="#settings/places"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>Places &amp; Sites</a><a class="btn" href="#settings/projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h8"/><path d="M9 21V6"/><path d="M2 6h19"/><path d="M5.5 6L9 3l9 3"/><path d="M3.5 6v3h3V6"/><path d="M18 6v6"/><path d="M16.5 12h3v3h-3z"/></svg>Projects</a></span></div>
-
-  <div id="dayBar1"></div>
-  <div id="dayBoard" hidden></div>
-  <div class="mcard mrow"><div class="filters" id="filters" role="group" aria-label="Show only these kinds"></div><div id="mDayR"></div></div>
-
-  <div class="mcard mmain">
-    <div class="mleft"><div id="mCal"></div><div class="mlist" id="rings"></div></div>
-    <div class="mapbox"><svg class="uae" id="uae"></svg></div>
+  <div id="mTiles" hidden></div><span id="mapAdm" hidden></span><div id="dayBar1" hidden></div><div id="mDayR" hidden></div>
+  <div class="mcard mrow"><div class="filters" id="filters" role="group" aria-label="Show only these kinds"></div></div>
+  <div class="mcard mrings"><div class="mlist" id="rings"></div></div>
+  <div class="mtop">
+    <div class="mcard mcalbox"><div id="mCal"></div></div>
+    <div class="mcard msite"><div id="siteDetail"></div></div>
+    <div class="mcard mapbox"><svg class="uae" id="uae"></svg></div>
   </div>
-
+  <div id="dayBoard"></div>
   <div id="flagBox"></div>
-  <div id="siteDetail"></div>
   <div id="archivedBox"></div>
 </section>
 
 <style id="map15">
-/* ONE Download button look everywhere (15 Dec 2026) */
+/* ONE Export button look everywhere (15 Dec 2026) */
 .dlbtn,.btn[data-xla="open"],#hDl,#homeXl,.dl-b[data-a="xl"]{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;line-height:1.3;cursor:pointer;margin:0}
 #fTiles .dlbtn,#uStrip .dlbtn{font-weight:600!important;font-size:13px!important;padding:6px 12px!important;margin:0!important}
 .dlbtn:hover,.btn[data-xla="open"]:hover,#hDl:hover,#homeXl:hover,.dl-b[data-a="xl"]:hover{border-color:var(--brand)}
 /* Guest (viewer): no downloads (15 Dec 2026) */
-html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeXl,html.noDl .dl-b[data-a="xl"],html.noDl #uDl{display:none!important}
+html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeXl,html.noDl .dl-b[data-a="xl"],html.noDl #uDl,html.noDl #pjDl{display:none!important}
 /* Hired in: one facts line, class cards (15 Dec 2026) */
 #pgHired .crumb{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12.5px;color:var(--muted);margin:0 0 4px}
 #pgHired .crumb a{color:var(--brand);text-decoration:none;cursor:pointer}
@@ -1648,6 +1671,8 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
 #pgHired #hByKind .shv{border-bottom:0;padding:22px 10px 20px;gap:6px}
 #pgHired #hByKind .shv:nth-child(3n){border-right:0}
 #pgHired #hByKind .shv img{height:105px}
+#pgHired .shtypes{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:13px;color:var(--ink2);align-items:stretch;width:min(240px,86%)}
+#pgHired .shtypes span{display:flex;gap:10px;align-items:baseline;text-align:left}#pgHired .shtypes b{width:30px;text-align:right;color:var(--ink);font-size:15px;flex:none}
 /* Map: one facts line, one filter row, calendar and places beside the map (15 Dec 2026) */
 #pgMap .mcard{background:var(--surface);border:1px solid var(--ring);border-radius:12px;margin:0 0 10px}
 #pgMap .mfacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px 16px}
@@ -1674,6 +1699,31 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
 #pgMap .uae{width:100%;height:100%;border-radius:0;--uae:var(--surface);--uae-line:color-mix(in srgb,var(--muted) 45%,transparent);--rule:color-mix(in srgb,var(--muted) 40%,transparent)}
 #pgMap .uae .pin{cursor:pointer}
 #pgMap #siteDetail .sh{margin-top:6px}
+#pgMap .msite{overflow:auto;padding:8px 12px}
+#pgMap #siteDetail th:nth-child(n+5),#pgMap #siteDetail td:nth-child(n+5){display:none}
+#pgMap #siteDetail .sh{margin-top:0}
+/* Trucks page (21 Dec 2026): rings in one row, calendar and map side by side, the day board under them */
+#pgMap .mrings{padding:4px 8px}
+#pgMap .mrings .mlist{display:flex;flex-direction:row;gap:4px;overflow-x:auto;overflow-y:hidden;flex:none;min-height:0}
+#pgMap .mrings .mpl{width:auto;flex:none;border:0;border-radius:10px;padding:6px 14px;white-space:nowrap}
+#pgMap .mrings .mpl.on{background:var(--warn-w)}
+#pgMap .mtop{display:grid;grid-template-columns:330px minmax(0,1fr) 380px;gap:12px;height:380px;margin:0 0 10px}
+#pgMap .mtop .mcard{margin:0;overflow:hidden;min-height:0}
+#pgMap .mtop .mcalbox{padding:10px 14px;overflow:auto}
+#pgMap .mtop .mapbox{height:100%}
+#pgMap #mCal{border:0;padding:0}
+#pgMap #mCal .dl-pop .dc{font-size:14px;padding:9px 0}
+#pgMap #mCal .dl-pop .dc.today{box-shadow:inset 0 0 0 2px #253A89}
+#pgMap .mcf{margin-top:12px}
+#pgMap .mcf button{margin-left:0}
+#pgMap .mcf .sp{flex:1}
+#pgMap #dayBoard{margin:0 0 10px}
+#pgMap #dayBoard .dl-tool{margin:0 0 8px}
+#dayBoard .dl-card{display:flex;align-items:center;gap:7px}
+#dayBoard .dl-card .dl-ic{width:56px;height:27px;object-fit:contain;flex:none;filter:brightness(.4) saturate(2) drop-shadow(0 0 .6px #1d5fa8) drop-shadow(0 0 .6px #1d5fa8)}
+#dayBoard .dl-card .dl-ct{display:block}
+@media (max-width:1100px){#pgMap .mtop{grid-template-columns:1fr;height:auto}#pgMap .msite{max-height:320px}#pgMap .mtop .mapbox{height:340px}}
+
 @media (max-width:820px){
   #pgMap .mmain{grid-template-columns:1fr;height:auto}
   #pgMap .mleft{border-right:0}
@@ -1777,7 +1827,7 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
     <div class="hfacts" id="hTiles"></div>
 
     <div class="hpick" id="hPick" role="group" aria-label="How to group the hired machines">
-      <button type="button" data-hv="proj" aria-pressed="false">Project</button>
+      <button type="button" data-hv="kind" aria-pressed="true">Current Hired In</button>
       <button type="button" data-hv="firm" aria-pressed="false">Supplier</button>
     </div>
 
@@ -1803,7 +1853,14 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
     </div>
 
     <div id="hByKind">
-      <div class="cgrid" id="hGroups"></div>
+      <div class="hmsw" id="hMsw" role="group" aria-label="This month or archive">
+        <button type="button" data-hm="now" aria-pressed="true">This month</button>
+        <button type="button" data-hm="arch" aria-pressed="false">Archive (past months)</button>
+      </div>
+      <p class="cap" id="hMcap"></p>
+      <div class="hmtop"><div class="hmmap" id="hMmap"></div><div class="hmstrip" id="hMstrip"></div></div>
+      <div id="hMbox"></div>
+      <div class="cgrid" id="hGroups" hidden></div>
     </div>
 
     <div id="hOrphan"></div>
@@ -2078,7 +2135,7 @@ let renewFlagged = 0;
     if((e.key==='Enter' || e.key===' ') && e.target.matches && e.target.matches('#pgRenew .dcard')){ e.preventDefault(); press(e); }
   });
 
-  /* Download: every dated and undated item of our own fleet */
+  /* Export: every dated and undated item of our own fleet */
   window.XLPAGE = window.XLPAGE || {};
   window.XLPAGE.renewals = () => ({title:'Renewals', value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
     sheets:v => [{name:'Renewals', title:'Renewals', sub:v ? PILL[v][1] : 'All',
@@ -2351,19 +2408,14 @@ let drawLeads = ()=>{};
   const ORDER = ['3XL Truck','Six Wheel','Trailer','Equipment','Other Vehicle','Car / Light Vehicle'];
   function renderChips(){
     const box = el('filters');
-    const names = ORDER.filter(c=>CLS.includes(c)).concat(CLS.filter(c=>!ORDER.includes(c)));
+    const names = ['3XL Truck','Six Wheel'].filter(c=>CLS.includes(c));
     box.innerHTML =
-      `<button type="button" class="fchip${FILT.size?'':' on'}" data-cls="" aria-pressed="${!FILT.size}">Everything <b>${ALL.filter(ownOK).length}</b></button>`
-      + names.filter(c=>clsN(c)||FILT.has(c)).map(c=>`<button type="button" class="fchip${FILT.has(c)?' on':''}" data-cls="${esc(c)}" aria-pressed="${FILT.has(c)}"><span class="sw" style="background:${SC[cix(c)]}"></span>${esc(LBL[c]||c)} <b>${clsN(c)}</b></button>`).join('')
-      + `<button type="button" class="fchip${OWN==='hired'?' on':''}" data-own="hired" aria-pressed="${OWN==='hired'}"><span class="sw hire"></span>Hired in <b>${ownN('hired')}</b></button>`;
+      `<button type="button" class="fchip${FILT.size>1?' on':''}" data-cls="" aria-pressed="${FILT.size>1}">All trucks <b>${names.reduce((a,c)=>a+clsN(c),0)}</b></button>`
+      + names.map(c=>`<button type="button" class="fchip${FILT.size===1&&FILT.has(c)?' on':''}" data-cls="${esc(c)}" aria-pressed="${FILT.size===1&&FILT.has(c)}"><span class="sw" style="background:${SC[cix(c)]}"></span>${esc(LBL[c]||c)} <b>${clsN(c)}</b></button>`).join('');
     box.querySelectorAll('.fchip').forEach(b=>{ b.onclick = ()=>{
-      if(b.dataset.own){ OWN = OWN === 'hired' ? 'ours' : 'hired'; }
-      else {
-        const c = b.dataset.cls;
-        if(!c) FILT.clear();
-        else if(FILT.has(c)) FILT.delete(c);
-        else FILT.add(c);
-      }
+      const c = b.dataset.cls;
+      if(!c || (FILT.size === 1 && FILT.has(c))){ FILT.clear(); names.forEach(n=>FILT.add(n)); }
+      else { FILT.clear(); FILT.add(c); }
       apply();
     };});
   }
@@ -2408,6 +2460,72 @@ let drawLeads = ()=>{};
     apply();
   },
   filter(classes){ FILT.clear(); classes.forEach(c => FILT.add(c)); OWN = classes.length ? 'ours' : 'all'; apply(); } };
+
+  /* Projects page (20 Dec 2026): what stands at one place, read from the same site records as this map, so a project page and the map always agree. */
+  window.SITEVIEW = {
+    head: HEAD.replace('<th>Make</th>', '<th>Make</th><th>Owner</th>').replace('<thead><tr>', '<thead><tr><th>#</th>'),
+    at(name){
+      const s2 = D.sites.find(x => x.name === name); if(!s2) return null;
+      const tops = s2.v.filter(v => !v.hired), hired = s2.v.filter(v => v.hired);
+      return {site:s2, tops, hired, own:flat(tops), all:flat(tops).concat(hired)};
+    },
+    rows(tops, pass){
+      const own = v => v.hired ? '<span class="own h">Hired</span>' + esc(v.firm || '') : '<span class="own f">Fala</span>Fala';
+      const rw = (v, kid) => row(v, kid, false).replace(/^((?:[\s\S]*?<\/td>){3})/, '$1<td class="l">' + own(v) + '</td>')
+        .replace(/^(<tr[^>]*>)/, '$1<td class="pjn"></td>')
+        .replace(/(<td class="id"><span class="clsdot[^"]*"[^>]*><\/span>)([^<]+)/, (m0, a0, pl) => a0 + '<a class="plk" href="#' + (v.hired ? 'h' : 'v') + '/' + encodeURIComponent(pl.trim()) + '">' + pl + '</a>');
+      return tops.map(v => (pass(v) ? rw(v, false) : '') + (v.kids || []).filter(pass).map(k => rw(k, true)).join('')).join('');
+    },
+    multi(box, items, sel){
+      const pts = () => items.map(it => { const s2 = D.sites.find(x => x.name === it.site); return s2 && s2.lat != null ? Object.assign({}, it, {xy:xy(s2)}) : null; }).filter(Boolean);
+      let H0 = box._hm;
+      if(!H0){
+        const st = {VB:{x:0, y:0, w:W, h:H}, items:[], sel:'', fitted:false}; H0 = box._hm = st;
+        box.innerHTML = '<svg class="hmsvg" style="width:100%;height:100%;display:block;touch-action:none">' + g + '<g class="hpins"></g></svg><div class="mapzoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="fit" aria-label="Show the projects" style="font-size:12px">Fit</button></div>';
+        const sv = box.querySelector('svg'), ratio = () => (sv.clientWidth && sv.clientHeight) ? sv.clientHeight / sv.clientWidth : 0.5;
+        const draw = () => { sv.setAttribute('viewBox', st.VB.x + ' ' + st.VB.y + ' ' + st.VB.w + ' ' + st.VB.h);
+          const k = sv.clientWidth ? st.VB.w / sv.clientWidth : 1;
+          box.querySelector('.hpins').innerHTML = st.pts.map(q => { const [cx, cy] = q.xy, r = (10 + Math.sqrt(q.n) * 2.4) * k, wd = 6 * k, rr = r - wd / 2, C = 2 * Math.PI * rr; let off = 0;
+            let o = `<g class="pin" data-proj="${esc(q.name)}"><title>${esc(q.name)}: ${q.n}</title>`;
+            if(q.name === st.sel) o += `<circle cx="${cx}" cy="${cy}" r="${r + 3 * k}" fill="none" stroke="#d9a400" stroke-width="${3 * k}"/>`;
+            o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--surface)"/>`;
+            for(const [col, n] of q.segs){ const len = C * n / q.n; o += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`; off += len; }
+            return o + `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${12.5 * k}" font-weight="700" fill="var(--ink)">${q.n}</text></g>`; }).join(''); };
+        const fit = () => { const P = st.pts, a = ratio(); if(!P.length){ st.VB = {x:0, y:H / 2 - W * a / 2, w:W, h:W * a}; return draw(); }
+          const xs = P.map(q => q.xy[0]), ys = P.map(q => q.xy[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+          const pw = sv.clientWidth || 600, pad = Math.max(0.5, 1 - 120 / pw), w = Math.max((x1 - x0) / pad, (y1 - y0) / a / 0.82, W / 6), h = w * a;
+          st.VB = {x:(x0 + x1) / 2 - w / 2, y:(y0 + y1) / 2 - h / 2, w, h}; draw(); };
+        const mid = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const move = (x, y, w, h) => { st.VB = {x:mid(x + w / 2, 0, W) - w / 2, y:mid(y + h / 2, 0, H) - h / 2, w, h}; draw(); };
+        const zoomBy = (f, fx, fy) => { const B = st.VB, nw = mid(B.w * f, W / 40, W * 1.5), nh = nw * B.h / B.w, px = fx == null ? B.x + B.w / 2 : fx, py = fy == null ? B.y + B.h / 2 : fy; move(px - (px - B.x) / B.w * nw, py - (py - B.y) / B.h * nh, nw, nh); };
+        box.querySelector('.mapzoom').onclick = ev => { const t = ev.target.closest('button'); if(!t) return; if(t.dataset.z === 'in') zoomBy(0.6); else if(t.dataset.z === 'out') zoomBy(1 / 0.6); else fit(); };
+        const pt = ev => { const r = sv.getBoundingClientRect(); return [st.VB.x + (ev.clientX - r.left) / r.width * st.VB.w, st.VB.y + (ev.clientY - r.top) / r.height * st.VB.h]; };
+        sv.addEventListener('wheel', ev => { ev.preventDefault(); const p = pt(ev); zoomBy(ev.deltaY < 0 ? 0.8 : 1.25, p[0], p[1]); }, {passive:false});
+        let drag = null;
+        sv.addEventListener('pointerdown', ev => { const pin = ev.target.closest('.pin'); drag = {cx:ev.clientX, cy:ev.clientY, vb:Object.assign({}, st.VB), proj:pin ? pin.dataset.proj : '', moved:false}; sv.setPointerCapture(ev.pointerId); });
+        sv.addEventListener('pointermove', ev => { if(!drag) return; const dx = ev.clientX - drag.cx, dy = ev.clientY - drag.cy; if(!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return; drag.moved = true; const r = sv.getBoundingClientRect(), B = drag.vb; move(B.x - dx / r.width * B.w, B.y - dy / r.height * B.h, B.w, B.h); });
+        sv.addEventListener('pointerup', () => { if(drag && !drag.moved && drag.proj) box.dispatchEvent(new CustomEvent('pinpick', {detail:drag.proj})); drag = null; });
+        sv.addEventListener('pointercancel', () => { drag = null; });
+        st.draw = draw; st.fit = fit;
+        if(window.ResizeObserver) new ResizeObserver(() => { if(sv.clientWidth) st.fit(); }).observe(sv);
+      }
+      H0.pts = pts(); H0.sel = sel || '';
+      if(!H0.pts.length){ box._hm = null; box.innerHTML = '<div class="sm" style="padding:30px 16px;text-align:center">No project has a point on the map yet.</div>'; return; }
+      if(!H0.fitted){ H0.fitted = true; H0.fit(); } else H0.draw();
+    },
+    small(s2, pass, ov){
+      if(!s2 || s2.lat == null) return '<div class="sm" style="padding:30px 16px;text-align:center">This place has no point on the map yet.</div>';
+      const [cx, cy] = xy(s2), w = 70, h = w * 0.8, all = ov ? [] : flat(s2.v).filter(pass || (() => true)), n = ov ? ov.n : all.length, r = 7 + Math.sqrt(n) * 0.9, wd = 3.2, rr = r - wd / 2, C = 2 * Math.PI * rr;
+      let off = 0, ring2 = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--surface)"/>`;
+      for(const [col, k] of (ov ? ov.segs : CLS.map(c => [SC[cix(c)], all.filter(v => v.cls === c).length]))){ if(!k) continue; const len = C * k / n;
+        ring2 += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`; off += len; }
+      const hn = ov ? ov.hired : all.filter(v => v.hired).length;
+      if(hn){ const Ro = r + 1.7, Co = 2 * Math.PI * Ro, len = Co * hn / n;
+        ring2 += `<circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="var(--hire-w)" stroke-width="1.8"/><circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="var(--hire)" stroke-width="1.8" stroke-dasharray="${len} ${Co - len}" transform="rotate(-90 ${cx} ${cy})"><title>${hn} of ${n} hired in</title></circle>`; }
+      ring2 += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${r * 0.9}" font-weight="700" fill="var(--ink)">${n}</text>`;
+      return `<svg viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">${g}${ring2}</svg>`;
+    }
+  };
 
   /* zoom in/out, drag to move, press a ring; the view starts on the places that hold what is shown */
   const ZM = { VB: { x: 0, y: 0, w: W, h: H } };
@@ -2646,7 +2764,7 @@ let drawLeads = ()=>{};
       <span class="fbar" title="${fvOk} vehicles with papers all valid, ${fvSoon} with something due soon, ${fvExp} with expired papers"><i style="width:${fvPct(fvOk)}%;background:#2e9e4f"></i><i style="width:${fvPct(fvSoon)}%;background:#e6a800"></i><i style="width:${fvPct(fvExp)}%;background:#b3261e"></i></span>
       `;
     el('fTiles').appendChild(el('vAdd'));
-    { const dlb = document.createElement('button'); dlb.type = 'button'; dlb.className = 'dlbtn'; dlb.setAttribute('data-fdl', ''); dlb.textContent = 'Download'; el('fTiles').insertBefore(dlb, el('vAdd')); }
+    { const dlb = document.createElement('button'); dlb.type = 'button'; dlb.className = 'dlbtn'; dlb.setAttribute('data-fdl', ''); dlb.textContent = 'Export'; el('fTiles').insertBefore(dlb, el('vAdd')); }
 
     const catCard = (c,i)=>{
       const mine = all.filter(v=>v.cls===c.name);
@@ -5475,7 +5593,7 @@ let drawLeads = ()=>{};
       + `<span class="fs ${ex?'fs-crit':''}"><b>${ex}</b>expired papers</span><span class="fs ${so?'fs-warn':''}"><b>${so}</b>due soon</span>`
       + `<span class="fs-sp"></span>`
       + `<span class="fbar" title="${okN} people with nothing expired or due, ${soP.size} with something due soon, ${exP.size} with expired papers"><i style="width:${pct(okN)}%;background:#2e9e4f"></i><i style="width:${pct(soP.size)}%;background:#e6a800"></i><i style="width:${pct(exP.size)}%;background:#b3261e"></i></span>`;
-    strip.insertAdjacentHTML('beforeend', '<button type="button" class="dlbtn" id="uDl">Download</button>');
+    strip.insertAdjacentHTML('beforeend', '<button type="button" class="dlbtn" id="uDl">Export</button>');
     el('uDl').onclick = () => { const gs = DIVS.filter(d=>all.some(p=>divOf(p)===d[0])); window.DLW && window.DLW.open({title:'People', checks:gs.map(d=>[d[0], d[1]]), run:(fmt, v, keys) => {
       const r = all.filter(p => keys.includes(divOf(p)));
       return window.DLW.saveSheets([{name:'People', title:'People', sub:gs.filter(d=>keys.includes(d[0])).map(d=>d[1]).join(', ') + ' · ' + r.length,
@@ -5621,7 +5739,8 @@ let drawLeads = ()=>{};
       const art = g.art && ICONS[g.art] ? ICONS[g.art] : '';
       return `<button class="shv" type="button" data-h="cls" data-cls="${esc(g.cls)}" data-c="${esc(g.cls)}">
         ${art?`<img src="${art}" alt="">`:''}<span class="shn">${g.n}</span><span class="shl">${esc(g.cls)}</span>
-        <span class="shbar" style="background:${HCOL[g.cls]||'#888'}"></span></button>`;
+        <span class="shbar" style="background:${HCOL[g.cls]||'#888'}"></span>
+        <span class="shtypes">${(g.types||[]).map(([t,c])=>`<span><b>${c}</b>${esc(t)}</span>`).join('')}</span></button>`;
     }).join('')}</div>`;
 
     el('hOrphan').innerHTML = (HR.orphanServices||[]).length ? `<div class="waiting">
@@ -5650,11 +5769,91 @@ let drawLeads = ()=>{};
   let homeView = 'kind';
   function setHomeView(v){
     homeView = v;
-    el('hBySupplier').hidden = v !== 'firm';
+    el('hBySupplier').hidden = true;
     el('hByProject').hidden  = v !== 'proj';
-    el('hByKind').hidden     = v !== 'kind';
+    el('hByKind').hidden     = v !== 'kind' && v !== 'firm';
     [...el('hPick').children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.hv === v));
+    paintMonth();
   }
+
+  /* Hired In follows the timesheets (21 Dec 2026): hired lines on each project's latest timesheet day,
+     the same set the Projects pages show. Hire records not on those timesheets go to the archive. */
+  let hmView = 'now', hmType = '', hmProj = '', hmData = null, hmBusy = false;
+  const nrm = x => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  const mon = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {month:'short', year:'numeric'}) : '';
+  async function monthData(){
+    if(hmData) return hmData;
+    const by = await pjLoad();
+    const rec = {}; ROWS.forEach(r => { const k = nrm(r.number || r.plate); if(k && !rec[k]) rec[k] = r; });
+    const now = [], seen = {};
+    Object.values(by).forEach(P => {
+      const last = P.dates[P.dates.length - 1]; if(!last) return;
+      P.list.forEach(m => {
+        if(m.fala) return;
+        const k = nrm(m.plate), ds = Object.keys(m.d).sort(), ld = ds[ds.length - 1];
+        if(k && (!seen[k] || ld > seen[k].d)) seen[k] = {d:ld, proj:P.name};
+        if(!m.d[last]) return;
+        const r = rec[k] || null;
+        now.push({plate:m.plate, kind:m.kind, type:m.type || m.kind, make:r ? r.make : '', firm:r ? r.firm : (m.owner || '(not stated)'), proj:P.name, pid:P.id, rec:r});
+      });
+    });
+    const used = new Set(now.map(x => nrm(x.plate)));
+    const arch = ROWS.filter(r => !used.has(nrm(r.number || r.plate))).map(r => {
+      const sn = seen[nrm(r.number || r.plate)];
+      return {plate:r.plate, kind:pjKind(r.type), type:r.type, make:r.make, firm:r.firm, proj:sn ? sn.proj : r.proj, last:sn ? mon(sn.d) : 'not on a timesheet', rec:r};
+    });
+    return hmData = {now, arch};
+  }
+  async function paintMonth(){
+    if(hmBusy || !el('hMbox') || el('hByKind').hidden) return;
+    hmBusy = true;
+    try{
+      el('hMbox').innerHTML = '<p class="cap">Loading…</p>';
+      let D; try{ D = await monthData(); }catch(e){ el('hMbox').innerHTML = '<p class="cap">Could not load the timesheets.</p>'; return; }
+      const arch = hmView === 'arch', rows0 = arch ? D.arch : D.now;
+      const nr = D.now.filter(x => !x.rec).length;
+      el('hTiles').innerHTML = [[D.now.length, 'hired this month'], [D.now.length - nr, 'with a hire record'], [nr, 'no hire record'], [D.arch.length, 'in the archive']].map(([v,l]) => `<span><b>${v}</b>${l}</span>`).join('');
+      [...el('hMsw').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.hm === hmView));
+      el('hMcap').textContent = arch ? 'Hire records that are not on the latest timesheets. They stay here for the past months.' : "Hired machines on each project's latest timesheet.";
+      const cnt = {}; rows0.forEach(x => { cnt[x.kind] = (cnt[x.kind] || 0) + 1; });
+      const kinds = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+      if(hmType && !cnt[hmType]) hmType = '';
+      const KA = {'Six Wheel':'Sixwheel', '3XL Truck':'3XL Sy', 'Trailer':'Trailer', 'Water Tanker':'Other Tanker', 'Bus':'Other Tanker', 'Other':'Other Tanker', 'Car':'CAR SUV'};
+      const ic = a => (a && typeof ICONS !== 'undefined' && ICONS[a]) ? ICONS[a] : '';
+      const artOf = k => { if(k === 'Trailer' && ic('Trailer')) return ic('Trailer'); const x = rows0.find(y => y.kind === k && y.rec && y.rec.art); return ic(x && x.rec.art) || ic(KA[k] || 'Equipment - Excavator'); };
+      const pic = k => { const u = artOf(k); return u ? `<img src="${u}" alt="">` : '<span style="width:64px;flex:none"></span>'; };
+      el('hMstrip').className = 'tboxes';
+      el('hMstrip').innerHTML = `<button type="button" class="trow${hmType ? '' : ' on'}" data-ht="">${pic(kinds[0] || '')}<b>${rows0.length}</b><span>All</span></button>` + kinds.map(k => `<button type="button" class="trow${hmType === k ? ' on' : ''}" data-ht="${esc(k)}">${pic(k)}<b>${cnt[k]}</b><span>${esc(k)}</span></button>`).join('');
+      const mm = el('hMmap'); mm.parentNode.style.gridTemplateColumns = arch ? '1fr' : ''; mm.style.display = arch ? 'none' : '';
+      if(!arch && window.SITEVIEW){
+        const pc = {}, ps = {}, pk = {};
+        rows0.filter(x => !hmType || x.kind === hmType).forEach(x => { pc[x.proj] = (pc[x.proj] || 0) + 1; ps[x.proj] = x.pid; const q = pk[x.proj] || (pk[x.proj] = {}); q[x.kind] = (q[x.kind] || 0) + 1; });
+        if(hmProj && !pc[hmProj]) hmProj = '';
+        const items = Object.keys(pc).map(nm => { const pr = (window.APPPROJECTS || []).find(q => String(q.id) === String(ps[nm])), st = pr && (window.APPSITES || []).find(q => q.id === pr.site_id); return {name:nm, n:pc[nm], site:st ? st.name : '', segs:Object.keys(pk[nm]).map(kd => [PJ_COL[kd] || '#999', pk[nm][kd]])}; });
+        window.SITEVIEW.multi(mm, items, hmProj);
+      }
+      const rows = rows0.filter(x => (!hmType || x.kind === hmType) && (arch || !hmProj || x.proj === hmProj));
+      const grp = arch ? null : (homeView === 'firm' ? 'firm' : 'proj');
+      const cmpS = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+      rows.sort((a, b) => (grp ? cmpS(a[grp], b[grp]) : 0) || cmpS(a.kind, b.kind) || cmpS(String(a.plate), String(b.plate)));
+      let n = 0, cur = null, h = '';
+      const plate = x => { const sq = `<span class="sq" style="background:${PJ_COL[x.kind] || '#999'}"></span>`; return x.rec ? `${sq}<a class="plk" href="#" data-h="card" data-plate="${esc(x.rec.plate)}">${esc(x.plate)}</a>` : `${sq}<b>${esc(x.plate)}</b>`; };
+      const cols = arch ? 7 : 7;
+      rows.forEach(x => {
+        if(grp && x[grp] !== cur){ cur = x[grp]; const c = rows.filter(y => y[grp] === cur).length; h += `<tr class="hmsec"><td colspan="${cols}">${esc(cur)} (${c})</td></tr>`; }
+        n++;
+        h += `<tr class="hmrow"><td>${n}</td><td>${plate(x)}</td><td>${esc(x.type)}</td><td>${esc(x.make || '—')}</td><td>${esc(x.firm)}</td>` +
+          (arch ? `<td>${esc(x.proj)}</td><td>${esc(x.last)}</td>` : `<td>${esc(x.proj)}</td><td>${x.rec ? 'Yes' : '<span class="nr">no hire record</span>'}</td>`) + '</tr>';
+      });
+      el('hMbox').innerHTML = `<div class="hmwrap"><table class="hmtab"><thead><tr><th>#</th><th>Plate</th><th>Type</th><th>Make</th><th>Supplier</th>` +
+        (arch ? '<th>Last project</th><th>Last on timesheet</th>' : '<th>Project</th><th>Hire record</th>') + `</tr></thead><tbody>${h || `<tr><td colspan="${cols}">Nothing here.</td></tr>`}</tbody></table></div>`;
+    } finally { hmBusy = false; }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#hMsw [data-hm]'); if(b){ hmView = b.dataset.hm; hmType = ''; paintMonth(); return; }
+    const t = e.target.closest && e.target.closest('#hMstrip [data-ht]'); if(t){ hmType = t.dataset.ht; paintMonth(); }
+  });
+  el('hMmap').addEventListener('pinpick', e => { hmProj = hmProj === e.detail ? '' : e.detail; paintMonth(); });
 
   window.__machineCard = (p) => machineCard(p);
   function machineCard(plate){
@@ -5796,7 +5995,7 @@ let drawLeads = ()=>{};
       <td class="sm">${m.lpo?esc(m.lpo):'<span class="dash">no LPO</span>'}</td>
       <td class="n mny">${m.rate?money(m.rate):'<span class="dash">—</span>'}</td></tr>`;
 
-    /* same page as a Fleet category: crumb, title + count, filter, Download, type strip, navy table (15 Dec 2026) */
+    /* same page as a Fleet category: crumb, title + count, filter, Export, type strip, navy table (15 Dec 2026) */
     let typeSel = null, q = '';
     const tmap = new Map(); mine.forEach(m => { const t = tmap.get(m.type) || {n:0, art:m.art}; t.n++; tmap.set(m.type, t); });
     const types = [...tmap.entries()].sort((x,y)=>y[1].n-x[1].n);
@@ -5815,7 +6014,7 @@ let drawLeads = ()=>{};
           <button type="button" id="hvGrid" aria-pressed="false">Grid</button>
           <button type="button" id="hvList" aria-pressed="true">List</button>
         </div>
-        <button type="button" class="btn dlb" id="hDl">Download</button>
+        <button type="button" class="btn dlb" id="hDl">Export</button>
       </div>
       <div id="hGrid" class="vgrid" hidden></div>
       <div id="hTable" class="scroll"><table>
@@ -5857,7 +6056,7 @@ let drawLeads = ()=>{};
 
   document.addEventListener('click', e=>{
     const v = e.target.closest('#hPick [data-hv]');
-    if(v){ setHomeView(homeView === v.dataset.hv ? 'kind' : v.dataset.hv); return; }
+    if(v){ if(v.dataset.hv === 'proj'){ location.hash = '#projects'; return; } setHomeView(v.dataset.hv); return; }
     const n = e.target.closest('#pgHired [data-h]');
     if(!n) return;
     e.preventDefault();
@@ -5974,7 +6173,7 @@ let drawLeads = ()=>{};
       rows.map(r => `<tr><td>${monthName(r.k)}</td><td class="n">${n(r.f)}</td><td class="n">${n(r.aed)}</td><td class="n">${n(r.a)}</td></tr>`).join('')}
       <tr><td><b>Total</b></td><td class="n"><b>${n(sum('f'))}</b></td><td class="n"><b>${n(sum('aed'))}</b></td><td class="n"><b>${n(sum('a'))}</b></td></tr></tbody></table></div>`;
   }
-  /* what the Download Excel button takes from this page */
+  /* what the Export Excel button takes from this page */
   const iso = d => d ? {iso:d} : '';
   const ticketSheet = (rows, sub) => ({name:'Fines', title:'Traffic fines', sub,
     cols:[['d','Ticket date'],['p','Plate'],['w','Driver'],['o','Offence'],['aed','AED'],['s','Shared with']],
@@ -6196,7 +6395,7 @@ let drawLeads = ()=>{};
 
 /* ============================= tabs ============================= */
 /* ============================= HOME (Admin only) =============================
-   Opens first for an Admin: Last update, Download Excel, four numbers and the
+   Opens first for an Admin: Last update, Export Excel, four numbers and the
    change log. The log is read from the change_log table (Admin can read it). */
 /* A daily-location save records the account ID, not the email: look the name up. */
 function homeWho(e){ e = (window.APPWHO || {})[e] || e || ''; if(/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(e)) return 'daily locations'; return e.split('@')[0] || '—'; }
@@ -6274,7 +6473,7 @@ async function homeRefreshLog(){
     }
   }catch(e){}
 }
-/* Download Excel: a workbook that looks like the app (shown tabs) plus hidden notes for AI tools and the raw tables.
+/* Export Excel: a workbook that looks like the app (shown tabs) plus hidden notes for AI tools and the raw tables.
    The workbook itself is made by xlexport.js (FalaXlsx.make); this part reads the database and saves the file.
    Row counts are checked against the database before the file is saved. */
 const XL_CORE = ['vehicles','people','sites','projects','paper_types','papers','hire_terms','hire_postings','suppliers','fines','change_log','tyres','tyre_moves','service_jobs','diesel_lines','log_entries','report_files'];
@@ -6328,7 +6527,7 @@ function homeExcel(){
 }
 function homeExcelStart(pick){
   const b = el('homeXl') || {}; b.disabled = true; b.textContent = 'Preparing…';
-  const done = () => { b.disabled = false; b.textContent = 'Download'; };
+  const done = () => { b.disabled = false; b.textContent = 'Export'; };
   const go2 = () => { homeExcelRun(pick).then(done).catch(e => { alert('Could not make the Excel file: ' + e.message); done(); }); };
   if(window.FalaXlsx) return go2();
   const s = document.createElement('script'); s.src = 'xlexport.js'; s.onload = go2;
@@ -6522,7 +6721,7 @@ function renderSettings(){
       `<a href="#settings/${c[0]}" class="setcard" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;text-decoration:none">${ICON[c[0]]}<span style="flex:1"><b style="display:block;font-size:15px">${c[1]}</b><span class="sm">${c[2]}</span></span><span class="sm" style="font-size:18px">&rsaquo;</span></a>`).join('')}</div>
       <style>.setcard:hover{background:var(--soft,#f4f2ec)!important}</style>`;
     root.firstElementChild.nextElementSibling.insertAdjacentHTML('beforeend',
-      `<div class="setcard" id="setXl" role="button" tabindex="0" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M12 17v-6"/><path d="M9.5 14.5l2.5 2.5l2.5 -2.5"/></svg><span style="flex:1"><b style="display:block;font-size:15px">Download Excel</b><span class="sm">The whole app in one Excel file, to keep as a backup or to work with</span></span><button type="button" class="btn dlbtn" id="homeXl">Download</button></div>`);
+      `<div class="setcard" id="setXl" role="button" tabindex="0" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line,#d9d6cc);border-radius:10px;background:var(--card,#fff);color:inherit;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M12 17v-6"/><path d="M9.5 14.5l2.5 2.5l2.5 -2.5"/></svg><span style="flex:1"><b style="display:block;font-size:15px">Export Excel</b><span class="sm">The whole app in one Excel file, to keep as a backup or to work with</span></span><button type="button" class="btn dlbtn" id="homeXl">Export</button></div>`);
     el('setXl').onclick = e => { if(e.target.closest('button')) return; homeExcel(); };
     el('homeXl').onclick = homeExcel;
   }
@@ -6759,11 +6958,12 @@ document.addEventListener('click', e => {
       <div class="dl-sm" style="margin-top:6px"><i class="sv" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#1D9E75"></i> saved &nbsp; <i class="dr" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#EF9F27"></i> not locked</div></div>`;
   }
 
+  const icOf = v => { const u = typeof ICONS !== 'undefined' && ICONS[v.cls === 'Six Wheel' ? 'Sixwheel' : '3XL Sy']; return u ? '<img class="dl-ic" src="' + u + '" alt="">' : ''; };
   function cardHtml(v, r, can){
     const sv = rowOf(S.day, v._id), lk = sv && sv.locked, drag = can && (!lk || isAdmin());
     const col = CLS_COL[v.cls] || '#888780';
     const tip = v.plate + (v.driver ? ' · ' + v.driver : '') + ((v.kids && v.kids.length) ? ' · pulling ' + v.kids.join(', ') : '') + (r && r.activity ? ' · ' + r.activity : '') + (lk ? ' · saved' : '');
-    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}${drag ? '<b class="dl-ed" data-a="editc" data-vid="' + v._id + '" title="Note">&#9998;</b>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i>${r && r.note ? '<i class="dl-nt">' + e(r.note) + '</i>' : ''}</div>`;
+    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}"><span class="dl-ct">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}${drag ? '<b class="dl-ed" data-a="editc" data-vid="' + v._id + '" title="Note">&#9998;</b>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i>${r && r.note ? '<i class="dl-nt">' + e(r.note) + '</i>' : ''}</span></div>`;
   }
   const boxRows = key => sortedRows(S.chip).filter(x => boxKey(x.r) === key);
   const colorPick = (name, cur) => '<span class="dl-cols">' + TYPES.map(t => `<label title="${t[0]}"><input type="radio" name="${name}" value="${t[0]}"${cur === t[0] ? ' checked' : ''}><i style="background:${t[1]}"></i></label>`).join('') + '</span>';
@@ -6793,25 +6993,13 @@ document.addEventListener('click', e => {
     const cal = document.getElementById('mCal'), dayR = document.getElementById('mDayR');
     barHosts().forEach(([h, w]) => {
       if(!S.ready){ h.innerHTML = ''; if(cal) cal.innerHTML = ''; if(dayR) dayR.innerHTML = ''; return; }
-      const can = canEdit(S.chip), setup = S.mode === 'setup';
-      if(cal) cal.innerHTML = setup ? '' : calendar() + '<div class="mcf"><b>' + longD(S.day) + '</b>' + status() + '<button type="button" class="dl-p" data-a="today">Today</button></div>';
-      if(dayR) dayR.innerHTML = setup ? '' : '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
-      if(!setup){ h.innerHTML = ''; return; }
-      const chips = setup ? CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('') : '';
-      const right = setup
-        ? status() + '<button class="dl-b" data-a="xl">Download</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
-        : '<span class="dl-sm">Viewing only</span> ' + status() + '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
-      h.innerHTML = `<div class="dl-tool">${setup ? '<b class="dl-day">' + longD(S.day) + '</b>' : '<button type="button" class="dl-date" data-a="calt" data-w="' + w + '" aria-haspopup="true">' + longD(S.day) + ' &#9662;</button>'}<button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips + '<span class="dl-gap"></span><input id="dlFind" class="dl-find" type="search" placeholder="Truck no. or driver name" aria-label="Find a truck or driver" autocomplete="off" value="' + e(S.find) + '"><span id="dlFindN" class="dl-sm"></span>' : ''}<span class="dl-sp"></span>
-        ${right}
-        ${!setup && S.calOpen === w ? calendar() : ''}</div>
-        ${ENV === 'test' ? `<div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && setup ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>` : ''}`;
+      const can = canEdit(S.chip);
+      if(cal) cal.innerHTML = calendar() + '<div class="mcf"><b>' + longD(S.day) + '</b>' + status() + '<span class="sp"></span><button type="button" class="dl-p" data-a="today">Today</button><button class="dl-b" data-a="xl">Export</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '</div>';
+      if(dayR) dayR.innerHTML = '';
+      h.innerHTML = '';
     });
   }
-  function applyMode(){
-    const pg = document.getElementById('pgMap'), b = boardHost(); if(!pg || !b) return;
-    const setup = S.mode === 'setup';
-    Array.from(pg.children).forEach(c => { if(c.id === 'dayBar1') return; if(c === b){ c.hidden = !setup; return; } if(setup) c.setAttribute('data-dlh', '1'), c.hidden = true; else if(c.getAttribute('data-dlh')){ c.removeAttribute('data-dlh'); c.hidden = false; } });
-  }
+  function applyMode(){ const b = boardHost(); if(b) b.hidden = false; }
 
   /* Search: marks the matching cards and brings the first one into view. */
   function markFind(scroll){
@@ -6828,11 +7016,11 @@ document.addEventListener('click', e => {
   function paintBoard(){
     const host = boardHost(); if(!host) return;
     if(!S.ready){ host.innerHTML = '<p class="cap">' + (S.err ? e(S.err) : 'Loading the daily locations…') + '</p>'; return; }
-    if(S.mode !== 'setup') return;
     const can = canEdit(S.chip), rows = sortedRows(S.chip), unit = S.chip === 'trucks' ? 'trucks' : 'vehicles';
     const lockedDirty = Object.keys(S.draft).some(id => { const r = rowOf(S.day, +id); return r && r.locked; });
     const dirty = Object.keys(S.draft).length, pool = rows.filter(x => boxKey(x.r) === 'pool').length;
-    host.innerHTML = `<div class="dl-two"><aside class="dl-cal">${calendar()}</aside><div class="dl-main">
+    host.innerHTML = `<div class="dl-main"><div class="dl-tool"><b class="dl-day">Set up this day</b><span class="dl-gap"></span><input id="dlFind" class="dl-find" type="search" placeholder="Truck no. or driver name" aria-label="Find a truck or driver" autocomplete="off" value="${e(S.find)}"><span id="dlFindN" class="dl-sm"></span><span class="dl-sp"></span></div>
+      ${ENV === 'test' ? `<div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>` : ''}
       <div class="dl-sum">${rows.length} ${unit} (${mixHtml(rows)}), ${rows.length - pool} placed${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}. Every card starts where it was on the last working day. Drag a card to another box, or tap a card and then a box.</div>
       ${S.err ? '<div class="dl-msg bad">' + e(S.err) + '</div>' : ''}${S.msg ? '<div class="dl-msg ok">' + e(S.msg) + '</div>' : ''}
       ${lockedDirty ? `<div class="dl-note"><label for="dlNote"><b>This day is saved.</b> Write why you are changing it (kept in the log):</label><input id="dlNote" type="text" value="${e(S.note)}" maxlength="200"></div>` : ''}
@@ -6840,7 +7028,7 @@ document.addEventListener('click', e => {
       ${pool ? boxHtml('pool', rows, can, 'pool') : ''}
       <div class="dl-hd">Boxes</div>
       <div class="dl-grid">${boxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
-      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Location, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Activity"><label>Colour:</label>${colorPick('dlNc', '')}<button class="dl-b" data-a="newbox">Add box</button></div>` : ''}</div></div>`;
+      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Location, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Activity"><label>Colour:</label>${colorPick('dlNc', '')}<button class="dl-b" data-a="newbox">Add box</button></div>` : ''}</div>`;
     markFind();
   }
 
@@ -6879,6 +7067,7 @@ document.addEventListener('click', e => {
     const rows = collect(), note = (document.getElementById('dlNote') || {}).value || S.note || '';
     S.note = note; S.msg = ''; S.err = '';
     if(!rows.length){ S.err = 'There is nothing to save.'; return paint(); }
+    if(S.day !== todayD() && !window.confirm('You are saving ' + longD(S.day) + '. Today is ' + longD(todayD()) + '. Save anyway?')) return;
     S.busy = true; paint();
     try{
       const r = await sb.rpc('loc_save', { p_env: ENV, p_day: S.day, p_rows: rows, p_note: note || null }); if(r.error) throw r.error;
@@ -6984,9 +7173,9 @@ document.addEventListener('click', e => {
 })();
 
 el('cntRenew').textContent = renewFlagged;
-el('cntMap').textContent = M.fleet;
+el('cntMap').textContent = Object.values(F.vehicles).filter(v => (v.cls === '3XL Truck' || v.cls === 'Six Wheel') && v.fleet === 'In fleet').length;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
-               map:['tabMap','pgMap'], people:['tabPeople','pgPeople'],
+               map:['tabMap','pgMap'], people:['tabPeople','pgPeople'], projects:['tabProjects','pgProjects'],
                hired:['tabHired','pgHired'], fines:['tabFines','pgFines'], acc:['tabRec','pgAcc'],
                lists:['tabLists','pgLists'], rnw:['tabRenew','pgRnw'], soon:['tabRec','pgSoon'], tyres:['tabRec','pgTyres'], dsl:['tabRec','pgDsl'], svc:['tabRec','pgSvc'], home:['tabHome','pgHome'], settings:['tabSettings','pgSettings']};
 /* One router. The hash carries the tab AND, on the Fleet tab, which view
@@ -7054,6 +7243,322 @@ function openTyres(){
     el('tyFind').oninput = drawTyres;
   }
   drawTyres();
+}
+/* ---- Projects (16 Dec 2026): one page per project, built from the daily timesheets (table timesheet_days) ---- */
+let PJ = null, pjId = '', pjView = 'map', pjOwn = 'all', pjMT = '', pjMetric = 'h', pjDay = 0, pjMonth = '', pjFind = '', pjType = '', pjCss = false;
+const SITE_PHOTO = [[/^dic/i, 'assets/site-dic.jpg', 'background-size:150% auto;background-position:83% 46%', 'height:400px;background-size:100% auto;background-position:50% 34%'], [/jabel|fala yard/i, 'assets/site-jabelali.jpg', '']];
+const PJ_PHOTO = [[/amia/i, 'assets/proj-amia.jpg'], [/vindera|rmc/i, 'assets/proj-rmc.jpg'], [/dutco.*1b/i, 'assets/proj-dutco1b.jpg'], [/dutco/i, 'assets/proj-dutco.jpg'], [/fibrex.*3a/i, 'assets/proj-fibrex.jpg']];
+const pjX = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const PJ_COL = {'Excavator':'#a81f1f','Bobcat':'#a81f1f','Roller':'#a81f1f','Grader':'#a81f1f','Shovel / Loader':'#a81f1f','JCB':'#a81f1f','Compactor':'#a81f1f','Six Wheel':'#4aa8e0','3XL Truck':'#2f52a8','Trailer':'#ef7d1a','Water Tanker':'#ffd21e','Bus':'#ffd21e','Other':'#ffd21e','Car':'#2e9e4f'};
+function pjKind(t){
+  const s = String(t || '').toLowerCase();
+  if(/water|tanker/.test(s)) return 'Water Tanker';
+  if(/six|6 ?wheel/.test(s)) return 'Six Wheel';
+  if(/trailer/.test(s)) return 'Trailer';
+  if(/[23] ?xl/.test(s)) return '3XL Truck';
+  if(/bobcat/.test(s)) return 'Bobcat';
+  if(/roller|rollar|ptr/.test(s)) return 'Roller';
+  if(/grader/.test(s)) return 'Grader';
+  if(/shovel|loader|dozer/.test(s)) return 'Shovel / Loader';
+  if(/exc/.test(s)) return 'Excavator';
+  if(/jcb|j c b/.test(s)) return 'JCB';
+  if(/compactor/.test(s)) return 'Compactor';
+  if(/\bbus\b/.test(s)) return 'Bus';
+  return 'Other';
+}
+const pjFala = o => /fala/i.test(o || '');
+const pjDigits = p => String(p || '').replace(/[^0-9]/g, '');
+async function pjLoad(){
+  if(PJ) return PJ;
+  const rows = [];
+  for(let f = 0; ; f += 1000){
+    const { data, error } = await sb.from('timesheet_days').select('project_id,work_date,plate_text,vehicle_id,machine_type,owner_text,operator_text,hours,diesel,trips,status_text').order('work_date', {ascending:true}).range(f, f + 999);
+    if(error) throw error;
+    rows.push(...(data || [])); if(!data || data.length < 1000) break;
+  }
+  const names = {}; { const r = await sb.from('projects').select('id,name'); (r.data || []).forEach(p => names[p.id] = p.name); }
+  const by = {};
+  rows.forEach(r => {
+    const P = by[r.project_id] || (by[r.project_id] = {id:r.project_id, name:names[r.project_id] || ('Project ' + r.project_id), m:{}, dates:new Set()});
+    const key = r.plate_text + '|' + (r.machine_type || '');
+    const m = P.m[key] || (P.m[key] = {plate:r.plate_text, type:r.machine_type || '', kind:pjKind(r.machine_type), owner:r.owner_text || '', fala:pjFala(r.owner_text), op:r.operator_text || '', vid:r.vehicle_id, d:{}});
+    const dt = String(r.work_date).slice(0, 10), c = m.d[dt] || (m.d[dt] = {h:null, d:null, t:null, s:''});
+    if(r.hours != null) c.h = (c.h || 0) + Number(r.hours);
+    if(r.diesel != null) c.d = (c.d || 0) + Number(r.diesel);
+    if(r.trips != null) c.t = (c.t || 0) + Number(r.trips);
+    if(r.status_text && !c.s) c.s = r.status_text;
+    if(r.hours != null) P.dates.add(dt);
+    if(r.operator_text && !m.op) m.op = r.operator_text;
+  });
+  Object.values(by).forEach(P => { P.list = Object.values(P.m); P.dates = [...P.dates].sort(); });
+  return PJ = by;
+}
+function pjCssOnce(){
+  if(pjCss) return; pjCss = true;
+  const t = document.createElement('style');
+  t.textContent = `
+#pgProjects .pjgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:16px}
+#pgProjects .pjc{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:left;min-height:220px;background:linear-gradient(135deg,#1a2d57,#0f1a36) center/cover;border:1px solid var(--ring);border-radius:16px;padding:18px 20px;cursor:pointer;font:inherit;color:#fff;position:relative;overflow:hidden}#pgProjects .pjc::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0b1430ee 0%,#0b143099 45%,#0b143033 100%)}#pgProjects .pjc>*{position:relative}
+#pgProjects .pjc:hover{border-color:var(--brand)}
+#pgProjects .pjc b{font-size:19px;letter-spacing:.02em} #pgProjects .pjc .big{font-size:38px;font-weight:650;line-height:1}
+#pgProjects .pjc small{color:#d4dbef;font-size:12.5px}
+#pgProjects .pjhero{position:relative;height:590px;border-radius:18px;overflow:hidden;color:#fff;margin:0 0 14px;background:radial-gradient(1200px 500px at 70% 10%,#35508f 0%,#1a2d57 45%,#0f1a36 100%) center/cover}
+#pgProjects .pjhero.ph{height:430px}
+#pgProjects .pjhero.pjsite{height:290px}
+#pgProjects .pjhero .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0b1430dd 0%,#0b143099 30%,#0b143000 60%),linear-gradient(0deg,#0b1430ee 0%,#0b143000 38%)}
+#pgProjects .pjhero .cap{position:absolute;left:26px;top:22px;font-size:14px;letter-spacing:3px;color:#d7def0;text-transform:uppercase}
+#pgProjects .pjhero .live{position:absolute;left:26px;top:52px;font-size:14px;letter-spacing:3px;color:#c4cde6;text-transform:uppercase}
+#pgProjects .pjhero .live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a3c;margin-right:8px}
+#pgProjects .pjhero .bign{position:absolute;left:26px;top:82px;font-family:Georgia,serif;font-size:84px;line-height:1}
+#pgProjects .pjhero .bign small{font-size:26px;font-style:italic;color:#d7def0;margin-left:6px}
+#pgProjects .pjhero .sub{position:absolute;left:26px;top:182px;font-family:Georgia,serif;font-style:italic;font-size:28px;color:#e6ebf7}
+#pgProjects .pjhero .mono{position:absolute;left:26px;top:226px;font-family:Consolas,monospace;font-size:14px;color:#aab6d6;letter-spacing:.04em}
+#pgProjects .pjhero .mono b{color:#fff;font-weight:400}
+#pgProjects .pjhero .seg{position:absolute;right:92px;top:24px;background:#0b1430bb;border-radius:30px;padding:6px;display:flex;gap:4px}
+#pgProjects .pjhero .seg button{font:inherit;font-size:16px;padding:9px 20px;border-radius:24px;border:0;background:transparent;color:#c9d2ea;cursor:pointer}
+#pgProjects .pjhero .seg button.on{background:#ffffff44;color:#fff}
+#pgProjects .pjhero #pjDl{position:absolute;right:24px;top:28px;width:52px;height:52px;border-radius:50%;border:0;background:#0b1430bb;color:#fff;font-size:22px;padding:0;cursor:pointer}
+#pgProjects .pjhero .panel{position:absolute;left:18px;right:18px;bottom:18px;height:150px;border-radius:18px;background:#0b1430aa;backdrop-filter:blur(6px);border:1px solid #ffffff22}
+#pgProjects .pjhero .row1{position:absolute;left:24px;top:12px;display:flex;gap:10px;align-items:center;font-size:16px;color:#cdd6ee;flex-wrap:wrap}
+#pgProjects .pjhero .row1 button{font:inherit;font-size:15px;border:0;border-radius:20px;padding:7px 14px;background:transparent;color:#cdd6ee;cursor:pointer}
+#pgProjects .pjhero .row1 button.on{background:#ffffff33;color:#fff}
+#pgProjects .pjhero .row1 .arr{width:40px;height:40px;border-radius:50%;background:#ffffff22;padding:0}
+#pgProjects .pjhero .row1 .now{border:1.5px solid #e8905a;color:#fff}
+#pgProjects .pjhero .rt{position:absolute;right:24px;top:24px;font-size:15px;color:#a9b5d4}
+#pgProjects .pjhero .rt b{color:#fff;font-weight:600}
+#pgProjects .pjhero .bar{position:absolute;left:26px;right:26px;top:76px;height:12px;border-radius:6px;background:#243a6e}
+#pgProjects .pjhero .bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#4a6bb8}
+#pgProjects .pjhero .tk{position:absolute;top:-10px;height:32px;padding:0;border:0;background:transparent;cursor:pointer}
+#pgProjects .pjhero .tk i{position:absolute;left:50%;top:6px;width:2px;height:20px;margin-left:-1px;background:#ffffff33}
+#pgProjects .pjhero .tk.r i{background:#ffd21e}
+#pgProjects .pjhero .tk.t i{background:#fff;height:26px;top:3px}
+#pgProjects .pjhero .knob{position:absolute;top:-5px;width:22px;height:22px;border-radius:50%;background:#fff;margin-left:-11px;box-shadow:0 0 0 4px #ffffff33;pointer-events:none}
+#pgProjects .pjhero .lab{position:absolute;left:26px;right:26px;top:102px;display:flex;justify-content:space-between;font-size:15px;color:#a9b5d4}
+#pgProjects .pjhero .lab em{font-family:Georgia,serif;color:#cdd6ee}
+#pgProjects .pjhero .note{position:absolute;left:26px;bottom:3px;font-family:Georgia,serif;font-style:italic;font-size:13px;color:#9aa7c8}
+#pgProjects{min-width:0;max-width:100%}#pgProjects .pjrow{display:flex;gap:14px;align-items:flex-start;min-width:0}#pgProjects .pjmain{max-width:100%}
+#pgProjects .pjside{width:200px;flex:none;background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:8px}
+#pgProjects .pjside button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:7px;font:inherit;font-size:13px;color:inherit;cursor:pointer}
+#pgProjects .pjside button.on{background:var(--gap-w,#eef1f8)}
+#pgProjects .pjside .dot{width:10px;height:10px;border-radius:50%;flex:none}
+#pgProjects .pjmain{flex:1;min-width:0;background:var(--surface);border:1px solid var(--ring);border-radius:12px;overflow:hidden}
+#pgProjects .pjbar{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+#pgProjects .pjbar input{flex:1;min-width:0;height:34px;border:1px solid var(--ring);border-radius:8px;padding:0 12px;font:inherit;background:var(--surface);color:inherit}
+#pgProjects .pjscroll{overflow-x:auto}
+#pgProjects table.pjt{border-collapse:collapse;width:100%;font-size:12.5px}
+#pgProjects .pjt th{background:var(--navy);color:#fff;padding:8px 6px;text-align:center;font-size:12px;white-space:nowrap;position:sticky;top:0}
+#pgProjects .pjt th.l,#pgProjects .pjt td.l{text-align:left}
+#pgProjects .pjt td{padding:6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+#pgProjects .pjt td.st{color:var(--muted);font-size:11px}
+#pgProjects .pjt td.sel,#pgProjects .pjt th.sel{background:rgba(232,144,90,.22);color:inherit}
+#pgProjects .pjt th.sel{background:#b3641f;color:#fff}
+#pgProjects .pjt td.tot{background:var(--gap-w,#eef1f8);font-weight:700}
+#pgProjects .pjt tr.foot td{background:var(--gap-w,#eef1f8);font-weight:700}
+#pgProjects .pjt a{color:var(--brand);text-decoration:none;font-weight:650;cursor:pointer}
+#pgProjects .own{font-size:11px;border-radius:9px;padding:1px 8px;font-weight:700;margin-right:6px}
+#pgProjects .pjmv{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;align-items:start}
+#pgProjects .pjsm{background:var(--surface);border:1px solid var(--ring);border-radius:12px;overflow:hidden}
+#pgProjects .pjsmap{height:300px;background:var(--sea,#e6eef8)}
+#pgProjects .pjsmcap{padding:8px 12px;font-size:12.5px;color:var(--muted)}
+#pgProjects .pjown{display:flex;gap:8px;padding:12px 14px 0;flex-wrap:wrap}
+#pgProjects .pjown button{font:inherit;font-size:13px;font-weight:650;border:0;border-radius:20px;padding:7px 16px;background:var(--gap-w,#eef1f8);color:inherit;cursor:pointer}
+#pgProjects .pjown button i{font-style:normal;font-weight:400;opacity:.75;margin-left:6px}
+#pgProjects .pjown button.on{background:var(--navy,#16305c);color:#fff}
+#pgProjects .pjmain .tboxes{margin:10px 14px;border:0;padding:0}
+#pgProjects .pjwide{grid-column:1/-1}#pgProjects .pjmtab{min-width:0}
+#pgProjects a.plk{color:var(--brand,#16315c);font-weight:700;text-decoration:none;cursor:pointer}#pgProjects a.plk:hover{text-decoration:none;filter:brightness(1.25)}
+#pgProjects .pjmtab td.n0,#pgProjects .pjt td:first-child{color:var(--muted);text-align:left;padding-left:12px}#pgProjects .pjt th:first-child{text-align:left;padding-left:12px}#pgProjects .pjmtab th:first-child{width:34px}
+#pgProjects tr.pjsec td{background:var(--gap-w,#eef1f8);font-weight:700;font-size:12.5px;text-align:left;padding:7px 12px}
+#pgProjects .pjmtab{border-collapse:collapse;width:100%;font-size:12.5px;min-width:780px}
+#pgProjects tr.kid td{background:var(--gap-w)}
+#pgProjects tr.kid td:first-child{padding-left:26px;position:relative}
+#pgProjects tr.kid td:first-child::before{content:"└";position:absolute;left:12px;color:var(--gap)}
+#pgProjects tr.bad td{background:var(--crit-w)}
+#pgProjects .clsdot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+#pgProjects .tag{display:inline-block;border-radius:5px;padding:0 5px;font-size:10px;font-weight:700;letter-spacing:.03em;vertical-align:1px;margin-left:5px}
+#pgProjects .t-high{background:var(--brand-soft);color:var(--brand)}
+#pgProjects .t-rep{background:var(--crit-w);color:var(--crit-ink)}
+#pgProjects .t-gar,#pgProjects .t-leave{background:var(--warn-w);color:var(--warn-ink)}
+#pgProjects .t-hire{background:var(--hire-w);color:var(--hire);border:1px dashed var(--hire);padding:0 4px}
+#pgProjects tr.hiredrow td{background:var(--hire-w)}
+@media (max-width:900px){#pgProjects .pjmv{grid-template-columns:1fr}#pgProjects .pjsmap{height:220px}}
+#pgProjects .own.f{background:#d8ecd9;color:#1d6b2c} #pgProjects .own.h{background:#fde5cc;color:#9a5410}
+#pgProjects .nia{font-size:11px;color:var(--muted);margin-left:6px}
+#pgProjects .pjnote{font-size:12px;color:var(--muted);padding:8px 12px}
+@media (max-width:760px){#pgProjects .pjhero{height:auto;min-height:560px}#pgProjects .pjhero .bign{font-size:56px;top:92px}#pgProjects .pjhero .sub{top:164px;font-size:22px}#pgProjects .pjhero .mono{top:204px;left:26px;right:16px;font-size:12px}#pgProjects .pjhero .seg{left:16px;right:16px;top:250px;justify-content:space-between}#pgProjects .pjhero .seg button{padding:8px 12px;font-size:14px}#pgProjects .pjhero #pjDl{top:16px;right:16px;width:40px;height:40px}#pgProjects .pjhero .panel{height:170px}#pgProjects .pjhero .rt{display:none}#pgProjects .pjhero .panel{height:190px}#pgProjects .pjhero .row1{left:12px;right:12px;gap:4px;flex-wrap:nowrap;font-size:14px}#pgProjects .pjhero .row1 button{padding:6px 9px;font-size:13px}#pgProjects .pjhero .row1 .arr{width:32px;height:32px;flex:none}#pgProjects .pjhero .bar{top:88px}#pgProjects .pjhero .lab{top:114px}#pgProjects .pjhero .note{display:none}#pgProjects .pjhero .row1>span{display:none}#pgProjects .pjhero .panel{height:150px}#pgProjects .pjhero .bar{top:66px}#pgProjects .pjhero .lab{top:92px}#pgProjects .pjrow{flex-direction:column}#pgProjects .pjside{width:100%;display:flex;flex-wrap:wrap}#pgProjects .pjside button{width:auto}}`;
+  document.head.appendChild(t);
+}
+function pjMonthDays(mon){ const [y, m] = mon.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+const pjMetricLabel = {h:['hours', 'Hrs'], d:['litres', 'Diesel'], t:['trips', 'Trips']};
+function pjFmt(n){ return n == null ? '' : Number(n).toLocaleString('en-GB', {maximumFractionDigits:1}); }
+function pjLink(m){
+  const dg = pjDigits(m.plate); if(!dg) return '';
+  const H = (((window.APPDATA || {}).HIRE || {}).rows || []).filter(r => pjDigits(r.plate) === dg);
+  if(H.length === 1) return '#h/' + encodeURIComponent(H[0].plate);
+  const F = Object.values(((window.APPDATA || {}).F || {}).vehicles || {}).filter(v => pjDigits(v.plate) === dg);
+  if(F.length === 1) return '#v/' + encodeURIComponent(F[0].plate);
+  return '';
+}
+async function openProjects(arg){
+  pjCssOnce();
+  const body = el('pjBody');
+  if(!PJ){ body.innerHTML = '<p class="sm">Loading the timesheets…</p>'; try{ await pjLoad(); }catch(e){ body.innerHTML = '<p class="sm">Could not load the timesheets. Try again.</p>'; return; } }
+  const ids = Object.keys(PJ);
+  if(arg && arg.startsWith('s/')) return pjSite(arg.slice(2), body);
+  if(!arg || !PJ[arg]){ pjId = ''; return pjHome(ids, body); }
+  if(pjId !== arg){ pjId = arg; pjView = 'map'; pjOwn = 'all'; pjMT = ''; pjMetric = 'h'; pjDay = 0; pjFind = ''; pjType = ''; pjMonth = ''; }
+  pjDraw(body);
+}
+function pjHome(ids, body){
+  const rows = ids.map(i => PJ[i]).sort((a, b) => a.name.localeCompare(b.name));
+  body.innerHTML = `<h2 style="margin-bottom:2px">Projects</h2><p class="cap">Where each machine works this month, from the daily timesheets. Own and hired together.</p>
+  <div class="pjgrid">${rows.map(P => { const hrs = P.list.reduce((a, m) => a + Object.values(m.d).reduce((b, c) => b + (c.h || 0), 0), 0); const last = P.dates.length ? P.dates[P.dates.length - 1] : '';
+    const ph = (PJ_PHOTO.find(p => p[0].test(P.name)) || [])[1] || '';
+    return `<button type="button" class="pjc" data-pj="${P.id}"${ph ? ` style="background-image:url('${ph}')"` : ''}><b>${pjX(P.name)}</b><span class="big">${pjFmt(hrs)}</span><small>hours this month</small><small>${P.list.length} machines · ${P.list.filter(m => m.fala).length} Fala · ${P.list.filter(m => !m.fala).length} hired</small>${last ? `<small>timesheet up to ${new Date(last + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'})}</small>` : ''}</button>`; }).join('')}</div>`;
+  const sv = window.SITEVIEW, yards = ['DIC Yard', 'Fala Yard Jabel Ali'].map(n => (window.APPSITES || []).find(x => x.name === n)).filter(Boolean);
+  if(sv && yards.length) body.querySelector('.pjgrid').insertAdjacentHTML('afterend', `<h2 style="margin:26px 0 2px">Our sites</h2><p class="cap">What stands at our own yards now, from the Map page. No timesheet.</p><div class="pjgrid">${yards.map(y => { const at = sv.at(y.name); if(!at) return ''; return `<button type="button" class="pjc" data-site="${y.id}"${(SITE_PHOTO.find(p => p[0].test(y.name)) || [])[1] ? ` style="background-image:url('${SITE_PHOTO.find(p => p[0].test(y.name))[1]}');${SITE_PHOTO.find(p => p[0].test(y.name))[2]}"` : ''}><b>${pjX(y.name)}</b><span class="big">${at.all.length}</span><small>vehicles and machines there now</small><small>${at.own.length} ours · ${at.hired.length} hired</small></button>`; }).join('')}</div>`);
+  body.querySelectorAll('[data-site]').forEach(b => b.onclick = () => { location.hash = '#projects/s/' + b.dataset.site; });
+  body.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { location.hash = '#projects/' + b.dataset.pj; });
+}
+/* One of our own sites (DIC Yard, Jabel Ali Yard): what stands there now, from the Map page records. No timesheet, no days. */
+function pjSite(id, body){
+  const st = (window.APPSITES || []).find(x => String(x.id) === String(id)), SV = window.SITEVIEW, at = st && SV ? SV.at(st.name) : null;
+  if(!at){ body.innerHTML = '<p class="sm">This site is not on the map.</p>'; return; }
+  if(pjId !== 's' + id){ pjId = 's' + id; pjOwn = 'all'; pjType = ''; }
+  const kindOf = v => v.cls === 'Car / Light Vehicle' ? 'Car' : v.cls === 'Trailer' ? 'Trailer' : v.cls === '3XL Truck' ? '3XL Truck' : v.cls === 'Six Wheel' ? 'Six Wheel' : pjKind(v.type);
+  const art = {}; Object.values(((window.APPDATA || {}).F || {}).vehicles || {}).forEach(v => { if(v.art) art[v.plate] = v.art; });
+  ((((window.APPDATA || {}).HIRE || {}).rows) || []).forEach(m => { if(m.art && !art[m.plate]) art[m.plate] = m.art; });
+  const ic = a => (a && typeof ICONS !== 'undefined' && ICONS[a]) ? ICONS[a] : '';
+  const KA = {'Six Wheel':'Sixwheel', '3XL Truck':'3XL Sy', 'Trailer':'Trailer', 'Water Tanker':'Other Tanker', 'Bus':'Other Tanker', 'Other':'Other Tanker', 'Car':'CAR SUV'};
+  const img = k => { const s2 = (k === 'Trailer' && ic('Trailer')) || ic(art[(km.get(k) || {}).p]) || ic(KA[k] || 'Equipment - Excavator'); return s2 ? `<img src="${s2}" alt="">` : '<span style="width:64px;flex:none"></span>'; };
+  const ownOK = v => pjOwn === 'all' || (pjOwn === 'hired') === !!v.hired;
+  const pool = at.all.filter(ownOK), km = new Map();
+  pool.forEach(v => { const k = kindOf(v), t = km.get(k) || {n:0, p:v.plate}; t.n++; km.set(k, t); });
+  if(pjType && !km.has(pjType)) pjType = '';
+  const kt = [...km.entries()].sort((x, y) => y[1].n - x[1].n), pass = v => ownOK(v) && (!pjType || kindOf(v) === pjType);
+  const sel = at.all.filter(pass), nH = at.hired.length;
+  const segs = ['#2f52a8', '#4aa8e0', '#a81f1f', '#ef7d1a', '#ffd21e', '#2e9e4f', '#999'].map(c => [c, kt.filter(([k]) => (!pjType || k === pjType) && (PJ_COL[k] || '#999') === c).reduce((a, [, x]) => a + x.n, 0)]);
+  const ov = {n:sel.length, hired:sel.filter(v => v.hired).length, segs};
+  let cn = 0;
+  const secs = (t, n) => n ? `<tr class="pjsec"><td colspan="9">${t} · ${n}</td></tr>` : '';
+  const oR = SV.rows(at.tops, pass), hR = SV.rows(at.hired, pass), nO = sel.filter(v => !v.hired).length, nHh = sel.filter(v => v.hired).length;
+  const numbered = h => h.replace(/<td class="pjn"><\/td>/g, () => `<td class="n0">${++cn}</td>`);
+  body.innerHTML = `<div class="crumb" style="margin:0 0 8px;font-size:12.5px"><a href="#projects" style="color:var(--brand);text-decoration:none">Projects</a> › <b>${pjX(st.name)}</b></div>
+  <div class="pjhero ph pjsite"${(SITE_PHOTO.find(p => p[0].test(st.name)) || [])[1] ? ` style="background-image:url('${SITE_PHOTO.find(p => p[0].test(st.name))[1]}');${SITE_PHOTO.find(p => p[0].test(st.name))[3] || SITE_PHOTO.find(p => p[0].test(st.name))[2]}"` : ''}><div class="shade"></div><div class="cap">${pjX(st.name)} · Our site</div><div class="live"><i></i>Standing there now</div>
+    <div class="bign">${at.all.length}<small>vehicles and machines</small></div><div class="sub">No timesheet</div>
+    <div class="mono">OURS <b>${at.own.length}</b> &nbsp; HIRED <b>${nH}</b></div></div>
+  <div class="pjmv"><div class="pjsm"><div class="pjsmap">${SV.small(at.site, null, ov)}</div><div class="pjsmcap">${pjX(st.name)}</div></div>
+  <div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${at.all.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${at.own.length}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${nH}</i></button></div>
+  <div class="tboxes"><button type="button" class="trow${pjType ? '' : ' on'}" data-t="">${img(kt[0] ? kt[0][0] : '')}<b>${pool.length}</b><span>All</span></button>${kt.map(([k, x]) => `<button type="button" class="trow${pjType === k ? ' on' : ''}" data-t="${pjX(k)}">${img(k)}<b>${x.n}</b><span>${pjX(k)}</span></button>`).join('')}</div></div></div>
+  <div class="pjmain pjwide" style="margin-top:14px"><div class="scroll pjmt"><table class="pjmtab">${SV.head}<tbody>${numbered(secs('Ours', nO) + oR + secs('Hired In', nHh) + hR) || '<tr><td colspan="9" class="sm" style="padding:14px">Nothing of this kind here.</td></tr>'}</tbody></table></div></div>`;
+  body.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { pjOwn = b.dataset.own; pjType = ''; pjSite(id, body); });
+  body.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { pjType = b.dataset.t; pjSite(id, body); });
+}
+function pjDraw(body){
+  const P = PJ[pjId]; if(!P) return;
+  const photo = (PJ_PHOTO.find(p => p[0].test(P.name)) || [])[1] || '';
+  const months = [...new Set(P.dates.map(d => d.slice(0, 7)))]; if(!months.length) months.push(new Date().toISOString().slice(0, 7));
+  if(!pjMonth || !months.includes(pjMonth)) pjMonth = months[months.length - 1];
+  const mi = months.indexOf(pjMonth), nd = pjMonthDays(pjMonth);
+  const dates = P.dates.filter(d => d.startsWith(pjMonth)), last = dates.length ? +dates[dates.length - 1].slice(8) : 0;
+  const rep = new Set(dates.map(d => +d.slice(8)));
+  const iso = d => pjMonth + '-' + String(d).padStart(2, '0');
+  const mval = (m, d) => { const c = m.d[iso(d)]; return c ? c[pjMetric] : null; };
+  const dayN = pjDay || last, onD = m => !!(dayN && m.d[iso(dayN)]);
+  const kinds = {}; P.list.forEach(m => kinds[m.kind] = (kinds[m.kind] || 0) + 1);
+  const q = pjFind.trim().toLowerCase();
+  let vis = P.list.filter(m => onD(m) && (pjOwn === 'all' || (pjOwn === 'ours') === m.fala) && (!pjType || m.kind === pjType) && (!q || (m.plate + ' ' + m.owner + ' ' + m.op + ' ' + m.type).toLowerCase().includes(q)));
+  const total = (ms, d) => ms.reduce((a, m) => a + (d ? (mval(m, d) || 0) : Array.from({length:nd}, (_, i) => mval(m, i + 1) || 0).reduce((x, y) => x + y, 0)), 0);
+  const big = pjDay ? total(P.list, pjDay) : total(P.list, 0);
+  const todayD = new Date().toISOString().slice(0, 10), isThisMonth = todayD.startsWith(pjMonth), todayN = isThisMonth ? +todayD.slice(8) : 0;
+  const knobDay = pjDay || todayN || last || 1;
+  const dn = d => new Date(iso(d) + 'T00:00:00Z').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+  const monLabel = new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', year:'numeric', timeZone:'UTC'});
+  const lastLabel = last ? new Date(iso(last) + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'}) : '';
+  const nF = P.list.filter(m => m.fala).length;
+  const ticks = Array.from({length:nd}, (_, i) => { const d = i + 1; return `<button type="button" class="tk${rep.has(d) ? ' r' : ''}${d === todayN ? ' t' : ''}" style="left:${(i / nd * 100).toFixed(3)}%;width:${(100 / nd).toFixed(3)}%" data-d="${d}" title="${dn(d)}" aria-label="${dn(d)}"><i></i></button>`; }).join('');
+  const dayCols = Array.from({length:(mi === months.length - 1 ? Math.max(last, 1) : nd)}, (_, i) => i + 1);
+  const mk = {};
+  const vo = vis.filter(m => m.fala), vh = vis.filter(m => !m.fala); vis = vo.concat(vh);
+  const secT = (m, i) => (i === 0 || i === vo.length) ? `<tr class="pjsec"><td colspan="${7 + dayCols.length}">${m.fala ? 'Ours' : 'Hired In'} · ${m.fala ? vo.length : vh.length}</td></tr>` : '';
+  { const AD3 = window.APPDATA || {};
+    Object.values((AD3.F || {}).vehicles || {}).forEach(v => { const d = pjDigits(v.plate); if(d && v.model) mk[d] = v.model; });
+    ((AD3.HIRE || {}).rows || []).forEach(m => { const d = pjDigits(m.plate); if(d && m.make && !mk[d]) mk[d] = m.make; }); }
+  let main = '';
+  if(pjView === 'time'){
+    main = `<div class="pjscroll"><table class="pjt"><thead><tr><th>#</th><th class="l">Plate</th><th class="l">Type</th><th class="l">Make</th><th class="l">Owner</th><th class="l">Driver / operator</th>${dayCols.map(d => `<th class="${d === pjDay ? 'sel' : ''}">${d}</th>`).join('')}<th>Total</th></tr></thead><tbody>${vis.map((m, i) => `${secT(m, i)}<tr${m.fala ? '' : ' class="hiredrow"'}><td>${i + 1}</td><td class="l"><span class="clsdot${m.fala ? '' : ' hire'}" style="background:${PJ_COL[m.kind] || '#999'}"></span>${(() => { const l = pjLink(m); return `${l ? `<a href="${l}" class="plk">${pjX(m.plate)}</a>` : `<b>${pjX(m.plate)}</b>`}${l || /^(Plate|Compactor|Hand|Serial|-)/.test(m.plate) ? '' : '<span class="nia">not in the app yet</span>'}${m.fala ? '' : '<span class="tag t-hire">HIRED</span>'}`; })()}</td><td class="l">${pjX(m.type)}</td>${makeTd(mk[pjDigits(m.plate)] || '', 'l')}<td class="l"><span class="own ${m.fala ? 'f' : 'h'}">${m.fala ? 'Fala' : 'Hired'}</span>${pjX(m.owner)}</td><td class="l">${m.op ? pjX(m.op) : '<span class="dash">—</span>'}</td>${dayCols.map(d => { const c = m.d[iso(d)], v = c ? c[pjMetric] : null; return `<td class="${d === pjDay ? 'sel' : ''}${v == null && c && c.s ? ' st' : ''}">${v != null ? pjFmt(v) : (c && c.s ? pjX(c.s) : '')}</td>`; }).join('')}<td class="tot">${pjFmt(total([m], 0))}</td></tr>`).join('')}<tr class="foot"><td></td><td class="l" colspan="5">${vis.length} machines · ${pjMetricLabel[pjMetric][0]} per day</td>${dayCols.map(d => `<td class="${d === pjDay ? 'sel' : ''}">${pjFmt(total(vis, d))}</td>`).join('')}<td class="tot">${pjFmt(total(vis, 0))}</td></tr></tbody></table></div><div class="pjnote">Grey letters = status that day (TR transport, H holiday, BD breakdown, A absent). Press a day on the slider to mark it.</div>`;
+  }
+  /* Map and Timesheet views (21 Dec 2026): both follow the timesheet of the chosen day (the latest report day unless a day is pressed). The Map view adds our cars standing at the place, because cars are not on the timesheet. */
+  const AD = window.APPDATA || {}, art = {}, fv = {}, mk2 = mk;
+  Object.values((AD.F || {}).vehicles || {}).forEach(v => { if(v.art) art[v.plate] = v.art; fv[pjDigits(v.plate)] = v; });
+  ((AD.HIRE || {}).rows || []).forEach(m => { if(m.art && !art[m.plate]) art[m.plate] = m.art; });
+  const ic = a => (a && typeof ICONS !== 'undefined' && ICONS[a]) ? ICONS[a] : '';
+  const KA = {'Six Wheel':'Sixwheel', '3XL Truck':'3XL Sy', 'Trailer':'Trailer', 'Water Tanker':'Other Tanker', 'Bus':'Other Tanker', 'Other':'Other Tanker', 'Car':'CAR SUV'};
+  const kart = (k, a) => (k === 'Trailer' && ic('Trailer')) || ic(a) || ic(KA[k] || 'Equipment - Excavator');
+  const img = src => src ? `<img src="${src}" alt="">` : '<span style="width:64px;flex:none"></span>';
+  const pr2 = (window.APPPROJECTS || []).find(x => String(x.id) === String(P.id)), st2 = pr2 && (window.APPSITES || []).find(x => x.id === pr2.site_id);
+  const SVW = window.SITEVIEW, at2 = st2 && SVW ? SVW.at(st2.name) : null;
+  const isCar = v => v.cls === 'Car / Light Vehicle';
+  const cars = pjView === 'map' && at2 ? at2.own.filter(isCar) : [];
+  const ownOK = f => pjOwn === 'all' || (pjOwn === 'ours') === f;
+  const sheet = P.list.filter(onD);                                   // machines on the chosen day's timesheet
+  const pool = sheet.filter(m => ownOK(m.fala));
+  const nCars = pjOwn === 'hired' ? 0 : cars.length;
+  const km = new Map(); pool.forEach(m => { const t = km.get(m.kind) || {n:0, art:''}; t.n++; if(!t.art && art[m.plate]) t.art = art[m.plate]; km.set(m.kind, t); });
+  if(nCars) km.set('Car', {n:nCars, art:cars[0] ? art[cars[0].plate] || '' : ''});
+  const kt = [...km.entries()].sort((x, y) => y[1].n - x[1].n);
+  if(pjType && !km.has(pjType)) pjType = '';
+  const total2 = pool.length + nCars, nSheetF = sheet.filter(m => m.fala).length;
+  const cntAll = sheet.length + (pjView === 'map' ? cars.length : 0), cntOurs = nSheetF + (pjView === 'map' ? cars.length : 0), cntHired = sheet.length - nSheetF;
+  const ownBtns = `<div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${cntAll}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${cntOurs}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${cntHired}</i></button></div>`;
+  const strip = `<div class="tboxes"><button type="button" class="trow${pjType ? '' : ' on'}" data-t="">${img(kart(kt[0] ? kt[0][0] : '', kt[0] ? kt[0][1].art : ''))}<b>${total2}</b><span>All</span></button>${kt.map(([k, x]) => `<button type="button" class="trow${pjType === k ? ' on' : ''}" data-t="${pjX(k)}">${img(kart(k, x.art))}<b>${x.n}</b><span>${pjX(k)}</span></button>`).join('')}</div>`;
+  const ovr = {n:(pjType ? (km.get(pjType) || {n:0}).n : total2), hired:pool.filter(m => !m.fala && (!pjType || m.kind === pjType)).length, segs:['#2f52a8', '#4aa8e0', '#a81f1f', '#ef7d1a', '#ffd21e', '#2e9e4f', '#999'].map(c => [c, kt.filter(([k]) => (!pjType || k === pjType) && (PJ_COL[k] || '#999') === c).reduce((a, [, x]) => a + x.n, 0)])};
+  const smallMap = at2 ? `<div class="pjsm"><div class="pjsmap">${SVW.small(at2.site, null, ovr)}</div><div class="pjsmcap">${pjX(at2.site.name)}${at2.site.kind === 'archive' ? ' · finished place' : ''}</div></div>` : '';
+  const topBox = `<div class="${at2 ? 'pjmv' : ''}">${smallMap}<div class="pjmain">${ownBtns}${strip}${pjView === 'time' ? `<div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div>` : ''}</div></div>`;
+  let lower = '', timeTop = '';
+  if(pjView === 'time') timeTop = `<div class="pjmain">${ownBtns}${strip}<div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div></div>`;
+  else {
+    const fm = d => d ? `${new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'})} <span class="sm">· ${Math.max(0, Math.round((Date.now() - new Date(d + 'T00:00:00')) / 864e5))}d</span>` : '<span class="dash">—</span>';
+    const rowTs = m => { const dg = pjDigits(m.plate), fr = fv[dg], l = pjLink(m), mkv = mk2[dg] || '';
+      return `<tr class="${m.fala ? '' : 'hiredrow'}"><td class="pjn"></td><td class="id"><span class="clsdot${m.fala ? '' : ' hire'}" style="background:${PJ_COL[m.kind] || '#999'}"></span>${l ? `<a href="${l}" class="plk">${pjX(m.plate)}</a>` : `<b>${pjX(m.plate)}</b>${/^(Plate|Compactor|Hand|Serial|-)/.test(m.plate) ? '' : '<span class="nia">not in the app yet</span>'}`}${m.fala ? '' : '<span class="tag t-hire">HIRED</span>'}</td><td>${pjX(m.type)}</td>${makeTd(mkv)}<td class="l"><span class="own ${m.fala ? 'f' : 'h'}">${m.fala ? 'Fala' : 'Hired'}</span>${pjX(m.owner)}</td><td>${m.op ? pjX(m.op) : '<span class="dash">—</span>'}</td><td class="n">${fm(m.fala && fr ? fr.since : '')}</td><td class="n">${fm(m.fala && fr && m.op ? fr.dsince : '')}</td><td class="sm"></td></tr>`; };
+    const showCars = !pjType || pjType === 'Car', carRows = showCars && nCars ? SVW.rows(cars, v => true) : '';
+    const selT = pool.filter(m => !pjType || m.kind === pjType), ownT = selT.filter(m => m.fala), hirT = selT.filter(m => !m.fala);
+    const nOwn = ownT.length + (showCars ? nCars : 0), sec = (t, n) => n ? `<tr class="pjsec"><td colspan="9">${t} · ${n}</td></tr>` : '';
+    const rowsTs = sec('Ours', nOwn) + ownT.map(rowTs).join('') + carRows + sec('Hired In', hirT.length) + hirT.map(rowTs).join('');
+    let cn = 0; const numbered = h => h.replace(/<td class="pjn"><\/td>/g, () => `<td class="n0">${++cn}</td>`);
+    lower = !at2 ? '<p class="sm" style="margin:14px 2px">This project has no place on the map yet, so there is nothing to list.</p>'
+      : `${topBox}<div class="pjmain pjwide" style="margin-top:14px"><div class="scroll pjmt"><table class="pjmtab">${SVW.head}<tbody>${numbered(rowsTs) || '<tr><td colspan="9" class="sm" style="padding:14px">Nothing of this kind here.</td></tr>'}</tbody></table></div></div>`;
+  }
+  body.innerHTML = `<div class="crumb" style="margin:0 0 8px;font-size:12.5px"><a href="#projects" style="color:var(--brand);text-decoration:none">Projects</a> › <b>${pjX(P.name)}</b></div>
+  <div class="pjhero${photo ? '' : ' ph'}"${photo ? ` style="background-image:url('${photo}')"` : ''}><div class="shade"></div>
+    <div class="cap">${pjX(P.name)} · Project</div>
+    <div class="live"><i></i>Timesheet${lastLabel ? ' · up to ' + lastLabel : ''}</div>
+    <div class="bign">${pjFmt(big) || 0}<small>${pjMetricLabel[pjMetric][0]}</small></div>
+    <div class="sub">${pjDay ? dn(pjDay) : monLabel}</div>
+    <div class="mono">MACHINES <b>${P.list.length}</b> &nbsp; FALA <b>${nF}</b> &nbsp; HIRED <b>${P.list.length - nF}</b> &nbsp; DAYS REPORTED <b>${rep.size}</b></div>
+    <div class="seg" role="tablist"><button type="button" data-v="map" class="${pjView === 'map' ? 'on' : ''}">Map</button><button type="button" data-v="time" class="${pjView === 'time' ? 'on' : ''}">Timesheet</button></div>
+    <button type="button" id="pjDl" class="dlbtn" aria-label="Export" title="Export">&#8681;</button>
+    <div class="panel"><div class="row1"><button type="button" class="arr" data-mo="-1" ${mi === 0 ? 'disabled' : ''} aria-label="Earlier month">&lsaquo;</button><span>${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', timeZone:'UTC'})}</span><button type="button" class="arr" data-mo="1" ${mi === months.length - 1 ? 'disabled' : ''} aria-label="Later month">&rsaquo;</button>${['h', 'd', 't'].map(k => `<button type="button" data-m="${k}" class="${pjMetric === k ? 'on' : ''}">${pjMetricLabel[k][1]}</button>`).join('')}<button type="button" class="now" data-now>Today</button></div>
+      <div class="rt">Fala <b>${nF}</b> · Hired <b>${P.list.length - nF}</b> · from the daily timesheets</div>
+      <div class="bar"><div class="fill" style="width:${((knobDay - 0.5) / nd * 100).toFixed(2)}%"></div>${ticks}<span class="knob" style="left:${((knobDay - 0.5) / nd * 100).toFixed(2)}%"></span></div>
+      <div class="lab"><span>1 ${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'})}</span><em>${pjDay ? dn(pjDay) : (todayN ? 'Today ' + todayN + ' ' + new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'}) : '')}</em><span>${nd} ${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'})}</span></div>
+      <div class="note">Yellow marks = days with a report · press a day to mark it</div></div></div>
+  ${pjView === 'map' ? lower : timeTop + `<div class="pjmain" style="margin-top:14px">${main}</div>`}`;
+  body.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { pjView = b.dataset.v; pjDraw(body); });
+  body.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { pjMetric = b.dataset.m; pjDraw(body); });
+  body.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { pjType = b.dataset.t; pjDraw(body); });
+  body.querySelectorAll('.tk').forEach(b => b.onclick = () => { pjDay = pjDay === +b.dataset.d ? 0 : +b.dataset.d; pjDraw(body); });
+  body.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { pjMonth = months[mi + +b.dataset.mo]; pjDay = 0; pjDraw(body); });
+  const nb = body.querySelector('[data-now]'); if(nb) nb.onclick = () => { pjDay = todayN || 0; pjDraw(body); };
+  body.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { pjOwn = b.dataset.own; pjType = ''; pjDraw(body); });
+  const f = el('pjFind'); if(f) f.oninput = () => { pjFind = f.value; const pos = f.selectionStart; pjDraw(body); const g = el('pjFind'); g.focus(); g.setSelectionRange(pos, pos); };
+  el('pjDl').onclick = () => {
+    if(window.MYROLE === 'viewer' || !window.DLW) return;
+    window.DLW.open({title:'Project ' + P.name, options:[['all', 'All machines'], ['fala', 'Fala only'], ['hired', 'Hired only']], value:'all', run:(fmt, v) => {
+      const r = P.list.filter(m => v === 'all' || (v === 'fala') === m.fala);
+      const cols = [['p', 'Plate'], ['t', 'Type'], ['o', 'Owner']].concat(dayCols.map(d => ['d' + d, String(d)])).concat([['tot', 'Total']]);
+      return window.DLW.saveSheets([{name:'Timesheet', title:'Project ' + P.name, sub:monLabel + ' · ' + pjMetricLabel[pjMetric][0] + ' · ' + r.length + ' machines', cols, rows:r.map(m => { const o = {p:m.plate, t:m.type, o:m.owner}; dayCols.forEach(d => { const v = mval(m, d); o['d' + d] = v != null ? v : ((m.d[iso(d)] || {}).s || ''); }); o.tot = total([m], 0); return o; })}], fmt); }});
+  };
 }
 let dsSel = '', dsCss = false;
 function openDiesel(){
@@ -7222,6 +7727,7 @@ function apply(hash){
   if(h.startsWith('fleet/')){ show('fleet', false); openFleet('list', h.slice(6)); return; }
   if(h.startsWith('people/')){ show('people', false); openPeople('list', h.slice(7)); return; }
   if(h === 'people'){ show('people', false); openPeople('home'); return; }
+  if(h === 'projects' || h.startsWith('projects/')){ show('projects', false); openProjects(h.slice(9)); return; }
   if(h.startsWith('h/')){ show('hired', false); openHired('card', h.slice(2)); return; }
   if(h.startsWith('hired/f/')){ show('hired', false); openHired('firm', h.slice(8)); return; }
   if(h.startsWith('hired/p/')){ show('hired', false); openHired('proj', h.slice(8)); return; }
@@ -7235,6 +7741,7 @@ el('tabRenew').onclick = ()=>{ if(route() === 'renewals'){ toggleRenew(); return
   if(document.body.classList.contains('railclosed') && window.matchMedia('(min-width:901px)').matches) toggleRenew(); else openRenewGrp(); };
 el('tabMap').onclick   = ()=>{ location.hash='#map';      show('map', true); };
 el('tabPeople').onclick= ()=>{ location.hash='#people';   show('people', true); openPeople('home'); };
+el('tabProjects').onclick= ()=>{ location.hash='#projects'; show('projects', true); openProjects(''); };
 el('tabHired').onclick = ()=>{ location.hash='#hired';    show('hired', true);  openHired('home'); };
 el('tabFines').onclick = ()=>{ location.hash='#fines';    show('fines', true); };
 el('tabLists').onclick = ()=>{ toggleLists(); };
@@ -7442,7 +7949,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
           if(!(bar && bar.classList.contains('coltools') && bar.dataset.ck === key)){
             if(bar && bar.classList.contains('coltools')) bar.remove();
             bar = document.createElement('div'); bar.className = 'coltools'; bar.dataset.ck = key;
-            bar.innerHTML = (isFleetKey(key) ? '<button type="button" class="dlbtn" data-fdl>Download</button>' : '') + '<button type="button" class="btn iconbtn" data-gear aria-expanded="false" title="Choose columns" aria-label="Choose columns">'+IC.gear+'</button><div class="colpop" hidden></div>';
+            bar.innerHTML = (isFleetKey(key) ? '<button type="button" class="dlbtn" data-fdl>Export</button>' : '') + '<button type="button" class="btn iconbtn" data-gear aria-expanded="false" title="Choose columns" aria-label="Choose columns">'+IC.gear+'</button><div class="colpop" hidden></div>';
             box.parentNode.insertBefore(bar, box);
           }
           const pop = bar.querySelector('.colpop'), sig = JSON.stringify(want);
@@ -7538,7 +8045,7 @@ addEventListener('load', ()=>requestAnimationFrame(drawLeads));
    right-click shows "Open in new tab" and "Copy link". The look of the page is not changed. */
 (function(){
   const enc = encodeURIComponent, base = () => location.href.split('#')[0];
-  const TAB = {tabHome:'#home', tabFleet:'#fleet', tabRenew:'#renewals', tabMap:'#map', tabSettings:'#settings', tabPeople:'#people', tabHired:'#hired', tabFines:'#fines'};
+  const TAB = {tabHome:'#home', tabFleet:'#fleet', tabRenew:'#renewals', tabMap:'#map', tabSettings:'#settings', tabPeople:'#people', tabProjects:'#projects', tabHired:'#hired', tabFines:'#fines'};
   function hashFor(n){
     if(!n || !n.closest) return '';
     const q = n.closest('.qrow[data-hash]'); if(q) return q.dataset.hash;
@@ -7691,7 +8198,7 @@ sb.auth.getSession().then(({ data }) => { if (data.session) enter(); else showLo
 document.getElementById('signOutBtn').addEventListener('click', async () => { try { await sb.auth.signOut(); } catch (e) {} location.reload(); });
 </script>
 <script>
-/* Fleet list: Download (PDF or Excel) with a choice of vehicles and details, and the Site column that follows the daily map.
+/* Fleet list: Export (PDF or Excel) with a choice of vehicles and details, and the Site column that follows the daily map.
    Needs window.FLEETDL (rows, classes, cur) which the page code sets up beside the list. Values only, no formulas, no library. */
 (function(){
 'use strict';
@@ -8003,7 +8510,7 @@ function paintDlg(){
   const nSel = S.scope==='list' ? nList : S.scope==='all' ? nAll : F.rows([...S.classes]).length;
   const pill = (attr, on, text) => '<button type="button" class="dlw-p'+(on?' on':'')+'" '+attr+'>'+text+'</button>';
   ov.querySelector('.fdl').innerHTML = `
-    <h3>Download Fleet</h3>
+    <h3>Export Fleet</h3>
     <div class="dlw-l">File</div>${pill('data-fmt="pdf"', S.fmt==='pdf', 'PDF')}${pill('data-fmt="xlsx"', S.fmt==='xlsx', 'Excel')}
     <div class="dlw-l">Which vehicles</div>${cur ? pill('data-sc="list"', S.scope==='list', 'This list: '+esc(cur)+' · '+nList) : ''}${pill('data-sc="all"', S.scope==='all', 'Whole fleet · '+nAll)}${pill('data-sc="pick"', S.scope==='pick', 'Choose classes'+(S.scope==='pick'?' · '+nSel:''))}
     ${S.scope==='pick' ? '<div class="cls">'+cls.map(c=>'<label><input type="checkbox" data-cl="'+esc(c[0])+'" '+(S.classes.has(c[0])?'checked':'')+'>'+esc(c[0])+' <span class="c">'+c[1]+'</span></label>').join('')+'</div>' : ''}
@@ -8011,12 +8518,12 @@ function paintDlg(){
     ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>'
       + (g[0]==='trailer' && S.inc.includes('trailer') ? '<div class="cls">'+g[2].map(c=>'<label><input type="checkbox" data-tsub="'+c[0]+'" '+(S.tsub.has(c[0])?'checked':'')+'>'+esc(c[1].replace(' expiry',''))+'</label>').join('')+'</div>' : '')).join('')}
     ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
-    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Download'}</button></div>`;
+    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Export'}</button></div>`;
 }
 function open(){
   if(ov) return; S.err = ''; S.busy = false; S.classes = new Set(S.home ? [] : [window.FLEETDL.cur()]);
   S.scope = S.home ? 'all' : (S.scope === 'list' ? 'list' : S.scope);
-  ov = document.createElement('div'); ov.className = 'fdl-ov'; ov.innerHTML = '<div class="fdl" role="dialog" aria-modal="true" aria-label="Download"></div>';
+  ov = document.createElement('div'); ov.className = 'fdl-ov'; ov.innerHTML = '<div class="fdl" role="dialog" aria-modal="true" aria-label="Export"></div>';
   document.body.appendChild(ov); paintDlg();
   ov.addEventListener('click', e=>{
     if(e.target === ov || e.target.closest('[data-x]')){ close(); return; }
@@ -8070,11 +8577,11 @@ window.FLEETDL_TEST = {makePdf, makeXlsx, logoJpeg, logoBytes, save};
 .fnpm .n{text-align:right}
 </style>
 <script>
-/* Download Excel on every list and report (14 Dec 2026), like the one on the Map:
+/* Export Excel on every list and report (14 Dec 2026), like the one on the Map:
    press it, then choose "Shown now" or "All". */
 (function(){
 'use strict';
-const DL = '<button type="button" class="btn" data-xla="open">Download</button>';
+const DL = '<button type="button" class="btn" data-xla="open">Export</button>';
 const fill = () => document.querySelectorAll('.xlb:empty').forEach(b => { b.innerHTML = DL; });
 const today = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
 const nice = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
@@ -8172,15 +8679,15 @@ function open(c){
   let fmt = c.pdfOff ? 'xlsx' : 'xlsx', val = c.value, err = '';
   const ticks = new Set((c.checks || []).map(x => x[0]));
   const pill = (attr, on, text, off) => `<button type="button" class="dlw-p${on ? ' on' : ''}" ${attr} ${off ? 'disabled' : ''}>${text}</button>`;
-  const paint = () => { ov.innerHTML = `<div class="dlw" role="dialog" aria-modal="true" aria-label="Download ${c.title}">
-    <h3>Download ${c.title}</h3>
+  const paint = () => { ov.innerHTML = `<div class="dlw" role="dialog" aria-modal="true" aria-label="Export ${c.title}">
+    <h3>Export ${c.title}</h3>
     <div class="dlw-l">File</div>${pill('data-f="pdf"', fmt === 'pdf', 'PDF', c.pdfOff)}${pill('data-f="xlsx"', fmt === 'xlsx', 'Excel')}
     ${c.pdfOff ? `<div class="dlw-n">${c.pdfOff}</div>` : ''}
     <div class="dlw-l">What to include</div>
     ${c.options ? c.options.map(([v, t]) => pill(`data-v="${v}"`, val === v, t)).join('') : ''}
     ${c.checks ? `${pill('data-every', false, 'Select all')}${pill('data-none', false, 'Clear')}<div>${c.checks.map(([k, t]) => `<label class="dlw-c"><input type="checkbox" data-k="${k}" ${ticks.has(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>` : ''}
     <div class="dlw-e" role="alert">${err}</div>
-    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-ok>Download</button></div></div>`; };
+    <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-ok>Export</button></div></div>`; };
   const shut = () => { ov.remove(); document.removeEventListener('keydown', key); };
   const key = e => { if(e.key === 'Escape') shut(); };
   ov.addEventListener('click', async e => {
@@ -8192,7 +8699,7 @@ function open(c){
     if(e.target.closest('[data-ok]')){
       if(c.checks && !ticks.size){ err = 'Tick at least one part.'; return paint(); }
       try{ await c.run(fmt, val, c.checks ? c.checks.map(x => x[0]).filter(k => ticks.has(k)) : null); shut(); }
-      catch(x){ if(x.message !== 'empty') console.error(x); err = x.message === 'empty' ? 'Nothing to download in that choice.' : 'Could not make the file. Try again.'; paint(); }
+      catch(x){ if(x.message !== 'empty') console.error(x); err = x.message === 'empty' ? 'Nothing to export in that choice.' : 'Could not make the file. Try again.'; paint(); }
     }
   });
   ov.addEventListener('change', e => { const k = e.target.closest('[data-k]'); if(k){ k.checked ? ticks.add(k.dataset.k) : ticks.delete(k.dataset.k); } });
@@ -8210,7 +8717,7 @@ window.ffName = function(cat){
 };
 const noGuest = f => function(){ if(window.MYROLE === 'viewer') return; return f.apply(this, arguments); };
 window.DLW = {open: noGuest(open), savePdf: noGuest(savePdf), saveSheets: noGuest(saveSheets)};
-document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.target.closest('[data-fdl],.xlb [data-xla],.dl-b[data-a="xl"],#hDl,#homeXl,#uDl')){ e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.target.closest('[data-fdl],.xlb [data-xla],.dl-b[data-a="xl"],#hDl,#homeXl,#uDl,#pjDl')){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
   const kind = b.closest('.xlb').dataset.xlb, own = (window.XLPAGE || {})[kind];
