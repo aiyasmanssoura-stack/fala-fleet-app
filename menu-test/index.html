@@ -2413,6 +2413,28 @@ let drawLeads = ()=>{};
   },
   filter(classes){ FILT.clear(); classes.forEach(c => FILT.add(c)); OWN = classes.length ? 'ours' : 'all'; apply(); } };
 
+  /* Projects page (20 Dec 2026): what stands at one place, read from the same site records as this map, so a project page and the map always agree. */
+  window.SITEVIEW = {
+    head: HEAD,
+    at(name){
+      const s2 = D.sites.find(x => x.name === name); if(!s2) return null;
+      const tops = s2.v.filter(v => !v.hired), hired = s2.v.filter(v => v.hired);
+      return {site:s2, tops, hired, own:flat(tops), all:flat(tops).concat(hired)};
+    },
+    rows(tops, pass){
+      return tops.map(v => (pass(v) ? row(v, false, false) : '') + (v.kids || []).filter(pass).map(k => row(k, true, false)).join('')).join('');
+    },
+    small(s2){
+      if(!s2 || s2.lat == null) return '<div class="sm" style="padding:30px 16px;text-align:center">This place has no point on the map yet.</div>';
+      const [cx, cy] = xy(s2), w = 70, h = w * 0.8, all = flat(s2.v), n = all.length, r = 7 + Math.sqrt(n) * 0.9, wd = 3.2, rr = r - wd / 2, C = 2 * Math.PI * rr;
+      let off = 0, ring2 = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--surface)"/>`;
+      for(const c of CLS){ const k = all.filter(v => v.cls === c).length; if(!k) continue; const len = C * k / n;
+        ring2 += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${SC[cix(c)]}" stroke-width="${wd}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`; off += len; }
+      ring2 += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${r * 0.9}" font-weight="700" fill="var(--ink)">${n}</text>`;
+      return `<svg viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">${g}${ring2}</svg>`;
+    }
+  };
+
   /* zoom in/out, drag to move, press a ring; the view starts on the places that hold what is shown */
   const ZM = { VB: { x: 0, y: 0, w: W, h: H } };
   const ratio = () => (uae.clientWidth && uae.clientHeight) ? uae.clientHeight / uae.clientWidth : H / W;
@@ -7060,7 +7082,7 @@ function openTyres(){
   drawTyres();
 }
 /* ---- Projects (16 Dec 2026): one page per project, built from the daily timesheets (table timesheet_days) ---- */
-let PJ = null, pjId = '', pjView = 'time', pjMetric = 'h', pjDay = 0, pjMonth = '', pjFind = '', pjType = '', pjCss = false;
+let PJ = null, pjId = '', pjView = 'map', pjOwn = 'all', pjMT = '', pjMetric = 'h', pjDay = 0, pjMonth = '', pjFind = '', pjType = '', pjCss = false;
 const PJ_PHOTO = [[/amia/i, 'assets/proj-amia.jpg'], [/vindera|rmc/i, 'assets/proj-rmc.jpg'], [/dutco.*1b/i, 'assets/proj-dutco1b.jpg'], [/dutco/i, 'assets/proj-dutco.jpg'], [/fibrex.*3a/i, 'assets/proj-fibrex.jpg']];
 const pjX = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const PJ_COL = {'Excavator':'#a81f1f','Bobcat':'#a81f1f','Roller':'#a81f1f','Grader':'#a81f1f','Shovel / Loader':'#a81f1f','JCB':'#a81f1f','Compactor':'#a81f1f','Six Wheel':'#4aa8e0','3XL Truck':'#2f52a8','Trailer':'#ef7d1a','Water Tanker':'#ffd21e','Bus':'#ffd21e','Other':'#ffd21e'};
@@ -7169,6 +7191,17 @@ function pjCssOnce(){
 #pgProjects .pjt tr.foot td{background:var(--gap-w,#eef1f8);font-weight:700}
 #pgProjects .pjt a{color:var(--brand);text-decoration:none;font-weight:650;cursor:pointer}
 #pgProjects .own{font-size:11px;border-radius:9px;padding:1px 8px;font-weight:700;margin-right:6px}
+#pgProjects .pjmv{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;align-items:start}
+#pgProjects .pjsm{background:var(--surface);border:1px solid var(--ring);border-radius:12px;overflow:hidden}
+#pgProjects .pjsmap{height:300px;background:var(--sea,#e6eef8)}
+#pgProjects .pjsmcap{padding:8px 12px;font-size:12.5px;color:var(--muted)}
+#pgProjects .pjown{display:flex;gap:8px;padding:12px 14px 0;flex-wrap:wrap}
+#pgProjects .pjown button{font:inherit;font-size:13px;font-weight:650;border:0;border-radius:20px;padding:7px 16px;background:var(--gap-w,#eef1f8);color:inherit;cursor:pointer}
+#pgProjects .pjown button i{font-style:normal;font-weight:400;opacity:.75;margin-left:6px}
+#pgProjects .pjown button.on{background:var(--navy,#16305c);color:#fff}
+#pgProjects .pjmain .tboxes{margin:10px 14px;border:0;padding:0}
+#pgProjects .pjmtab{border-collapse:collapse;width:100%}
+@media (max-width:900px){#pgProjects .pjmv{grid-template-columns:1fr}#pgProjects .pjsmap{height:220px}}
 #pgProjects .own.f{background:#d8ecd9;color:#1d6b2c} #pgProjects .own.h{background:#fde5cc;color:#9a5410}
 #pgProjects .nia{font-size:11px;color:var(--muted);margin-left:6px}
 #pgProjects .pjnote{font-size:12px;color:var(--muted);padding:8px 12px}
@@ -7192,7 +7225,7 @@ async function openProjects(arg){
   if(!PJ){ body.innerHTML = '<p class="sm">Loading the timesheets…</p>'; try{ await pjLoad(); }catch(e){ body.innerHTML = '<p class="sm">Could not load the timesheets. Try again.</p>'; return; } }
   const ids = Object.keys(PJ);
   if(!arg || !PJ[arg]){ pjId = ''; return pjHome(ids, body); }
-  if(pjId !== arg){ pjId = arg; pjView = 'time'; pjMetric = 'h'; pjDay = 0; pjFind = ''; pjType = ''; pjMonth = ''; }
+  if(pjId !== arg){ pjId = arg; pjView = 'map'; pjOwn = 'all'; pjMT = ''; pjMetric = 'h'; pjDay = 0; pjFind = ''; pjType = ''; pjMonth = ''; }
   pjDraw(body);
 }
 function pjHome(ids, body){
@@ -7216,7 +7249,6 @@ function pjDraw(body){
   const kinds = {}; P.list.forEach(m => kinds[m.kind] = (kinds[m.kind] || 0) + 1);
   const q = pjFind.trim().toLowerCase();
   let vis = P.list.filter(m => (!pjType || m.kind === pjType) && (!q || (m.plate + ' ' + m.owner + ' ' + m.op + ' ' + m.type).toLowerCase().includes(q)));
-  if(pjView === 'hire') vis = vis.filter(m => !m.fala);
   const total = (ms, d) => ms.reduce((a, m) => a + (d ? (mval(m, d) || 0) : Array.from({length:nd}, (_, i) => mval(m, i + 1) || 0).reduce((x, y) => x + y, 0)), 0);
   const big = pjDay ? total(P.list, pjDay) : total(P.list, 0);
   const todayD = new Date().toISOString().slice(0, 10), isThisMonth = todayD.startsWith(pjMonth), todayN = isThisMonth ? +todayD.slice(8) : 0;
@@ -7230,9 +7262,31 @@ function pjDraw(body){
   let main = '';
   if(pjView === 'time'){
     main = `<div class="pjscroll"><table class="pjt"><thead><tr><th>#</th><th class="l">Plate</th><th class="l">Type</th><th class="l">Owner</th>${dayCols.map(d => `<th class="${d === pjDay ? 'sel' : ''}">${d}</th>`).join('')}<th>Total</th></tr></thead><tbody>${vis.map((m, i) => `<tr><td>${i + 1}</td><td class="l">${(() => { const l = pjLink(m); return `<b>${l ? `<a href="${l}">${pjX(m.plate)}</a>` : pjX(m.plate)}</b>${l || /^(Plate|Compactor|Hand|Serial|-)/.test(m.plate) ? '' : '<span class="nia">not in the app yet</span>'}`; })()}</td><td class="l">${pjX(m.type)}</td><td class="l"><span class="own ${m.fala ? 'f' : 'h'}">${m.fala ? 'Fala' : 'Hired'}</span>${pjX(m.owner)}</td>${dayCols.map(d => { const c = m.d[iso(d)], v = c ? c[pjMetric] : null; return `<td class="${d === pjDay ? 'sel' : ''}${v == null && c && c.s ? ' st' : ''}">${v != null ? pjFmt(v) : (c && c.s ? pjX(c.s) : '')}</td>`; }).join('')}<td class="tot">${pjFmt(total([m], 0))}</td></tr>`).join('')}<tr class="foot"><td></td><td class="l" colspan="3">${vis.length} machines · ${pjMetricLabel[pjMetric][0]} per day</td>${dayCols.map(d => `<td class="${d === pjDay ? 'sel' : ''}">${pjFmt(total(vis, d))}</td>`).join('')}<td class="tot">${pjFmt(total(vis, 0))}</td></tr></tbody></table></div><div class="pjnote">Grey letters = status that day (TR transport, H holiday, BD breakdown, A absent). Press a day on the slider to mark it.</div>`;
-  }else{
-    main = `<div class="pjscroll"><table class="pjt"><thead><tr><th>#</th><th class="l">Plate</th><th class="l">Type</th><th class="l">Owner</th><th class="l">Operator</th><th>Days worked</th><th>Hours</th><th>Diesel</th></tr></thead><tbody>${vis.map((m, i) => { const cs = Object.entries(m.d).filter(e => e[0].startsWith(pjMonth)).map(e => e[1]), l = pjLink(m);
-      return `<tr><td>${i + 1}</td><td class="l"><b>${l ? `<a href="${l}">${pjX(m.plate)}</a>` : pjX(m.plate)}</b>${l || /^(Plate|Compactor|Hand|Serial|-)/.test(m.plate) ? '' : '<span class="nia">not in the app yet</span>'}</td><td class="l">${pjX(m.type)}</td><td class="l"><span class="own ${m.fala ? 'f' : 'h'}">${m.fala ? 'Fala' : 'Hired'}</span>${pjX(m.owner)}</td><td class="l">${pjX(m.op)}</td><td>${cs.filter(c => c.h > 0).length}</td><td>${pjFmt(cs.reduce((a, c) => a + (c.h || 0), 0))}</td><td>${pjFmt(cs.reduce((a, c) => a + (c.d || 0), 0)) || ''}</td></tr>`; }).join('')}</tbody></table></div>${pjView === 'hire' ? '<div class="pjnote">Hire history and rates are in the Hired in pages. This list shows the machines on this project that are not Fala\'s.</div>' : ''}`;
+  }
+  /* Map view (20 Dec 2026): the small map of this project's place, then what stands there, read from the same records as the Map page. */
+  let lower = '';
+  if(pjView === 'map'){
+    const pr = (window.APPPROJECTS || []).find(x => String(x.id) === String(P.id)), st = pr && (window.APPSITES || []).find(x => x.id === pr.site_id);
+    const SV = window.SITEVIEW, at = st && SV ? SV.at(st.name) : null;
+    if(!at) lower = '<p class="sm" style="margin:14px 2px">This project has no place on the map yet, so there is nothing to list.</p>';
+    else {
+      const AD = window.APPDATA || {}, art = {};
+      Object.values((AD.F || {}).vehicles || {}).forEach(v => { if(v.art) art[v.plate] = v.art; });
+      ((AD.HIRE || {}).rows || []).forEach(m => { if(m.art && !art[m.plate]) art[m.plate] = m.art; });
+      const pool = pjOwn === 'ours' ? at.own : pjOwn === 'hired' ? at.hired : at.all;
+      const tm = new Map(); pool.forEach(v => { const t = tm.get(v.type) || {n:0, art:art[v.plate], cls:v.cls}; t.n++; tm.set(v.type, t); });
+      if(pjMT && !tm.has(pjMT)) pjMT = '';
+      const types = [...tm.entries()].sort((x, y) => y[1].n - x[1].n);
+      const icon = a => (a && typeof ICONS !== 'undefined' && ICONS[a]) ? ICONS[a] : '';
+      const allArt = icon((types[0] || [0, {}])[1].art);
+      const pass = v => (pjOwn === 'all' || (pjOwn === 'hired') === !!v.hired) && (!pjMT || v.type === pjMT);
+      const tops = at.tops.concat(at.hired);
+      const strip = `<div class="tboxes"><button type="button" class="trow${pjMT ? '' : ' on'}" data-mt=""><img src="${allArt}" alt=""><b>${pool.length}</b><span>All</span></button>${types.map(([t, x]) => `<button type="button" class="trow${pjMT === t ? ' on' : ''}" data-mt="${pjX(t)}"><img src="${icon(x.art) || allArt}" alt=""><b>${x.n}</b><span>${pjX(t)}</span></button>`).join('')}</div>`;
+      const body2 = SV.rows(tops, pass);
+      lower = `<div class="pjmv"><div class="pjsm"><div class="pjsmap">${SV.small(at.site)}</div><div class="pjsmcap">${pjX(at.site.name)}${at.site.kind === 'archive' ? ' · finished place' : ''}</div></div>
+      <div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${at.all.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${at.own.length}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${at.hired.length}</i></button></div>${strip}
+      <div class="scroll pjmt"><table class="pjmtab">${SV.head}<tbody>${body2 || '<tr><td colspan="7" class="sm" style="padding:14px">Nothing of this kind here.</td></tr>'}</tbody></table></div></div></div>`;
+    }
   }
   body.innerHTML = `<div class="crumb" style="margin:0 0 8px;font-size:12.5px"><a href="#projects" style="color:var(--brand);text-decoration:none">Projects</a> › <b>${pjX(P.name)}</b></div>
   <div class="pjhero${photo ? '' : ' ph'}"${photo ? ` style="background-image:url('${photo}')"` : ''}><div class="shade"></div>
@@ -7241,22 +7295,24 @@ function pjDraw(body){
     <div class="bign">${pjFmt(big) || 0}<small>${pjMetricLabel[pjMetric][0]}</small></div>
     <div class="sub">${pjDay ? dn(pjDay) : monLabel}</div>
     <div class="mono">MACHINES <b>${P.list.length}</b> &nbsp; FALA <b>${nF}</b> &nbsp; HIRED <b>${P.list.length - nF}</b> &nbsp; DAYS REPORTED <b>${rep.size}</b></div>
-    <div class="seg" role="tablist"><button type="button" data-v="time" class="${pjView === 'time' ? 'on' : ''}">Timesheet</button><button type="button" data-v="mach" class="${pjView === 'mach' ? 'on' : ''}">Machines</button><button type="button" data-v="hire" class="${pjView === 'hire' ? 'on' : ''}">Hire</button></div>
+    <div class="seg" role="tablist"><button type="button" data-v="map" class="${pjView === 'map' ? 'on' : ''}">Map</button><button type="button" data-v="time" class="${pjView === 'time' ? 'on' : ''}">Timesheet</button></div>
     <button type="button" id="pjDl" class="dlbtn" aria-label="Download" title="Download">&#8681;</button>
     <div class="panel"><div class="row1"><button type="button" class="arr" data-mo="-1" ${mi === 0 ? 'disabled' : ''} aria-label="Earlier month">&lsaquo;</button><span>${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', timeZone:'UTC'})}</span><button type="button" class="arr" data-mo="1" ${mi === months.length - 1 ? 'disabled' : ''} aria-label="Later month">&rsaquo;</button>${['h', 'd', 't'].map(k => `<button type="button" data-m="${k}" class="${pjMetric === k ? 'on' : ''}">${pjMetricLabel[k][1]}</button>`).join('')}<button type="button" class="now" data-now>Today</button></div>
       <div class="rt">Fala <b>${nF}</b> · Hired <b>${P.list.length - nF}</b> · from the daily timesheets</div>
       <div class="bar"><div class="fill" style="width:${((knobDay - 0.5) / nd * 100).toFixed(2)}%"></div>${ticks}<span class="knob" style="left:${((knobDay - 0.5) / nd * 100).toFixed(2)}%"></span></div>
       <div class="lab"><span>1 ${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'})}</span><em>${pjDay ? dn(pjDay) : (todayN ? 'Today ' + todayN + ' ' + new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'}) : '')}</em><span>${nd} ${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'})}</span></div>
       <div class="note">Yellow marks = days with a report · press a day to mark it</div></div></div>
-  <div class="pjrow"><div class="pjside"><button type="button" data-t="" class="${pjType ? '' : 'on'}"><b>${P.list.length}</b> All</button>${Object.keys(kinds).sort((a, b) => kinds[b] - kinds[a]).map(k => `<button type="button" data-t="${pjX(k)}" class="${pjType === k ? 'on' : ''}"><span class="dot" style="background:${PJ_COL[k] || '#999'}"></span><b>${kinds[k]}</b> ${pjX(k)}</button>`).join('')}</div>
-  <div class="pjmain"><div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div>${main}</div></div>`;
+  ${pjView === 'map' ? lower : `<div class="pjrow"><div class="pjside"><button type="button" data-t="" class="${pjType ? '' : 'on'}"><b>${P.list.length}</b> All</button>${Object.keys(kinds).sort((a, b) => kinds[b] - kinds[a]).map(k => `<button type="button" data-t="${pjX(k)}" class="${pjType === k ? 'on' : ''}"><span class="dot" style="background:${PJ_COL[k] || '#999'}"></span><b>${kinds[k]}</b> ${pjX(k)}</button>`).join('')}</div>
+  <div class="pjmain"><div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div>${main}</div></div>`}`;
   body.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { pjView = b.dataset.v; pjDraw(body); });
   body.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { pjMetric = b.dataset.m; pjDraw(body); });
   body.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { pjType = b.dataset.t; pjDraw(body); });
   body.querySelectorAll('.tk').forEach(b => b.onclick = () => { pjDay = pjDay === +b.dataset.d ? 0 : +b.dataset.d; pjDraw(body); });
   body.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { pjMonth = months[mi + +b.dataset.mo]; pjDay = 0; pjDraw(body); });
   const nb = body.querySelector('[data-now]'); if(nb) nb.onclick = () => { pjDay = todayN || 0; pjDraw(body); };
-  const f = el('pjFind'); f.oninput = () => { pjFind = f.value; const pos = f.selectionStart; pjDraw(body); const g = el('pjFind'); g.focus(); g.setSelectionRange(pos, pos); };
+  body.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { pjOwn = b.dataset.own; pjMT = ''; pjDraw(body); });
+  body.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { pjMT = b.dataset.mt; pjDraw(body); });
+  const f = el('pjFind'); if(f) f.oninput = () => { pjFind = f.value; const pos = f.selectionStart; pjDraw(body); const g = el('pjFind'); g.focus(); g.setSelectionRange(pos, pos); };
   el('pjDl').onclick = () => {
     if(window.MYROLE === 'viewer' || !window.DLW) return;
     window.DLW.open({title:'Project ' + P.name, options:[['all', 'All machines'], ['fala', 'Fala only'], ['hired', 'Hired only']], value:'all', run:(fmt, v) => {
