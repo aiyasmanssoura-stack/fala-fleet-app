@@ -1175,7 +1175,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 #dayBoard .dl-mx b{font-weight:700;color:var(--ink);background:none;padding:0;font-size:12.5px}
 #dayBoard .dl-sum .dl-mx{margin:0 6px 0 2px}
 #dayBoard .dl-box .bc{display:flex;flex-wrap:wrap;gap:4px}
-#dayBoard .dl-card{font-size:11px;line-height:1.25;font-weight:600;padding:3px 7px;border:1px solid var(--ring);border-left:4px solid #888;border-radius:6px;background:var(--surface);cursor:grab;user-select:none}
+#dayBoard .dl-card{font-size:11px;line-height:1.25;font-weight:600;padding:3px 7px;border:1px solid var(--ring);border-left:8px solid #888;border-radius:6px;background:var(--surface);cursor:grab;user-select:none}
 #dayBoard .dl-card i{font-style:normal;font-weight:400;color:var(--muted);display:block;white-space:nowrap}
 #dayBoard .dl-card.pick{outline:2px solid var(--brand)}
 #dayBoard .dl-card.dirty{background:rgba(248,199,18,.18)}
@@ -1612,9 +1612,9 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
   <div class="mcard mrings"><div class="mlist" id="rings"></div></div>
   <div class="mtop">
     <div class="mcard mcalbox"><div id="mCal"></div></div>
+    <div class="mcard msite"><div id="siteDetail"></div></div>
     <div class="mcard mapbox"><svg class="uae" id="uae"></svg></div>
   </div>
-  <div id="siteDetail"></div>
   <div id="dayBoard"></div>
   <div id="flagBox"></div>
   <div id="archivedBox"></div>
@@ -1699,13 +1699,15 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
 #pgMap .uae{width:100%;height:100%;border-radius:0;--uae:var(--surface);--uae-line:color-mix(in srgb,var(--muted) 45%,transparent);--rule:color-mix(in srgb,var(--muted) 40%,transparent)}
 #pgMap .uae .pin{cursor:pointer}
 #pgMap #siteDetail .sh{margin-top:6px}
-#pgMap #siteDetail:not(:empty){margin-bottom:14px}
+#pgMap .msite{overflow:auto;padding:8px 12px}
+#pgMap #siteDetail th:nth-child(n+5),#pgMap #siteDetail td:nth-child(n+5){display:none}
+#pgMap #siteDetail .sh{margin-top:0}
 /* Trucks page (21 Dec 2026): rings in one row, calendar and map side by side, the day board under them */
 #pgMap .mrings{padding:4px 8px}
 #pgMap .mrings .mlist{display:flex;flex-direction:row;gap:4px;overflow-x:auto;overflow-y:hidden;flex:none;min-height:0}
 #pgMap .mrings .mpl{width:auto;flex:none;border:0;border-radius:10px;padding:6px 14px;white-space:nowrap}
 #pgMap .mrings .mpl.on{background:var(--warn-w)}
-#pgMap .mtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;height:380px;margin:0 0 10px}
+#pgMap .mtop{display:grid;grid-template-columns:330px minmax(0,1fr) 380px;gap:12px;height:380px;margin:0 0 10px}
 #pgMap .mtop .mcard{margin:0;overflow:hidden;min-height:0}
 #pgMap .mtop .mcalbox{padding:10px 14px;overflow:auto}
 #pgMap .mtop .mapbox{height:100%}
@@ -1720,7 +1722,7 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
 #dayBoard .dl-card{display:flex;align-items:center;gap:7px}
 #dayBoard .dl-card .dl-ic{width:56px;height:27px;object-fit:contain;flex:none;filter:brightness(.4) saturate(2) drop-shadow(0 0 .6px #1d5fa8) drop-shadow(0 0 .6px #1d5fa8)}
 #dayBoard .dl-card .dl-ct{display:block}
-@media (max-width:820px){#pgMap .mtop{grid-template-columns:1fr;height:auto}#pgMap .mtop .mapbox{height:340px}}
+@media (max-width:1100px){#pgMap .mtop{grid-template-columns:1fr;height:auto}#pgMap .msite{max-height:320px}#pgMap .mtop .mapbox{height:340px}}
 
 @media (max-width:820px){
   #pgMap .mmain{grid-template-columns:1fr;height:auto}
@@ -6961,7 +6963,7 @@ document.addEventListener('click', e => {
     const sv = rowOf(S.day, v._id), lk = sv && sv.locked, drag = can && (!lk || isAdmin());
     const col = CLS_COL[v.cls] || '#888780';
     const tip = v.plate + (v.driver ? ' · ' + v.driver : '') + ((v.kids && v.kids.length) ? ' · pulling ' + v.kids.join(', ') : '') + (r && r.activity ? ' · ' + r.activity : '') + (lk ? ' · saved' : '');
-    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${icOf(v)}<span class="dl-ct">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}${drag ? '<b class="dl-ed" data-a="editc" data-vid="' + v._id + '" title="Note">&#9998;</b>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i>${r && r.note ? '<i class="dl-nt">' + e(r.note) + '</i>' : ''}</span></div>`;
+    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}"><span class="dl-ct">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}${drag ? '<b class="dl-ed" data-a="editc" data-vid="' + v._id + '" title="Note">&#9998;</b>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i>${r && r.note ? '<i class="dl-nt">' + e(r.note) + '</i>' : ''}</span></div>`;
   }
   const boxRows = key => sortedRows(S.chip).filter(x => boxKey(x.r) === key);
   const colorPick = (name, cur) => '<span class="dl-cols">' + TYPES.map(t => `<label title="${t[0]}"><input type="radio" name="${name}" value="${t[0]}"${cur === t[0] ? ' checked' : ''}><i style="background:${t[1]}"></i></label>`).join('') + '</span>';
