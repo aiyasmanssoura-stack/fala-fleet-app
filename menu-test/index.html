@@ -2424,9 +2424,9 @@ let drawLeads = ()=>{};
     rows(tops, pass){
       return tops.map(v => (pass(v) ? row(v, false, false) : '') + (v.kids || []).filter(pass).map(k => row(k, true, false)).join('')).join('');
     },
-    small(s2){
+    small(s2, pass){
       if(!s2 || s2.lat == null) return '<div class="sm" style="padding:30px 16px;text-align:center">This place has no point on the map yet.</div>';
-      const [cx, cy] = xy(s2), w = 70, h = w * 0.8, all = flat(s2.v), n = all.length, r = 7 + Math.sqrt(n) * 0.9, wd = 3.2, rr = r - wd / 2, C = 2 * Math.PI * rr;
+      const [cx, cy] = xy(s2), w = 70, h = w * 0.8, all = flat(s2.v).filter(pass || (() => true)), n = all.length, r = 7 + Math.sqrt(n) * 0.9, wd = 3.2, rr = r - wd / 2, C = 2 * Math.PI * rr;
       let off = 0, ring2 = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--surface)"/>`;
       for(const c of CLS){ const k = all.filter(v => v.cls === c).length; if(!k) continue; const len = C * k / n;
         ring2 += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${SC[cix(c)]}" stroke-width="${wd}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`; off += len; }
@@ -7200,7 +7200,18 @@ function pjCssOnce(){
 #pgProjects .pjown button i{font-style:normal;font-weight:400;opacity:.75;margin-left:6px}
 #pgProjects .pjown button.on{background:var(--navy,#16305c);color:#fff}
 #pgProjects .pjmain .tboxes{margin:10px 14px;border:0;padding:0}
-#pgProjects .pjmtab{border-collapse:collapse;width:100%}
+#pgProjects .pjmtab{border-collapse:collapse;width:100%;font-size:12.5px;min-width:780px}
+#pgProjects tr.kid td{background:var(--gap-w)}
+#pgProjects tr.kid td:first-child{padding-left:26px;position:relative}
+#pgProjects tr.kid td:first-child::before{content:"└";position:absolute;left:12px;color:var(--gap)}
+#pgProjects tr.bad td{background:var(--crit-w)}
+#pgProjects .clsdot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+#pgProjects .tag{display:inline-block;border-radius:5px;padding:0 5px;font-size:10px;font-weight:700;letter-spacing:.03em;vertical-align:1px;margin-left:5px}
+#pgProjects .t-high{background:var(--brand-soft);color:var(--brand)}
+#pgProjects .t-rep{background:var(--crit-w);color:var(--crit-ink)}
+#pgProjects .t-gar,#pgProjects .t-leave{background:var(--warn-w);color:var(--warn-ink)}
+#pgProjects .t-hire{background:var(--hire-w);color:var(--hire);border:1px dashed var(--hire);padding:0 4px}
+#pgProjects tr.hiredrow td{background:var(--hire-w)}
 @media (max-width:900px){#pgProjects .pjmv{grid-template-columns:1fr}#pgProjects .pjsmap{height:220px}}
 #pgProjects .own.f{background:#d8ecd9;color:#1d6b2c} #pgProjects .own.h{background:#fde5cc;color:#9a5410}
 #pgProjects .nia{font-size:11px;color:var(--muted);margin-left:6px}
@@ -7283,7 +7294,7 @@ function pjDraw(body){
       const tops = at.tops.concat(at.hired);
       const strip = `<div class="tboxes"><button type="button" class="trow${pjMT ? '' : ' on'}" data-mt=""><img src="${allArt}" alt=""><b>${pool.length}</b><span>All</span></button>${types.map(([t, x]) => `<button type="button" class="trow${pjMT === t ? ' on' : ''}" data-mt="${pjX(t)}"><img src="${icon(x.art) || allArt}" alt=""><b>${x.n}</b><span>${pjX(t)}</span></button>`).join('')}</div>`;
       const body2 = SV.rows(tops, pass);
-      lower = `<div class="pjmv"><div class="pjsm"><div class="pjsmap">${SV.small(at.site)}</div><div class="pjsmcap">${pjX(at.site.name)}${at.site.kind === 'archive' ? ' · finished place' : ''}</div></div>
+      lower = `<div class="pjmv"><div class="pjsm"><div class="pjsmap">${SV.small(at.site, pass)}</div><div class="pjsmcap">${pjX(at.site.name)}${at.site.kind === 'archive' ? ' · finished place' : ''}</div></div>
       <div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${at.all.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${at.own.length}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${at.hired.length}</i></button></div>${strip}
       <div class="scroll pjmt"><table class="pjmtab">${SV.head}<tbody>${body2 || '<tr><td colspan="7" class="sm" style="padding:14px">Nothing of this kind here.</td></tr>'}</tbody></table></div></div></div>`;
     }
