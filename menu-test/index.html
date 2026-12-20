@@ -5761,7 +5761,7 @@ let drawLeads = ()=>{};
       if(hmType && !cnt[hmType]) hmType = '';
       const KA = {'Six Wheel':'Sixwheel', '3XL Truck':'3XL Sy', 'Trailer':'Trailer', 'Water Tanker':'Other Tanker', 'Bus':'Other Tanker', 'Other':'Other Tanker', 'Car':'CAR SUV'};
       const ic = a => (a && typeof ICONS !== 'undefined' && ICONS[a]) ? ICONS[a] : '';
-      const artOf = k => { const x = rows0.find(y => y.kind === k && y.rec && y.rec.art); return ic(x && x.rec.art) || ic(KA[k] || 'Equipment - Excavator'); };
+      const artOf = k => { if(k === 'Trailer' && ic('Trailer')) return ic('Trailer'); const x = rows0.find(y => y.kind === k && y.rec && y.rec.art); return ic(x && x.rec.art) || ic(KA[k] || 'Equipment - Excavator'); };
       const pic = k => { const u = artOf(k); return u ? `<img src="${u}" alt="">` : '<span style="width:64px;flex:none"></span>'; };
       el('hMstrip').className = 'tboxes';
       el('hMstrip').innerHTML = `<button type="button" class="trow${hmType ? '' : ' on'}" data-ht="">${pic(kinds[0] || '')}<b>${rows0.length}</b><span>All</span></button>` + kinds.map(k => `<button type="button" class="trow${hmType === k ? ' on' : ''}" data-ht="${esc(k)}">${pic(k)}<b>${cnt[k]}</b><span>${esc(k)}</span></button>`).join('');
@@ -7371,7 +7371,7 @@ function pjSite(id, body){
   ((((window.APPDATA || {}).HIRE || {}).rows) || []).forEach(m => { if(m.art && !art[m.plate]) art[m.plate] = m.art; });
   const ic = a => (a && typeof ICONS !== 'undefined' && ICONS[a]) ? ICONS[a] : '';
   const KA = {'Six Wheel':'Sixwheel', '3XL Truck':'3XL Sy', 'Trailer':'Trailer', 'Water Tanker':'Other Tanker', 'Bus':'Other Tanker', 'Other':'Other Tanker', 'Car':'CAR SUV'};
-  const img = k => { const s2 = ic(art[(km.get(k) || {}).p]) || ic(KA[k] || 'Equipment - Excavator'); return s2 ? `<img src="${s2}" alt="">` : '<span style="width:64px;flex:none"></span>'; };
+  const img = k => { const s2 = (k === 'Trailer' && ic('Trailer')) || ic(art[(km.get(k) || {}).p]) || ic(KA[k] || 'Equipment - Excavator'); return s2 ? `<img src="${s2}" alt="">` : '<span style="width:64px;flex:none"></span>'; };
   const ownOK = v => pjOwn === 'all' || (pjOwn === 'hired') === !!v.hired;
   const pool = at.all.filter(ownOK), km = new Map();
   pool.forEach(v => { const k = kindOf(v), t = km.get(k) || {n:0, p:v.plate}; t.n++; km.set(k, t); });
@@ -7435,7 +7435,7 @@ function pjDraw(body){
   ((AD.HIRE || {}).rows || []).forEach(m => { if(m.art && !art[m.plate]) art[m.plate] = m.art; });
   const ic = a => (a && typeof ICONS !== 'undefined' && ICONS[a]) ? ICONS[a] : '';
   const KA = {'Six Wheel':'Sixwheel', '3XL Truck':'3XL Sy', 'Trailer':'Trailer', 'Water Tanker':'Other Tanker', 'Bus':'Other Tanker', 'Other':'Other Tanker', 'Car':'CAR SUV'};
-  const kart = (k, a) => ic(a) || ic(KA[k] || 'Equipment - Excavator');
+  const kart = (k, a) => (k === 'Trailer' && ic('Trailer')) || ic(a) || ic(KA[k] || 'Equipment - Excavator');
   const img = src => src ? `<img src="${src}" alt="">` : '<span style="width:64px;flex:none"></span>';
   const pr2 = (window.APPPROJECTS || []).find(x => String(x.id) === String(P.id)), st2 = pr2 && (window.APPSITES || []).find(x => x.id === pr2.site_id);
   const SVW = window.SITEVIEW, at2 = st2 && SVW ? SVW.at(st2.name) : null;
