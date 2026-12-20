@@ -7203,6 +7203,7 @@ function pjCssOnce(){
 #pgProjects .pjown button i{font-style:normal;font-weight:400;opacity:.75;margin-left:6px}
 #pgProjects .pjown button.on{background:var(--navy,#16305c);color:#fff}
 #pgProjects .pjmain .tboxes{margin:10px 14px;border:0;padding:0}
+#pgProjects .pjwide{grid-column:1/-1}#pgProjects .pjmtab{min-width:0}
 #pgProjects .pjmtab{border-collapse:collapse;width:100%;font-size:12.5px;min-width:780px}
 #pgProjects tr.kid td{background:var(--gap-w)}
 #pgProjects tr.kid td:first-child{padding-left:26px;position:relative}
@@ -7262,7 +7263,7 @@ function pjDraw(body){
   const mval = (m, d) => { const c = m.d[iso(d)]; return c ? c[pjMetric] : null; };
   const kinds = {}; P.list.forEach(m => kinds[m.kind] = (kinds[m.kind] || 0) + 1);
   const q = pjFind.trim().toLowerCase();
-  let vis = P.list.filter(m => (!pjType || m.kind === pjType) && (!q || (m.plate + ' ' + m.owner + ' ' + m.op + ' ' + m.type).toLowerCase().includes(q)));
+  let vis = P.list.filter(m => (pjOwn === 'all' || (pjOwn === 'ours') === m.fala) && (!pjType || m.kind === pjType) && (!q || (m.plate + ' ' + m.owner + ' ' + m.op + ' ' + m.type).toLowerCase().includes(q)));
   const total = (ms, d) => ms.reduce((a, m) => a + (d ? (mval(m, d) || 0) : Array.from({length:nd}, (_, i) => mval(m, i + 1) || 0).reduce((x, y) => x + y, 0)), 0);
   const big = pjDay ? total(P.list, pjDay) : total(P.list, 0);
   const todayD = new Date().toISOString().slice(0, 10), isThisMonth = todayD.startsWith(pjMonth), todayN = isThisMonth ? +todayD.slice(8) : 0;
@@ -7295,12 +7296,31 @@ function pjDraw(body){
       const allArt = icon((types[0] || [0, {}])[1].art);
       const pass = v => (pjOwn === 'all' || (pjOwn === 'hired') === !!v.hired) && (!pjMT || v.type === pjMT);
       const tops = at.tops.concat(at.hired);
-      const strip = `<div class="tboxes"><button type="button" class="trow${pjMT ? '' : ' on'}" data-mt=""><img src="${allArt}" alt=""><b>${pool.length}</b><span>All</span></button>${types.map(([t, x]) => `<button type="button" class="trow${pjMT === t ? ' on' : ''}" data-mt="${pjX(t)}"><img src="${icon(x.art) || allArt}" alt=""><b>${x.n}</b><span>${pjX(t)}</span></button>`).join('')}</div>`;
+      const strip = `<div class="tboxes"><button type="button" class="trow${pjMT ? '' : ' on'}" data-mt="">${allArt ? `<img src="${allArt}" alt="">` : '<span style="width:64px;flex:none"></span>'}<b>${pool.length}</b><span>All</span></button>${types.map(([t, x]) => `<button type="button" class="trow${pjMT === t ? ' on' : ''}" data-mt="${pjX(t)}">${(icon(x.art) || allArt) ? `<img src="${icon(x.art) || allArt}" alt="">` : '<span style="width:64px;flex:none"></span>'}<b>${x.n}</b><span>${pjX(t)}</span></button>`).join('')}</div>`;
       const body2 = SV.rows(tops, pass);
       lower = `<div class="pjmv"><div class="pjsm"><div class="pjsmap">${SV.small(at.site, pass)}</div><div class="pjsmcap">${pjX(at.site.name)}${at.site.kind === 'archive' ? ' · finished place' : ''}</div></div>
-      <div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${at.all.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${at.own.length}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${at.hired.length}</i></button></div>${strip}
-      <div class="scroll pjmt"><table class="pjmtab">${SV.head}<tbody>${body2 || '<tr><td colspan="7" class="sm" style="padding:14px">Nothing of this kind here.</td></tr>'}</tbody></table></div></div></div>`;
+      <div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${at.all.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${at.own.length}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${at.hired.length}</i></button></div>${strip}</div>
+      <div class="pjmain pjwide"><div class="scroll pjmt"><table class="pjmtab">${SV.head}<tbody>${body2 || '<tr><td colspan="7" class="sm" style="padding:14px">Nothing of this kind here.</td></tr>'}</tbody></table></div></div></div>`;
     }
+  }
+  /* Timesheet view: the same top section as the Map view (buttons, type strip, search), then the timesheet table across the full width. */
+  let timeTop = '';
+  if(pjView === 'time'){
+    const AD2 = window.APPDATA || {}, art2 = {};
+    Object.values((AD2.F || {}).vehicles || {}).forEach(v => { if(v.art) art2[v.plate] = v.art; });
+    ((AD2.HIRE || {}).rows || []).forEach(m => { if(m.art && !art2[m.plate]) art2[m.plate] = m.art; });
+    const pool = P.list.filter(m => pjOwn === 'all' || (pjOwn === 'ours') === m.fala);
+    const km = new Map(); pool.forEach(m => { const t = km.get(m.kind) || {n:0, art:''}; t.n++; if(!t.art && art2[m.plate]) t.art = art2[m.plate]; km.set(m.kind, t); });
+    const kt = [...km.entries()].sort((x, y) => y[1].n - x[1].n);
+    const ic = a => (a && typeof ICONS !== 'undefined' && ICONS[a]) ? ICONS[a] : '';
+    const KA = {'Six Wheel':'Sixwheel', '3XL Truck':'3XL Sy', 'Trailer':'Trailer', 'Water Tanker':'Other Tanker', 'Bus':'Other Tanker', 'Other':'Other Tanker'};
+    const kart = (k, a) => ic(a) || ic(KA[k] || 'Equipment - Excavator');
+    const img = src => src ? `<img src="${src}" alt="">` : '<span style="width:64px;flex:none"></span>';
+    const fb = '';
+    const nF2 = P.list.filter(m => m.fala).length;
+    timeTop = `<div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${P.list.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${nF2}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${P.list.length - nF2}</i></button></div>
+      <div class="tboxes"><button type="button" class="trow${pjType ? '' : ' on'}" data-t="">${img(kart(kt[0] ? kt[0][0] : '', kt[0] ? kt[0][1].art : ''))}<b>${pool.length}</b><span>All</span></button>${kt.map(([k, x]) => `<button type="button" class="trow${pjType === k ? ' on' : ''}" data-t="${pjX(k)}">${img(kart(k, x.art))}<b>${x.n}</b><span>${pjX(k)}</span></button>`).join('')}</div>
+      <div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div></div>`;
   }
   body.innerHTML = `<div class="crumb" style="margin:0 0 8px;font-size:12.5px"><a href="#projects" style="color:var(--brand);text-decoration:none">Projects</a> › <b>${pjX(P.name)}</b></div>
   <div class="pjhero${photo ? '' : ' ph'}"${photo ? ` style="background-image:url('${photo}')"` : ''}><div class="shade"></div>
@@ -7316,15 +7336,14 @@ function pjDraw(body){
       <div class="bar"><div class="fill" style="width:${((knobDay - 0.5) / nd * 100).toFixed(2)}%"></div>${ticks}<span class="knob" style="left:${((knobDay - 0.5) / nd * 100).toFixed(2)}%"></span></div>
       <div class="lab"><span>1 ${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'})}</span><em>${pjDay ? dn(pjDay) : (todayN ? 'Today ' + todayN + ' ' + new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'}) : '')}</em><span>${nd} ${new Date(pjMonth + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'})}</span></div>
       <div class="note">Yellow marks = days with a report · press a day to mark it</div></div></div>
-  ${pjView === 'map' ? lower : `<div class="pjrow"><div class="pjside"><button type="button" data-t="" class="${pjType ? '' : 'on'}"><b>${P.list.length}</b> All</button>${Object.keys(kinds).sort((a, b) => kinds[b] - kinds[a]).map(k => `<button type="button" data-t="${pjX(k)}" class="${pjType === k ? 'on' : ''}"><span class="dot" style="background:${PJ_COL[k] || '#999'}"></span><b>${kinds[k]}</b> ${pjX(k)}</button>`).join('')}</div>
-  <div class="pjmain"><div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div>${main}</div></div>`}`;
+  ${pjView === 'map' ? lower : timeTop + `<div class="pjmain" style="margin-top:14px">${main}</div>`}`;
   body.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { pjView = b.dataset.v; pjDraw(body); });
   body.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { pjMetric = b.dataset.m; pjDraw(body); });
   body.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { pjType = b.dataset.t; pjDraw(body); });
   body.querySelectorAll('.tk').forEach(b => b.onclick = () => { pjDay = pjDay === +b.dataset.d ? 0 : +b.dataset.d; pjDraw(body); });
   body.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { pjMonth = months[mi + +b.dataset.mo]; pjDay = 0; pjDraw(body); });
   const nb = body.querySelector('[data-now]'); if(nb) nb.onclick = () => { pjDay = todayN || 0; pjDraw(body); };
-  body.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { pjOwn = b.dataset.own; pjMT = ''; pjDraw(body); });
+  body.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { pjOwn = b.dataset.own; pjMT = ''; pjType = ''; pjDraw(body); });
   body.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { pjMT = b.dataset.mt; pjDraw(body); });
   const f = el('pjFind'); if(f) f.oninput = () => { pjFind = f.value; const pos = f.selectionStart; pjDraw(body); const g = el('pjFind'); g.focus(); g.setSelectionRange(pos, pos); };
   el('pjDl').onclick = () => {
