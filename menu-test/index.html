@@ -7151,6 +7151,7 @@ function pjCssOnce(){
 #pgProjects .pjc small{color:#d4dbef;font-size:12.5px}
 #pgProjects .pjhero{position:relative;height:590px;border-radius:18px;overflow:hidden;color:#fff;margin:0 0 14px;background:radial-gradient(1200px 500px at 70% 10%,#35508f 0%,#1a2d57 45%,#0f1a36 100%) center/cover}
 #pgProjects .pjhero.ph{height:430px}
+#pgProjects .pjhero.pjsite{height:290px}
 #pgProjects .pjhero .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0b1430dd 0%,#0b143099 30%,#0b143000 60%),linear-gradient(0deg,#0b1430ee 0%,#0b143000 38%)}
 #pgProjects .pjhero .cap{position:absolute;left:26px;top:22px;font-size:14px;letter-spacing:3px;color:#d7def0;text-transform:uppercase}
 #pgProjects .pjhero .live{position:absolute;left:26px;top:52px;font-size:14px;letter-spacing:3px;color:#c4cde6;text-transform:uppercase}
@@ -7250,6 +7251,7 @@ async function openProjects(arg){
   const body = el('pjBody');
   if(!PJ){ body.innerHTML = '<p class="sm">Loading the timesheets…</p>'; try{ await pjLoad(); }catch(e){ body.innerHTML = '<p class="sm">Could not load the timesheets. Try again.</p>'; return; } }
   const ids = Object.keys(PJ);
+  if(arg && arg.startsWith('s/')) return pjSite(arg.slice(2), body);
   if(!arg || !PJ[arg]){ pjId = ''; return pjHome(ids, body); }
   if(pjId !== arg){ pjId = arg; pjView = 'map'; pjOwn = 'all'; pjMT = ''; pjMetric = 'h'; pjDay = 0; pjFind = ''; pjType = ''; pjMonth = ''; }
   pjDraw(body);
@@ -7260,7 +7262,44 @@ function pjHome(ids, body){
   <div class="pjgrid">${rows.map(P => { const hrs = P.list.reduce((a, m) => a + Object.values(m.d).reduce((b, c) => b + (c.h || 0), 0), 0); const last = P.dates.length ? P.dates[P.dates.length - 1] : '';
     const ph = (PJ_PHOTO.find(p => p[0].test(P.name)) || [])[1] || '';
     return `<button type="button" class="pjc" data-pj="${P.id}"${ph ? ` style="background-image:url('${ph}')"` : ''}><b>${pjX(P.name)}</b><span class="big">${pjFmt(hrs)}</span><small>hours this month</small><small>${P.list.length} machines · ${P.list.filter(m => m.fala).length} Fala · ${P.list.filter(m => !m.fala).length} hired</small>${last ? `<small>timesheet up to ${new Date(last + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'})}</small>` : ''}</button>`; }).join('')}</div>`;
+  const sv = window.SITEVIEW, yards = ['DIC Yard', 'Fala Yard Jabel Ali'].map(n => (window.APPSITES || []).find(x => x.name === n)).filter(Boolean);
+  if(sv && yards.length) body.querySelector('.pjgrid').insertAdjacentHTML('afterend', `<h2 style="margin:26px 0 2px">Our sites</h2><p class="cap">What stands at our own yards now, from the Map page. No timesheet.</p><div class="pjgrid">${yards.map(y => { const at = sv.at(y.name); if(!at) return ''; return `<button type="button" class="pjc" data-site="${y.id}"><b>${pjX(y.name)}</b><span class="big">${at.all.length}</span><small>vehicles and machines there now</small><small>${at.own.length} ours · ${at.hired.length} hired</small></button>`; }).join('')}</div>`);
+  body.querySelectorAll('[data-site]').forEach(b => b.onclick = () => { location.hash = '#projects/s/' + b.dataset.site; });
   body.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { location.hash = '#projects/' + b.dataset.pj; });
+}
+/* One of our own sites (DIC Yard, Jabel Ali Yard): what stands there now, from the Map page records. No timesheet, no days. */
+function pjSite(id, body){
+  const st = (window.APPSITES || []).find(x => String(x.id) === String(id)), SV = window.SITEVIEW, at = st && SV ? SV.at(st.name) : null;
+  if(!at){ body.innerHTML = '<p class="sm">This site is not on the map.</p>'; return; }
+  if(pjId !== 's' + id){ pjId = 's' + id; pjOwn = 'all'; pjType = ''; }
+  const kindOf = v => v.cls === 'Car / Light Vehicle' ? 'Car' : v.cls === 'Trailer' ? 'Trailer' : v.cls === '3XL Truck' ? '3XL Truck' : v.cls === 'Six Wheel' ? 'Six Wheel' : pjKind(v.type);
+  const art = {}; Object.values(((window.APPDATA || {}).F || {}).vehicles || {}).forEach(v => { if(v.art) art[v.plate] = v.art; });
+  ((((window.APPDATA || {}).HIRE || {}).rows) || []).forEach(m => { if(m.art && !art[m.plate]) art[m.plate] = m.art; });
+  const ic = a => (a && typeof ICONS !== 'undefined' && ICONS[a]) ? ICONS[a] : '';
+  const KA = {'Six Wheel':'Sixwheel', '3XL Truck':'3XL Sy', 'Trailer':'Trailer', 'Water Tanker':'Other Tanker', 'Bus':'Other Tanker', 'Other':'Other Tanker', 'Car':'CAR SUV'};
+  const img = k => { const s2 = ic(art[(km.get(k) || {}).p]) || ic(KA[k] || 'Equipment - Excavator'); return s2 ? `<img src="${s2}" alt="">` : '<span style="width:64px;flex:none"></span>'; };
+  const ownOK = v => pjOwn === 'all' || (pjOwn === 'hired') === !!v.hired;
+  const pool = at.all.filter(ownOK), km = new Map();
+  pool.forEach(v => { const k = kindOf(v), t = km.get(k) || {n:0, p:v.plate}; t.n++; km.set(k, t); });
+  if(pjType && !km.has(pjType)) pjType = '';
+  const kt = [...km.entries()].sort((x, y) => y[1].n - x[1].n), pass = v => ownOK(v) && (!pjType || kindOf(v) === pjType);
+  const sel = at.all.filter(pass), nH = at.hired.length;
+  const segs = ['#2f52a8', '#4aa8e0', '#a81f1f', '#ef7d1a', '#ffd21e', '#2e9e4f', '#999'].map(c => [c, kt.filter(([k]) => (!pjType || k === pjType) && (PJ_COL[k] || '#999') === c).reduce((a, [, x]) => a + x.n, 0)]);
+  const ov = {n:sel.length, hired:sel.filter(v => v.hired).length, segs};
+  let cn = 0;
+  const secs = (t, n) => n ? `<tr class="pjsec"><td colspan="9">${t} · ${n}</td></tr>` : '';
+  const oR = SV.rows(at.tops, pass), hR = SV.rows(at.hired, pass), nO = sel.filter(v => !v.hired).length, nHh = sel.filter(v => v.hired).length;
+  const numbered = h => h.replace(/<td class="pjn"><\/td>/g, () => `<td class="n0">${++cn}</td>`);
+  body.innerHTML = `<div class="crumb" style="margin:0 0 8px;font-size:12.5px"><a href="#projects" style="color:var(--brand);text-decoration:none">Projects</a> › <b>${pjX(st.name)}</b></div>
+  <div class="pjhero ph pjsite"><div class="shade"></div><div class="cap">${pjX(st.name)} · Our site</div><div class="live"><i></i>Standing there now</div>
+    <div class="bign">${at.all.length}<small>vehicles and machines</small></div><div class="sub">No timesheet</div>
+    <div class="mono">OURS <b>${at.own.length}</b> &nbsp; HIRED <b>${nH}</b></div></div>
+  <div class="pjmv"><div class="pjsm"><div class="pjsmap">${SV.small(at.site, null, ov)}</div><div class="pjsmcap">${pjX(st.name)}</div></div>
+  <div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${at.all.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${at.own.length}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${nH}</i></button></div>
+  <div class="tboxes"><button type="button" class="trow${pjType ? '' : ' on'}" data-t="">${img(kt[0] ? kt[0][0] : '')}<b>${pool.length}</b><span>All</span></button>${kt.map(([k, x]) => `<button type="button" class="trow${pjType === k ? ' on' : ''}" data-t="${pjX(k)}">${img(k)}<b>${x.n}</b><span>${pjX(k)}</span></button>`).join('')}</div></div></div>
+  <div class="pjmain pjwide" style="margin-top:14px"><div class="scroll pjmt"><table class="pjmtab">${SV.head}<tbody>${numbered(secs('Ours', nO) + oR + secs('Hired In', nHh) + hR) || '<tr><td colspan="9" class="sm" style="padding:14px">Nothing of this kind here.</td></tr>'}</tbody></table></div></div>`;
+  body.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { pjOwn = b.dataset.own; pjType = ''; pjSite(id, body); });
+  body.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { pjType = b.dataset.t; pjSite(id, body); });
 }
 function pjDraw(body){
   const P = PJ[pjId]; if(!P) return;
