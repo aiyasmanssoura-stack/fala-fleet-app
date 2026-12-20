@@ -2415,14 +2415,16 @@ let drawLeads = ()=>{};
 
   /* Projects page (20 Dec 2026): what stands at one place, read from the same site records as this map, so a project page and the map always agree. */
   window.SITEVIEW = {
-    head: HEAD,
+    head: HEAD.replace('<th>Make</th>', '<th>Make</th><th>Owner</th>'),
     at(name){
       const s2 = D.sites.find(x => x.name === name); if(!s2) return null;
       const tops = s2.v.filter(v => !v.hired), hired = s2.v.filter(v => v.hired);
       return {site:s2, tops, hired, own:flat(tops), all:flat(tops).concat(hired)};
     },
     rows(tops, pass){
-      return tops.map(v => (pass(v) ? row(v, false, false) : '') + (v.kids || []).filter(pass).map(k => row(k, true, false)).join('')).join('');
+      const own = v => v.hired ? '<span class="own h">Hired</span>' + esc(v.firm || '') : '<span class="own f">Fala</span>Fala';
+      const rw = (v, kid) => row(v, kid, false).replace(/^((?:[\s\S]*?<\/td>){3})/, '$1<td class="l">' + own(v) + '</td>');
+      return tops.map(v => (pass(v) ? rw(v, false) : '') + (v.kids || []).filter(pass).map(k => rw(k, true)).join('')).join('');
     },
     small(s2, pass){
       if(!s2 || s2.lat == null) return '<div class="sm" style="padding:30px 16px;text-align:center">This place has no point on the map yet.</div>';
@@ -7274,9 +7276,13 @@ function pjDraw(body){
   const nF = P.list.filter(m => m.fala).length;
   const ticks = Array.from({length:nd}, (_, i) => { const d = i + 1; return `<button type="button" class="tk${rep.has(d) ? ' r' : ''}${d === todayN ? ' t' : ''}" style="left:${(i / nd * 100).toFixed(3)}%;width:${(100 / nd).toFixed(3)}%" data-d="${d}" title="${dn(d)}" aria-label="${dn(d)}"><i></i></button>`; }).join('');
   const dayCols = Array.from({length:(mi === months.length - 1 ? Math.max(last, 1) : nd)}, (_, i) => i + 1);
+  const mk = {};
+  { const AD3 = window.APPDATA || {};
+    Object.values((AD3.F || {}).vehicles || {}).forEach(v => { const d = pjDigits(v.plate); if(d && v.model) mk[d] = v.model; });
+    ((AD3.HIRE || {}).rows || []).forEach(m => { const d = pjDigits(m.plate); if(d && m.make && !mk[d]) mk[d] = m.make; }); }
   let main = '';
   if(pjView === 'time'){
-    main = `<div class="pjscroll"><table class="pjt"><thead><tr><th>#</th><th class="l">Plate</th><th class="l">Type</th><th class="l">Owner</th>${dayCols.map(d => `<th class="${d === pjDay ? 'sel' : ''}">${d}</th>`).join('')}<th>Total</th></tr></thead><tbody>${vis.map((m, i) => `<tr><td>${i + 1}</td><td class="l">${(() => { const l = pjLink(m); return `<b>${l ? `<a href="${l}">${pjX(m.plate)}</a>` : pjX(m.plate)}</b>${l || /^(Plate|Compactor|Hand|Serial|-)/.test(m.plate) ? '' : '<span class="nia">not in the app yet</span>'}`; })()}</td><td class="l">${pjX(m.type)}</td><td class="l"><span class="own ${m.fala ? 'f' : 'h'}">${m.fala ? 'Fala' : 'Hired'}</span>${pjX(m.owner)}</td>${dayCols.map(d => { const c = m.d[iso(d)], v = c ? c[pjMetric] : null; return `<td class="${d === pjDay ? 'sel' : ''}${v == null && c && c.s ? ' st' : ''}">${v != null ? pjFmt(v) : (c && c.s ? pjX(c.s) : '')}</td>`; }).join('')}<td class="tot">${pjFmt(total([m], 0))}</td></tr>`).join('')}<tr class="foot"><td></td><td class="l" colspan="3">${vis.length} machines · ${pjMetricLabel[pjMetric][0]} per day</td>${dayCols.map(d => `<td class="${d === pjDay ? 'sel' : ''}">${pjFmt(total(vis, d))}</td>`).join('')}<td class="tot">${pjFmt(total(vis, 0))}</td></tr></tbody></table></div><div class="pjnote">Grey letters = status that day (TR transport, H holiday, BD breakdown, A absent). Press a day on the slider to mark it.</div>`;
+    main = `<div class="pjscroll"><table class="pjt"><thead><tr><th>#</th><th class="l">Plate</th><th class="l">Type</th><th class="l">Make</th><th class="l">Owner</th>${dayCols.map(d => `<th class="${d === pjDay ? 'sel' : ''}">${d}</th>`).join('')}<th>Total</th></tr></thead><tbody>${vis.map((m, i) => `<tr><td>${i + 1}</td><td class="l"><span class="clsdot${m.fala ? '' : ' hire'}" style="background:${PJ_COL[m.kind] || '#999'}"></span>${(() => { const l = pjLink(m); return `<b>${l ? `<a href="${l}">${pjX(m.plate)}</a>` : pjX(m.plate)}</b>${l || /^(Plate|Compactor|Hand|Serial|-)/.test(m.plate) ? '' : '<span class="nia">not in the app yet</span>'}`; })()}</td><td class="l">${pjX(m.type)}</td>${makeTd(mk[pjDigits(m.plate)] || '', 'l')}<td class="l"><span class="own ${m.fala ? 'f' : 'h'}">${m.fala ? 'Fala' : 'Hired'}</span>${pjX(m.owner)}</td>${dayCols.map(d => { const c = m.d[iso(d)], v = c ? c[pjMetric] : null; return `<td class="${d === pjDay ? 'sel' : ''}${v == null && c && c.s ? ' st' : ''}">${v != null ? pjFmt(v) : (c && c.s ? pjX(c.s) : '')}</td>`; }).join('')}<td class="tot">${pjFmt(total([m], 0))}</td></tr>`).join('')}<tr class="foot"><td></td><td class="l" colspan="4">${vis.length} machines · ${pjMetricLabel[pjMetric][0]} per day</td>${dayCols.map(d => `<td class="${d === pjDay ? 'sel' : ''}">${pjFmt(total(vis, d))}</td>`).join('')}<td class="tot">${pjFmt(total(vis, 0))}</td></tr></tbody></table></div><div class="pjnote">Grey letters = status that day (TR transport, H holiday, BD breakdown, A absent). Press a day on the slider to mark it.</div>`;
   }
   /* Map view (20 Dec 2026): the small map of this project's place, then what stands there, read from the same records as the Map page. */
   let lower = '';
@@ -7300,7 +7306,7 @@ function pjDraw(body){
       const body2 = SV.rows(tops, pass);
       lower = `<div class="pjmv"><div class="pjsm"><div class="pjsmap">${SV.small(at.site, pass)}</div><div class="pjsmcap">${pjX(at.site.name)}${at.site.kind === 'archive' ? ' · finished place' : ''}</div></div>
       <div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${at.all.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${at.own.length}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${at.hired.length}</i></button></div>${strip}</div>
-      <div class="pjmain pjwide"><div class="scroll pjmt"><table class="pjmtab">${SV.head}<tbody>${body2 || '<tr><td colspan="7" class="sm" style="padding:14px">Nothing of this kind here.</td></tr>'}</tbody></table></div></div></div>`;
+      <div class="pjmain pjwide"><div class="scroll pjmt"><table class="pjmtab">${SV.head}<tbody>${body2 || '<tr><td colspan="8" class="sm" style="padding:14px">Nothing of this kind here.</td></tr>'}</tbody></table></div></div></div>`;
     }
   }
   /* Timesheet view: the same top section as the Map view (buttons, type strip, search), then the timesheet table across the full width. */
