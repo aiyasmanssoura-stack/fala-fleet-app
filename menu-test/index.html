@@ -1339,7 +1339,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </div>
 <script>(function(){var t=/-test\/|\/next\/|\/test\//.test(location.pathname);
  if(t){document.getElementById('mast').classList.add('envtest');document.getElementById('envTxt').textContent='TEST';document.title='TEST \u00b7 '+document.title;}
- try{if(localStorage.getItem('fala.rail')==='closed')document.body.classList.add('railclosed');}catch(e){}
+ document.body.classList.add('railclosed');
  document.getElementById('menuBtn').onclick=function(){var c=document.body.classList.toggle('railclosed');try{localStorage.setItem('fala.rail',c?'closed':'open');}catch(e){}};
 })();</script>
 
@@ -1351,16 +1351,19 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <span class="railsect">Fleet</span>
     <button role="tab" id="tabMap" aria-selected="false" aria-controls="pgMap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5"/><path d="M9 4v13"/><path d="M15 7v5.5"/><path d="M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879"/><path d="M19 18v.01"/></svg>
-      Map <span class="cnt" id="cntMap"></span></button>
-    <button role="tab" id="tabFleet" aria-selected="true" aria-controls="pgFleet">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M12 14l0 7"/><path d="M10 12l-6.75 -2"/><path d="M14 12l6.75 -2"/></svg>
-      Fleet <span class="cnt" id="cntFleet"></span></button>
-    <button role="tab" id="tabPeople" aria-selected="false" aria-controls="pgPeople">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>
-      People <span class="cnt" id="cntPeople"></span></button>
+      Trucks <span class="cnt" id="cntMap"></span></button>
     <button role="tab" id="tabProjects" aria-selected="false" aria-controls="pgProjects">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-7h6v7"/><path d="M2 21h20"/></svg>
       Projects <span class="cnt" id="cntProjects"></span></button>
+    <button role="tab" id="tabFleet" aria-selected="true" aria-controls="pgFleet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M12 14l0 7"/><path d="M10 12l-6.75 -2"/><path d="M14 12l6.75 -2"/></svg>
+      Fleet <span class="cnt" id="cntFleet"></span></button>
+    <button role="tab" id="tabHired" aria-selected="false" aria-controls="pgHired">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="mkH"><rect width="24" height="24" fill="#fff"/><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z" fill="#000" stroke="#000" stroke-width="2.3" stroke-linejoin="round"/></g></mask></defs><g mask="url(#mkH)" stroke-width="1"><path d="M3 15.5V3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V10"/><path d="M6.2 6.2h5.6M6.2 9.4h3.6"/></g><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z M43.01 66.12 L44.20 67.21 L44.47 67.85 L44.47 68.68 L43.93 69.59 L42.56 71.14 L42.01 71.42 L40.73 71.32 L39.45 70.32 L39.09 69.50 L39.18 68.49 L41.19 66.12 L41.74 65.94Z M40.64 59.00 L41.19 59.45 L41.74 60.55 L41.64 61.74 L41.19 62.47 L37.44 66.94 L36.62 67.40 L35.43 67.40 L34.70 67.03 L33.97 66.21 L33.70 65.39 L33.79 64.57 L34.16 63.84 L38.26 59.00 L39.36 58.63Z M36.44 53.42 L37.08 54.06 L37.44 54.79 L37.44 55.89 L37.08 56.62 L32.15 62.65 L31.42 63.01 L30.32 63.01 L29.50 62.65 L28.77 61.83 L28.49 61.00 L28.68 59.91 L29.50 58.72 L33.79 53.52 L34.79 53.06 L35.53 53.06Z M28.49 51.42 L29.13 51.78 L29.95 52.69 L30.14 53.97 L29.86 54.61 L27.31 57.53 L26.67 57.81 L25.94 57.81 L25.02 57.44 L24.38 56.89 L23.93 56.07 L23.84 55.16 L24.02 54.70 L26.76 51.51 L27.21 51.32Z M19.18 46.58 L29.50 26.48 L30.05 26.03 L33.97 28.13 L34.98 28.40 L39.91 28.49 L40.18 28.77 L36.99 31.78 L36.53 32.42 L35.89 33.97 L35.80 36.53 L35.98 38.63 L35.98 43.84 L35.80 46.03 L36.16 47.03 L36.71 47.67 L38.36 48.40 L40.00 48.40 L41.10 48.04 L42.74 47.03 L44.11 45.57 L45.48 43.11 L46.21 40.82 L46.48 39.45 L46.48 38.45 L46.85 37.44 L48.04 36.26 L48.86 36.16 L73.06 56.99 L73.97 58.36 L73.97 59.91 L73.52 60.82 L72.24 61.83 L70.87 62.01 L69.59 61.55 L57.81 51.32 L56.99 50.87 L56.16 50.96 L55.62 51.60 L55.62 52.33 L55.89 52.79 L66.58 62.10 L67.12 63.11 L67.12 64.66 L66.58 65.66 L65.48 66.48 L64.66 66.67 L63.38 66.48 L62.19 65.66 L52.24 56.99 L51.69 56.71 L50.96 56.80 L50.41 57.35 L50.41 58.45 L59.82 66.76 L60.27 67.76 L60.27 68.58 L59.63 69.86 L59.00 70.41 L58.08 70.78 L56.80 70.68 L55.71 69.95 L47.85 63.11 L47.21 62.74 L46.30 62.83 L45.75 63.47 L45.75 64.11 L45.94 64.47 L51.78 69.59 L52.24 70.14 L52.60 70.96 L52.60 72.05 L52.24 72.88 L51.42 73.70 L50.87 73.97 L49.50 74.06 L48.49 73.61 L45.66 71.05 L45.66 70.78 L46.48 69.22 L46.48 67.31 L45.94 66.03 L44.75 64.75 L42.92 63.84 L43.74 61.92 L43.74 60.00 L43.56 59.36 L42.92 58.26 L42.19 57.53 L40.64 56.71 L39.73 56.62 L39.45 56.35 L39.54 54.98 L39.36 53.97 L39.00 53.15 L38.08 52.05 L37.17 51.42 L35.80 50.96 L34.52 50.96 L33.61 51.23 L32.33 52.05 L31.96 52.05 L31.23 50.87 L30.32 50.05 L29.32 49.50 L28.04 49.22 L26.76 49.32 L25.94 49.59 L25.11 50.14 L23.74 51.60 L22.47 50.23 L21.19 48.04 L20.09 47.21 L19.45 46.94Z M37.99 34.16 L38.36 33.42 L39.09 32.60 L45.57 26.94 L48.13 24.93 L49.95 24.20 L51.51 24.02 L55.62 24.38 L67.12 26.48 L69.77 26.48 L72.88 25.39 L73.24 25.39 L73.61 25.94 L80.55 47.12 L79.09 48.04 L77.72 49.68 L75.53 51.69 L73.06 53.42 L72.33 53.61 L51.14 35.25 L49.95 34.34 L48.77 33.97 L47.95 34.06 L46.85 34.52 L46.21 34.98 L45.11 36.26 L44.38 38.36 L44.11 40.82 L43.56 42.28 L42.37 44.38 L40.82 45.84 L39.73 46.30 L38.63 46.30 L38.17 46.12 L37.90 45.75 L38.08 40.73 L37.81 35.34Z M83.93 18.08 L85.02 18.26 L85.75 19.36 L94.06 44.47 L94.06 45.21 L93.88 45.66 L93.06 46.30 L84.75 49.04 L84.11 49.04 L83.74 48.86 L83.01 47.95 L74.61 22.56 L74.70 21.64 L75.43 20.91Z M20.18 17.44 L28.04 21.46 L28.68 22.01 L28.95 22.56 L28.95 23.11 L16.53 47.21 L15.89 47.85 L14.98 48.04 L6.76 43.84 L6.12 43.01 L6.12 42.28 L18.36 18.45 L19.18 17.53Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></g></svg>
+      Hired In <span class="cnt" id="cntHired"></span></button>
+    <button role="tab" id="tabPeople" aria-selected="false" aria-controls="pgPeople">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>
+      People <span class="cnt" id="cntPeople"></span></button>
     <span class="railsect">Papers</span>
     <button role="tab" id="tabRenew" aria-selected="false" aria-controls="pgRenew">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="mkR"><rect width="32" height="32" fill="#fff"/><circle cx="22.5" cy="23" r="7.5" fill="#000"/></mask></defs><g transform="scale(0.75)" stroke-width="2.4"><g mask="url(#mkR)"><path d="M17 4H9a2.5 2.5 0 0 0-2.5 2.5v19A2.5 2.5 0 0 0 9 28h6"/><path d="M17 4l7.5 7.5V15"/><path d="M17 4v5.5a2 2 0 0 0 2 2h5.5"/><path d="M10.5 15h6"/><path d="M10.5 19.5h3"/></g><path d="M27.2 21a5.2 5.2 0 0 0-9.3-1"/><path d="M17.7 17.2v3h3"/><path d="M17.8 25a5.2 5.2 0 0 0 9.3 1"/><path d="M27.3 28.8v-3h-3"/></g></svg>
@@ -1431,10 +1434,6 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 6v4.500M17.700 10.200l-4.300 1.300M15.500 16.900l-2.600-3.700M8.500 16.900l2.600-3.700M6.300 10.200l4.300 1.300"/></svg>
         Tyres</button>
     </div>
-    <span class="railsect">Cost</span>
-    <button role="tab" id="tabHired" aria-selected="false" aria-controls="pgHired">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="mkH"><rect width="24" height="24" fill="#fff"/><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z" fill="#000" stroke="#000" stroke-width="2.3" stroke-linejoin="round"/></g></mask></defs><g mask="url(#mkH)" stroke-width="1"><path d="M3 15.5V3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V10"/><path d="M6.2 6.2h5.6M6.2 9.4h3.6"/></g><g transform="translate(3.9 8.6) scale(0.2)"><path d="M4.02 42.10 L4.20 43.84 L5.11 45.21 L6.39 46.03 L13.88 49.86 L14.52 50.05 L16.26 49.95 L17.08 49.59 L17.99 48.77 L18.45 48.77 L19.45 49.32 L20.73 51.42 L22.28 53.33 L21.83 54.70 L21.83 56.16 L22.47 57.81 L24.02 59.27 L25.02 59.73 L26.30 59.91 L26.48 60.09 L26.48 61.28 L26.76 62.47 L27.67 63.84 L29.41 64.93 L30.05 65.11 L31.42 65.11 L31.69 65.39 L31.78 66.30 L32.15 67.21 L32.79 68.13 L33.42 68.68 L34.34 69.22 L35.34 69.50 L36.80 69.50 L37.08 69.77 L37.63 71.32 L38.17 72.05 L38.90 72.69 L39.91 73.24 L40.91 73.52 L42.19 73.52 L44.20 72.69 L47.58 75.53 L48.31 75.89 L49.50 76.16 L51.51 75.98 L52.88 75.25 L53.97 74.06 L54.52 72.97 L54.61 72.33 L54.89 72.05 L55.98 72.60 L57.26 72.88 L58.72 72.79 L59.91 72.33 L60.91 71.60 L61.46 70.96 L62.10 69.77 L62.47 68.49 L63.84 68.77 L64.93 68.77 L66.30 68.40 L67.31 67.85 L68.58 66.48 L69.13 65.30 L69.32 64.11 L69.50 63.93 L70.41 64.11 L71.96 64.11 L73.33 63.65 L74.34 63.01 L75.34 61.92 L75.80 61.10 L76.07 60.09 L76.07 58.17 L75.80 57.26 L75.25 56.26 L74.34 55.16 L77.72 52.60 L80.64 49.50 L81.10 49.32 L81.37 49.41 L82.28 50.41 L83.65 51.05 L84.84 51.14 L94.61 47.85 L95.80 46.58 L96.16 45.48 L96.16 44.38 L95.80 43.01 L87.58 18.26 L87.12 17.44 L86.30 16.62 L85.66 16.26 L84.57 15.98 L82.47 16.35 L74.25 19.18 L73.52 19.73 L72.79 20.82 L72.60 21.37 L72.60 23.20 L72.05 23.56 L69.59 24.38 L66.39 24.29 L56.89 22.47 L52.69 22.01 L50.41 22.01 L48.77 22.37 L47.31 23.01 L43.01 26.30 L37.17 26.48 L34.89 26.21 L31.23 24.29 L30.87 23.93 L30.87 21.74 L30.41 20.82 L29.22 19.73 L21.00 15.53 L20.46 15.34 L19.18 15.34 L17.72 15.98 L16.99 16.71 L5.48 38.81 L4.20 41.37Z M43.01 66.12 L44.20 67.21 L44.47 67.85 L44.47 68.68 L43.93 69.59 L42.56 71.14 L42.01 71.42 L40.73 71.32 L39.45 70.32 L39.09 69.50 L39.18 68.49 L41.19 66.12 L41.74 65.94Z M40.64 59.00 L41.19 59.45 L41.74 60.55 L41.64 61.74 L41.19 62.47 L37.44 66.94 L36.62 67.40 L35.43 67.40 L34.70 67.03 L33.97 66.21 L33.70 65.39 L33.79 64.57 L34.16 63.84 L38.26 59.00 L39.36 58.63Z M36.44 53.42 L37.08 54.06 L37.44 54.79 L37.44 55.89 L37.08 56.62 L32.15 62.65 L31.42 63.01 L30.32 63.01 L29.50 62.65 L28.77 61.83 L28.49 61.00 L28.68 59.91 L29.50 58.72 L33.79 53.52 L34.79 53.06 L35.53 53.06Z M28.49 51.42 L29.13 51.78 L29.95 52.69 L30.14 53.97 L29.86 54.61 L27.31 57.53 L26.67 57.81 L25.94 57.81 L25.02 57.44 L24.38 56.89 L23.93 56.07 L23.84 55.16 L24.02 54.70 L26.76 51.51 L27.21 51.32Z M19.18 46.58 L29.50 26.48 L30.05 26.03 L33.97 28.13 L34.98 28.40 L39.91 28.49 L40.18 28.77 L36.99 31.78 L36.53 32.42 L35.89 33.97 L35.80 36.53 L35.98 38.63 L35.98 43.84 L35.80 46.03 L36.16 47.03 L36.71 47.67 L38.36 48.40 L40.00 48.40 L41.10 48.04 L42.74 47.03 L44.11 45.57 L45.48 43.11 L46.21 40.82 L46.48 39.45 L46.48 38.45 L46.85 37.44 L48.04 36.26 L48.86 36.16 L73.06 56.99 L73.97 58.36 L73.97 59.91 L73.52 60.82 L72.24 61.83 L70.87 62.01 L69.59 61.55 L57.81 51.32 L56.99 50.87 L56.16 50.96 L55.62 51.60 L55.62 52.33 L55.89 52.79 L66.58 62.10 L67.12 63.11 L67.12 64.66 L66.58 65.66 L65.48 66.48 L64.66 66.67 L63.38 66.48 L62.19 65.66 L52.24 56.99 L51.69 56.71 L50.96 56.80 L50.41 57.35 L50.41 58.45 L59.82 66.76 L60.27 67.76 L60.27 68.58 L59.63 69.86 L59.00 70.41 L58.08 70.78 L56.80 70.68 L55.71 69.95 L47.85 63.11 L47.21 62.74 L46.30 62.83 L45.75 63.47 L45.75 64.11 L45.94 64.47 L51.78 69.59 L52.24 70.14 L52.60 70.96 L52.60 72.05 L52.24 72.88 L51.42 73.70 L50.87 73.97 L49.50 74.06 L48.49 73.61 L45.66 71.05 L45.66 70.78 L46.48 69.22 L46.48 67.31 L45.94 66.03 L44.75 64.75 L42.92 63.84 L43.74 61.92 L43.74 60.00 L43.56 59.36 L42.92 58.26 L42.19 57.53 L40.64 56.71 L39.73 56.62 L39.45 56.35 L39.54 54.98 L39.36 53.97 L39.00 53.15 L38.08 52.05 L37.17 51.42 L35.80 50.96 L34.52 50.96 L33.61 51.23 L32.33 52.05 L31.96 52.05 L31.23 50.87 L30.32 50.05 L29.32 49.50 L28.04 49.22 L26.76 49.32 L25.94 49.59 L25.11 50.14 L23.74 51.60 L22.47 50.23 L21.19 48.04 L20.09 47.21 L19.45 46.94Z M37.99 34.16 L38.36 33.42 L39.09 32.60 L45.57 26.94 L48.13 24.93 L49.95 24.20 L51.51 24.02 L55.62 24.38 L67.12 26.48 L69.77 26.48 L72.88 25.39 L73.24 25.39 L73.61 25.94 L80.55 47.12 L79.09 48.04 L77.72 49.68 L75.53 51.69 L73.06 53.42 L72.33 53.61 L51.14 35.25 L49.95 34.34 L48.77 33.97 L47.95 34.06 L46.85 34.52 L46.21 34.98 L45.11 36.26 L44.38 38.36 L44.11 40.82 L43.56 42.28 L42.37 44.38 L40.82 45.84 L39.73 46.30 L38.63 46.30 L38.17 46.12 L37.90 45.75 L38.08 40.73 L37.81 35.34Z M83.93 18.08 L85.02 18.26 L85.75 19.36 L94.06 44.47 L94.06 45.21 L93.88 45.66 L93.06 46.30 L84.75 49.04 L84.11 49.04 L83.74 48.86 L83.01 47.95 L74.61 22.56 L74.70 21.64 L75.43 20.91Z M20.18 17.44 L28.04 21.46 L28.68 22.01 L28.95 22.56 L28.95 23.11 L16.53 47.21 L15.89 47.85 L14.98 48.04 L6.76 43.84 L6.12 43.01 L6.12 42.28 L18.36 18.45 L19.18 17.53Z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></g></svg>
-      Hired In <span class="cnt" id="cntHired"></span></button>
     <span class="railsect" id="secSystem" style="display:none">System</span>
     <button role="tab" id="tabSettings" aria-selected="false" aria-controls="pgSettings" style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M6 4v4"/><path d="M6 12v8"/><path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M12 4v10"/><path d="M12 18v2"/><path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M18 4v1"/><path d="M18 9v11"/></svg>
@@ -1601,17 +1600,14 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </section>
 
 <section id="pgMap" role="tabpanel" hidden>
-  <div class="mcard mfacts"><div id="mTiles"></div><span class="msp"></span><span class="mapadm" id="mapAdm" style="display:none"><a class="btn" href="#settings/places"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>Places &amp; Sites</a><a class="btn" href="#settings/projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h8"/><path d="M9 21V6"/><path d="M2 6h19"/><path d="M5.5 6L9 3l9 3"/><path d="M3.5 6v3h3V6"/><path d="M18 6v6"/><path d="M16.5 12h3v3h-3z"/></svg>Projects</a></span></div>
-
-  <div id="dayBar1"></div>
-  <div id="dayBoard" hidden></div>
-  <div class="mcard mrow"><div class="filters" id="filters" role="group" aria-label="Show only these kinds"></div><div id="mDayR"></div></div>
-
-  <div class="mcard mmain">
-    <div class="mleft"><div id="mCal"></div><div class="mlist" id="rings"></div></div>
-    <div class="mapbox"><svg class="uae" id="uae"></svg></div>
+  <div id="mTiles" hidden></div><span id="mapAdm" hidden></span><div id="dayBar1" hidden></div><div id="mDayR" hidden></div>
+  <div class="mcard mrow"><div class="filters" id="filters" role="group" aria-label="Show only these kinds"></div></div>
+  <div class="mcard mrings"><div class="mlist" id="rings"></div></div>
+  <div class="mtop">
+    <div class="mcard mcalbox"><div id="mCal"></div></div>
+    <div class="mcard mapbox"><svg class="uae" id="uae"></svg></div>
   </div>
-
+  <div id="dayBoard"></div>
   <div id="flagBox"></div>
   <div id="siteDetail"></div>
   <div id="archivedBox"></div>
@@ -1696,6 +1692,28 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
 #pgMap .uae{width:100%;height:100%;border-radius:0;--uae:var(--surface);--uae-line:color-mix(in srgb,var(--muted) 45%,transparent);--rule:color-mix(in srgb,var(--muted) 40%,transparent)}
 #pgMap .uae .pin{cursor:pointer}
 #pgMap #siteDetail .sh{margin-top:6px}
+/* Trucks page (21 Dec 2026): rings in one row, calendar and map side by side, the day board under them */
+#pgMap .mrings{padding:4px 8px}
+#pgMap .mrings .mlist{display:flex;flex-direction:row;gap:4px;overflow-x:auto;overflow-y:hidden;flex:none;min-height:0}
+#pgMap .mrings .mpl{width:auto;flex:none;border:0;border-radius:10px;padding:6px 14px;white-space:nowrap}
+#pgMap .mrings .mpl.on{background:var(--warn-w)}
+#pgMap .mtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;height:380px;margin:0 0 10px}
+#pgMap .mtop .mcard{margin:0;overflow:hidden;min-height:0}
+#pgMap .mtop .mcalbox{padding:10px 14px;overflow:auto}
+#pgMap .mtop .mapbox{height:100%}
+#pgMap #mCal{border:0;padding:0}
+#pgMap #mCal .dl-pop .dc{font-size:14px;padding:9px 0}
+#pgMap #mCal .dl-pop .dc.today{box-shadow:inset 0 0 0 2px #253A89}
+#pgMap .mcf{margin-top:12px}
+#pgMap .mcf button{margin-left:0}
+#pgMap .mcf .sp{flex:1}
+#pgMap #dayBoard{margin:0 0 10px}
+#pgMap #dayBoard .dl-tool{margin:0 0 8px}
+#dayBoard .dl-card{display:flex;align-items:center;gap:7px}
+#dayBoard .dl-card .dl-ic{width:46px;height:22px;object-fit:contain;flex:none}
+#dayBoard .dl-card .dl-ct{display:block}
+@media (max-width:820px){#pgMap .mtop{grid-template-columns:1fr;height:auto}#pgMap .mtop .mapbox{height:340px}}
+
 @media (max-width:820px){
   #pgMap .mmain{grid-template-columns:1fr;height:auto}
   #pgMap .mleft{border-right:0}
@@ -2380,19 +2398,14 @@ let drawLeads = ()=>{};
   const ORDER = ['3XL Truck','Six Wheel','Trailer','Equipment','Other Vehicle','Car / Light Vehicle'];
   function renderChips(){
     const box = el('filters');
-    const names = ORDER.filter(c=>CLS.includes(c)).concat(CLS.filter(c=>!ORDER.includes(c)));
+    const names = ['3XL Truck','Six Wheel'].filter(c=>CLS.includes(c));
     box.innerHTML =
-      `<button type="button" class="fchip${FILT.size?'':' on'}" data-cls="" aria-pressed="${!FILT.size}">Everything <b>${ALL.filter(ownOK).length}</b></button>`
-      + names.filter(c=>clsN(c)||FILT.has(c)).map(c=>`<button type="button" class="fchip${FILT.has(c)?' on':''}" data-cls="${esc(c)}" aria-pressed="${FILT.has(c)}"><span class="sw" style="background:${SC[cix(c)]}"></span>${esc(LBL[c]||c)} <b>${clsN(c)}</b></button>`).join('')
-      + `<button type="button" class="fchip${OWN==='hired'?' on':''}" data-own="hired" aria-pressed="${OWN==='hired'}"><span class="sw hire"></span>Hired in <b>${ownN('hired')}</b></button>`;
+      `<button type="button" class="fchip${FILT.size>1?' on':''}" data-cls="" aria-pressed="${FILT.size>1}">All trucks <b>${names.reduce((a,c)=>a+clsN(c),0)}</b></button>`
+      + names.map(c=>`<button type="button" class="fchip${FILT.size===1&&FILT.has(c)?' on':''}" data-cls="${esc(c)}" aria-pressed="${FILT.size===1&&FILT.has(c)}"><span class="sw" style="background:${SC[cix(c)]}"></span>${esc(LBL[c]||c)} <b>${clsN(c)}</b></button>`).join('');
     box.querySelectorAll('.fchip').forEach(b=>{ b.onclick = ()=>{
-      if(b.dataset.own){ OWN = OWN === 'hired' ? 'ours' : 'hired'; }
-      else {
-        const c = b.dataset.cls;
-        if(!c) FILT.clear();
-        else if(FILT.has(c)) FILT.delete(c);
-        else FILT.add(c);
-      }
+      const c = b.dataset.cls;
+      if(!c || (FILT.size === 1 && FILT.has(c))){ FILT.clear(); names.forEach(n=>FILT.add(n)); }
+      else { FILT.clear(); FILT.add(c); }
       apply();
     };});
   }
@@ -6889,11 +6902,12 @@ document.addEventListener('click', e => {
       <div class="dl-sm" style="margin-top:6px"><i class="sv" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#1D9E75"></i> saved &nbsp; <i class="dr" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#EF9F27"></i> not locked</div></div>`;
   }
 
+  const icOf = v => { const u = typeof ICONS !== 'undefined' && ICONS[v.cls === 'Six Wheel' ? 'Sixwheel' : '3XL Sy']; return u ? '<img class="dl-ic" src="' + u + '" alt="">' : ''; };
   function cardHtml(v, r, can){
     const sv = rowOf(S.day, v._id), lk = sv && sv.locked, drag = can && (!lk || isAdmin());
     const col = CLS_COL[v.cls] || '#888780';
     const tip = v.plate + (v.driver ? ' · ' + v.driver : '') + ((v.kids && v.kids.length) ? ' · pulling ' + v.kids.join(', ') : '') + (r && r.activity ? ' · ' + r.activity : '') + (lk ? ' · saved' : '');
-    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}${drag ? '<b class="dl-ed" data-a="editc" data-vid="' + v._id + '" title="Note">&#9998;</b>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i>${r && r.note ? '<i class="dl-nt">' + e(r.note) + '</i>' : ''}</div>`;
+    return `<div class="dl-card${S.pick === v._id ? ' pick' : ''}${S.draft[v._id] ? ' dirty' : ''}" ${drag ? 'draggable="true"' : ''} data-vid="${v._id}" style="border-left-color:${col}" title="${e(tip)}">${icOf(v)}<span class="dl-ct">${e(v.plate)}${(v.kids && v.kids.length) ? ' <span class="dl-sm">+tr</span>' : ''}${drag ? '<b class="dl-ed" data-a="editc" data-vid="' + v._id + '" title="Note">&#9998;</b>' : ''}<i>${e(shortName(v.driver) || 'No driver')}</i>${r && r.note ? '<i class="dl-nt">' + e(r.note) + '</i>' : ''}</span></div>`;
   }
   const boxRows = key => sortedRows(S.chip).filter(x => boxKey(x.r) === key);
   const colorPick = (name, cur) => '<span class="dl-cols">' + TYPES.map(t => `<label title="${t[0]}"><input type="radio" name="${name}" value="${t[0]}"${cur === t[0] ? ' checked' : ''}><i style="background:${t[1]}"></i></label>`).join('') + '</span>';
@@ -6923,25 +6937,13 @@ document.addEventListener('click', e => {
     const cal = document.getElementById('mCal'), dayR = document.getElementById('mDayR');
     barHosts().forEach(([h, w]) => {
       if(!S.ready){ h.innerHTML = ''; if(cal) cal.innerHTML = ''; if(dayR) dayR.innerHTML = ''; return; }
-      const can = canEdit(S.chip), setup = S.mode === 'setup';
-      if(cal) cal.innerHTML = setup ? '' : calendar() + '<div class="mcf"><b>' + longD(S.day) + '</b>' + status() + '<button type="button" class="dl-p" data-a="today">Today</button></div>';
-      if(dayR) dayR.innerHTML = setup ? '' : '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
-      if(!setup){ h.innerHTML = ''; return; }
-      const chips = setup ? CHIPS.map(c => `<button type="button" class="dl-p ${S.chip === c[0] ? 'on' : ''}" data-a="chip" data-c="${c[0]}">${c[1]}</button>`).join('') : '';
-      const right = setup
-        ? status() + '<button class="dl-b" data-a="xl">Download</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '<button class="dl-b" data-a="mode" data-m="view">Back to the map</button>'
-        : '<span class="dl-sm">Viewing only</span> ' + status() + '<button class="dl-b" data-a="mode" data-m="setup">Set up this day</button>';
-      h.innerHTML = `<div class="dl-tool">${setup ? '<b class="dl-day">' + longD(S.day) + '</b>' : '<button type="button" class="dl-date" data-a="calt" data-w="' + w + '" aria-haspopup="true">' + longD(S.day) + ' &#9662;</button>'}<button type="button" class="dl-p" data-a="today">Today</button>${setup ? '<span class="dl-gap"></span>' + chips + '<span class="dl-gap"></span><input id="dlFind" class="dl-find" type="search" placeholder="Truck no. or driver name" aria-label="Find a truck or driver" autocomplete="off" value="' + e(S.find) + '"><span id="dlFindN" class="dl-sm"></span>' : ''}<span class="dl-sp"></span>
-        ${right}
-        ${!setup && S.calOpen === w ? calendar() : ''}</div>
-        ${ENV === 'test' ? `<div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() && setup ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>` : ''}`;
+      const can = canEdit(S.chip);
+      if(cal) cal.innerHTML = calendar() + '<div class="mcf"><b>' + longD(S.day) + '</b>' + status() + '<span class="sp"></span><button type="button" class="dl-p" data-a="today">Today</button><button class="dl-b" data-a="xl">Download</button>' + (can ? '<button class="dl-p on" data-a="save"' + (S.busy ? ' disabled' : '') + '>Save day</button>' : '') + '</div>';
+      if(dayR) dayR.innerHTML = '';
+      h.innerHTML = '';
     });
   }
-  function applyMode(){
-    const pg = document.getElementById('pgMap'), b = boardHost(); if(!pg || !b) return;
-    const setup = S.mode === 'setup';
-    Array.from(pg.children).forEach(c => { if(c.id === 'dayBar1') return; if(c === b){ c.hidden = !setup; return; } if(setup) c.setAttribute('data-dlh', '1'), c.hidden = true; else if(c.getAttribute('data-dlh')){ c.removeAttribute('data-dlh'); c.hidden = false; } });
-  }
+  function applyMode(){ const b = boardHost(); if(b) b.hidden = false; }
 
   /* Search: marks the matching cards and brings the first one into view. */
   function markFind(scroll){
@@ -6958,11 +6960,11 @@ document.addEventListener('click', e => {
   function paintBoard(){
     const host = boardHost(); if(!host) return;
     if(!S.ready){ host.innerHTML = '<p class="cap">' + (S.err ? e(S.err) : 'Loading the daily locations…') + '</p>'; return; }
-    if(S.mode !== 'setup') return;
     const can = canEdit(S.chip), rows = sortedRows(S.chip), unit = S.chip === 'trucks' ? 'trucks' : 'vehicles';
     const lockedDirty = Object.keys(S.draft).some(id => { const r = rowOf(S.day, +id); return r && r.locked; });
     const dirty = Object.keys(S.draft).length, pool = rows.filter(x => boxKey(x.r) === 'pool').length;
-    host.innerHTML = `<div class="dl-two"><aside class="dl-cal">${calendar()}</aside><div class="dl-main">
+    host.innerHTML = `<div class="dl-main"><div class="dl-tool"><b class="dl-day">Set up this day</b><span class="dl-gap"></span><input id="dlFind" class="dl-find" type="search" placeholder="Truck no. or driver name" aria-label="Find a truck or driver" autocomplete="off" value="${e(S.find)}"><span id="dlFindN" class="dl-sm"></span><span class="dl-sp"></span></div>
+      ${ENV === 'test' ? `<div class="dl-testline">TEST VERSION: test records only. Nothing here changes the fleet.${isAdmin() ? (S.clr ? ' <button class="dl-b" data-a="clearyes">Yes, clear all test days</button> <button class="dl-b" data-a="clearno">Cancel</button>' : ' <button class="dl-b" data-a="clear">Clear test days</button>') : ''}</div>` : ''}
       <div class="dl-sum">${rows.length} ${unit} (${mixHtml(rows)}), ${rows.length - pool} placed${pool ? ', ' + pool + ' not placed' : ''}${dirty ? ', ' + dirty + ' moved' : ''}. Every card starts where it was on the last working day. Drag a card to another box, or tap a card and then a box.</div>
       ${S.err ? '<div class="dl-msg bad">' + e(S.err) + '</div>' : ''}${S.msg ? '<div class="dl-msg ok">' + e(S.msg) + '</div>' : ''}
       ${lockedDirty ? `<div class="dl-note"><label for="dlNote"><b>This day is saved.</b> Write why you are changing it (kept in the log):</label><input id="dlNote" type="text" value="${e(S.note)}" maxlength="200"></div>` : ''}
@@ -6970,7 +6972,7 @@ document.addEventListener('click', e => {
       ${pool ? boxHtml('pool', rows, can, 'pool') : ''}
       <div class="dl-hd">Boxes</div>
       <div class="dl-grid">${boxKeys().map(k => boxHtml(k, rows, can)).join('')}</div>
-      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Location, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Activity"><label>Colour:</label>${colorPick('dlNc', '')}<button class="dl-b" data-a="newbox">Add box</button></div>` : ''}</div></div>`;
+      ${isAdmin() ? `<div class="dl-add"><label for="dlNs">New box:</label><input id="dlNs" type="text" maxlength="60" placeholder="Location, e.g. Fujairah"><input id="dlNt" type="text" maxlength="120" placeholder="Activity"><label>Colour:</label>${colorPick('dlNc', '')}<button class="dl-b" data-a="newbox">Add box</button></div>` : ''}</div>`;
     markFind();
   }
 
@@ -7114,7 +7116,7 @@ document.addEventListener('click', e => {
 })();
 
 el('cntRenew').textContent = renewFlagged;
-el('cntMap').textContent = M.fleet;
+el('cntMap').textContent = Object.values(F.vehicles).filter(v => (v.cls === '3XL Truck' || v.cls === 'Six Wheel') && v.fleet === 'In fleet').length;
 const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
                map:['tabMap','pgMap'], people:['tabPeople','pgPeople'], projects:['tabProjects','pgProjects'],
                hired:['tabHired','pgHired'], fines:['tabFines','pgFines'], acc:['tabRec','pgAcc'],
@@ -7187,7 +7189,7 @@ function openTyres(){
 }
 /* ---- Projects (16 Dec 2026): one page per project, built from the daily timesheets (table timesheet_days) ---- */
 let PJ = null, pjId = '', pjView = 'map', pjOwn = 'all', pjMT = '', pjMetric = 'h', pjDay = 0, pjMonth = '', pjFind = '', pjType = '', pjCss = false;
-const SITE_PHOTO = [[/^dic/i, 'assets/site-dic.jpg'], [/jabel|fala yard/i, 'assets/site-jabelali.jpg']];
+const SITE_PHOTO = [[/^dic/i, 'assets/site-dic.jpg', 'background-size:150% auto;background-position:83% 46%'], [/jabel|fala yard/i, 'assets/site-jabelali.jpg', '']];
 const PJ_PHOTO = [[/amia/i, 'assets/proj-amia.jpg'], [/vindera|rmc/i, 'assets/proj-rmc.jpg'], [/dutco.*1b/i, 'assets/proj-dutco1b.jpg'], [/dutco/i, 'assets/proj-dutco.jpg'], [/fibrex.*3a/i, 'assets/proj-fibrex.jpg']];
 const pjX = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const PJ_COL = {'Excavator':'#a81f1f','Bobcat':'#a81f1f','Roller':'#a81f1f','Grader':'#a81f1f','Shovel / Loader':'#a81f1f','JCB':'#a81f1f','Compactor':'#a81f1f','Six Wheel':'#4aa8e0','3XL Truck':'#2f52a8','Trailer':'#ef7d1a','Water Tanker':'#ffd21e','Bus':'#ffd21e','Other':'#ffd21e','Car':'#2e9e4f'};
@@ -7357,7 +7359,7 @@ function pjHome(ids, body){
     const ph = (PJ_PHOTO.find(p => p[0].test(P.name)) || [])[1] || '';
     return `<button type="button" class="pjc" data-pj="${P.id}"${ph ? ` style="background-image:url('${ph}')"` : ''}><b>${pjX(P.name)}</b><span class="big">${pjFmt(hrs)}</span><small>hours this month</small><small>${P.list.length} machines · ${P.list.filter(m => m.fala).length} Fala · ${P.list.filter(m => !m.fala).length} hired</small>${last ? `<small>timesheet up to ${new Date(last + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'})}</small>` : ''}</button>`; }).join('')}</div>`;
   const sv = window.SITEVIEW, yards = ['DIC Yard', 'Fala Yard Jabel Ali'].map(n => (window.APPSITES || []).find(x => x.name === n)).filter(Boolean);
-  if(sv && yards.length) body.querySelector('.pjgrid').insertAdjacentHTML('afterend', `<h2 style="margin:26px 0 2px">Our sites</h2><p class="cap">What stands at our own yards now, from the Map page. No timesheet.</p><div class="pjgrid">${yards.map(y => { const at = sv.at(y.name); if(!at) return ''; return `<button type="button" class="pjc" data-site="${y.id}"${(SITE_PHOTO.find(p => p[0].test(y.name)) || [])[1] ? ` style="background-image:url('${SITE_PHOTO.find(p => p[0].test(y.name))[1]}')"` : ''}><b>${pjX(y.name)}</b><span class="big">${at.all.length}</span><small>vehicles and machines there now</small><small>${at.own.length} ours · ${at.hired.length} hired</small></button>`; }).join('')}</div>`);
+  if(sv && yards.length) body.querySelector('.pjgrid').insertAdjacentHTML('afterend', `<h2 style="margin:26px 0 2px">Our sites</h2><p class="cap">What stands at our own yards now, from the Map page. No timesheet.</p><div class="pjgrid">${yards.map(y => { const at = sv.at(y.name); if(!at) return ''; return `<button type="button" class="pjc" data-site="${y.id}"${(SITE_PHOTO.find(p => p[0].test(y.name)) || [])[1] ? ` style="background-image:url('${SITE_PHOTO.find(p => p[0].test(y.name))[1]}');${SITE_PHOTO.find(p => p[0].test(y.name))[2]}"` : ''}><b>${pjX(y.name)}</b><span class="big">${at.all.length}</span><small>vehicles and machines there now</small><small>${at.own.length} ours · ${at.hired.length} hired</small></button>`; }).join('')}</div>`);
   body.querySelectorAll('[data-site]').forEach(b => b.onclick = () => { location.hash = '#projects/s/' + b.dataset.site; });
   body.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { location.hash = '#projects/' + b.dataset.pj; });
 }
@@ -7385,7 +7387,7 @@ function pjSite(id, body){
   const oR = SV.rows(at.tops, pass), hR = SV.rows(at.hired, pass), nO = sel.filter(v => !v.hired).length, nHh = sel.filter(v => v.hired).length;
   const numbered = h => h.replace(/<td class="pjn"><\/td>/g, () => `<td class="n0">${++cn}</td>`);
   body.innerHTML = `<div class="crumb" style="margin:0 0 8px;font-size:12.5px"><a href="#projects" style="color:var(--brand);text-decoration:none">Projects</a> › <b>${pjX(st.name)}</b></div>
-  <div class="pjhero ph pjsite"${(SITE_PHOTO.find(p => p[0].test(st.name)) || [])[1] ? ` style="background-image:url('${SITE_PHOTO.find(p => p[0].test(st.name))[1]}')"` : ''}><div class="shade"></div><div class="cap">${pjX(st.name)} · Our site</div><div class="live"><i></i>Standing there now</div>
+  <div class="pjhero ph pjsite"${(SITE_PHOTO.find(p => p[0].test(st.name)) || [])[1] ? ` style="background-image:url('${SITE_PHOTO.find(p => p[0].test(st.name))[1]}');${SITE_PHOTO.find(p => p[0].test(st.name))[2]}"` : ''}><div class="shade"></div><div class="cap">${pjX(st.name)} · Our site</div><div class="live"><i></i>Standing there now</div>
     <div class="bign">${at.all.length}<small>vehicles and machines</small></div><div class="sub">No timesheet</div>
     <div class="mono">OURS <b>${at.own.length}</b> &nbsp; HIRED <b>${nH}</b></div></div>
   <div class="pjmv"><div class="pjsm"><div class="pjsmap">${SV.small(at.site, null, ov)}</div><div class="pjsmcap">${pjX(st.name)}</div></div>
