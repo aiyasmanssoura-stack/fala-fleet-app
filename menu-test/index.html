@@ -459,7 +459,7 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
 #pgHired .hmsw button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
 #pgHired .hmstrip{margin:0}
 #pgHired .hmtop{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0 12px;align-items:start}
-#pgHired .hmmap{height:300px;border:1px solid var(--ring);border-radius:12px;overflow:hidden;background:var(--sea,#e6eef8)}
+#pgHired .hmmap{position:relative;height:300px;border:1px solid var(--ring);border-radius:12px;overflow:hidden;background:var(--sea,#e6eef8)}
 #pgHired .hmmap .pin{cursor:pointer}
 @media (max-width:900px){#pgHired .hmtop{grid-template-columns:1fr}#pgHired .hmmap{height:240px}}
 #pgHired .hmstrip button{font:inherit;display:flex;flex-direction:column;align-items:center;min-width:64px;border:1px solid var(--ring);background:var(--surface);border-radius:9px;padding:6px 12px;cursor:pointer;color:var(--ink);font-size:12px}
@@ -1112,6 +1112,9 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 #pgMap .mapzoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px;z-index:5}
 #pgMap .mapzoom button{width:32px;height:32px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;font:inherit;font-size:18px;font-weight:600;cursor:pointer;line-height:1}
 #pgMap .mapzoom button:hover{border-color:var(--brand)}
+#pgHired .mapzoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px;z-index:5}
+#pgHired .mapzoom button{width:32px;height:32px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;font:inherit;font-size:18px;font-weight:600;cursor:pointer;line-height:1}
+#pgHired .mapzoom button:hover{border-color:var(--brand)}
 #pgMap .uae{cursor:grab;touch-action:none}
 .dl-tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;position:relative}
 .dl-tool .dl-gap{width:6px}.dl-tool .dl-sp{flex:1}
@@ -2471,16 +2474,42 @@ let drawLeads = ()=>{};
         .replace(/(<td class="id"><span class="clsdot[^"]*"[^>]*><\/span>)([^<]+)/, (m0, a0, pl) => a0 + '<a class="plk" href="#' + (v.hired ? 'h' : 'v') + '/' + encodeURIComponent(pl.trim()) + '">' + pl + '</a>');
       return tops.map(v => (pass(v) ? rw(v, false) : '') + (v.kids || []).filter(pass).map(k => rw(k, true)).join('')).join('');
     },
-    multi(items, sel){
-      const pts = items.map(it => { const s2 = D.sites.find(x => x.name === it.site); return s2 && s2.lat != null ? {name:it.name, n:it.n, xy:xy(s2)} : null; }).filter(Boolean);
-      if(!pts.length) return '<div class="sm" style="padding:30px 16px;text-align:center">No project has a point on the map yet.</div>';
-      const xs = pts.map(q => q.xy[0]), ys = pts.map(q => q.xy[1]), a = 0.5;
-      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      const w = Math.max((x1 - x0) * 1.6, (y1 - y0) * 1.6 / a, W / 10), h = w * a, vx = (x0 + x1) / 2 - w / 2, vy = (y0 + y1) / 2 - h / 2;
-      const pins = pts.map(q => { const r = w * 0.03 + Math.sqrt(q.n) * w * 0.004, on = q.name === sel;
-        return `<g class="pin" data-proj="${esc(q.name)}"><title>${esc(q.name)}: ${q.n}</title>` + (on ? `<circle cx="${q.xy[0]}" cy="${q.xy[1]}" r="${r + w * 0.008}" fill="none" stroke="#d9a400" stroke-width="${w * 0.004}"/>` : '') +
-          `<circle cx="${q.xy[0]}" cy="${q.xy[1]}" r="${r}" fill="var(--surface)" stroke="var(--hire,#d9822b)" stroke-width="${w * 0.006}"/><text x="${q.xy[0]}" y="${q.xy[1]}" text-anchor="middle" dominant-baseline="central" font-size="${r * 0.95}" font-weight="700" fill="var(--ink)">${q.n}</text></g>`; }).join('');
-      return `<svg viewBox="${vx} ${vy} ${w} ${h}" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">${g}${pins}</svg>`;
+    multi(box, items, sel){
+      const pts = () => items.map(it => { const s2 = D.sites.find(x => x.name === it.site); return s2 && s2.lat != null ? Object.assign({}, it, {xy:xy(s2)}) : null; }).filter(Boolean);
+      let H0 = box._hm;
+      if(!H0){
+        const st = {VB:{x:0, y:0, w:W, h:H}, items:[], sel:'', fitted:false}; H0 = box._hm = st;
+        box.innerHTML = '<svg class="hmsvg" style="width:100%;height:100%;display:block;touch-action:none">' + g + '<g class="hpins"></g></svg><div class="mapzoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="fit" aria-label="Show the projects" style="font-size:12px">Fit</button></div>';
+        const sv = box.querySelector('svg'), ratio = () => (sv.clientWidth && sv.clientHeight) ? sv.clientHeight / sv.clientWidth : 0.5;
+        const draw = () => { sv.setAttribute('viewBox', st.VB.x + ' ' + st.VB.y + ' ' + st.VB.w + ' ' + st.VB.h);
+          const k = sv.clientWidth ? st.VB.w / sv.clientWidth : 1;
+          box.querySelector('.hpins').innerHTML = st.pts.map(q => { const [cx, cy] = q.xy, r = (10 + Math.sqrt(q.n) * 2.4) * k, wd = 6 * k, rr = r - wd / 2, C = 2 * Math.PI * rr; let off = 0;
+            let o = `<g class="pin" data-proj="${esc(q.name)}"><title>${esc(q.name)}: ${q.n}</title>`;
+            if(q.name === st.sel) o += `<circle cx="${cx}" cy="${cy}" r="${r + 3 * k}" fill="none" stroke="#d9a400" stroke-width="${3 * k}"/>`;
+            o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--surface)"/>`;
+            for(const [col, n] of q.segs){ const len = C * n / q.n; o += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`; off += len; }
+            return o + `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${12.5 * k}" font-weight="700" fill="var(--ink)">${q.n}</text></g>`; }).join(''); };
+        const fit = () => { const P = st.pts, a = ratio(); if(!P.length){ st.VB = {x:0, y:H / 2 - W * a / 2, w:W, h:W * a}; return draw(); }
+          const xs = P.map(q => q.xy[0]), ys = P.map(q => q.xy[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+          const pw = sv.clientWidth || 600, pad = Math.max(0.5, 1 - 120 / pw), w = Math.max((x1 - x0) / pad, (y1 - y0) / a / 0.82, W / 6), h = w * a;
+          st.VB = {x:(x0 + x1) / 2 - w / 2, y:(y0 + y1) / 2 - h / 2, w, h}; draw(); };
+        const mid = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const move = (x, y, w, h) => { st.VB = {x:mid(x + w / 2, 0, W) - w / 2, y:mid(y + h / 2, 0, H) - h / 2, w, h}; draw(); };
+        const zoomBy = (f, fx, fy) => { const B = st.VB, nw = mid(B.w * f, W / 40, W * 1.5), nh = nw * B.h / B.w, px = fx == null ? B.x + B.w / 2 : fx, py = fy == null ? B.y + B.h / 2 : fy; move(px - (px - B.x) / B.w * nw, py - (py - B.y) / B.h * nh, nw, nh); };
+        box.querySelector('.mapzoom').onclick = ev => { const t = ev.target.closest('button'); if(!t) return; if(t.dataset.z === 'in') zoomBy(0.6); else if(t.dataset.z === 'out') zoomBy(1 / 0.6); else fit(); };
+        const pt = ev => { const r = sv.getBoundingClientRect(); return [st.VB.x + (ev.clientX - r.left) / r.width * st.VB.w, st.VB.y + (ev.clientY - r.top) / r.height * st.VB.h]; };
+        sv.addEventListener('wheel', ev => { ev.preventDefault(); const p = pt(ev); zoomBy(ev.deltaY < 0 ? 0.8 : 1.25, p[0], p[1]); }, {passive:false});
+        let drag = null;
+        sv.addEventListener('pointerdown', ev => { const pin = ev.target.closest('.pin'); drag = {cx:ev.clientX, cy:ev.clientY, vb:Object.assign({}, st.VB), proj:pin ? pin.dataset.proj : '', moved:false}; sv.setPointerCapture(ev.pointerId); });
+        sv.addEventListener('pointermove', ev => { if(!drag) return; const dx = ev.clientX - drag.cx, dy = ev.clientY - drag.cy; if(!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return; drag.moved = true; const r = sv.getBoundingClientRect(), B = drag.vb; move(B.x - dx / r.width * B.w, B.y - dy / r.height * B.h, B.w, B.h); });
+        sv.addEventListener('pointerup', () => { if(drag && !drag.moved && drag.proj) box.dispatchEvent(new CustomEvent('pinpick', {detail:drag.proj})); drag = null; });
+        sv.addEventListener('pointercancel', () => { drag = null; });
+        st.draw = draw; st.fit = fit;
+        if(window.ResizeObserver) new ResizeObserver(() => { if(sv.clientWidth) st.fit(); }).observe(sv);
+      }
+      H0.pts = pts(); H0.sel = sel || '';
+      if(!H0.pts.length){ box._hm = null; box.innerHTML = '<div class="sm" style="padding:30px 16px;text-align:center">No project has a point on the map yet.</div>'; return; }
+      if(!H0.fitted){ H0.fitted = true; H0.fit(); } else H0.draw();
     },
     small(s2, pass, ov){
       if(!s2 || s2.lat == null) return '<div class="sm" style="padding:30px 16px;text-align:center">This place has no point on the map yet.</div>';
@@ -5795,11 +5824,11 @@ let drawLeads = ()=>{};
       el('hMstrip').innerHTML = `<button type="button" class="trow${hmType ? '' : ' on'}" data-ht="">${pic(kinds[0] || '')}<b>${rows0.length}</b><span>All</span></button>` + kinds.map(k => `<button type="button" class="trow${hmType === k ? ' on' : ''}" data-ht="${esc(k)}">${pic(k)}<b>${cnt[k]}</b><span>${esc(k)}</span></button>`).join('');
       const mm = el('hMmap'); mm.parentNode.style.gridTemplateColumns = arch ? '1fr' : ''; mm.style.display = arch ? 'none' : '';
       if(!arch && window.SITEVIEW){
-        const pc = {}, ps = {};
-        rows0.filter(x => !hmType || x.kind === hmType).forEach(x => { pc[x.proj] = (pc[x.proj] || 0) + 1; ps[x.proj] = x.pid; });
+        const pc = {}, ps = {}, pk = {};
+        rows0.filter(x => !hmType || x.kind === hmType).forEach(x => { pc[x.proj] = (pc[x.proj] || 0) + 1; ps[x.proj] = x.pid; const q = pk[x.proj] || (pk[x.proj] = {}); q[x.kind] = (q[x.kind] || 0) + 1; });
         if(hmProj && !pc[hmProj]) hmProj = '';
-        const items = Object.keys(pc).map(nm => { const pr = (window.APPPROJECTS || []).find(q => String(q.id) === String(ps[nm])), st = pr && (window.APPSITES || []).find(q => q.id === pr.site_id); return {name:nm, n:pc[nm], site:st ? st.name : ''}; });
-        mm.innerHTML = window.SITEVIEW.multi(items, hmProj);
+        const items = Object.keys(pc).map(nm => { const pr = (window.APPPROJECTS || []).find(q => String(q.id) === String(ps[nm])), st = pr && (window.APPSITES || []).find(q => q.id === pr.site_id); return {name:nm, n:pc[nm], site:st ? st.name : '', segs:Object.keys(pk[nm]).map(kd => [PJ_COL[kd] || '#999', pk[nm][kd]])}; });
+        window.SITEVIEW.multi(mm, items, hmProj);
       }
       const rows = rows0.filter(x => (!hmType || x.kind === hmType) && (arch || !hmProj || x.proj === hmProj));
       const grp = arch ? null : (homeView === 'firm' ? 'firm' : 'proj');
@@ -5820,9 +5849,9 @@ let drawLeads = ()=>{};
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('#hMsw [data-hm]'); if(b){ hmView = b.dataset.hm; hmType = ''; paintMonth(); return; }
-    const t = e.target.closest && e.target.closest('#hMstrip [data-ht]'); if(t){ hmType = t.dataset.ht; paintMonth(); return; }
-    const q = e.target.closest && e.target.closest('#hMmap .pin'); if(q){ hmProj = hmProj === q.dataset.proj ? '' : q.dataset.proj; paintMonth(); }
+    const t = e.target.closest && e.target.closest('#hMstrip [data-ht]'); if(t){ hmType = t.dataset.ht; paintMonth(); }
   });
+  el('hMmap').addEventListener('pinpick', e => { hmProj = hmProj === e.detail ? '' : e.detail; paintMonth(); });
 
   window.__machineCard = (p) => machineCard(p);
   function machineCard(plate){
