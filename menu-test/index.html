@@ -2426,13 +2426,13 @@ let drawLeads = ()=>{};
       const rw = (v, kid) => row(v, kid, false).replace(/^((?:[\s\S]*?<\/td>){3})/, '$1<td class="l">' + own(v) + '</td>');
       return tops.map(v => (pass(v) ? rw(v, false) : '') + (v.kids || []).filter(pass).map(k => rw(k, true)).join('')).join('');
     },
-    small(s2, pass){
+    small(s2, pass, ov){
       if(!s2 || s2.lat == null) return '<div class="sm" style="padding:30px 16px;text-align:center">This place has no point on the map yet.</div>';
-      const [cx, cy] = xy(s2), w = 70, h = w * 0.8, all = flat(s2.v).filter(pass || (() => true)), n = all.length, r = 7 + Math.sqrt(n) * 0.9, wd = 3.2, rr = r - wd / 2, C = 2 * Math.PI * rr;
+      const [cx, cy] = xy(s2), w = 70, h = w * 0.8, all = ov ? [] : flat(s2.v).filter(pass || (() => true)), n = ov ? ov.n : all.length, r = 7 + Math.sqrt(n) * 0.9, wd = 3.2, rr = r - wd / 2, C = 2 * Math.PI * rr;
       let off = 0, ring2 = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--surface)"/>`;
-      for(const c of CLS){ const k = all.filter(v => v.cls === c).length; if(!k) continue; const len = C * k / n;
-        ring2 += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${SC[cix(c)]}" stroke-width="${wd}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`; off += len; }
-      const hn = all.filter(v => v.hired).length;
+      for(const [col, k] of (ov ? ov.segs : CLS.map(c => [SC[cix(c)], all.filter(v => v.cls === c).length]))){ if(!k) continue; const len = C * k / n;
+        ring2 += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`; off += len; }
+      const hn = ov ? ov.hired : all.filter(v => v.hired).length;
       if(hn){ const Ro = r + 1.7, Co = 2 * Math.PI * Ro, len = Co * hn / n;
         ring2 += `<circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="var(--hire-w)" stroke-width="1.8"/><circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="var(--hire)" stroke-width="1.8" stroke-dasharray="${len} ${Co - len}" transform="rotate(-90 ${cx} ${cy})"><title>${hn} of ${n} hired in</title></circle>`; }
       ring2 += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${r * 0.9}" font-weight="700" fill="var(--ink)">${n}</text>`;
@@ -7326,7 +7326,7 @@ function pjDraw(body){
     const nF2 = P.list.filter(m => m.fala).length;
     const pr2 = (window.APPPROJECTS || []).find(x => String(x.id) === String(P.id)), st2 = pr2 && (window.APPSITES || []).find(x => x.id === pr2.site_id);
     const at2 = st2 && window.SITEVIEW ? window.SITEVIEW.at(st2.name) : null;
-    const sm2 = at2 ? `<div class="pjsm"><div class="pjsmap">${window.SITEVIEW.small(at2.site, v => (pjOwn === 'all' || (pjOwn === 'hired') === !!v.hired) && (!pjType || pjKind(v.type) === pjType))}</div><div class="pjsmcap">${pjX(at2.site.name)}${at2.site.kind === 'archive' ? ' · finished place' : ''}</div></div>` : '';
+    const sm2 = at2 ? `<div class="pjsm"><div class="pjsmap">${window.SITEVIEW.small(at2.site, null, {n:pool.filter(m => !pjType || m.kind === pjType).length, hired:pool.filter(m => !m.fala && (!pjType || m.kind === pjType)).length, segs:kt.filter(([k]) => !pjType || k === pjType).map(([k, x]) => [PJ_COL[k] || '#999', x.n])})}</div><div class="pjsmcap">${pjX(at2.site.name)}${at2.site.kind === 'archive' ? ' · finished place' : ''}</div></div>` : '';
     timeTop = `<div class="${at2 ? 'pjmv' : ''}">${sm2}<div class="pjmain"><div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${P.list.length}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${nF2}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${P.list.length - nF2}</i></button></div>
       <div class="tboxes"><button type="button" class="trow${pjType ? '' : ' on'}" data-t="">${img(kart(kt[0] ? kt[0][0] : '', kt[0] ? kt[0][1].art : ''))}<b>${pool.length}</b><span>All</span></button>${kt.map(([k, x]) => `<button type="button" class="trow${pjType === k ? ' on' : ''}" data-t="${pjX(k)}">${img(kart(k, x.art))}<b>${x.n}</b><span>${pjX(k)}</span></button>`).join('')}</div>
       <div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div></div></div>`;
