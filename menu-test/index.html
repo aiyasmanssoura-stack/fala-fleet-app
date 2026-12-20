@@ -454,6 +454,22 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
   --hire:#9b998f;--hire-w:#201f1b}}
 
 /* the three ways in — supplier, project, kind */
+#pgHired .hmsw{display:flex;gap:8px;margin:16px 0 8px;flex-wrap:wrap}
+#pgHired .hmsw button{font:inherit;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 14px;cursor:pointer}
+#pgHired .hmsw button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+#pgHired .hmstrip{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+#pgHired .hmstrip button{font:inherit;display:flex;flex-direction:column;align-items:center;min-width:64px;border:1px solid var(--ring);background:var(--surface);border-radius:9px;padding:6px 12px;cursor:pointer;color:var(--ink);font-size:12px}
+#pgHired .hmstrip button b{font-size:17px;line-height:1.2}
+#pgHired .hmstrip button[aria-pressed="true"]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+#pgHired .hmtab{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--ring);border-radius:10px;overflow:hidden}
+#pgHired .hmtab th{background:#eee;color:#333;text-align:left;padding:7px 8px;font-size:12px;position:static}
+#pgHired .hmtab td{padding:6px 8px;border-top:1px solid var(--line);font-size:13px}
+#pgHired .hmtab tr.hmsec td{background:#e6efe9;font-weight:650}
+#pgHired .hmtab tr.hmrow td{background:#fbf3e3}
+#pgHired .hmtab .sq{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#pgHired .hmtab a.plk{color:inherit;text-decoration:none;font-weight:650;cursor:pointer}
+#pgHired .hmtab .nr{background:#eee;color:#666;border-radius:4px;padding:0 6px;font-size:11px;white-space:nowrap}
+#pgHired .hmwrap{overflow-x:auto}
 #pgHired .hpick{margin:18px 0 0}
 
 /* one supplier, one row — what they have and on what terms */
@@ -1810,7 +1826,14 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
     </div>
 
     <div id="hByKind">
-      <div class="cgrid" id="hGroups"></div>
+      <div class="hmsw" id="hMsw" role="group" aria-label="This month or archive">
+        <button type="button" data-hm="now" aria-pressed="true">This month</button>
+        <button type="button" data-hm="arch" aria-pressed="false">Archive (past months)</button>
+      </div>
+      <p class="cap" id="hMcap"></p>
+      <div class="hmstrip" id="hMstrip"></div>
+      <div id="hMbox"></div>
+      <div class="cgrid" id="hGroups" hidden></div>
     </div>
 
     <div id="hOrphan"></div>
@@ -5687,11 +5710,77 @@ let drawLeads = ()=>{};
   let homeView = 'kind';
   function setHomeView(v){
     homeView = v;
-    el('hBySupplier').hidden = v !== 'firm';
+    el('hBySupplier').hidden = true;
     el('hByProject').hidden  = v !== 'proj';
-    el('hByKind').hidden     = v !== 'kind';
+    el('hByKind').hidden     = v !== 'kind' && v !== 'firm';
     [...el('hPick').children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.hv === v));
+    paintMonth();
   }
+
+  /* Hired In follows the timesheets (21 Dec 2026): hired lines on each project's latest timesheet day,
+     the same set the Projects pages show. Hire records not on those timesheets go to the archive. */
+  let hmView = 'now', hmType = '', hmData = null, hmBusy = false;
+  const nrm = x => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  const mon = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {month:'short', year:'numeric'}) : '';
+  async function monthData(){
+    if(hmData) return hmData;
+    const by = await pjLoad();
+    const rec = {}; ROWS.forEach(r => { const k = nrm(r.number || r.plate); if(k && !rec[k]) rec[k] = r; });
+    const now = [], seen = {};
+    Object.values(by).forEach(P => {
+      const last = P.dates[P.dates.length - 1]; if(!last) return;
+      P.list.forEach(m => {
+        if(m.fala) return;
+        const k = nrm(m.plate), ds = Object.keys(m.d).sort(), ld = ds[ds.length - 1];
+        if(k && (!seen[k] || ld > seen[k].d)) seen[k] = {d:ld, proj:P.name};
+        if(!m.d[last]) return;
+        const r = rec[k] || null;
+        now.push({plate:m.plate, kind:m.kind, type:m.type || m.kind, make:r ? r.make : '', firm:r ? r.firm : (m.owner || '(not stated)'), proj:P.name, rec:r});
+      });
+    });
+    const used = new Set(now.map(x => nrm(x.plate)));
+    const arch = ROWS.filter(r => !used.has(nrm(r.number || r.plate))).map(r => {
+      const sn = seen[nrm(r.number || r.plate)];
+      return {plate:r.plate, kind:pjKind(r.type), type:r.type, make:r.make, firm:r.firm, proj:sn ? sn.proj : r.proj, last:sn ? mon(sn.d) : 'not on a timesheet', rec:r};
+    });
+    return hmData = {now, arch};
+  }
+  async function paintMonth(){
+    if(hmBusy || !el('hMbox') || el('hByKind').hidden) return;
+    hmBusy = true;
+    try{
+      el('hMbox').innerHTML = '<p class="cap">Loading…</p>';
+      let D; try{ D = await monthData(); }catch(e){ el('hMbox').innerHTML = '<p class="cap">Could not load the timesheets.</p>'; return; }
+      const arch = hmView === 'arch', rows0 = arch ? D.arch : D.now;
+      const nr = D.now.filter(x => !x.rec).length;
+      el('hTiles').innerHTML = [[D.now.length, 'hired this month'], [D.now.length - nr, 'with a hire record'], [nr, 'no hire record'], [D.arch.length, 'in the archive']].map(([v,l]) => `<span><b>${v}</b>${l}</span>`).join('');
+      [...el('hMsw').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.hm === hmView));
+      el('hMcap').textContent = arch ? 'Hire records that are not on the latest timesheets. They stay here for the past months.' : "Hired machines on each project's latest timesheet.";
+      const cnt = {}; rows0.forEach(x => { cnt[x.kind] = (cnt[x.kind] || 0) + 1; });
+      const kinds = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+      if(hmType && !cnt[hmType]) hmType = '';
+      el('hMstrip').innerHTML = `<button type="button" data-ht="" aria-pressed="${!hmType}"><b>${rows0.length}</b>All</button>` + kinds.map(k => `<button type="button" data-ht="${esc(k)}" aria-pressed="${hmType === k}"><b>${cnt[k]}</b>${esc(k)}</button>`).join('');
+      const rows = rows0.filter(x => !hmType || x.kind === hmType);
+      const grp = arch ? null : (homeView === 'firm' ? 'firm' : 'proj');
+      const cmpS = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+      rows.sort((a, b) => (grp ? cmpS(a[grp], b[grp]) : 0) || cmpS(a.kind, b.kind) || cmpS(String(a.plate), String(b.plate)));
+      let n = 0, cur = null, h = '';
+      const plate = x => { const sq = `<span class="sq" style="background:${PJ_COL[x.kind] || '#999'}"></span>`; return x.rec ? `${sq}<a class="plk" href="#" data-h="card" data-plate="${esc(x.rec.plate)}">${esc(x.plate)}</a>` : `${sq}<b>${esc(x.plate)}</b>`; };
+      const cols = arch ? 7 : 7;
+      rows.forEach(x => {
+        if(grp && x[grp] !== cur){ cur = x[grp]; const c = rows.filter(y => y[grp] === cur).length; h += `<tr class="hmsec"><td colspan="${cols}">${esc(cur)} (${c})</td></tr>`; }
+        n++;
+        h += `<tr class="hmrow"><td>${n}</td><td>${plate(x)}</td><td>${esc(x.type)}</td><td>${esc(x.make || '—')}</td><td>${esc(x.firm)}</td>` +
+          (arch ? `<td>${esc(x.proj)}</td><td>${esc(x.last)}</td>` : `<td>${esc(x.proj)}</td><td>${x.rec ? 'Yes' : '<span class="nr">no hire record</span>'}</td>`) + '</tr>';
+      });
+      el('hMbox').innerHTML = `<div class="hmwrap"><table class="hmtab"><thead><tr><th>#</th><th>Plate</th><th>Type</th><th>Make</th><th>Supplier</th>` +
+        (arch ? '<th>Last project</th><th>Last on timesheet</th>' : '<th>Project</th><th>Hire record</th>') + `</tr></thead><tbody>${h || `<tr><td colspan="${cols}">Nothing here.</td></tr>`}</tbody></table></div>`;
+    } finally { hmBusy = false; }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#hMsw [data-hm]'); if(b){ hmView = b.dataset.hm; hmType = ''; paintMonth(); return; }
+    const t = e.target.closest && e.target.closest('#hMstrip [data-ht]'); if(t){ hmType = t.dataset.ht; paintMonth(); }
+  });
 
   window.__machineCard = (p) => machineCard(p);
   function machineCard(plate){
