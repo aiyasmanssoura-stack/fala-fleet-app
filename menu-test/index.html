@@ -7093,8 +7093,12 @@ document.addEventListener('click', e => {
     const days = {}; all.forEach(r => { if(byId[r.vehicle_id] && r.status) (days[r.day] = days[r.day] || []).push({ v: byId[r.vehicle_id], r }); });
     const keys = Object.keys(days).sort();
     if(!keys.length){ S.err = which === 'month' ? 'Nothing is saved this month yet.' : 'Today is not saved yet.'; return paint(); }
+    const CLS_ORD = ['3XL Truck', 'Six Wheel', 'Equipment', 'Trailer', 'Other Vehicle', 'Car / Light Vehicle'];
+    const xClass = c => { const i = CLS_ORD.indexOf(c); return i < 0 ? 99 : i; };
+    const xStat = r => { const t = r && stOf(r); return !r || !t ? 6 : ({ 'Active': 0, 'Service': 1, 'Driver Issue': 1, 'Maintenance': 2, 'Rented Out': 3, 'Day OFF': 5 })[t] ?? 4; };
+    const xBox = r => { const k = boxKey(r), p = S.prefs[k]; return p && p.s > 0 ? p.s : 999; };
     const tabs = keys.map(d => ({ name: shortD(d), title: 'FALA FLEET LOCATIONS ' + longD(d),
-      rows: days[d].sort((a, b) => (a.v.cls < b.v.cls ? -1 : a.v.cls > b.v.cls ? 1 : 0) || rank(a.r) - rank(b.r) || placeIdx(a.r.place) - placeIdx(b.r.place) || nat(a.v.plate, b.v.plate))
+      rows: days[d].sort((a, b) => xClass(a.v.cls) - xClass(b.v.cls) || xStat(a.r) - xStat(b.r) || xBox(a.r) - xBox(b.r) || placeIdx(a.r.place) - placeIdx(b.r.place) || nat(a.v.plate, b.v.plate))
         .map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: stOf(r), place: r.place || '', activity: r.activity || '', note: r.note || '', accident: /accident/i.test(r.activity || '') })) }));
     const fname = window.ffName('Truck-Tracker');
     if(fmt === 'pdf'){
