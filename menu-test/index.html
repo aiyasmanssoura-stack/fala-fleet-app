@@ -1346,7 +1346,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 </div>
 <script>(function(){var t=/-test\/|\/next\/|\/test\//.test(location.pathname);
  if(t){document.getElementById('mast').classList.add('envtest');document.getElementById('envTxt').textContent='TEST';document.title='TEST \u00b7 '+document.title;}
- document.body.classList.add('railclosed');
+ if(window.matchMedia('(min-width:901px)').matches) document.body.classList.add('railclosed');
  document.getElementById('menuBtn').onclick=function(){var c=document.body.classList.toggle('railclosed');try{localStorage.setItem('fala.rail',c?'closed':'open');}catch(e){}};
 })();</script>
 
