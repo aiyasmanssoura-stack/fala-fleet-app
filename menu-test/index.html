@@ -6895,7 +6895,7 @@ document.addEventListener('click', e => {
   const byId = {}; const vById = id => { if(!byId[id]) Object.values(window.APPDATA.F.vehicles).forEach(v => { byId[v._id] = v; }); return byId[id]; };
   const rowOf = (day, vid) => (S.days[day] || {})[vid] || null;
   /* A day with more than half of the saved trucks in Day OFF is a day off: it is never copied. */
-  const offDay = d => { const rs = vehicles('trucks', d).map(v => rowOf(d, v._id)).filter(r => r && r.status); return rs.filter(r => stOf(r) === 'Day OFF').length * 2 > rs.length; };
+  const offDay = d => { const rs = vehicles('trucks', d).map(v => rowOf(d, v._id)).filter(r => r && r.status); return rs.filter(r => stOf(r) === 'Day OFF').length >= 7; };
   const carried = vid => { const ds = Object.keys(S.days).filter(d => d < S.day && !offDay(d)).sort().reverse(); for(const d of ds){ const r = (S.days[d] || {})[vid]; if(r && r.status) return r; } return null; };
   const effective = vid => { const sv = rowOf(S.day, vid), base = sv || carried(vid); return S.draft[vid] ? Object.assign({}, base || {}, S.draft[vid]) : base; };
   const optOf = (kind, name) => S.opts[kind].find(o => o.name === name);
