@@ -3470,6 +3470,7 @@ let drawLeads = ()=>{};
      function change_driver, which moves the old driver into the history,
      sets the new one, and writes who changed it to the change log. */
   const CAN_EDIT = () => ['admin', 'editor'].includes(window.MYROLE || '');
+  const CAN_GPS = () => ['admin', 'editor', 'manager'].includes(window.MYROLE || '');
   /* AMIA Project Editor: may renew an existing Landside Gate Pass only (vehicle label 'AMIA landside pass', person label 'Landside Gate Pass'); the database enforces it too */
   const AMIA_PAPER = (k) => (window.MYROLE || '') === 'amia_editor' && (k === 'AMIA landside pass' || k === 'Landside Gate Pass');
   const ISO_TODAY = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
@@ -4597,7 +4598,7 @@ let drawLeads = ()=>{};
   function gpsCard(v){
     const g = (window.APPGPS || {})[v._id];
     if(!g) return '';
-    if(!CAN_EDIT()){
+    if(!CAN_GPS()){
       return `<div class="panel gpsbox"><div class="ph"><h3>GPS · ${esc(g.tracker_name||'')}</h3></div>
       <div class="gpsgrid"><div class="gpsmap" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border:1px dashed var(--crit)"><b style="color:var(--crit)">&#9873; You do not have authority to check this</b></div>
         <div>
@@ -4626,7 +4627,7 @@ let drawLeads = ()=>{};
           <div class="gpsrow"><div class="lbl">Refreshed</div><div class="v">${esc(when(g.synced_at))}</div></div>
         </div></div>
       <div class="linkrow"><a class="btn" href="https://www.google.com/maps?q=${q}" target="_blank" rel="noopener">Open in Google Maps</a>
-        ${CAN_EDIT() ? '<button type="button" class="btn" data-gpsrefresh="1">Refresh</button>' : ''}<span class="sm" id="gpsMsg" style="color:var(--crit)"></span></div></div>`;
+        ${CAN_GPS() ? '<button type="button" class="btn" data-gpsrefresh="1">Refresh</button>' : ''}<span class="sm" id="gpsMsg" style="color:var(--crit)"></span></div></div>`;
   }
   document.addEventListener('click', async e=>{
     const b = e.target.closest && e.target.closest('[data-gpsrefresh]'); if(!b) return;
