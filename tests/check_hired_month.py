@@ -1,7 +1,7 @@
 """Hired In (this month) + archive check, made-up stub data only.
 Usage: python3 -m http.server 8123 &  then  python3 tests/check_hired_month.py menu-test/index.html [shot-prefix]
 Checks: Hired page opens on This month, tiles + strip + table rows, Supplier button groups by supplier, Project button goes to
-#projects, Archive switch lists hire records not on the timesheets, type strip filters, no page errors, no sideways scroll on a phone."""
+#projects, Not-hired-now switch lists hire records not on the timesheets (pass columns, never chased), no Trailer card, type strip filters, no page errors, no sideways scroll on a phone."""
 import os, re, sys
 from playwright.sync_api import sync_playwright
 page = sys.argv[1] if len(sys.argv) > 1 else 'menu-test/index.html'
@@ -18,7 +18,7 @@ with sync_playwright() as p:
     g.evaluate("h=>{location.hash=h}", '#hired'); g.wait_for_timeout(1800)
     a = g.evaluate(Q); print('now', a)
     if a['rows'] < 1: bad.append('no rows this month')
-    if [x.title() for x in a['head'][-2:]] != ['Project', 'Hire Record']: bad.append(f'head {a["head"]}')
+    if [x.lower() for x in a['head'][-2:]] != ['machine amia pass', 'driver amia pass']: bad.append(f'head {a["head"]}')
     if shot: g.screenshot(path=shot + '-now.png', full_page=True)
     g.click('#hPick [data-hv="firm"]'); g.wait_for_timeout(500); c = g.evaluate(Q); print('supplier', c['sec'])
     if not c['sec']: bad.append('supplier view has no sections')
@@ -28,8 +28,17 @@ with sync_playwright() as p:
         if f['rows'] >= a['rows'] and len(a['strip']) > 2: bad.append('strip did not filter')
         g.click('#hMstrip button:nth-child(1)'); g.wait_for_timeout(300)
     g.click('#hMsw [data-hm="arch"]'); g.wait_for_timeout(600); r = g.evaluate(Q); print('archive', r)
-    if [x.lower() for x in r['head'][-2:]] != ['last project', 'last on timesheet']: bad.append(f'archive head {r["head"]}')
+    if [x.lower() for x in r['head'][-2:]] != ['machine amia pass', 'driver amia pass']: bad.append(f'archive head {r["head"]}')
     if shot: g.screenshot(path=shot + '-arch.png', full_page=True)
+    if any('trailer' in x.lower() for x in a['strip'] + r['strip']): bad.append('Trailer card shown')
+    off = g.evaluate("()=>{const R=window.APPDATA.HIRE.rows;return [R.filter(m=>m.now===false).length,R.filter(m=>m.now).length]}")
+    print('records not hired now / hired', off)
+    if off[0] < 1: bad.append('no record marked not hired now')
+    g.evaluate("h=>{location.hash=h}", '#renewals/hired'); g.wait_for_timeout(900)
+    lp = g.evaluate("()=>{const t=document.getElementById('rnHired');const off=window.APPDATA.HIRE.rows.filter(m=>m.now===false).map(m=>m.plate);const ids=[...t.querySelectorAll('tbody td.id b')].map(b=>b.textContent);return {rows:ids.length,wrong:ids.filter(x=>off.includes(x))}}")
+    print('landside', lp)
+    if lp['wrong']: bad.append('landside lists a machine not hired now')
+    g.evaluate("h=>{location.hash=h}", '#hired'); g.wait_for_timeout(900)
     g.click('#hMsw [data-hm="now"]'); g.wait_for_timeout(400)
     if g.evaluate("()=>[...document.querySelectorAll('#hPick button')].map(b=>b.textContent.trim())") != ['Current Hired In', 'Supplier']: bad.append('buttons are not Current Hired In + Supplier')
     g.evaluate("h=>{location.hash=h}", '#hired'); g.wait_for_timeout(1200)
