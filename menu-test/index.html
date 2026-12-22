@@ -4675,7 +4675,7 @@ let drawLeads = ()=>{};
       ${v.trailer ? `<div><div class="lbl">Pulled by</div><div class="v"><a data-f="card" data-plate="${esc(v.trailer)}" style="color:var(--brand);cursor:pointer">${esc(v.trailer)}</a></div></div>` : ''}
       ${kids.length ? `<div><div class="lbl">Trailer</div><div class="v">${kids.map(k=>`<a data-f="card" data-plate="${esc(k.plate)}" style="color:var(--brand);cursor:pointer">${esc(k.plate)}</a>`).join(', ')}</div></div>` : ''}
       ${v.note ? `<div><div class="lbl">Note</div><div class="v sm">${esc(v.note)}</div></div>` : ''}</div>
-      ${CAN_EDIT() ? `<div class="linkrow" style="margin-top:12px">${isTrailer ? '' : btn('chgdrv', 'Change ' + word)}${btn('chgsite', 'Change site')}${['3XL Truck','Six Wheel','Other Vehicle'].includes(v.cls) ? btn('chgtrl', kids.length ? 'Change trailer' : 'Add trailer') : ''}${IS_ADMIN() && ['In fleet','Rented to Fala Road'].includes(v.fleet) && v._id ? btn('sold', 'Sold') : ''}</div>` : ''}</div>`;
+      ${CAN_EDIT() ? `<div class="linkrow" style="margin-top:12px">${isTrailer ? '' : btn('chgdrv', 'Change ' + word)}${btn('chgsite', 'Change site')}${v.cls === '3XL Truck' ? btn('chgtrl', kids.length ? 'Change trailer' : 'Add trailer') : ''}${IS_ADMIN() && ['In fleet','Rented to Fala Road'].includes(v.fleet) && v._id ? btn('sold', 'Sold') : ''}</div>` : ''}</div>`;
 
     const tagRows = (v.tags || []).filter(t=>t.v && !['NA','N/A'].includes(t.v.toUpperCase()));
     const details = `<div class="panel"><div class="ph"><h3>Details</h3></div><div class="ckv">
@@ -4758,7 +4758,7 @@ let drawLeads = ()=>{};
           <div class="actmenu" role="menu" hidden>
             ${isTrailer ? '' : `<button type="button" role="menuitem" data-f="chgdrv" data-plate="${esc(v.plate)}">Change ${word}</button>`}
             <button type="button" role="menuitem" data-f="chgsite" data-plate="${esc(v.plate)}">Change site</button>
-            ${['3XL Truck','Six Wheel','Other Vehicle'].includes(v.cls) ? `<button type="button" role="menuitem" data-f="chgtrl" data-plate="${esc(v.plate)}">${kids.length ? 'Change trailer' : 'Add trailer'}</button>` : ''}
+            ${v.cls === '3XL Truck' ? `<button type="button" role="menuitem" data-f="chgtrl" data-plate="${esc(v.plate)}">${kids.length ? 'Change trailer' : 'Add trailer'}</button>` : ''}
           </div></div>` : ''}
         <div class="vtitle"><span class="pl">${esc(v.plate)}</span>${code?`<span class="code">${esc(v.code)}</span>`:''}<span class="pill ${pc}">${ptxt}</span></div>
         <p class="vsub"><b>${esc(v.type)}</b> · ${esc(v.cls)}${v.model?' · '+esc(v.model):''}${v.year?' · '+esc(v.year):''}</p>
