@@ -41,7 +41,7 @@ sys.exit(r.returncode)
 PY
 
 pgrep -f "http.server 8123" >/dev/null || { setsid nohup python3 -m http.server 8123 >/dev/null 2>&1 & sleep 1; }
-for t in check_page check_pages check_people_docs check_projects check_hired_month; do
+for t in check_page check_pages check_people_docs check_projects check_hired_month check_edit_windows check_gps; do
   out=$(python3 tests/$t.py index.html 2>&1 | tail -1); echo "$t: $out"
   case "$t:$out" in
     check_page:*"errs []"*) ;;
@@ -49,6 +49,8 @@ for t in check_page check_pages check_people_docs check_projects check_hired_mon
     check_people_docs:OK*"errs []"*) ;;
     check_projects:OK*) ;;
     check_hired_month:OK*) ;;
+    check_edit_windows:*OK) ;;
+    check_gps:*OK) ;;
     *) fail "$t did not pass" ;;
   esac
 done

@@ -9,6 +9,7 @@ They are for the check BEFORE a publish. Aiyas still tests the test copy on the 
 - `check_pages.py` checks the Map, the Renewals page, every sub page, the Hired in switch and one Excel download
 - `check_people_docs.py` checks that a Left person is not chased for documents, and the "Other documents" tick in Add person and Edit details
 - `check_card.py <page> [shots_dir]` checks the vehicle card tabs (admin and viewer); `check_sold.py` checks the Sold flow
+- `check_edit_windows.py <page>` the three Edit windows on the Papers tab; `check_gps.py <page>` the GPS box by user level
 - `../tools/reports/fines_by_month_paid.py rows.txt` makes the "Driver fines by month paid.xlsx" (rows come from the database, never stored in the repo)
 
 Run (from the repo root; needs `pip install playwright` and `playwright install chromium`):
