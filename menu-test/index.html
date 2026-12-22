@@ -2633,7 +2633,7 @@ let drawLeads = ()=>{};
         <h2 id="numT" style="margin:4px 0 0;font-size:22px">${e(spec.title)}</h2></div>
       ${spec.items.map((it, i) => `<div><label for="num${i}" style="${lab}">${e(it.label)}</label>${it.options
         ? `<select id="num${i}" style="${fld}">${it.options.map(o => `<option value="${e(o[0])}"${o[0] === (it.cur || '') ? ' selected' : ''}>${e(o[1])}</option>`).join('')}</select>`
-        : (it.key && ADM ? `<div style="display:flex;gap:8px"><input id="num${i}" type="text" value="${e(it.cur)}" style="${fld};flex:1;min-width:0${it.mode === 'hide' ? ';opacity:.5' : ''}" autocomplete="off"${it.mode === 'hide' || !it.rec ? ' disabled' : ''}${it.rec ? '' : ' placeholder="cannot be typed yet"'}>
+        : (it.key && ADM ? `<div style="display:flex;gap:8px"><input id="num${i}" type="text" value="${e(it.cur)}" style="${fld};flex:1;min-width:0${it.mode === 'hide' ? ';opacity:.5' : ''}" autocomplete="off"${it.mode === 'hide' ? ' disabled' : ''}>
         <select id="mode${i}" aria-label="${e(it.label)} choice" style="${fld};width:165px;flex:none">${[['chase','Chase'],['show','Show only'],['hide','Not applicable']].map(o => `<option value="${o[0]}"${o[0] === it.mode ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>`
         : `<input id="num${i}" type="text" value="${e(it.cur)}" style="${fld}" autocomplete="off">`)}</div>`).join('')}
       <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">${ADM
@@ -2647,7 +2647,7 @@ let drawLeads = ()=>{};
     const close = () => el2.remove(), err = document.getElementById('numErr');
     el2.addEventListener('click', ev => { if(ev.target === el2) close(); });
     document.getElementById('numX').onclick = close; document.getElementById('num0').focus();
-    spec.items.forEach((it, i) => { const m = document.getElementById('mode' + i); if(m) m.onchange = () => { const x = document.getElementById('num' + i); x.disabled = m.value === 'hide' || !it.rec; x.style.opacity = x.disabled ? '.5' : ''; }; });
+    spec.items.forEach((it, i) => { const m = document.getElementById('mode' + i); if(m) m.onchange = () => { const x = document.getElementById('num' + i); x.disabled = m.value === 'hide'; x.style.opacity = x.disabled ? '.5' : ''; }; });
     document.getElementById('numOk').onclick = async () => {
       const ok = document.getElementById('numOk'); err.textContent = '';
       const todo = spec.items.map((it, i) => ({ it, val: document.getElementById('num' + i).value.trim() })).filter(x => x.val !== String(x.it.cur || '').trim());
@@ -3067,7 +3067,7 @@ let drawLeads = ()=>{};
       rowsAll.forEach(t => grab(window.numTagBtn(v, t)));
       if(!CAN_EDIT()) return '';
       (v.allTags || []).forEach(n => { const def = (v.prefDefs || {})[n.key] || 'hide', mode = (v.prefs || {})[n.key] || def;
-        if(!IS_ADMIN() && mode === 'hide') return;
+        if(!IS_ADMIN() && (mode === 'hide' || !n.rec)) return;
         items.push({ field: 'paper_note', vehicle: v._id, person: null, type: n.tid, label: n.label, cur: n.v || '', key: n.key, mode, def, rec: n.rec }); });
       if(!isKid && v.cls !== 'Trailer' && v._id) items.unshift({ field: 'tracking', vehicle: v._id, person: null, type: null, label: 'Diesel Sensor', cur: v.trackingRaw || '',
         options: [['', 'Not set'], ['Diesel sensor', 'Installed'], ['UD Original', 'UD Original'], ['None', 'None (NA)']] });
