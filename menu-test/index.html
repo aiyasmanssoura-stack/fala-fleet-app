@@ -2716,6 +2716,7 @@ let drawLeads = ()=>{};
   function health(v){
     let ex = 0, so = 0, gap = 0;
     for(const d of v.dates){
+      if(d.mode === 'show' || d.mode === 'hide') continue;
       const s = state(d);
       if(s==='ex') ex++; else if(s==='so') so++;
       else if(s==='blank'||s==='task') gap++;
@@ -3049,7 +3050,7 @@ let drawLeads = ()=>{};
   const LISTFOR = {'Diesel Sensor':'diesel','FNRC Tag No.':'fnrc','Tahseel Sharjah':'tahseel','Masar Sharjah':'tahseel'};
   function block(v, isKid, newDesign){
     const MAINK = ['Registration Emirate','Mortgage'];
-    const tagRows = v.tags.filter(t=>t.v && !['NA','N/A'].includes(t.v.toUpperCase()) && !(newDesign && MAINK.includes(t.k)));
+    const tagRows = v.tags.filter(t=>t.v && !['NA','N/A'].includes(t.v.toUpperCase()) && !(newDesign && MAINK.includes(t.k))).concat((v.emptyTags || []).map(t=>({k:t.k, v: t.mode === 'chase' ? 'missing' : '—'})));
     /* New Papers design (19 Dec 2026): one Edit button for all numbers; rare details in "Main information" with Settings (Admin) */
     const rowsAll = newDesign && window.numTagRows ? window.numTagRows(v, tagRows) : tagRows;
     const editAll = () => { if(!newDesign || !window.numTagBtn) return ''; const items = [];
@@ -3073,8 +3074,8 @@ let drawLeads = ()=>{};
        that matter, so they collapse to one quiet line underneath. */
     /* 23 Dec 2026: Other Vehicle = Fujaira permit optional (shown empty with Enter date), no FNRC WB tag */
     const empty = d => ['na','blank'].includes(state(d));
-    const opt = d => v.cls === 'Other Vehicle' && d.k === 'Fujaira permit' && empty(d);
-    const noF = d => v.cls === 'Other Vehicle' && d.k === 'FNRC WB tag' && empty(d);
+    const opt = d => !d.mode && v.cls === 'Other Vehicle' && d.k === 'Fujaira permit' && empty(d);
+    const noF = d => d.mode === 'hide' || (!d.mode && v.cls === 'Other Vehicle' && d.k === 'FNRC WB tag' && empty(d));
     const live = v.dates.filter(d=>!noF(d) && (state(d) !== 'na' || opt(d)));
     const na   = v.dates.filter(d=>!noF(d) && state(d) === 'na' && !opt(d));
     const optCell = d => `<div class="dcell blank"><div class="lbl">${esc(d.k)}</div><div class="d">—</div><div class="left sm">not required</div>${CAN_EDIT() && d.tid ? `<button type="button" class="btn" data-f="renew" data-vid="${d.vid}" data-tid="${d.tid}" style="margin-top:8px;padding:6px 12px;min-height:32px;font-size:13px">Enter date</button>` : ''}</div>`;
@@ -4653,8 +4654,8 @@ let drawLeads = ()=>{};
     const site = D.sites[v.site], kids = v.kids.map(k=>V[k]).filter(Boolean);
     const code = v.code && !['?','NA','N/A'].includes(v.code.toUpperCase());
     /* 17 Nov 2026: Fujaira permit and FNRC WB tag are needed for 3XL trucks only; on any other class they show only when something is recorded */
-    const live = v.dates.filter(d=>state(d) !== 'na' && !(state(d)==='blank' && (d.k==='Fujaira permit' || d.k==='FNRC WB tag') && v.cls !== '3XL Truck'));
-    const ex = live.filter(d=>state(d)==='ex'), so = live.filter(d=>state(d)==='so');
+    const live = v.dates.filter(d=>state(d) !== 'na' && !(!d.mode && state(d)==='blank' && (d.k==='Fujaira permit' || d.k==='FNRC WB tag') && v.cls !== '3XL Truck'));
+    const ex = live.filter(d=>d.mode!=='show' && state(d)==='ex'), so = live.filter(d=>d.mode!=='show' && state(d)==='so');
     const rec = nRec(v.plate), tick = rec ? rec.tickets.length : 0, acc = rec ? rec.accidents.length : 0;
     const nTy = Object.keys(v.tyres || {}).length, nSv = (v.svc || []).length, dz = v.diesel || [];
     const dzM = dz.length ? dz.filter(r=>r.f===dz[0].f).reduce((a,r)=>a+(r.l||0),0) : null;
@@ -4677,7 +4678,7 @@ let drawLeads = ()=>{};
       ${v.note ? `<div><div class="lbl">Note</div><div class="v sm">${esc(v.note)}</div></div>` : ''}</div>
       ${CAN_EDIT() ? `<div class="linkrow" style="margin-top:12px">${isTrailer ? '' : btn('chgdrv', 'Change ' + word)}${btn('chgsite', 'Change site')}${v.cls === '3XL Truck' ? btn('chgtrl', kids.length ? 'Change trailer' : 'Add trailer') : ''}${IS_ADMIN() && ['In fleet','Rented to Fala Road'].includes(v.fleet) && v._id ? btn('sold', 'Sold') : ''}</div>` : ''}</div>`;
 
-    const tagRows = (v.tags || []).filter(t=>t.v && !['NA','N/A'].includes(t.v.toUpperCase()));
+    const tagRows = (v.tags || []).filter(t=>t.v && !['NA','N/A'].includes(t.v.toUpperCase())).concat((v.emptyTags || []).map(t=>({k:t.k, v: t.mode === 'chase' ? 'missing' : '—'})));
     const details = `<div class="panel"><div class="ph"><h3>Details</h3></div><div class="ckv">
       ${v.chassis ? `<div><div class="lbl">Chassis no</div><div class="v mono">${esc(v.chassis)}</div></div>` : ''}
       ${v.engine && !['NA','N/A'].includes(v.engine.toUpperCase()) ? `<div><div class="lbl">Engine no</div><div class="v mono">${esc(v.engine)}</div></div>` : ''}
@@ -4694,14 +4695,14 @@ let drawLeads = ()=>{};
       if(s==='so') return `<span class="pill p-warn">${l} day${l===1?'':'s'} left</span>`;
       if(s==='ok') return `<span class="pill p-ok">${l} days left</span>`;
       if(s==='task') return '<span class="pill p-task">TASK</span>';
-      return `<span class="pill p-gap">${s==='note' ? 'noted' : 'not recorded'}</span>`; };
+      return `<span class="pill p-gap">${s==='note' ? 'noted' : d.mode==='show' ? 'not chased' : 'not recorded'}</span>`; };
     const order = {ex:0, so:1, task:2, note:3, blank:4, ok:5};
     const comp = `<div class="panel"><div class="ph"><h3>Compliance</h3></div><div class="scroll"><table>
       <thead><tr><th>Paper</th><th>No.</th><th class="n">Expires</th><th>Status</th><th></th></tr></thead><tbody>
       ${live.slice().sort((a,b)=>order[state(a)]-order[state(b)]).map(d=>`<tr><td><b>${esc(d.k)}</b></td>
         <td class="sm" style="word-break:break-all">${window.refCell ? window.refCell('v', d.vid, d.tid) : ''}</td>
         <td class="n id">${d.st==='date' ? fmt.format(parse(d.v)) : (d.st==='note' ? esc(d.v) : '<span class="dash">—</span>')}</td>
-        <td>${statusPill(d)}</td><td class="n">${(CAN_EDIT() || (AMIA_PAPER(d.k) && d.st === 'date')) && d.tid ? `<button type="button" class="btn" data-f="renew" data-vid="${d.vid}" data-tid="${d.tid}" style="padding:3px 10px;min-height:28px;font-size:12px">Renew</button>` : ''}</td></tr>`).join('')}${v.cls === 'Other Vehicle' ? v.dates.filter(d=>d.k==='Fujaira permit' && ['na','blank'].includes(state(d))).map(d=>`<tr><td><b>${esc(d.k)}</b></td><td>—</td><td class="n">—</td><td><span class="pill p-gap">not required</span></td><td class="n">${CAN_EDIT() && d.tid ? `<button type="button" class="btn" data-f="renew" data-vid="${d.vid}" data-tid="${d.tid}" style="padding:3px 10px;min-height:28px;font-size:12px">Enter date</button>` : ''}</td></tr>`).join('') : ''}
+        <td>${statusPill(d)}</td><td class="n">${(CAN_EDIT() || (AMIA_PAPER(d.k) && d.st === 'date')) && d.tid ? `<button type="button" class="btn" data-f="renew" data-vid="${d.vid}" data-tid="${d.tid}" style="padding:3px 10px;min-height:28px;font-size:12px">Renew</button>` : ''}</td></tr>`).join('')}${v.cls === 'Other Vehicle' ? v.dates.filter(d=>!d.mode && d.k==='Fujaira permit' && ['na','blank'].includes(state(d))).map(d=>`<tr><td><b>${esc(d.k)}</b></td><td>—</td><td class="n">—</td><td><span class="pill p-gap">not required</span></td><td class="n">${CAN_EDIT() && d.tid ? `<button type="button" class="btn" data-f="renew" data-vid="${d.vid}" data-tid="${d.tid}" style="padding:3px 10px;min-height:28px;font-size:12px">Enter date</button>` : ''}</td></tr>`).join('') : ''}
       </tbody></table></div></div>`;
 
     const attn = [...ex.map(d=>`<div class="catt"><span class="pill p-crit">Expired</span> ${esc(d.k)} — ${-until(d.v)} days ago</div>`),
@@ -4759,6 +4760,7 @@ let drawLeads = ()=>{};
             ${isTrailer ? '' : `<button type="button" role="menuitem" data-f="chgdrv" data-plate="${esc(v.plate)}">Change ${word}</button>`}
             <button type="button" role="menuitem" data-f="chgsite" data-plate="${esc(v.plate)}">Change site</button>
             ${v.cls === '3XL Truck' ? `<button type="button" role="menuitem" data-f="chgtrl" data-plate="${esc(v.plate)}">${kids.length ? 'Change trailer' : 'Add trailer'}</button>` : ''}
+            ${IS_ADMIN() && v._id ? `<button type="button" role="menuitem" data-pboxes="${v._id}">Paper boxes</button>` : ''}
           </div></div>` : ''}
         <div class="vtitle"><span class="pl">${esc(v.plate)}</span>${code?`<span class="code">${esc(v.code)}</span>`:''}<span class="pill ${pc}">${ptxt}</span></div>
         <p class="vsub"><b>${esc(v.type)}</b> · ${esc(v.cls)}${v.model?' · '+esc(v.model):''}${v.year?' · '+esc(v.year):''}</p>
@@ -4796,6 +4798,40 @@ let drawLeads = ()=>{};
     document.querySelectorAll('#fCard [data-pane]').forEach(x=>{ x.hidden = x.dataset.pane!==k; });
     window.__cardTab = {k, p: window.__curPlate};
   });
+  /* 23 Dec 2026: Paper boxes of one vehicle: Chase / Show only / Hidden (Admin) */
+  function openPaperBoxes(vid){
+    const v = Object.values(V).find(x => x._id === +vid); if(!v || document.getElementById('chgDlg')) return;
+    const G = [['PAPERS', [['reg','Registration'],['ins','Insurance'],['amia','AMIA landside pass'],['fuj','Fujaira permit'],['fnrc','FNRC WB tag + no.'],['equip','Equipment pass'],['airside','Airside pass']]],
+      ['TAGS AND NUMBERS', [['tahseel','Tahseel Sharjah'],['masar','Masar Sharjah'],['rta','Sharjah RTA Reg'],['aber','Aber'],['sensor','Diesel sensor + no.']]]];
+    const cur = k => (v.prefs || {})[k] || (v.prefDefs || {})[k] || 'hide';
+    const th = 'font-size:12px;color:#fff;background:#16305c;padding:7px 6px;text-align:center';
+    const el2 = document.createElement('div'); el2.id = 'chgDlg';
+    el2.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
+    el2.innerHTML = `<div role="dialog" aria-label="Paper boxes" style="background:var(--surface,#fff);color:var(--ink);border-radius:14px;padding:20px;width:100%;max-width:520px;margin:auto">
+      <h3 style="margin:0">Paper boxes · ${esc(v.plate)}</h3>
+      <p class="sm" style="margin:5px 0 10px">One choice for each line.${v.fleet === 'Out of fleet' ? ' This vehicle is out of fleet, so nothing on it is chased.' : ''}</p>
+      <table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="${th}"></th><th style="${th}">Chase</th><th style="${th}">Show only</th><th style="${th}">Hidden</th></tr></thead><tbody>
+      ${G.map(([t, rows]) => `<tr><td colspan="4" style="padding:12px 6px 5px;font-size:12px;font-weight:700;border-bottom:2px solid var(--brand,#16305c)">${t}</td></tr>` + rows.map(([k, lab]) => `<tr style="border-bottom:1px solid var(--ring,#eceef2)"><td style="padding:8px 6px"><b>${lab}</b></td>${['chase','show','hide'].map(m => `<td style="text-align:center"><input type="radio" name="pb_${k}" value="${m}" aria-label="${lab}: ${m}"${cur(k) === m ? ' checked' : ''} style="width:18px;height:18px;accent-color:#16305c"></td>`).join('')}</tr>`).join('')).join('')}
+      </tbody></table>
+      <div id="chgErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px;margin-top:6px"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" id="chgX">Cancel</button>
+        <button type="button" class="btn" id="chgOk" style="background:var(--navy,#16315c);color:#fff">Save change</button></div></div>`;
+    document.body.appendChild(el2);
+    const close = () => el2.remove(), err = document.getElementById('chgErr');
+    el2.addEventListener('click', e => { if(e.target === el2) close(); });
+    document.getElementById('chgX').onclick = close;
+    document.getElementById('chgOk').onclick = async () => {
+      const ch = {};
+      G.forEach(([, rows]) => rows.forEach(([k]) => { const x = el2.querySelector(`input[name="pb_${k}"]:checked`); if(x && x.value !== cur(k)) ch[k] = x.value === (v.prefDefs || {})[k] ? null : x.value; }));
+      if(!Object.keys(ch).length){ close(); return; }
+      const btn = document.getElementById('chgOk'); btn.disabled = true; btn.textContent = 'Saving…';
+      const { error } = await sb.rpc('set_paper_prefs', { p_vehicle: v._id, p_prefs: ch });
+      if(error){ err.textContent = error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
+      location.reload();
+    };
+  }
+  document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-pboxes]'); if(b) openPaperBoxes(b.dataset.pboxes); });
+
   /* Action menu: open / close */
   document.addEventListener('click', e=>{
     const open = e.target.closest && e.target.closest('[data-actbtn]');
@@ -7787,9 +7823,18 @@ if(window.MYROLE === 'admin') homeRefreshLog();
     Object.values(F2.vehicles || {}).forEach(v => [v.driver, v.driver2].forEach(w => { if(w) (sites[w] = sites[w] || []).push(v._yard); }));
     veh.forEach(v => VF.forEach(([k, lab, land]) => {
       if(AMIA && !land) return;
-      const d = (v.dates || []).find(x => x.k === k), st = d ? d.st : 'blank';
-      if(FULL && land && st === 'blank' && v._yard === 'AMIA') add(v.plate, lab, 'v/' + v.plate, null);
+      const d = (v.dates || []).find(x => x.k === k), st = d ? d.st : 'blank', m = (d && d.mode) || '';
+      if(m === 'show' || m === 'hide') return;
+      if(FULL && st === 'blank' && (m === 'chase' || (land && v._yard === 'AMIA'))) add(v.plate, lab, 'v/' + v.plate, null);
     }));
+    /* 23 Dec 2026: items set to Chase that have no Renewals page: equipment / airside pass and the tags */
+    if(FULL && !AMIA) veh.forEach(v => {
+      (v.dates || []).filter(d => d.mode === 'chase' && (d.k === 'Equipment pass' || d.k === 'Airside pass')).forEach(d => {
+        if(d.st === 'blank') add(v.plate, d.k, 'v/' + v.plate, null);
+        else if(d.st === 'date'){ const n = until(d.v); if(n <= 30) add(v.plate, d.k, 'v/' + v.plate, n, n >= 0); }
+      });
+      (v.emptyTags || []).filter(t => t.mode === 'chase').forEach(t => add(v.plate, t.k, 'v/' + v.plate, null));
+    });
     (window.APPPEOPLE || []).forEach(x => {
       const nm = String(x.passport_name || '').trim(), p = (F2.persons || {})[nm];
       if(!p || !String(x.role || '').trim()) return;
@@ -8139,7 +8184,7 @@ async function pull(table) {
   }
 }
 async function start() {
-  const names = ['vehicles', 'people', 'sites', 'paper_types', 'papers', 'log_entries', 'suppliers', 'projects', 'hire_terms', 'hire_postings', 'tyres', 'tyre_moves', 'service_jobs', 'fines', 'report_files', 'diesel_lines', 'machine_months', 'vehicle_old_numbers', 'board_history', 'coupling_history'];
+  const names = ['vehicles', 'people', 'sites', 'paper_types', 'papers', 'log_entries', 'suppliers', 'projects', 'hire_terms', 'hire_postings', 'tyres', 'tyre_moves', 'service_jobs', 'fines', 'report_files', 'diesel_lines', 'machine_months', 'vehicle_old_numbers', 'board_history', 'coupling_history', 'paper_prefs'];
   const t = await Promise.all(names.map(n => pull(n === 'hire_terms' ? 'hire_terms_open' : n)));
   const db = {}; names.forEach((n, i) => { db[n] = t[i]; });
   const today = new Date(); const pad = n => String(n).padStart(2, '0');
@@ -8247,6 +8292,7 @@ function loadDaily(n){
             d.k = nm; d.thr = 30; (ex[p.vehicle_id] = ex[p.vehicle_id] || {})[nm] = d; });
           if(r.data.length < 1000) break; g += 1000;
         }
+        Object.values((window.APPDATA.F || {}).vehicles || {}).forEach(v=>{ [['equip','Equipment Pass'],['airside','Airside Vehicle Pass']].forEach(([k,nm])=>{ if((v.prefs || {})[k] === 'hide' && ex[v._id]) delete ex[v._id][nm]; }); });
         window.EXTRAP = ex;
       }catch(x){ console.warn('extra papers', x); }
       if(window.FLEETDL && window.FLEETDL.repaint) window.FLEETDL.repaint();
