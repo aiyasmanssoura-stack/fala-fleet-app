@@ -66,7 +66,29 @@
     Object.keys(out).forEach((k) => out[k].sort((a, b) => (a.f < b.f ? 1 : a.f > b.f ? -1 : 0)));
     return out;
   }
+  /* 23 Dec 2026: per vehicle Chase / Show only / Hidden (table paper_prefs). No row = as before. */
+  const PREF_ITEMS = [['reg','Registration','Registration'],['ins','Insurance','Insurance'],['amia','AMIA landside pass','Landside Gate Pass'],
+    ['fuj','Fujaira permit','Fujaira Permit'],['fnrc','FNRC WB tag','FNRC WB Ticket'],['equip','Equipment pass','Equipment Pass'],['airside','Airside pass','Airside Vehicle Pass'],
+    ['tahseel','Tahseel Sharjah','Tahseel Sharjah'],['masar','Masar Sharjah','Masar Sharjah'],['rta','Sharjah RTA Reg','Sharjah RTA Reg'],['aber','Aber Registered','Aber Registered'],['sensor','Diesel Sensor',null]];
+  const isNA = (x) => /^(NA|N\/A|NO)$/i.test(s(x));
+  // what the app does today for this vehicle: the choice shown when nothing was chosen
+  function prefDefault(k, v, pp, cls, yard) {
+    const name = (PREF_ITEMS.find((x) => x[0] === k) || [])[2];
+    if (k === 'sensor') return v.tracking && v.tracking !== 'None' ? 'show' : 'hide';
+    const c = cell(pp[name]);
+    if (k === 'equip' || k === 'airside') return 'hide';
+    if (['tahseel','masar','rta','aber'].includes(k)) return c.v && c.st !== 'na' ? 'show' : 'hide';
+    const empty = c.st === 'na' || c.st === 'blank';
+    if (k === 'fuj' && cls === 'Other Vehicle' && empty) return 'show';
+    if (k === 'fnrc' && cls === 'Other Vehicle' && empty) return 'hide';
+    if (c.st === 'na') return 'hide';
+    if (c.st !== 'blank') return 'chase';
+    if (k === 'amia') return yard === 'AMIA' ? 'chase' : 'show';
+    if (k === 'fuj' || k === 'fnrc') return cls === '3XL Truck' ? 'chase' : 'show';
+    return 'chase';
+  }
   function buildF(db, today) {
+    const prefsOf = {}; (db.paper_prefs || []).forEach((r) => { (prefsOf[r.vehicle_id] = prefsOf[r.vehicle_id] || {})[r.item] = r.mode; });
     const { byVeh, byPer } = indexPapers(db);
     const siteName = {}; db.sites.forEach((x) => { siteName[x.id] = x.name; });
     const per = {}; db.people.forEach((x) => { per[x.id] = x; });
@@ -95,7 +117,20 @@
       const pull = v.pulled_by_id ? byId[v.pulled_by_id] : null;
       const cls = CLASS_MAP[v.class] || s(v.class);
 
-      const dates = DATES.map(([label, name, thr]) => Object.assign({ k: label, thr, vid: v.id, tid: vtypeId[name] }, cell(pp[name])));
+      const pr = prefsOf[v.id] || {};
+      const tidOf = (name) => vtypeId[name] || ((db.paper_types.find((x) => x.name === name) || {}).id);
+      const dated = (k, label, name, thr) => {
+        const d = Object.assign({ k: label, thr, vid: v.id, tid: vtypeId[name] }, cell(pp[name]));
+        const m = pr[k]; if (!m) return d;
+        d.mode = m; d.tid = tidOf(name);
+        if (m === 'hide') { d.st = 'na'; d.v = 'NA'; }
+        else if (d.st === 'na' || (d.st === 'note' && isNA(d.v))) { d.st = 'blank'; d.v = ''; }
+        return d;
+      };
+      const dates = DATES.map(([label, name, thr]) => dated((PREF_ITEMS.find((x) => x[1] === label) || [])[0], label, name, thr));
+      [['equip', 'Equipment pass', 'Equipment Pass'], ['airside', 'Airside pass', 'Airside Vehicle Pass']].forEach(([k, label, name]) => {
+        if (pr[k] === 'chase' || pr[k] === 'show') dates.push(dated(k, label, name, 30));
+      });
 
       const tags = [];
       const tag = (k, val, extra) => { val = s(val); if (val) tags.push(Object.assign({ k, v: val }, extra || {})); };
@@ -108,6 +143,18 @@
       ['Aber Registered', 'Tahseel Sharjah', 'Masar Sharjah', 'Sharjah RTA Reg'].forEach((n) => {
         const c = cell(pp[n]); if (c.v) tag(n, c.v);
       });
+
+      // tags: hidden ones disappear everywhere; chosen but empty ones are listed for the card and To do
+      const drop = { tahseel: ['Tahseel Sharjah'], masar: ['Masar Sharjah'], rta: ['Sharjah RTA Reg'], aber: ['Aber Registered'], sensor: ['Diesel Sensor', 'Diesel Sensor No.'], fnrc: ['FNRC Tag No.'] };
+      Object.keys(drop).forEach((k) => { if (pr[k] === 'hide') for (let i = tags.length - 1; i >= 0; i--) if (drop[k].includes(tags[i].k)) tags.splice(i, 1); });
+      const emptyTags = [];
+      ['tahseel', 'masar', 'rta', 'aber', 'sensor'].forEach((k) => {
+        if (pr[k] !== 'chase' && pr[k] !== 'show') return;
+        const label = drop[k][0];
+        const has = tags.some((t) => drop[k].includes(t.k) && !isNA(t.v));
+        if (!has) { for (let i = tags.length - 1; i >= 0; i--) if (tags[i].k === label) tags.splice(i, 1); emptyTags.push({ k: label, mode: pr[k] }); }
+      });
+      const defs = {}; PREF_ITEMS.forEach(([k]) => { defs[k] = prefDefault(k, v, pp, cls, v.site_id ? siteName[v.site_id] : (v.pulled_by_id && byId[v.pulled_by_id] ? siteName[byId[v.pulled_by_id].site_id] : '')); });
 
       const [art, artfit] = artFor(s(v.vehicle_type));
       const kids = (kidsOf[v.id] || []).map(plateOf);
@@ -129,7 +176,9 @@
         dates, tags, upd, log: logOf[v.id] || [], art, artfit, _id: v.id,
         trackingRaw: s(v.tracking),
         driverText: /^Secondary:/i.test(s(v.board_driver_text)) ? '' : s(v.board_driver_text),
-        ntags: ['Aber Registered', 'Tahseel Sharjah', 'Masar Sharjah', 'Sharjah RTA Reg'].filter((n) => pp[n] && pp[n].state !== 'NA' && vtypeId[n]).map((n) => ({ k: n, tid: vtypeId[n], v: s(pp[n].note) }))
+        ntags: ['Aber Registered', 'Tahseel Sharjah', 'Masar Sharjah', 'Sharjah RTA Reg'].filter((n) => { const m = pr[(PREF_ITEMS.find((x) => x[2] === n) || [])[0]]; return m === 'hide' ? false : m ? !!tidOf(n) : pp[n] && pp[n].state !== 'NA' && vtypeId[n]; }).map((n) => ({ k: n, tid: tidOf(n), v: pp[n] && !isNA(pp[n].note) ? s(pp[n].note) : '' })),
+        prefs: pr, prefDefs: defs, emptyTags,
+        allTags: ['aber','tahseel','masar','rta'].map((k) => { const n = PREF_ITEMS.find((x) => x[0] === k)[2]; return { key: k, label: n, tid: tidOf(n), rec: !!pp[n], v: pp[n] && !isNA(pp[n].note) ? s(pp[n].note) : '' }; }).filter((t) => t.tid)
       };
     });
 
@@ -316,11 +365,12 @@
         const subj = sheet === 'V' ? r.plate : r.passport_name;
         if (sheet !== 'V' && /^(left|cancel)/i.test(s(F.persons[subj].Status))) return;   // 19 Dec 2026: left people are not chased
         let c;
-        if (sheet === 'V') { const d = r.dates.find((x) => x.k === field); c = d ? { st: d.st, v: d.v } : { st: 'blank', v: '' }; }
+        let mode = '';
+        if (sheet === 'V') { const d = r.dates.find((x) => x.k === field); c = d ? { st: d.st, v: d.v } : { st: 'blank', v: '' }; mode = (d && d.mode) || ''; }
         else c = textCell(F.persons[subj][field]);
         if (c.st === 'date' || c.st === 'blank' || c.st === 'task') { /* kept */ }
         if (c.st === 'note' && /^(NA|N\/A|NO)$/i.test(c.v)) c = { st: 'na', v: 'NA' };
-        if (c.st === 'na') { na++; return; }
+        if (c.st === 'na' || mode === 'show' || mode === 'hide') { na++; return; }
         const site = sheet === 'V' ? r._yard : personSite(subj), who = sheet === 'V' ? r.driver : '';
         const base = { c: name, s: String(subj), thr, site: String(site || ''), who: String(who || ''), sect, k: sheet === 'V' ? 'v' : 'p', wk: sheet === 'V' && who && F.persons[who] ? 1 : 0 };
         if (opt === true) base.seas = 1;
@@ -329,8 +379,8 @@
         if (c.st === 'blank') {
           if (name === 'DCD' && F.persons[subj]._dcd !== 'Empty') { na++; return; }   // 19 Dec 2026: DCD only for people it was chosen for
           if (opt === true) { na++; return; }
-          if (opt === 'site' && String(site) !== AIRPORT) { na++; return; }
-          if (opt === '3xl' && sheet === 'V' && r.cls !== '3XL Truck') { na++; return; }   // 17 Nov 2026: needed for 3XL trucks only
+          if (mode !== 'chase' && opt === 'site' && String(site) !== AIRPORT) { na++; return; }
+          if (mode !== 'chase' && opt === '3xl' && sheet === 'V' && r.cls !== '3XL Truck') { na++; return; }   // 17 Nov 2026: needed for 3XL trucks only
           blank++; items.push(Object.assign({}, base, { st: 'blank' })); return;
         }
         const d = dnum(c.v) - T, st = d < 0 ? 'e' : d <= thr ? 'so' : 'ok';
@@ -346,8 +396,10 @@
         const subj = sheet === 'V' ? r.plate : r.passport_name;
         if (sheet !== 'V' && /^(left|cancel)/i.test(s(F.persons[subj].Status))) return;
         const here = sheet === 'V' ? r._yard : personSite(subj);
-        if (opt === 'site' && here !== AIRPORT) return;
-        if (opt === '3xl' && sheet === 'V' && r.cls !== '3XL Truck') return;
+        const mode = sheet === 'V' ? ((r.dates.find((x) => x.k === field) || {}).mode || '') : '';
+        if (mode === 'show' || mode === 'hide') return;
+        if (mode !== 'chase' && opt === 'site' && here !== AIRPORT) return;
+        if (mode !== 'chase' && opt === '3xl' && sheet === 'V' && r.cls !== '3XL Truck') return;
         const c = sheet === 'V' ? (r.dates.find((x) => x.k === field) || { st: 'blank' }) : textCell(F.persons[subj][field]);
         if (c.st === 'blank' && !(name === 'DCD' && F.persons[subj]._dcd !== 'Empty')) open.push({ s: String(subj), c: name, kind: 'blank', txt: '' });
       });
