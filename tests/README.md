@@ -1,7 +1,7 @@
 # Tests for the Fleet app (stub database)
 
 These scripts check a page of the app without the real database and without a sign-in.
-They are for the check BEFORE a publish. Aiyas still tests the test copy on the real data.
+They are for the check BEFORE a publish. the owner still tests the test copy on the real data.
 
 - `stub_admin.js`  fake Supabase, signed in as Admin (small made-up fleet)
 - `stub_viewer.js` same, signed in as a viewer (with a saved_at date)
@@ -22,9 +22,9 @@ Run (from the repo root; needs `pip install playwright` and `playwright install 
 Good result: `errs []` and the two scroll numbers equal.
 The page JS also has to parse: take the text of `<script type="text/plain" id="pagejs">` and run it through `new Function(...)` in node.
 
-## Publish steps (only after Aiyas names the action, e.g. "publish")
+## Publish steps (only after the owner names the action, e.g. "publish")
 0. A change is only visible to him on the test copy after `git push` of `menu-test/`. Building it on the workspace is not enough: push, wait for the Pages deploy, then tell him.
-1. Work in `menu-test/index.html` (the red TEST copy); push it; Aiyas tests it.
+1. Work in `menu-test/index.html` (the red TEST copy); push it; the owner tests it.
 2. SELECTIVE publish (since Dec 2026 the Projects pages stay test-only, so never `cp` the whole test file):
    `L=$(git log --format=%h --grep='^Publish' -1)`
    `git diff $L HEAD -- menu-test/index.html menu-test/appdata.js | sed 's#menu-test/##g' > /tmp/patch`

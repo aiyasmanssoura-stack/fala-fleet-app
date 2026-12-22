@@ -105,7 +105,7 @@ h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif}
    any page-scoped rule like `#pgFleet .vgrid{display:grid}` beat it and the
    grid stayed on screen after the code had already told it to go. Pressing
    "List" gave you the list AND the grid, on Fleet, People and Hired In alike.
-   Caught by Aiyas on 22 Sep; my own check had asked the element whether it was
+   Caught by the owner on 22 Sep; my own check had asked the element whether it was
    hidden instead of looking at whether it was drawn. */
 [hidden]{display:none !important}
 
@@ -542,7 +542,7 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
 #pgHired .firm .gf{margin-top:2px}
 #pgHired .firm .gf .pill{margin:0}
 /* the money tile wraps 'AED' onto its own line at this size */
-/* The figure scales with the tile it sits in, not the window: 'AED 1,001,450'
+/* The figure scales with the tile it sits in, not the window: 'AED 1,234,567'
    ran out of its tile on a narrow card. cqw = the tile's own inner width. */
 #pgHired .tile,#pgFines .tile{container-type:inline-size}
 body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!important}
@@ -1133,7 +1133,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney .mny{display:none!impo
 
 <!-- ======================= THE SHELL =======================
      A navy band across the top carrying the brand and the search, and the six
-     sections down the left. Chosen by Aiyas on 22 Sep over a row of tabs: six
+     sections down the left. Chosen by the owner on 22 Sep over a row of tabs: six
      is a lot for one row, a column has space to group them, and nothing wraps
      or truncates. Below 900px the rail becomes a scrolling strip under the
      band, because a sidebar on a phone is just a wall. -->
@@ -1636,7 +1636,7 @@ let renewFlagged = 0;
         <td><span class="pill ${pc}">${ptxt}</span></td></tr>`;
     };
 
-    /* The action list is split by kind of document — Aiyas, 22 Sep. One table
+    /* The action list is split by kind of document — the owner, 22 Sep. One table
        with banded headings rather than six tables, so the columns stay lined
        up and the whole thing still sorts by urgency inside each band.
        Airside comes last and says what it is: those passes expire because the
@@ -2716,7 +2716,7 @@ let drawLeads = ()=>{};
      steer pair, then two doubled axles — so they share a diagram and a set of
      ten positions. A trailer is three doubled axles, twelve.
 
-     Numbering follows Aiyas's own workshop sheet: T1/T2 on the steer axle,
+     Numbering follows the owner's own workshop sheet: T1/T2 on the steer axle,
      then each axle counted straight across from the left rail to the right —
      outer left, inner left, inner right, outer right — working back down the
      rig, viewed as a plan from above with the cab at the top. The trailer
@@ -2878,7 +2878,7 @@ let drawLeads = ()=>{};
     const suff = unit === 'HM' ? 'h' : 'km';
     /* A reading of zero is a real reading — several machines have hour meters
        that were replaced or never wired. Only a missing one is a dash. */
-    /* The reading is only taken at an ENGINE OIL change (Aiyas, 3 Oct): top-ups
+    /* The reading is only taken at an ENGINE OIL change (the owner, 3 Oct): top-ups
        of hydraulic or other oil are logged with a reading of 0 and must not
        stand as "the odometer". So the headline reading comes from the latest
        engine-oil row, and the table shows a reading only on those rows. */
@@ -4409,7 +4409,7 @@ let drawLeads = ()=>{};
         </div>
       </div>
       ${(()=>{
-        /* Beside the start date, the last spell of leave — Aiyas asked for this
+        /* Beside the start date, the last spell of leave — the owner asked for this
            on 22 Sep. It comes from the `Leave from` / `Leave to` columns added
            that day; `Start / Leave` is one overwritten cell and cannot hold a
            period. An open end means he is still away and the count runs to
@@ -4550,7 +4550,7 @@ let drawLeads = ()=>{};
 
     /* Short particles — ul, al, bin, abu, bou — carry almost no signal and
        are spelt a dozen ways. In the loose pass they are a hint, not a
-       requirement: 'nasr ul din' should still reach Nasr Ud Din. At least one
+       requirement: 'sampel ul name' should still reach Sample Ul Name. At least one
        real word must still match, or everything would. */
     const long_ = terms.filter(x => budget(x) > 0);
     const short_ = terms.filter(x => budget(x) === 0);
@@ -4723,7 +4723,7 @@ let drawLeads = ()=>{};
   function renderHome(){
     const t = U.tally;
     /* ---- drivers on leave ------------------------------------------------
-       Moved here from Renewals on 22 Sep at Aiyas's request. It belongs on
+       Moved here from Renewals on 22 Sep at the owner's request. It belongs on
        People: the Away tile above already counts them, this is what is behind
        that number, and a man being on leave is not a document renewal.
 
@@ -4881,7 +4881,7 @@ let drawLeads = ()=>{};
       saveCols(a); if(pSort && !a.includes(pSort.k)) pSort = null; paintTable(); paintCards(); el('uColsPop').hidden = false; });
     el('uColsReset').onclick = ()=>{ saveCols(PCOLS.filter(c=>c.d).map(c=>c.k)); saveOrder(null); pSort = null; paintTable(); paintCards(); el('uColsPop').hidden = false; };
   }
-  /* 1 Dec 2026 (Aiyas): All people is split into divisions in both views.
+  /* 1 Dec 2026 (the owner): All people is split into divisions in both views.
      Truck drivers (3XL + Six Wheel, own colours), Operators, Other heavy drivers,
      Staff, then On leave and Left the company apart. */
   const DIVS = [['trk','Truck drivers','3XL and Six Wheel'],['plant','Operators',''],
@@ -4991,8 +4991,8 @@ let drawLeads = ()=>{};
 
   /* The terms, said the same way everywhere. Two of them are the exceptions
      worth seeing: the lease covers servicing on everything but the JCBs, and
-     we fuel everything but the eight six-wheels BCG supplies and fuels.
-     Whoever is NOT us is named, so the pill reads "diesel: BCG" rather than
+     we fuel everything but the machines a client supplies and fuels.
+     Whoever is NOT us is named, so the pill reads "diesel: Client" rather than
      the reader having to remember who that is. */
   const terms = m => [
     m.withDriver ? '<span class="pill p-ok">with driver</span>'
@@ -5018,7 +5018,7 @@ let drawLeads = ()=>{};
     ].map(([l,v,n])=>`<div class="tile"><div class="lbl">${l}</div>
       <div class="val">${v}</div><div class="note">${n}</div></div>`).join('');
 
-    /* ---- by supplier: the table Aiyas asked for ---- */
+    /* ---- by supplier: the table the owner asked for ---- */
     el('hFirms').innerHTML = HR.firms.map(f=>{
       const kinds = f.types.map(([t,c])=>`${esc(t)} <b>${c}</b>`).join(' · ');
       const cond = [
@@ -5116,7 +5116,7 @@ let drawLeads = ()=>{};
   }
 
   /* Grid or list on the supplier view, remembered the same way the other lists
-     remember it. Aiyas asked for the switch here on 22 Sep — it was the one
+     remember it. the owner asked for the switch here on 22 Sep — it was the one
      list on the page that did not have one. */
   let firmView = 'grid';
   function setFirmView(v){
@@ -6442,7 +6442,7 @@ const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
    inside it — so a plate can be linked to directly:
        #fleet            the category home
        #fleet/Trailer    one category, listed
-       #v/47651 K        one vehicle's card
+       #v/12345 A        one vehicle's card
        #people           the team by group
        #people/plant     one group, listed
    A person's card lives on the Fleet tab (#p/<name>) and is reached from both,

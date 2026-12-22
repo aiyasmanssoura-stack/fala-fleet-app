@@ -32,6 +32,6 @@ function qb(t){ let rows=(T[t]||[]).slice(), single=false;
   const b={select(){return b},eq(c,v){rows=rows.filter(r=>r[c]===v);return b},in(c,a){rows=rows.filter(r=>a.includes(r[c]));return b},not(c,o,v){rows=rows.filter(r=>r[c]!==v);return b},gte(c,v){rows=rows.filter(r=>r[c]>=v);return b},lte(c,v){rows=rows.filter(r=>r[c]<=v);return b},order(c,o){const asc=!o||o.ascending!==false;rows.sort((x,y)=>(x[c]<y[c]?-1:x[c]>y[c]?1:0)*(asc?1:-1));return b},range(a,z){rows=rows.slice(a,z+1);return b},limit(n){rows=rows.slice(0,n);return b},maybeSingle(){single=true;return b},
    insert(){return b},update(){return b},upsert(){return b},delete(){return b},
    then(res,rej){ return Promise.resolve({data:single?(rows[0]||null):rows,error:null}).then(res,rej); } }; return b; }
-const client={from:qb,rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:{user:{id:'u'}}}}),getUser:async()=>({data:{user:{id:'u',email:'aiyas@falagroup.com',user_metadata:{}}}}),signOut:async()=>({}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}};
+const client={from:qb,rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:{user:{id:'u'}}}}),getUser:async()=>({data:{user:{id:'u',email:'admin@example.com',user_metadata:{}}}}),signOut:async()=>({}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}};
 window.supabase={createClient:()=>client};
 })();

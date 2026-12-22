@@ -159,7 +159,7 @@ o_t = '<button class="btn ghost" id="themeBtn" type="button">Dark mode</button>'
 assert head.count(o_t) == 1
 head = head.replace(o_t, o_t + '\n      <button class="btn ghost" id="signOutBtn" type="button">Sign out</button>', 1)
 SIGNOUT = "document.getElementById('signOutBtn').addEventListener('click', async () => { try { await sb.auth.signOut(); } catch (e) {} location.reload(); });\n"
-# log notes are Aiyas's own; they are not shown on the vehicle cards (4 Nov)
+# log notes are the owner's own; they are not shown on the vehicle cards (4 Nov)
 a = "${v.log && v.log.length ? `<div class=\"panel\">"
 assert a in js
 js = js.replace(a, "${false ? `<div class=\"panel\">", 1)
