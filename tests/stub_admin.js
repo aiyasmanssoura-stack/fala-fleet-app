@@ -1,10 +1,10 @@
 (function(){
 const iso = d=>d;
 const sites=[{id:1,name:'DIC Yard',what_it_is:'rail yard',latitude:24.9,longitude:55.1,kind:'site',active:true},{id:2,name:'Fala Road',what_it_is:'road',latitude:25.0,longitude:55.2,kind:'site',active:true},{id:3,name:'AMIA',what_it_is:'x',latitude:24.5,longitude:54.6,kind:'site',active:true}];
-const people=[{id:1,passport_name:'Taher Naseer Hlal',role:'Driver',status:'Active',code:'D1'},{id:2,passport_name:'Jaid Noor',role:'Driver',status:'Active',code:'D2'},{id:3,passport_name:'Momen Khan',role:'Driver',status:'Active',code:'D3'}];
+const people=[{id:1,passport_name:'Test Person A',role:'Driver',status:'Active',code:'D1'},{id:2,passport_name:'Test Person B',role:'Driver',status:'Active',code:'D2'},{id:3,passport_name:'Test Person C',role:'Driver',status:'Active',code:'D3'}];
 const V=(id,n,cls,type,mm,site,drv)=>({id,number:n,class:cls,vehicle_type:type,make_model:mm,ownership:'Own',fleet_status:'In fleet',site_id:site,driver_id:drv});
-const vehicles=[V(1,'21759 FF','3XL Truck','3XL Trailer','Sitrak C7H',1,1),V(2,'23349 FF','3XL Truck','3XL Trailer','Sitrak C7H',1,2),V(3,'29879 F','3XL Truck','3XL Trailer','Volvo FH',2,null),
- V(4,'45958 K','Six Wheel','Six Wheel','Sitrak C7H',3,3),V(5,'16349 J','Six Wheel','Six Wheel','UD Quester',3,null),V(6,'T-100','Trailer','Trailer','Schmitz',null,null),
+const vehicles=[V(1,'90001 FF','3XL Truck','3XL Trailer','Sitrak C7H',1,1),V(2,'90002 FF','3XL Truck','3XL Trailer','Sitrak C7H',1,2),V(3,'90003 F','3XL Truck','3XL Trailer','Volvo FH',2,null),
+ V(4,'90004 K','Six Wheel','Six Wheel','Sitrak C7H',3,3),V(5,'90005 J','Six Wheel','Six Wheel','UD Quester',3,null),V(6,'T-100','Trailer','Trailer','Schmitz',null,null),
  Object.assign(V(7,'99999 X','Six Wheel','Six Wheel','UD Quester',3,null),{fleet_status:'Out of fleet'})];
 const pt=[[1,'Registration','vehicle',30],[2,'Insurance','vehicle',30],[3,'FNRC WB Ticket','vehicle',30],[4,'Masar Sharjah','vehicle',0],[5,'Landside Gate Pass','vehicle',10],[6,'Fujaira Permit','vehicle',30],[7,'Equipment Pass','vehicle',30],[8,'Airside Vehicle Pass','vehicle',30],[9,'Registered Trailer','vehicle',0],[10,'Aber Registered','vehicle',0],[11,'Tahseel Sharjah','vehicle',0],[12,'Sharjah RTA Reg','vehicle',0]].map(x=>({id:x[0],name:x[1],applies_to:x[2],warn_days:x[3]}));
 const papers=[];let pid=1;
@@ -15,7 +15,7 @@ const N=(v,t,n)=>papers.push({id:pid++,vehicle_id:v,paper_type_id:t,expiry:null,
 P(1,5,'2026-12-12');P(1,6,'2027-01-20');P(1,7,'2027-06-01');P(1,8,'2026-12-30');N(1,9,'Yes');N(1,10,'Registered');N(1,11,'Paid');N(1,12,'RTA-77');
 P(2,5,'2027-04-04');
 
-const LN=['Ahmad Khan Asal Khan','Nebal Essam Aljbaee Nasr','Siddique Ullah Zarghoon Shah','Akhtar Muhammad Sarwar Khan','Ijaz Ul Haq Pir Mala Khan'];
+const LN=['Sample Driver One','Sample Driver Two','Sample Driver Three','Sample Driver Four','Sample Driver Five'];
 for(let i=0;i<24;i++){ const id=20+i; people.push({id:100+i,passport_name:LN[i%5],role:'Driver',status:'Active',code:'D'+i});
  vehicles.push(V(id,(21000+i*137)+' FF','3XL Truck','3XL Trailer',i%2?'Sitrak C7H':'Volvo FH',(i%3)+1,100+i));
  P(id,1,'2027-01-'+String(6+i%20).padStart(2,'0'));P(id,2,'2027-02-06');P(id,3,'2027-01-09','11070'+(1000+i));

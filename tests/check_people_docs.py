@@ -8,7 +8,7 @@ import asyncio, re, sys
 from playwright.async_api import async_playwright
 PAGE = sys.argv[1] if len(sys.argv) > 1 else 'menu-test/index.html'
 STUB = open('tests/stub_admin.js').read()
-FIRST = 'Taher Naseer Hlal'                     # made-up stub person
+FIRST = 'Test Person A'                     # made-up stub person
 LEFT = re.sub(r"(passport_name:'%s',role:'Driver',status:)'Active'" % FIRST, r"\1'Left'", STUB, count=1)
 assert LEFT != STUB, 'stub person not found'
 

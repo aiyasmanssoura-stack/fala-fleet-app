@@ -17,7 +17,7 @@ async def run(who):
         S = src('stub_viewer.js' if who == 'viewer' else 'stub_admin.js')
         await pg.route(re.compile(r'supabase-js'), lambda r: r.fulfill(body=S, content_type='application/javascript'))
         await pg.route(re.compile(r'fonts\.'), lambda r: r.abort())
-        await pg.goto('http://localhost:8123/' + page_path + '#v/21759%20FF'); await pg.wait_for_timeout(3000)
+        await pg.goto('http://localhost:8123/' + page_path + '#v/90001%20FF'); await pg.wait_for_timeout(3000)
         q = lambda js: pg.evaluate(js)
         out = {'who': who, 'errs': errs}
         out['tabs'] = await q("()=>[...document.querySelectorAll('#fCard [data-ctab]')].map(x=>x.textContent.trim())")
