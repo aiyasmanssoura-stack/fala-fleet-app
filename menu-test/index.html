@@ -3071,13 +3071,18 @@ let drawLeads = ()=>{};
     /* Most rows are NA on most columns — a trailer has no gate pass, a
        digger has no registration. Seven grey NA boxes bury the two dates
        that matter, so they collapse to one quiet line underneath. */
-    const live = v.dates.filter(d=>state(d) !== 'na');
-    const na   = v.dates.filter(d=>state(d) === 'na');
+    /* 23 Dec 2026: Other Vehicle = Fujaira permit optional (shown empty with Enter date), no FNRC WB tag */
+    const empty = d => ['na','blank'].includes(state(d));
+    const opt = d => v.cls === 'Other Vehicle' && d.k === 'Fujaira permit' && empty(d);
+    const noF = d => v.cls === 'Other Vehicle' && d.k === 'FNRC WB tag' && empty(d);
+    const live = v.dates.filter(d=>!noF(d) && (state(d) !== 'na' || opt(d)));
+    const na   = v.dates.filter(d=>!noF(d) && state(d) === 'na' && !opt(d));
+    const optCell = d => `<div class="dcell blank"><div class="lbl">${esc(d.k)}</div><div class="d">—</div><div class="left sm">not required</div>${CAN_EDIT() && d.tid ? `<button type="button" class="btn" data-f="renew" data-vid="${d.vid}" data-tid="${d.tid}" style="margin-top:8px;padding:6px 12px;min-height:32px;font-size:13px">Enter date</button>` : ''}</div>`;
     return `
     <div class="panel">
       <div class="ph"><h3>${isKid?'Trailer expiry dates':'Expiry dates'}</h3>
         <span class="note">red expired · amber inside its window · green valid</span></div>
-      ${live.length?`<div class="dates">${live.map(dcell).join('')}</div>`
+      ${live.length?`<div class="dates">${live.map(d => opt(d) ? optCell(d) : dcell(d)).join('')}</div>`
         :`<p class="cap" style="margin:0">Nothing dated applies to this one.</p>`}
       ${na.length?`<p class="sm" style="margin:11px 0 0">Does not apply:
         ${na.map(d=>esc(d.k)).join(' · ')}.</p>`:''}
