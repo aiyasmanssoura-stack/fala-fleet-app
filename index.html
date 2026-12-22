@@ -5249,7 +5249,7 @@ let drawLeads = ()=>{};
 
     /* Short particles — ul, al, bin, abu, bou — carry almost no signal and
        are spelt a dozen ways. In the loose pass they are a hint, not a
-       requirement: 'nasr ul din' should still reach Nasr Ud Din. At least one
+       requirement: 'sampel ul name' should still reach Sample Ul Name. At least one
        real word must still match, or everything would. */
     const long_ = terms.filter(x => budget(x) > 0);
     const short_ = terms.filter(x => budget(x) === 0);
@@ -7273,7 +7273,7 @@ const PAGES = {fleet:['tabFleet','pgFleet'], renewals:['tabRenew','pgRenew'],
    inside it — so a plate can be linked to directly:
        #fleet            the category home
        #fleet/Trailer    one category, listed
-       #v/47651 K        one vehicle's card
+       #v/12345 A        one vehicle's card
        #people           the team by group
        #people/plant     one group, listed
    A person's card lives on the Fleet tab (#p/<name>) and is reached from both,
