@@ -4506,6 +4506,9 @@ let drawLeads = ()=>{};
       <div><label for="miEm" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">Registration Emirate</label><select id="miEm" style="${fld}"><option value="">Not known</option>${emirates.map(e => `<option${e === v.regEm ? ' selected' : ''}>${e}</option>`).join('')}</select></div>
       ${row('miMo', 'Mortgage (bank)', tag('Mortgage'))}
       <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">Saved at once. The old value stays in the change history.</div>
+      ${['In fleet','Rented to Fala Road'].includes(v.fleet)
+        ? `<div style="border-top:1px solid var(--line,#e3e0d6);padding-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-veh="stOut">Out of the fleet</button><button type="button" class="btn" data-veh="stSold" style="color:#b3261e">Sold</button></div>`
+        : (v.fleet === 'Out of fleet' && !v.sold ? `<div style="border-top:1px solid var(--line,#e3e0d6);padding-top:12px"><button type="button" class="btn" data-veh="stIn">Back in the fleet</button></div>` : '')}
       <div id="chgErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
       <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" id="chgX">Cancel</button>
         <button type="button" class="btn" id="chgOk" style="background:var(--navy,#16315c);color:#fff">Save</button></div></div>`;
@@ -4513,6 +4516,7 @@ let drawLeads = ()=>{};
     const $ = id => document.getElementById(id), close = () => el2.remove(), err = $('chgErr');
     el2.addEventListener('click', e => { if(e.target === el2) close(); });
     $('chgX').onclick = close;
+    el2.querySelectorAll('[data-veh]').forEach(b => b.onclick = () => { close(); if(b.dataset.veh === 'stSold') openSold(plate); else openSettings(plate, b.dataset.veh); });
     const read = () => ({ p_owner: $('miOw').value, p_emirate: $('miEm').value, p_number: $('miNo').value, p_engine: $('miEn') ? $('miEn').value : engine, p_mortgage: $('miMo').value });
     const before = JSON.stringify(read());
     $('chgOk').onclick = async () => {
@@ -4524,9 +4528,6 @@ let drawLeads = ()=>{};
     };
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-f="maininfo"]'); if(b) openMainInfo(b.dataset.plate); });
-  /* Out of the fleet / Back in the fleet / Sold now sit in the Action menu */
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-veh]'); if(!b) return;
-    if(b.dataset.veh === 'stSold') openSold(b.dataset.plate); else openSettings(b.dataset.plate, b.dataset.veh); });
 
   /* ================= FIX HISTORY LINES (Admin only) ==========================
      Edit or remove a past driver / site / paper line. Every fix is logged
@@ -4807,7 +4808,6 @@ let drawLeads = ()=>{};
             ${isTrailer ? '' : `<button type="button" role="menuitem" data-f="chgdrv" data-plate="${esc(v.plate)}">Change ${word}</button>`}
             <button type="button" role="menuitem" data-f="chgsite" data-plate="${esc(v.plate)}">Change site</button>
             ${v.cls === '3XL Truck' ? `<button type="button" role="menuitem" data-f="chgtrl" data-plate="${esc(v.plate)}">${kids.length ? 'Change trailer' : 'Add trailer'}</button>` : ''}
-            ${IS_ADMIN() && v._id ? (['In fleet','Rented to Fala Road'].includes(v.fleet) ? `<button type="button" role="menuitem" data-veh="stOut" data-plate="${esc(v.plate)}">Out of the fleet</button><button type="button" role="menuitem" data-veh="stSold" data-plate="${esc(v.plate)}" style="color:#b3261e">Sold</button>` : (v.fleet === 'Out of fleet' && !v.sold ? `<button type="button" role="menuitem" data-veh="stIn" data-plate="${esc(v.plate)}">Back in the fleet</button>` : '')) : ''}
           </div></div>` : ''}
         <div class="vtitle"><span class="pl">${esc(v.plate)}</span>${code?`<span class="code">${esc(v.code)}</span>`:''}<span class="pill ${pc}">${ptxt}</span></div>
         <p class="vsub"><b>${esc(v.type)}</b> · ${esc(v.cls)}${v.model?' · '+esc(v.model):''}${v.year?' · '+esc(v.year):''}</p>
