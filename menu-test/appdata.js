@@ -177,7 +177,8 @@
         trackingRaw: s(v.tracking),
         driverText: /^Secondary:/i.test(s(v.board_driver_text)) ? '' : s(v.board_driver_text),
         ntags: ['Aber Registered', 'Tahseel Sharjah', 'Masar Sharjah', 'Sharjah RTA Reg'].filter((n) => { const m = pr[(PREF_ITEMS.find((x) => x[2] === n) || [])[0]]; return m === 'hide' ? false : m ? !!tidOf(n) : pp[n] && pp[n].state !== 'NA' && vtypeId[n]; }).map((n) => ({ k: n, tid: tidOf(n), v: pp[n] && !isNA(pp[n].note) ? s(pp[n].note) : '' })),
-        prefs: pr, prefDefs: defs, emptyTags
+        prefs: pr, prefDefs: defs, emptyTags,
+        allTags: ['aber','tahseel','masar','rta'].map((k) => { const n = PREF_ITEMS.find((x) => x[0] === k)[2]; return { key: k, label: n, tid: tidOf(n), rec: !!pp[n], v: pp[n] && !isNA(pp[n].note) ? s(pp[n].note) : '' }; }).filter((t) => t.tid)
       };
     });
 
