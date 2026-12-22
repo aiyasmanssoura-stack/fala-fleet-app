@@ -6617,7 +6617,7 @@ function homeExcelStart(pick){
   const done = () => { b.disabled = false; b.textContent = 'Export'; };
   const go2 = () => { homeExcelRun(pick).then(done).catch(e => { alert('Could not make the Excel file: ' + e.message); done(); }); };
   if(window.FalaXlsx) return go2();
-  const s = document.createElement('script'); s.src = 'xlexport.js'; s.onload = go2;
+  const s = document.createElement('script'); s.src = 'xlexport.js' + (window.APPV || ''); s.onload = go2;
   s.onerror = () => { done(); alert('Could not load the Excel maker.'); };
   document.head.appendChild(s);
 }
@@ -7199,7 +7199,7 @@ document.addEventListener('click', e => {
       paint();
     };
     if(window.FalaLoc) return run();
-    const sc = document.createElement('script'); sc.src = 'xlloc.js'; sc.onload = run; sc.onerror = () => { S.err = 'Could not load the Excel maker.'; paint(); }; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'xlloc.js' + (window.APPV || ''); sc.onload = run; sc.onerror = () => { S.err = 'Could not load the Excel maker.'; paint(); }; document.head.appendChild(sc);
   }
   async function act(a, t){
     if(a === 'calt'){ S.calOpen = S.calOpen === t.dataset.w ? '' : t.dataset.w; return paint(); }
@@ -8201,9 +8201,11 @@ document.addEventListener('click', e => { const a = e.target.closest && e.target
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="geo.js"></script>
-<script src="icons.js"></script>
-<script src="appdata.js"></script>
+<script>
+/* 23 Dec 2026: the page and its data files must be from the same publish. The page's own date is added to each file name, so the browser cannot mix a new page with an old file. */
+window.APPV = '?v=' + encodeURIComponent(document.lastModified);
+['geo.js', 'icons.js', 'appdata.js'].forEach(f => document.write('<script src="' + f + window.APPV + '"><\/script>'));
+</script>
 <script>
 /* Sign in, read the tables, build the data blocks, then start the registry page unchanged. */
 const SB_URL = "https://lmtwqdoldsxalwshltne.supabase.co";
