@@ -2941,6 +2941,13 @@ let drawLeads = ()=>{};
       + XC.map(c=>xHtml(xval(v,c))).join('');
   }
   const DL_ORDER = () => D.cats.map(c=>c.name);
+  /* 23 Dec 2026: the same columns for the Renewals pages */
+  window.FLEETCOLS = ['Code','Driver / operator','Papers','Registration','Insurance','FNRC','Masar'].concat(XC.map(c=>c[0]), ['Updated']);
+  window.FLEETCELLS = plate => { const v = V[plate]; if(!v) return window.FLEETCOLS.map(()=>'<span class="dash">—</span>');
+    const [pc,txt] = pillFor(v), [uk,uw] = updLine(v), tr = document.createElement('tr'); tr.innerHTML = papCells(v);
+    return [v.code && !['?','NA','N/A'].includes(v.code.toUpperCase()) ? esc(v.code) : '<span class="dash">—</span>',
+      v.driver ? esc(v.driver) : v.trailer ? 'pulled by ' + esc(v.trailer) : '<span class="dash">—</span>',
+      `<span class="pill ${pc}">${txt}</span>`].concat([...tr.cells].map(c=>c.innerHTML), [uk==='none' ? '<span class="dash">never</span>' : esc(uw)]); };
   window.FLEETDL = {
     cur: () => listCls,
     classes: () => D.cats.map(c=>[c.name, D.order.map(p=>V[p]).filter(v=>v.cls===c.name && v.fleet!=='Out of fleet').length]).filter(c=>c[1]),
@@ -8150,13 +8157,16 @@ if(window.MYROLE === 'admin') homeRefreshLog();
     if(t==='grid'||t==='list'){ b.innerHTML = IC[t]; b.title = b.getAttribute('aria-label') || (t==='grid'?'Grid':'List'); b.setAttribute('aria-label', t==='grid'?'Grid':'List'); b.classList.add('ic'); }
   });
 
-  const WL = ['pgFleet','pgRenew','pgHired','pgFines','pgLists','pgSettings'];
+  const WL = ['pgFleet','pgRenew','pgRnw','pgHired','pgFines','pgLists','pgSettings'];
   const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
   const sorts = {};                                  // key -> {ci, dir}
   const lab = th => th.textContent.replace(/[▲▼]/g,'').replace(/\s+/g,' ').trim();
   const XH = ['AMIA pass', 'Fujairah permit', 'Equipment pass', 'Airside pass', 'Aber', 'Tahseel', 'RTA Sharjah', 'Trailer', 'Trailer reg.', 'Trailer insurance', 'Trailer Fuj. permit', 'Trailer other papers'], NEWC = ['Registration','Insurance','FNRC','Masar'].concat(XH), DEFOFF = ['Code','Updated'].concat(NEWC);
   const isFleetKey = k => k.indexOf('pgFleet|') === 0 && k.indexOf('¦Registration¦Insurance¦FNRC¦Masar¦') > 0;
+  const isRnw = k => k.indexOf('pgRnw|') === 0;
+  const rnwOff = () => (window.RNW_EXTRA || []).slice();
   const getHidden = k => { try{ let raw = localStorage.getItem('fala.cols.'+k);
+      if(raw == null && isRnw(k)) return rnwOff();
       if(raw == null && isFleetKey(k)){ const kPrev = k.replace('¦Trailer¦Trailer reg.¦Trailer insurance¦Trailer Fuj. permit¦Trailer other papers','¦Reg. trailer'), rPrev = localStorage.getItem('fala.cols.'+kPrev);
         if(rPrev != null){ const a2 = JSON.parse(rPrev); return (Array.isArray(a2)?a2:[]).concat(['Trailer','Trailer reg.','Trailer insurance','Trailer Fuj. permit','Trailer other papers'].filter(x=>!(Array.isArray(a2)&&a2.includes(x)))); }
         const k12 = XH.reduce((a,h)=>a.split('¦'+h).join(''),k), r12 = localStorage.getItem('fala.cols.'+k12);
@@ -8257,7 +8267,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
           const pop = bar.querySelector('.colpop'), sig = JSON.stringify(want);
           if(pop.dataset.sig !== sig){
             pop.dataset.sig = sig; const fx = nFixed(orig), mv = want.slice(fx).filter(oi=>orig[oi]);
-            pop.innerHTML = (isFleetKey(key) ? '<div class="cview"><button type="button" data-cview="def">Default view</button><button type="button" data-cview="all">All details</button></div>' : '') + '<div class="cofix">'+(orig[fx-1]||'')+' stays first. Tick to show, drag or use the arrows to move.</div>'
+            pop.innerHTML = (isFleetKey(key) || (isRnw(key) && rnwOff().length) ? '<div class="cview"><button type="button" data-cview="def">Default view</button><button type="button" data-cview="all">All details</button></div>' : '') + '<div class="cofix">'+(orig[fx-1]||'')+' stays first. Tick to show, drag or use the arrows to move.</div>'
               + mv.map((oi,k)=>'<div class="corow" draggable="true" data-oi="'+oi+'"><span class="grip" aria-hidden="true">⋮⋮</span><label><input type="checkbox" data-cc="'+oi+'"> <span></span></label>'
                 + '<button type="button" class="cmv" data-cmv="-1" aria-label="Move left"'+(k===0?' disabled':'')+'>↑</button><button type="button" class="cmv" data-cmv="1" aria-label="Move right"'+(k===mv.length-1?' disabled':'')+'>↓</button></div>').join('')
               + '<button type="button" class="btn" data-creset>Reset</button>';
@@ -8267,7 +8277,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
           keep.add(bar);
           bar.hidden = !!box.closest('[hidden]') || box.hidden;
           bar.querySelectorAll('input[data-cc]').forEach(cb=>{ cb.checked = !hid.includes(orig[+cb.dataset.cc]); });
-          if(isFleetKey(key)){ const isDef = DEFOFF.length === hid.length && DEFOFF.every(x=>hid.includes(x)), isAll = !hid.length;
+          if(isFleetKey(key) || isRnw(key)){ const off = isRnw(key) ? rnwOff() : DEFOFF, isDef = off.length === hid.length && off.every(x=>hid.includes(x)), isAll = !hid.length;
             bar.querySelectorAll('[data-cview]').forEach(b=>b.classList.toggle('on', b.dataset.cview==='all' ? isAll : isDef)); }
         }
       });
@@ -8289,8 +8299,8 @@ if(window.MYROLE === 'admin') homeRefreshLog();
     if(g){ const p = g.parentNode.querySelector('.colpop'); p.hidden = !p.hidden; g.setAttribute('aria-expanded', !p.hidden); return; }
     const rs = e.target.closest('[data-creset]');
     const cv = e.target.closest('[data-cview]');
-    if(cv){ const bar = cv.closest('.coltools'), k = bar.dataset.ck; setHidden(k, cv.dataset.cview==='all' ? [] : DEFOFF.slice()); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
-    if(rs){ const bar = rs.closest('.coltools'), k = bar.dataset.ck; setHidden(k, isFleetKey(k) ? DEFOFF.slice() : []); setOrder(k, null); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
+    if(cv){ const bar = cv.closest('.coltools'), k = bar.dataset.ck; setHidden(k, cv.dataset.cview==='all' ? [] : isRnw(k) ? rnwOff() : DEFOFF.slice()); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
+    if(rs){ const bar = rs.closest('.coltools'), k = bar.dataset.ck; setHidden(k, isFleetKey(k) ? DEFOFF.slice() : isRnw(k) ? rnwOff() : []); setOrder(k, null); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
     const mvb = e.target.closest('[data-cmv]');
     if(mvb){ const bar = mvb.closest('.coltools'), rows = [...bar.querySelectorAll('.corow')], i = rows.indexOf(mvb.closest('.corow')), j = i + (+mvb.dataset.cmv);
       if(j < 0 || j >= rows.length) return; const ids = rows.map(r=>+r.dataset.oi); [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -9121,6 +9131,9 @@ function paint(){
   const tiles = [['', all.length, 'All', '#16315c']].concat(ST.filter(s => ['e','so','ok','blank'].includes(s[0]) || n(s[0])).map(s => [s[0], n(s[0]), s[1], s[2]]));
   const list = ON ? all.filter(r => r.i.st === ON) : all;
   const cols = person ? ['Driver', 'Truck', 'Site', 'Expiry', 'Status'] : ['Plate', 'Type', 'Make'].concat(k === 'fnrc' ? ['FNRC tag no.'] : [], ['Site', 'Expiry', 'Status']);
+  const more = person ? [] : (window.FLEETCOLS || []).filter(x => !cols.includes(x));
+  const extraOf = r => { if(!more.length) return []; const all2 = window.FLEETCELLS(r.plate); return more.map(x => all2[window.FLEETCOLS.indexOf(x)]); };
+  window.RNW_EXTRA = more;
   const cells = r => { const i = r.i, p = (ST.find(s => s[0] === i.st) || [])[3] || 'p-gap';
     const exp = i.e ? dmy(i.e) : (i.txt ? esc(i.txt) : dash), st = `<span class="pill ${p}">${left(i)}</span>`;
     return person ? [`<a class="vlink" href="#p/${encodeURIComponent(r.name)}">${esc(r.name)}</a>`, r.truck.map(link).join(', ') || dash, esc(r.site) || dash, exp, st]
@@ -9130,8 +9143,8 @@ function paint(){
   else { const order = data().F.classes.map(c => c.name || c);
     const names = [...new Set(all.map(r => r.cls))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b));
     names.forEach(g => { const rs = list.filter(r => r.cls === g); if(rs.length) groups.push([g, rs]); }); }
-  const table = ([g, rs]) => `<div class="lsec">${g ? `<h3>${esc(g)} <span class="sm">${rs.length}</span></h3>` : ''}<div class="scroll"><table><thead><tr><th class="n">#</th>${cols.map(x => `<th>${x}</th>`).join('')}</tr></thead>
-    <tbody>${rs.map((r, x) => `<tr><td class="n sm">${x + 1}</td>${cells(r).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  const table = ([g, rs]) => `<div class="lsec">${g ? `<h3>${esc(g)} <span class="sm">${rs.length}</span></h3>` : ''}<div class="scroll"><table><thead><tr><th class="n">#</th>${cols.concat(more).map(x => `<th>${x}</th>`).join('')}</tr></thead>
+    <tbody>${rs.map((r, x) => `<tr><td class="n sm">${x + 1}</td>${cells(r).concat(extraOf(r)).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   let foot = '';
   if(k === 'fnrc'){ const have = new Set(all.map(r => r.plate)), F = data().F;
     const extra = Object.values(F.vehicles).filter(v => v.fleet !== 'Out of fleet' && !have.has(v.plate)).map(v => { const t = (v.tags || []).find(t => t.k === 'FNRC Tag No.'), x = t ? String(t.v || '').trim() : '';
@@ -9144,6 +9157,12 @@ function paint(){
   window.XLPAGE = window.XLPAGE || {};
   window.XLPAGE.rnw = () => ({title, value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
     sheets:v => { const rs = v ? all.filter(r => r.i.st === v) : all;
+      const head = [...document.querySelectorAll('#pgRnw .lsec thead tr')][0];
+      if(head){ const shown = [...head.cells].filter(th => th.style.display !== 'none').map(th => th.textContent.replace(/[▲▼]/g, '').trim()).filter(x => x !== '#');
+        const text = h => { const d = document.createElement('div'); d.innerHTML = h; const t = d.textContent.replace(/\s+/g, ' ').trim(); return t === '—' ? '' : t; };
+        const base = cols.slice(), names = base.concat(more);
+        const rows = rs.map(r => { const vals = cells(r).concat(extraOf(r)), o = {}; shown.forEach((h, n) => { const i = names.indexOf(h); o['c' + n] = h === 'Expiry' && r.i.e ? {iso:r.i.e} : text(vals[i]); }); if(!person) o.cat = r.cls; return o; });
+        return [{name:title, title, sub:v ? (ST.find(s => s[0] === v) || [])[1] : 'All', cols:shown.map((h, n) => ['c' + n, h]).flatMap(c => !person && c[1] === 'Plate' ? [c, ['cat', 'Category']] : [c]), rows}]; }
       const cl = person ? [['a', 'Driver'], ['b', 'Truck'], ['s', 'Site'], ['e', 'Expiry'], ['st', 'Status']]
         : [['a', 'Plate'], ['c', 'Category'], ['b', 'Type'], ['m', 'Make']].concat(k === 'fnrc' ? [['t', 'FNRC tag no.']] : [], [['s', 'Site'], ['e', 'Expiry'], ['st', 'Status']]);
       return [{name:title, title, sub:v ? (ST.find(s => s[0] === v) || [])[1] : 'All', cols:cl,
