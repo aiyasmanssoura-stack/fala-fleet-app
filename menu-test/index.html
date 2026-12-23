@@ -5941,8 +5941,13 @@ let drawLeads = ()=>{};
       const ic = a => (a && typeof ICONS !== 'undefined' && ICONS[a]) ? ICONS[a] : '';
       const artOf = k => { if(k === '2XL Truck') return 'assets/2xl.png'; const x = rows0.find(y => y.kind === k && y.rec && y.rec.art); return ic(x && x.rec.art) || ic(KA[k] || 'Equipment - Excavator'); };
       const pic = k => { const u = artOf(k); return u ? `<img src="${u}" alt="">` : '<span style="width:64px;flex:none"></span>'; };
-      el('hMstrip').className = 'tboxes';
-      el('hMstrip').innerHTML = `<button type="button" class="trow${hmType ? '' : ' on'}" data-ht="">${pic(kinds[0] || '')}<b>${rows0.length}</b><span>All</span></button>` + kinds.map(k => `<button type="button" class="trow${hmType === k ? ' on' : ''}" data-ht="${esc(k)}">${pic(k)}<b>${cnt[k]}</b><span>${esc(k)}</span></button>`).join('');
+      /* 23 Dec 2026: one line each for equipment, trucks and other vehicles */
+      const EQ = ['Excavator','Bobcat','Roller','Grader','Shovel / Loader','JCB','Compactor'], TR = ['Six Wheel','2XL Truck','3XL Truck'];
+      const tile = (k, n, lab, u) => `<button type="button" class="trow${hmType === k ? ' on' : ''}" data-ht="${esc(k)}">${u}<b>${n}</b><span>${esc(lab)}</span></button>`;
+      const line = (name, list) => list.length ? `<div class="hln"><em>${name} <i>${list.reduce((a, k) => a + cnt[k], 0)}</i></em><div>${list.map(k => tile(k, cnt[k], k, pic(k))).join('')}</div></div>` : '';
+      el('hMstrip').className = 'tboxes hlines';
+      el('hMstrip').innerHTML = `<div class="hln"><em></em><div>${tile('', rows0.length, 'All', pic(kinds[0] || ''))}</div></div>`
+        + line('Equipment', kinds.filter(k => EQ.includes(k))) + line('Trucks', kinds.filter(k => TR.includes(k))) + line('Other vehicles', kinds.filter(k => !EQ.includes(k) && !TR.includes(k)));
       const mm = el('hMmap'); mm.parentNode.style.gridTemplateColumns = arch ? '1fr' : ''; mm.style.display = arch ? 'none' : '';
       if(!arch && window.SITEVIEW){
         const pc = {}, ps = {}, pk = {};
@@ -9047,6 +9052,22 @@ fill();
 window.XLBTN = {fromList, REP};
 })();
 </script>
+<style id="hlncss">
+#hMstrip.hlines{display:block}
+#hMstrip .hln{padding:4px 0}
+#hMstrip .hln + .hln{border-top:1px solid var(--rule,#e3e0d6)}
+#hMstrip .hln > em{display:block;font-style:normal;font-weight:700;font-size:12px;color:var(--ink2,#667);margin:2px 0}
+#hMstrip .hln > em:empty{display:none}
+#hMstrip .hln > em i{font-style:normal;font-weight:400;margin-left:4px}
+#hMstrip .hln > div{display:flex;flex-wrap:wrap;gap:4px}
+#hMstrip .hln .trow{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto auto;justify-content:center;justify-items:center;align-content:start;column-gap:5px;row-gap:0;min-height:0!important;height:auto;width:auto;flex:1 1 0;max-width:104px;min-width:70px;padding:5px 3px;border-left:0;border-bottom:3px solid transparent;text-align:center}
+#hMstrip .hln .trow > *{margin:0!important;padding:0!important;min-height:0!important;line-height:1.2}
+#hMstrip .hln .trow b{font-size:19px}
+#hMstrip .hln .trow.on{border-bottom-color:#d9a400}
+#hMstrip .hln .trow img{grid-column:1/-1;width:50px;height:32px;object-fit:contain}
+#hMstrip .hln .trow b{grid-column:1/-1;width:auto;min-width:0;text-align:center}
+#hMstrip .hln .trow span{grid-column:1/-1;width:auto;font-size:12px;line-height:1.2;text-align:center}
+</style>
 <style id="rnwcss">
 .dlw-ov{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
 .dlw,.fdl{background:var(--surface,#fff);color:var(--ink,#152238);border:1px solid var(--ring,#d9d6cc);border-radius:16px;width:min(500px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px;box-sizing:border-box;font-size:14px}
