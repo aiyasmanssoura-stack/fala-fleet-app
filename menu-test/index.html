@@ -6810,8 +6810,8 @@ function plProjectDialog(pr){
   const sites = (window.APPSITES || []).filter(s => s.kind !== 'archive' || (pr && pr.site_id === s.id)).sort((a, b) => a.name < b.name ? -1 : 1);
   const f = `<div><label style="${PL_LAB}">Project name</label><input id="plN" style="${PL_FLD}" value="${esc(pr ? pr.name : '')}"></div>
     <div><label style="${PL_LAB}">Place</label><select id="plS" style="${PL_FLD}">${isNew ? '<option value="">Choose…</option>' : ''}${sites.map(s => `<option value="${s.id}"${pr && pr.site_id === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
-    ${pr ? `<div class="sm">${placeProjects({id: pr.site_id}).find(x => x.id === pr.id).hired} hired machine(s) on this project.${archived ? ' It is in the Archive.' : ''}</div>` : ''}`;
-  const btn = pr ? `<button type="button" class="btn" id="plArch">${archived ? 'Restore project' : 'Archive project'}</button>` : '';
+    ${pr ? `<div class="sm">${placeProjects({id: pr.site_id}).find(x => x.id === pr.id).hired} hired machine(s) on this project.${archived ? ' It is in the Archive.' : ''}</div>` : ''}${pr && !archived ? (pr.status === 'completed' ? `<div class="sm">Completed${pr.completed_on ? ', last day ' + esc(String(pr.completed_on).slice(0, 10)) : ''}.</div>` : `<div><label style="${PL_LAB}">Last day (to mark completed)</label><input id="plD" type="date" style="${PL_FLD}"></div>`) : ''}`;
+  const btn = pr ? `${archived ? '' : `<button type="button" class="btn" id="plDone">${pr.status === 'completed' ? 'Reopen project' : 'Mark completed'}</button> `}<button type="button" class="btn" id="plArch">${archived ? 'Restore project' : 'Archive project'}</button>` : '';
   const d = plDialog(isNew ? 'Add project' : 'Project', f, btn, async o => {
     const name = o.querySelector('#plN').value.trim(), site = +o.querySelector('#plS').value;
     if(!name) return 'Type the project name.'; if(!site) return 'Choose the place.';
@@ -6821,6 +6821,14 @@ function plProjectDialog(pr){
     else Object.assign(pr, {name, site_id: site});
     renderSettings();
   });
+  const dn = d.o.querySelector('#plDone');
+  if(dn) dn.onclick = async () => {
+    const open = pr.status === 'completed', on = open ? null : (d.o.querySelector('#plD') || {}).value;
+    if(!open && !on){ d.err.textContent = 'Choose the last day.'; return; }
+    const { error } = await sb.rpc('complete_project', {p_project: pr.id, p_on: on});
+    if(error){ d.err.textContent = error.message; return; }
+    pr.status = open ? 'current' : 'completed'; pr.completed_on = on; d.close(); renderSettings();
+  };
   const a = d.o.querySelector('#plArch');
   if(a) a.onclick = async () => {
     const hired = placeProjects({id: pr.site_id}).find(x => x.id === pr.id).hired;
@@ -6843,7 +6851,7 @@ function renderSettings(){
   const prs = (window.APPPROJECTS || []).slice().sort((a, b) => a.name < b.name ? -1 : 1);
   const prow = p => { const h = placeProjects({id: p.site_id}).find(x => x.id === p.id); 
     return `<tr class="rowlink" data-pl-proj="${p.id}" style="cursor:pointer"><td class="id"><b>${esc(p.name)}</b></td><td>${esc(siteName(p.site_id))}</td>
-      <td>${p.status === 'archived' ? '<span class="pill p-crit">Archived</span>' : 'Active'}</td><td class="n">${h ? h.hired : 0}</td></tr>`; };
+      <td>${p.status === 'archived' ? '<span class="pill p-crit">Archived</span>' : p.status === 'completed' ? '<span class="pill p-ok">Completed</span>' : 'Active'}</td><td class="n">${h ? h.hired : 0}</td></tr>`; };
   const view = (() => { const h = decodeURIComponent((location.hash || '').slice(1)); return h.startsWith('settings/') ? h.slice(9) : ''; })();
   const ICON = {
     places: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>',
@@ -7460,6 +7468,22 @@ function pjCssOnce(){
   if(pjCss) return; pjCss = true;
   const t = document.createElement('style');
   t.textContent = `
+#pgProjects .pjsum{display:flex;gap:46px;flex-wrap:wrap;background:#0f1d3d;color:#a9b4cf;border-radius:10px;padding:14px 24px;font-size:12px;margin-bottom:20px}#pgProjects .pjsum b{display:block;font-size:24px;color:#f2c230}
+#pgProjects .pjh{font-size:15px;margin:0 0 10px;color:var(--ink)}
+#pgProjects .pjk4{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:24px}
+#pgProjects .pjk{display:flex;flex-direction:column;background:#0f1d3d;color:#fff;border:1px solid var(--ring);border-radius:10px;overflow:hidden;padding:0;text-align:left;font:inherit;cursor:pointer}#pgProjects .pjk:hover{border-color:#f2c230}#pgProjects .pjk.soon{cursor:default;border-color:var(--ring)}
+#pgProjects .pjk .pic{display:block;height:150px;background:linear-gradient(135deg,#1a2d57,#35508f) center/cover}
+#pgProjects .pjk .bd{display:flex;flex-direction:column;padding:14px 18px;flex:1}#pgProjects .pjk .nm{font-size:16px;margin-bottom:6px}
+#pgProjects .pjk .num{font-size:34px;font-weight:700;color:#f2c230}#pgProjects .pjk .num small{font-size:12px;font-weight:400;color:#a9b4cf;margin-left:8px}#pgProjects .pjk .soonw{font-size:20px;margin:10px 0}
+#pgProjects .pjk .bar{display:flex;gap:2px;height:6px;margin:8px 0}
+#pgProjects .pjk .ln{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #26365e;font-size:13px}#pgProjects .pjk .ln em{font-style:normal;color:#dbe2f2}#pgProjects .pjk .ln em i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px}
+#pgProjects .pjk .ft{font-size:11.5px;color:#a9b4cf;margin-top:auto;padding-top:10px}
+#pgProjects .pjlist{background:#0f1d3d;border-radius:10px;margin-bottom:22px;overflow:hidden}
+#pgProjects .pjr{display:grid;grid-template-columns:90px 1fr 1fr 190px;align-items:center;gap:16px;width:100%;min-height:70px;padding:10px 16px;font:inherit;font-size:13px;text-align:left;color:#fff;background:none;border:0;border-bottom:1px solid #26365e;cursor:pointer}#pgProjects .pjr:last-child{border-bottom:0}#pgProjects .pjr:hover{background:#16284f}
+#pgProjects .pjr .th{display:block;height:48px;border-radius:6px;background:linear-gradient(135deg,#1a2d57,#35508f) center/cover}#pgProjects .pjr b{font-size:14px}#pgProjects .pjr .end{justify-self:end}#pgProjects .pjr.done .th{filter:grayscale(1)}
+#pgProjects .pjstamp{display:inline-block;border:3px solid #7df0b0;color:#7df0b0;border-radius:10px;padding:6px 14px;font-weight:800;font-size:15px;letter-spacing:.14em;transform:rotate(-7deg);text-align:center;margin-right:14px}#pgProjects .pjstamp small{display:block;font-size:10.5px;letter-spacing:.08em}
+#pgProjects .pjhero .herost{position:absolute;left:330px;top:84px;background:rgba(5,20,12,.55);font-size:18px}
+@media (max-width:760px){#pgProjects .pjr{grid-template-columns:70px 1fr;gap:4px 12px}#pgProjects .pjr .th{grid-row:span 3}#pgProjects .pjr .end{justify-self:start}#pgProjects .pjhero .herost{left:auto;right:4px;top:74px;font-size:12px;padding:4px 8px}}
 #pgProjects .pjgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:16px}
 #pgProjects .pjc{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:left;min-height:220px;background:linear-gradient(135deg,#1a2d57,#0f1a36) center/cover;border:1px solid var(--ring);border-radius:16px;padding:18px 20px;cursor:pointer;font:inherit;color:#fff;position:relative;overflow:hidden}#pgProjects .pjc::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0b1430ee 0%,#0b143099 45%,#0b143033 100%)}#pgProjects .pjc>*{position:relative}
 #pgProjects .pjc:hover{border-color:var(--brand)}
@@ -7566,20 +7590,46 @@ async function openProjects(arg){
   pjCssOnce();
   const body = el('pjBody');
   if(!PJ){ body.innerHTML = '<p class="sm">Loading the timesheets…</p>'; try{ await pjLoad(); }catch(e){ body.innerHTML = '<p class="sm">Could not load the timesheets. Try again.</p>'; return; } }
+  { const r = await sb.from('projects').select('id,name,status,note,completed_on'); PJ_META = r.data || []; }
   const ids = Object.keys(PJ);
   if(arg && arg.startsWith('s/')) return pjSite(arg.slice(2), body);
   if(!arg || !PJ[arg]){ pjId = ''; return pjHome(ids, body); }
   if(pjId !== arg){ pjId = arg; pjView = 'map'; pjOwn = 'all'; pjMT = ''; pjMetric = 'h'; pjDay = 0; pjFind = ''; pjType = ''; pjMonth = ''; }
   pjDraw(body);
 }
+/* 23 Dec 2026: running projects, our sites, completed projects */
+let PJ_META = [];
+const pjDay2 = d => new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+const pjPhoto = n => (PJ_PHOTO.find(p => p[0].test(n)) || [])[1] || '';
+function pjStats(P){
+  const all = Object.values(PJ).flatMap(x => x.dates).sort(), mon = (all[all.length - 1] || '').slice(0, 7);
+  let list = P ? P.list.filter(m => Object.keys(m.d).some(k => k.startsWith(mon))) : [], last = P ? (P.dates[P.dates.length - 1] || '') : '';
+  const hrs = list.reduce((a, m) => a + Object.entries(m.d).reduce((b, [k, c]) => b + (k.startsWith(mon) ? c.h || 0 : 0), 0), 0);
+  const name = mon ? new Date(mon + '-01T00:00:00Z').toLocaleDateString('en-GB', {month:'long', timeZone:'UTC'}) : '';
+  return {hrs, n:list.length, fala:list.filter(m => m.fala).length, last, month:name, current:!!last && last.startsWith(mon)};
+}
 function pjHome(ids, body){
-  const rows = ids.map(i => PJ[i]).sort((a, b) => a.name.localeCompare(b.name));
-  body.innerHTML = `<h2 style="margin-bottom:2px">Projects</h2><p class="cap">Where each machine works this month, from the daily timesheets. Own and hired together.</p>
-  <div class="pjgrid">${rows.map(P => { const hrs = P.list.reduce((a, m) => a + Object.values(m.d).reduce((b, c) => b + (c.h || 0), 0), 0); const last = P.dates.length ? P.dates[P.dates.length - 1] : '';
-    const ph = (PJ_PHOTO.find(p => p[0].test(P.name)) || [])[1] || '';
-    return `<button type="button" class="pjc" data-pj="${P.id}"${ph ? ` style="background-image:url('${ph}')"` : ''}><b>${pjX(P.name)}</b><span class="big">${pjFmt(hrs)}</span><small>hours this month</small><small>${P.list.length} machines · ${P.list.filter(m => m.fala).length} Fala · ${P.list.filter(m => !m.fala).length} hired</small>${last ? `<small>timesheet up to ${new Date(last + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'})}</small>` : ''}</button>`; }).join('')}</div>`;
+  const meta = PJ_META.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const run = meta.filter(p => p.status === 'current' && (PJ[p.id] || p.note === 'Info to come')).map(p => ({p, s:pjStats(PJ[p.id])})).sort((a, b) => b.s.hrs - a.s.hrs || a.p.name.localeCompare(b.p.name));
+  const done = meta.filter(p => p.status === 'completed').map(p => ({p, s:pjStats(PJ[p.id])}));
+  const month = pjStats().month;
+  const card = ({p, s}) => { const ph = pjPhoto(p.name), has = !!PJ[p.id];
+    return `<button type="button" class="pjk${has ? '' : ' soon'}"${has ? ` data-pj="${p.id}"` : ' disabled'}><span class="pic"${ph ? ` style="background-image:url('${ph}')"` : ''}></span><span class="bd"><b class="nm">${pjX(p.name)}</b>${has
+      ? `<span class="num">${pjFmt(s.hrs) || 0}<small>hours in ${s.month}</small></span><span class="bar"><i style="flex:${s.fala};background:#3fb56b"></i><i style="flex:${s.n - s.fala};background:#f0a54a"></i></span>
+        <span class="ln"><em><i style="background:#3fb56b"></i>Fala</em><strong style="color:#7fe0a3">${s.fala}</strong></span><span class="ln"><em><i style="background:#f0a54a"></i>Hired</em><strong style="color:#ffc77d">${s.n - s.fala}</strong></span><span class="ln"><em>Machines</em><strong>${s.n}</strong></span>
+        <span class="ft">${s.last ? 'Last timesheet: ' + pjDay2(s.last) : 'No timesheet yet'}</span>`
+      : '<span class="num soonw">Info to come</span><span class="ft">No timesheet yet</span>'}</span></button>`; };
   const sv = window.SITEVIEW, yards = ['DIC Yard', 'Fala Yard Jabel Ali'].map(n => (window.APPSITES || []).find(x => x.name === n)).filter(Boolean);
-  if(sv && yards.length) body.querySelector('.pjgrid').insertAdjacentHTML('afterend', `<h2 style="margin:26px 0 2px">Our sites</h2><p class="cap">What stands at our own yards now, from the Map page. No timesheet.</p><div class="pjgrid">${yards.map(y => { const at = sv.at(y.name); if(!at) return ''; return `<button type="button" class="pjc" data-site="${y.id}"${(SITE_PHOTO.find(p => p[0].test(y.name)) || [])[1] ? ` style="background-image:url('${SITE_PHOTO.find(p => p[0].test(y.name))[1]}');${SITE_PHOTO.find(p => p[0].test(y.name))[2]}"` : ''}><b>${pjX(y.name)}</b><span class="big">${at.all.length}</span><small>vehicles and machines there now</small><small>${at.own.length} ours · ${at.hired.length} hired</small></button>`; }).join('')}</div>`);
+  const site = y => { const at = sv && sv.at(y.name); if(!at) return ''; const ph = (SITE_PHOTO.find(p => p[0].test(y.name)) || [])[1] || '';
+    return `<button type="button" class="pjr" data-site="${y.id}"><span class="th"${ph ? ` style="background-image:url('${ph}')"` : ''}></span><b>${pjX(y.name)}</b><span>${at.all.length} vehicles and machines there now</span><span class="end">${at.own.length} ours · ${at.hired.length} hired</span></button>`; };
+  const fin = ({p, s}) => { const ph = pjPhoto(p.name);
+    return `<button type="button" class="pjr done"${PJ[p.id] ? ` data-pj="${p.id}"` : ' disabled'}><span class="th"${ph ? ` style="background-image:url('${ph}')"` : ''}></span><b>${pjX(p.name)}</b><span>${PJ[p.id] ? `${pjFmt(s.hrs) || 0} hours in ${s.month} · ${s.n} machines` : ''}</span><span class="end"><span class="pjstamp">COMPLETED${p.completed_on ? `<small>${pjDay2(p.completed_on)}</small>` : ''}</span></span></button>`; };
+  const sites = yards.map(site).join('');
+  body.innerHTML = `<h2 style="margin-bottom:12px">Projects</h2>
+  <div class="pjsum"><span><b>${run.length}</b>Running projects</span><span><b>${pjFmt(run.reduce((a, r) => a + r.s.hrs, 0)) || 0}</b>Hours in ${month}</span><span><b>${done.length}</b>Completed</span></div>
+  <h3 class="pjh">Running projects</h3><div class="pjk4">${run.map(card).join('')}</div>
+  ${sites ? `<h3 class="pjh">Our sites</h3><div class="pjlist">${sites}</div>` : ''}
+  ${done.length ? `<h3 class="pjh">Completed projects</h3><div class="pjlist">${done.map(fin).join('')}</div>` : ''}`;
   body.querySelectorAll('[data-site]').forEach(b => b.onclick = () => { location.hash = '#projects/s/' + b.dataset.site; });
   body.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { location.hash = '#projects/' + b.dataset.pj; });
 }
@@ -7695,7 +7745,7 @@ function pjDraw(body){
   body.innerHTML = `<div class="crumb" style="margin:0 0 8px;font-size:12.5px"><a href="#projects" style="color:var(--brand);text-decoration:none">Projects</a> › <b>${pjX(P.name)}</b></div>
   <div class="pjhero${photo ? '' : ' ph'}"${photo ? ` style="background-image:url('${photo}')"` : ''}><div class="shade"></div>
     <div class="cap">${pjX(P.name)} · Project</div>
-    <div class="live"><i></i>Timesheet${lastLabel ? ' · up to ' + lastLabel : ''}</div>
+    ${(() => { const m = PJ_META.find(x => String(x.id) === String(P.id)); return m && m.status === 'completed' ? `<div class="live">Completed${m.completed_on ? ' · last day ' + pjDay2(m.completed_on) : ''}</div><div class="pjstamp herost">COMPLETED${m.completed_on ? `<small>${pjDay2(m.completed_on)}</small>` : ''}</div>` : `<div class="live"><i></i>Timesheet${lastLabel ? ' · up to ' + lastLabel : ''}</div>`; })()}
     <div class="bign">${pjFmt(big) || 0}<small>${pjMetricLabel[pjMetric][0]}</small></div>
     <div class="sub">${pjDay ? dn(pjDay) : monLabel}</div>
     <div class="mono">MACHINES <b>${P.list.length}</b> &nbsp; FALA <b>${nF}</b> &nbsp; HIRED <b>${P.list.length - nF}</b> &nbsp; DAYS REPORTED <b>${rep.size}</b></div>
