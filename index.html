@@ -103,7 +103,7 @@ h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif}
 
 /* ---- hidden means hidden -------------------------------------------------
    The browser's own `[hidden]{display:none}` is the weakest rule there is, so
-   any page-scoped rule like `#pgFleet .vgrid{display:grid}` beat it and the
+   any page-scoped rule like `:is(#pgFleet,#hCard) .vgrid{display:grid}` beat it and the
    grid stayed on screen after the code had already told it to go. Pressing
    "List" gave you the list AND the grid, on Fleet, People and Hired In alike.
    Caught by the owner on 22 Sep; my own check had asked the element whether it was
@@ -424,19 +424,19 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
 
 /* the fleet grid — the same card shape the people list uses, so the two tabs
    teach one idea rather than two */
-#pgFleet .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:11px}
-#pgFleet .vcard{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+:is(#pgFleet,#hCard) .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:11px}
+:is(#pgFleet,#hCard) .vcard{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
   background:var(--surface);border:1px solid var(--ring);border-radius:11px;
   padding:13px 14px;cursor:pointer;font:inherit;color:inherit;
   transition:border-color .12s, box-shadow .12s}
-#pgFleet .vcard:hover{border-color:var(--brand);box-shadow:0 2px 10px rgba(0,0,0,.06)}
-#pgFleet .vcard:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-#pgFleet .vcard img{width:52px;height:38px;object-fit:contain;flex:none}
-#pgFleet .vcx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-#pgFleet .vpl{font-weight:650;font-size:14px;display:flex;align-items:center;gap:6px}
-#pgFleet .vmeta{font-size:11.5px;color:var(--muted)}
-#pgFleet .vfoot{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
-@media (max-width:480px){#pgFleet .vgrid{grid-template-columns:1fr}}
+:is(#pgFleet,#hCard) .vcard:hover{border-color:var(--brand);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+:is(#pgFleet,#hCard) .vcard:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+:is(#pgFleet,#hCard) .vcard img{width:52px;height:38px;object-fit:contain;flex:none}
+:is(#pgFleet,#hCard) .vcx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+:is(#pgFleet,#hCard) .vpl{font-weight:650;font-size:14px;display:flex;align-items:center;gap:6px}
+:is(#pgFleet,#hCard) .vmeta{font-size:11.5px;color:var(--muted)}
+:is(#pgFleet,#hCard) .vfoot{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+@media (max-width:480px){:is(#pgFleet,#hCard) .vgrid{grid-template-columns:1fr}}
 #pgRenew .donuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px}
 
 /* ========================= PEOPLE ==========================
@@ -499,8 +499,8 @@ th.sortable .sa{display:inline-block;width:1em;font-size:10px;opacity:.9}
 /* A plate or a name inside a fines table is a way into that record, so it
    reads as a link — but a quiet one, since a table full of blue would be
    harder to scan than the numbers it exists to show. */
-#pgFleet hr.rule{border:0;border-top:1px solid var(--line);margin:0 0 11px}
-#pgFleet .panel .svcgrid a{color:var(--brand);cursor:pointer}
+:is(#pgFleet,#hCard) hr.rule{border:0;border-top:1px solid var(--line);margin:0 0 11px}
+:is(#pgFleet,#hCard) .panel .svcgrid a{color:var(--brand);cursor:pointer}
 #pgAcc .vlink,#pgFines .vlink{color:var(--ink);cursor:pointer;text-decoration:none;
   display:inline-flex;align-items:center;gap:6px}
 #pgAcc .vlink:hover,#pgFines .vlink:hover{color:var(--brand);text-decoration:underline}
@@ -847,253 +847,253 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pgMap .art{
   opacity:.3;filter:invert(1) hue-rotate(180deg)}}
 /* ======================= FLEET (home, list, card) ======================= */
-#pgFleet .catgrp{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--navy);
+:is(#pgFleet,#hCard) .catgrp{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--navy);
   padding-bottom:6px;margin:18px 0 12px;color:var(--navy)}
-#pgFleet .catgrp:first-child{margin-top:4px}
-#pgFleet #fCats .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:760px){#pgFleet #fCats .cats{grid-template-columns:minmax(0,1fr)}}
-#pgFleet .catgrp-name{font-size:18px;font-weight:700}
-#pgFleet .catgrp-n{font:700 24px/1 Archivo,sans-serif}
-#pgFleet .catgrp-sub{margin-left:auto;font-size:12.5px;color:var(--muted)}
-:root[data-theme="dark"] #pgFleet .catgrp{color:var(--ink);border-color:var(--ink2)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pgFleet .catgrp{color:var(--ink);border-color:var(--ink2)}}
-#pgFleet .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr));
+:is(#pgFleet,#hCard) .catgrp:first-child{margin-top:4px}
+:is(#pgFleet,#hCard) #fCats .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){:is(#pgFleet,#hCard) #fCats .cats{grid-template-columns:minmax(0,1fr)}}
+:is(#pgFleet,#hCard) .catgrp-name{font-size:18px;font-weight:700}
+:is(#pgFleet,#hCard) .catgrp-n{font:700 24px/1 Archivo,sans-serif}
+:is(#pgFleet,#hCard) .catgrp-sub{margin-left:auto;font-size:12.5px;color:var(--muted)}
+:root[data-theme="dark"] :is(#pgFleet,#hCard) .catgrp{color:var(--ink);border-color:var(--ink2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#pgFleet,#hCard) .catgrp{color:var(--ink);border-color:var(--ink2)}}
+:is(#pgFleet,#hCard) .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr));
   gap:13px;align-items:start}
-#pgFleet .cat{background:var(--surface);border:1px solid var(--ring);border-radius:13px;
+:is(#pgFleet,#hCard) .cat{background:var(--surface);border:1px solid var(--ring);border-radius:13px;
   padding:14px 16px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;
   display:flex;flex-direction:column;gap:10px;transition:border-color .12s,box-shadow .12s}
-#pgFleet .cat:hover{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
-#pgFleet .cat:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-#pgFleet .cathead{display:grid;grid-template-columns:1fr auto;
+:is(#pgFleet,#hCard) .cat:hover{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+:is(#pgFleet,#hCard) .cat:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+:is(#pgFleet,#hCard) .cathead{display:grid;grid-template-columns:1fr auto;
   grid-template-areas:"art art" "name n";gap:3px 12px;align-items:end}
-#pgFleet .catart{grid-area:art;width:100%;height:56px;overflow:hidden;margin-bottom:3px}
-#pgFleet .catart img{width:100%;height:100%;object-fit:contain;object-position:left center;
+:is(#pgFleet,#hCard) .catart{grid-area:art;width:100%;height:56px;overflow:hidden;margin-bottom:3px}
+:is(#pgFleet,#hCard) .catart img{width:100%;height:100%;object-fit:contain;object-position:left center;
   display:block}
-#pgFleet .catname{font-size:14.5px;font-weight:650;line-height:1.2}
-#pgFleet .catmeta{font-size:11.5px;color:var(--muted);margin-top:2px}
-#pgFleet .catn{grid-area:n;align-self:end;font:700 32px/.9 Archivo,sans-serif;
+:is(#pgFleet,#hCard) .catname{font-size:14.5px;font-weight:650;line-height:1.2}
+:is(#pgFleet,#hCard) .catmeta{font-size:11.5px;color:var(--muted);margin-top:2px}
+:is(#pgFleet,#hCard) .catn{grid-area:n;align-self:end;font:700 32px/.9 Archivo,sans-serif;
   letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--brand)}
-:root[data-theme="dark"] #pgFleet .catn{color:var(--ink)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pgFleet .catn{color:var(--ink)}}
-#pgFleet .stack{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--gap-w)}
-#pgFleet .stack i{display:block}
-#pgFleet .types{display:flex;flex-wrap:wrap;gap:3px 11px;font-size:11.5px;color:var(--ink2);
+:root[data-theme="dark"] :is(#pgFleet,#hCard) .catn{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#pgFleet,#hCard) .catn{color:var(--ink)}}
+:is(#pgFleet,#hCard) .stack{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--gap-w)}
+:is(#pgFleet,#hCard) .stack i{display:block}
+:is(#pgFleet,#hCard) .types{display:flex;flex-wrap:wrap;gap:3px 11px;font-size:11.5px;color:var(--ink2);
   margin-top:8px}
-#pgFleet .types span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-#pgFleet .types .sw{width:8px;height:8px;border-radius:2px;flex:none}
-#pgFleet .catfoot{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);
+:is(#pgFleet,#hCard) .types span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+:is(#pgFleet,#hCard) .types .sw{width:8px;height:8px;border-radius:2px;flex:none}
+:is(#pgFleet,#hCard) .catfoot{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);
   padding-top:9px;margin-top:auto}
-#pgFleet .crumb{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12.5px;
+:is(#pgFleet,#hCard) .crumb{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12.5px;
   color:var(--muted);margin:0 0 4px}
-#pgFleet .crumb a{color:var(--brand);text-decoration:none;cursor:pointer}
-#pgFleet .crumb a:hover{text-decoration:underline}
-#pgFleet .crumb span{color:var(--rule)}
-#pgFleet .fsearch{display:flex;gap:11px;align-items:center;margin:0 0 13px;flex-wrap:wrap}
-#pgFleet .fsearch input{flex:1 1 240px;min-width:0;background:var(--surface);
+:is(#pgFleet,#hCard) .crumb a{color:var(--brand);text-decoration:none;cursor:pointer}
+:is(#pgFleet,#hCard) .crumb a:hover{text-decoration:underline}
+:is(#pgFleet,#hCard) .crumb span{color:var(--rule)}
+:is(#pgFleet,#hCard) .fsearch{display:flex;gap:11px;align-items:center;margin:0 0 13px;flex-wrap:wrap}
+:is(#pgFleet,#hCard) .fsearch input{flex:1 1 240px;min-width:0;background:var(--surface);
   border:1px solid var(--ring);border-radius:9px;padding:8px 12px;font:inherit;
   font-size:13px;color:var(--ink)}
-#pgFleet .fsearch input:focus{outline:2px solid var(--brand);outline-offset:-1px}
-#pgFleet tr.rowlink,#pgPeople tr.rowlink,#pgMap tr.rowlink{cursor:pointer}
+:is(#pgFleet,#hCard) .fsearch input:focus{outline:2px solid var(--brand);outline-offset:-1px}
+:is(#pgFleet,#hCard) tr.rowlink,#pgPeople tr.rowlink,#pgMap tr.rowlink{cursor:pointer}
 #pgMap tr.rowlink:hover td{background:var(--gap-w)}
 #pgMap tr.rowlink:hover td:first-child{color:var(--brand)}
-#pgFleet tr.rowlink:hover td,#pgPeople tr.rowlink:hover td{background:var(--gap-w)}
-#pgFleet tr.rowlink:hover td:first-child,#pgPeople tr.rowlink:hover td:first-child{color:var(--brand)}
-#pgFleet .clsdot{display:inline-block;width:8px;height:8px;border-radius:2px;
+:is(#pgFleet,#hCard) tr.rowlink:hover td,#pgPeople tr.rowlink:hover td{background:var(--gap-w)}
+:is(#pgFleet,#hCard) tr.rowlink:hover td:first-child,#pgPeople tr.rowlink:hover td:first-child{color:var(--brand)}
+:is(#pgFleet,#hCard) .clsdot{display:inline-block;width:8px;height:8px;border-radius:2px;
   margin-right:6px;vertical-align:1px}
-#pgFleet .pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:11px;
+:is(#pgFleet,#hCard) .pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:11px;
   font-weight:650;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
   vertical-align:bottom}
-#pgFleet .p-ok{background:var(--good-w);color:var(--good-ink)}
-#pgFleet .p-crit{background:var(--crit-w);color:var(--crit-ink)}
-#pgFleet .p-warn{background:var(--warn-w);color:var(--warn-ink)}
-#pgFleet .p-gap{background:var(--gap-w);color:var(--ink2)}
-#pgFleet .p-brand{background:var(--brand-soft);color:var(--brand)}
-#pgFleet .p-task{background:var(--task-w);color:var(--task-ink)}
+:is(#pgFleet,#hCard) .p-ok{background:var(--good-w);color:var(--good-ink)}
+:is(#pgFleet,#hCard) .p-crit{background:var(--crit-w);color:var(--crit-ink)}
+:is(#pgFleet,#hCard) .p-warn{background:var(--warn-w);color:var(--warn-ink)}
+:is(#pgFleet,#hCard) .p-gap{background:var(--gap-w);color:var(--ink2)}
+:is(#pgFleet,#hCard) .p-brand{background:var(--brand-soft);color:var(--brand)}
+:is(#pgFleet,#hCard) .p-task{background:var(--task-w);color:var(--task-ink)}
 
 /* ---- the card ---- */
-#pgFleet .vhead{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;
+:is(#pgFleet,#hCard) .vhead{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;
   background:var(--surface);border:1px solid var(--ring);border-radius:14px;
   padding:16px 18px;margin-top:12px}
-@media (max-width:760px){#pgFleet .vhead{grid-template-columns:1fr}}
-#pgFleet .shot{border-radius:10px;background:var(--gap-w);aspect-ratio:4/3;display:grid;
+@media (max-width:760px){:is(#pgFleet,#hCard) .vhead{grid-template-columns:1fr}}
+:is(#pgFleet,#hCard) .shot{border-radius:10px;background:var(--gap-w);aspect-ratio:4/3;display:grid;
   place-items:center;padding:14px;max-width:100%}
-#pgFleet .shot img{max-width:100%;max-height:100%;object-fit:contain}
-#pgFleet .vtitle{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-#pgFleet .vtitle .pl{font-size:28px;font-weight:650;letter-spacing:-.025em;line-height:1;
+:is(#pgFleet,#hCard) .shot img{max-width:100%;max-height:100%;object-fit:contain}
+:is(#pgFleet,#hCard) .vtitle{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+:is(#pgFleet,#hCard) .vtitle .pl{font-size:28px;font-weight:650;letter-spacing:-.025em;line-height:1;
   font-variant-numeric:tabular-nums}
-#pgFleet .vtitle .code{background:var(--brand);color:var(--on-brand);border-radius:7px;
+:is(#pgFleet,#hCard) .vtitle .code{background:var(--brand);color:var(--on-brand);border-radius:7px;
   padding:2px 10px;font-size:13px;font-weight:700;letter-spacing:.03em}
-#pgFleet .vsub{color:var(--ink2);font-size:13px;margin:6px 0 0}
-#pgFleet .vpills{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 0}
-#pgFleet .upd{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:12px 0 0;
+:is(#pgFleet,#hCard) .vsub{color:var(--ink2);font-size:13px;margin:6px 0 0}
+:is(#pgFleet,#hCard) .vpills{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 0}
+:is(#pgFleet,#hCard) .upd{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:12px 0 0;
   padding:9px 12px;border-radius:10px;background:var(--gap-w);font-size:12.5px}
-#pgFleet .upd.stamp{background:#e8ebf0;color:var(--ink2,#667)}
-#pgFleet .upd.none{background:#e8ebf0;color:var(--ink2,#667)}
-#pgFleet .upd b{font-variant-numeric:tabular-nums}
+:is(#pgFleet,#hCard) .upd.stamp{background:#e8ebf0;color:var(--ink2,#667)}
+:is(#pgFleet,#hCard) .upd.none{background:#e8ebf0;color:var(--ink2,#667)}
+:is(#pgFleet,#hCard) .upd b{font-variant-numeric:tabular-nums}
 .pgUpdLine,#dsUpd,#svUpd,#tyUpd,#fnUpd,#acUpd{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;width:fit-content;margin-left:auto!important;padding:7px 12px;border-radius:10px;background:#e8ebf0;color:var(--ink2,#667);font-size:12.5px;z-index:2}
 .pgUpdLine b{color:var(--ink,#223)}
 .pgUpdLine b{font-variant-numeric:tabular-nums}
 .pgUpdLine .lbl{font-size:12px}
 /* Card header (19 Dec 2026): Action button top right, coupled trailer and assigned driver boxes, Last updated bar bottom right */
-#pgFleet .vmain{position:relative}
-#pgFleet .vmain.hasact .vtitle,#pgFleet .vmain.hasact .vsub{padding-right:130px}
-#pgFleet .actwrap{position:absolute;top:0;right:0;z-index:30}
-#pgFleet .actbtn{font-weight:650;color:var(--brand);background:#fff;min-height:40px;padding:8px 18px}
-#pgFleet .actmenu{position:absolute;right:0;top:46px;min-width:210px;background:#fff;border:1px solid var(--ring);border-radius:12px;box-shadow:0 10px 28px rgba(20,30,50,.18);padding:6px;display:flex;flex-direction:column}
-#pgFleet .actmenu[hidden]{display:none}
-#pgFleet .actmenu button{border:0;background:none;font:inherit;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--ink)}
-#pgFleet .actmenu button:hover,#pgFleet .actmenu button:focus-visible{background:var(--gap-w)}
-#pgFleet .vbottom{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
-#pgFleet .vboxes{display:flex;gap:14px;flex-wrap:wrap}
-#pgFleet .vbox{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:10px 16px;min-width:250px;max-width:340px}
-#pgFleet .vbox h4{margin:0 0 4px;font-size:13px;font-weight:700}
-#pgFleet .vbox .vbv{font-size:16px;margin-top:3px}
-#pgFleet .vbottom .upd{margin:0 0 0 auto}
-#pgFleet .vnote{margin:10px 0 0;font-size:13px;color:var(--ink2)}
-#pgFleet .cgrid.two{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
-#pgFleet .tyboth{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
-#pgFleet .tyboth .tycol{flex:1 1 320px;min-width:0}
-#pgFleet .tyboth .tycol h3.tyh{margin:0 0 8px}
-#pgFleet .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));
+:is(#pgFleet,#hCard) .vmain{position:relative}
+:is(#pgFleet,#hCard) .vmain.hasact .vtitle,:is(#pgFleet,#hCard) .vmain.hasact .vsub{padding-right:130px}
+:is(#pgFleet,#hCard) .actwrap{position:absolute;top:0;right:0;z-index:30}
+:is(#pgFleet,#hCard) .actbtn{font-weight:650;color:var(--brand);background:#fff;min-height:40px;padding:8px 18px}
+:is(#pgFleet,#hCard) .actmenu{position:absolute;right:0;top:46px;min-width:210px;background:#fff;border:1px solid var(--ring);border-radius:12px;box-shadow:0 10px 28px rgba(20,30,50,.18);padding:6px;display:flex;flex-direction:column}
+:is(#pgFleet,#hCard) .actmenu[hidden]{display:none}
+:is(#pgFleet,#hCard) .actmenu button{border:0;background:none;font:inherit;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--ink)}
+:is(#pgFleet,#hCard) .actmenu button:hover,:is(#pgFleet,#hCard) .actmenu button:focus-visible{background:var(--gap-w)}
+:is(#pgFleet,#hCard) .vbottom{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+:is(#pgFleet,#hCard) .vboxes{display:flex;gap:14px;flex-wrap:wrap}
+:is(#pgFleet,#hCard) .vbox{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:10px 16px;min-width:250px;max-width:340px}
+:is(#pgFleet,#hCard) .vbox h4{margin:0 0 4px;font-size:13px;font-weight:700}
+:is(#pgFleet,#hCard) .vbox .vbv{font-size:16px;margin-top:3px}
+:is(#pgFleet,#hCard) .vbottom .upd{margin:0 0 0 auto}
+:is(#pgFleet,#hCard) .vnote{margin:10px 0 0;font-size:13px;color:var(--ink2)}
+:is(#pgFleet,#hCard) .cgrid.two{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+:is(#pgFleet,#hCard) .tyboth{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+:is(#pgFleet,#hCard) .tyboth .tycol{flex:1 1 320px;min-width:0}
+:is(#pgFleet,#hCard) .tyboth .tycol h3.tyh{margin:0 0 8px}
+:is(#pgFleet,#hCard) .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));
   gap:11px 16px;margin:14px 0 0;border-top:1px solid var(--line);padding-top:13px}
-#pgFleet .kv>div{min-width:0}
-#pgFleet .kv .v{font-size:13px;margin-top:2px;word-break:break-word}
-#pgFleet .kv .v.mono{font-variant-numeric:tabular-nums;letter-spacing:.01em}
-#pgFleet .panel{background:var(--surface);border:1px solid var(--ring);border-radius:12px;
+:is(#pgFleet,#hCard) .kv>div{min-width:0}
+:is(#pgFleet,#hCard) .kv .v{font-size:13px;margin-top:2px;word-break:break-word}
+:is(#pgFleet,#hCard) .kv .v.mono{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+:is(#pgFleet,#hCard) .panel{background:var(--surface);border:1px solid var(--ring);border-radius:12px;
   padding:15px 17px;margin-top:13px}
-#pgFleet .ph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
-#pgFleet .ph h3{margin:0;font-size:14.5px;letter-spacing:-.005em}
-#pgFleet .ph .note{font-size:11.5px;color:var(--muted);margin-left:auto}
-#pgFleet .dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));
+:is(#pgFleet,#hCard) .ph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+:is(#pgFleet,#hCard) .ph h3{margin:0;font-size:14.5px;letter-spacing:-.005em}
+:is(#pgFleet,#hCard) .ph .note{font-size:11.5px;color:var(--muted);margin-left:auto}
+:is(#pgFleet,#hCard) .dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));
   gap:10px}
-#pgFleet .dcell{border:1px solid var(--ring);border-radius:10px;padding:10px 12px;
+:is(#pgFleet,#hCard) .dcell{border:1px solid var(--ring);border-radius:10px;padding:10px 12px;
   background:var(--raise)}
-#pgFleet .dcell .d{font-size:14px;font-weight:650;margin-top:3px;
+:is(#pgFleet,#hCard) .dcell .d{font-size:14px;font-weight:650;margin-top:3px;
   font-variant-numeric:tabular-nums}
-#pgFleet .dcell .left{font-size:11px;margin-top:2px}
-#pgFleet .dcell.ok{background:var(--good-w);border-color:transparent}
-#pgFleet .dcell.ok .d,#pgFleet .dcell.ok .left{color:var(--good-ink)}
-#pgFleet .dcell.so{background:var(--warn-w);border-color:transparent}
-#pgFleet .dcell.so .d,#pgFleet .dcell.so .left{color:var(--warn-ink)}
-#pgFleet .dcell.ex{background:var(--crit-w);border-color:transparent}
-#pgFleet .dcell.ex .d,#pgFleet .dcell.ex .left{color:var(--crit-ink)}
-#pgFleet .dcell.na .d,#pgFleet .dcell.blank .d{color:var(--muted);font-weight:600}
-#pgFleet .dcell.task{background:var(--task-w);border-color:transparent}
-#pgFleet .dcell.task .d,#pgFleet .dcell.task .left{color:var(--task-ink)}
-#pgFleet .person{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
-#pgFleet .avatar{width:44px;height:44px;border-radius:50%;background:var(--brand-soft);
+:is(#pgFleet,#hCard) .dcell .left{font-size:11px;margin-top:2px}
+:is(#pgFleet,#hCard) .dcell.ok{background:var(--good-w);border-color:transparent}
+:is(#pgFleet,#hCard) .dcell.ok .d,:is(#pgFleet,#hCard) .dcell.ok .left{color:var(--good-ink)}
+:is(#pgFleet,#hCard) .dcell.so{background:var(--warn-w);border-color:transparent}
+:is(#pgFleet,#hCard) .dcell.so .d,:is(#pgFleet,#hCard) .dcell.so .left{color:var(--warn-ink)}
+:is(#pgFleet,#hCard) .dcell.ex{background:var(--crit-w);border-color:transparent}
+:is(#pgFleet,#hCard) .dcell.ex .d,:is(#pgFleet,#hCard) .dcell.ex .left{color:var(--crit-ink)}
+:is(#pgFleet,#hCard) .dcell.na .d,:is(#pgFleet,#hCard) .dcell.blank .d{color:var(--muted);font-weight:600}
+:is(#pgFleet,#hCard) .dcell.task{background:var(--task-w);border-color:transparent}
+:is(#pgFleet,#hCard) .dcell.task .d,:is(#pgFleet,#hCard) .dcell.task .left{color:var(--task-ink)}
+:is(#pgFleet,#hCard) .person{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
+:is(#pgFleet,#hCard) .avatar{width:44px;height:44px;border-radius:50%;background:var(--brand-soft);
   color:var(--brand);display:grid;place-items:center;font-size:15px;font-weight:700;flex:none}
-#pgFleet .soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));
+:is(#pgFleet,#hCard) .soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));
   gap:10px;margin-top:2px}
-#pgFleet .waiting{border:1px dashed var(--rule);border-radius:12px;padding:14px 16px;
+:is(#pgFleet,#hCard) .waiting{border:1px dashed var(--rule);border-radius:12px;padding:14px 16px;
   margin-top:13px;color:var(--ink2);font-size:12.5px;background:var(--surface)}
-#pgFleet .waiting b{color:var(--ink)}
-#pgFleet .waiting .wl{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-#pgFleet .waiting .wl span{background:var(--gap-w);border-radius:7px;padding:3px 9px;
+:is(#pgFleet,#hCard) .waiting b{color:var(--ink)}
+:is(#pgFleet,#hCard) .waiting .wl{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+:is(#pgFleet,#hCard) .waiting .wl span{background:var(--gap-w);border-radius:7px;padding:3px 9px;
   font-size:11.5px}
 /* the coupled trailer is a guest on the truck's page */
-#pgFleet .coupled{border:1px solid var(--s4);border-radius:14px;padding:2px 13px 13px;
+:is(#pgFleet,#hCard) .coupled{border:1px solid var(--s4);border-radius:14px;padding:2px 13px 13px;
   margin-top:18px;background:linear-gradient(var(--warn-w),var(--warn-w))
   no-repeat left/4px 100%,var(--surface)}
-#pgFleet .cphead{display:flex;gap:13px;align-items:center;flex-wrap:wrap;padding:13px 3px 0}
-#pgFleet .cpart{width:112px;height:42px;object-fit:contain;object-position:left center;flex:none}
-#pgFleet .cplbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+:is(#pgFleet,#hCard) .cphead{display:flex;gap:13px;align-items:center;flex-wrap:wrap;padding:13px 3px 0}
+:is(#pgFleet,#hCard) .cpart{width:112px;height:42px;object-fit:contain;object-position:left center;flex:none}
+:is(#pgFleet,#hCard) .cplbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
   color:var(--s4);font-weight:800}
-#pgFleet .cpname{font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.2;
+:is(#pgFleet,#hCard) .cpname{font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.2;
   margin:1px 0 3px;font-variant-numeric:tabular-nums}
-#pgFleet .cphead .btn{margin-left:auto}
-#pgFleet .cpnote{font-size:12.5px;color:var(--ink2);margin:10px 3px 4px;max-width:76ch}
-#pgFleet .coupled .panel{background:var(--raise)}
+:is(#pgFleet,#hCard) .cphead .btn{margin-left:auto}
+:is(#pgFleet,#hCard) .cpnote{font-size:12.5px;color:var(--ink2);margin:10px 3px 4px;max-width:76ch}
+:is(#pgFleet,#hCard) .coupled .panel{background:var(--raise)}
 /* ---- a panel whose data has not arrived: drawn, but visibly empty ---- */
-#pgFleet .waitingp{border-style:dashed;border-color:var(--rule)}
-#pgFleet .wtag{display:inline-block;background:var(--gap-w);color:var(--muted);
+:is(#pgFleet,#hCard) .waitingp{border-style:dashed;border-color:var(--rule)}
+:is(#pgFleet,#hCard) .wtag{display:inline-block;background:var(--gap-w);color:var(--muted);
   border-radius:20px;padding:1px 10px;font-size:10px;font-weight:800;
   letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-#pgFleet .waiting{border:1px dashed var(--rule);border-radius:12px;padding:13px 15px;
+:is(#pgFleet,#hCard) .waiting{border:1px dashed var(--rule);border-radius:12px;padding:13px 15px;
   margin-top:13px;color:var(--ink2);font-size:12.5px;background:var(--surface)}
-#pgFleet .waiting b{color:var(--ink)}
-#pgFleet .waiting code{background:var(--gap-w);border-radius:4px;padding:1px 5px;
+:is(#pgFleet,#hCard) .waiting b{color:var(--ink)}
+:is(#pgFleet,#hCard) .waiting code{background:var(--gap-w);border-radius:4px;padding:1px 5px;
   font:11.5px ui-monospace,Consolas,monospace}
 /* ---- the tyre plan ---- */
-#pgFleet .tyrewrap{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);
+:is(#pgFleet,#hCard) .tyrewrap{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);
   gap:20px;align-items:start}
-@media (max-width:720px){#pgFleet .tyrewrap{grid-template-columns:1fr}}
-#pgFleet .rigbox{display:flex;flex-direction:column;align-items:center}
-#pgFleet .rig{width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
-#pgFleet .rig .body{fill:var(--gap-w);stroke:var(--rule);stroke-width:1.5}
-#pgFleet .rig .axle{stroke:var(--rule);stroke-width:3}
-#pgFleet .rig .ty{fill:var(--tread);stroke:var(--rim);stroke-width:1.5}
-#pgFleet .rig .ty.gapt{fill:none;stroke:var(--rule);stroke-dasharray:3 2}
+@media (max-width:720px){:is(#pgFleet,#hCard) .tyrewrap{grid-template-columns:1fr}}
+:is(#pgFleet,#hCard) .rigbox{display:flex;flex-direction:column;align-items:center}
+:is(#pgFleet,#hCard) .rig{width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
+:is(#pgFleet,#hCard) .rig .body{fill:var(--gap-w);stroke:var(--rule);stroke-width:1.5}
+:is(#pgFleet,#hCard) .rig .axle{stroke:var(--rule);stroke-width:3}
+:is(#pgFleet,#hCard) .rig .ty{fill:var(--tread);stroke:var(--rim);stroke-width:1.5}
+:is(#pgFleet,#hCard) .rig .ty.gapt{fill:none;stroke:var(--rule);stroke-dasharray:3 2}
 /* Tyre age. Three bands, not a gradient: the eye should sort them at a glance,
    and a gradient invites reading precision that a fitting date does not carry. */
-#pgFleet .rig .ty.t-fresh{fill:var(--good);stroke:var(--good);fill-opacity:.32}
-#pgFleet .rig .ty.t-mid{fill:var(--warn);stroke:var(--warn);fill-opacity:.32}
-#pgFleet .rig .ty.t-old{fill:var(--crit);stroke:var(--crit);fill-opacity:.28}
-#pgFleet .tdot{display:inline-block;width:7px;height:7px;border-radius:50%;
+:is(#pgFleet,#hCard) .rig .ty.t-fresh{fill:var(--good);stroke:var(--good);fill-opacity:.32}
+:is(#pgFleet,#hCard) .rig .ty.t-mid{fill:var(--warn);stroke:var(--warn);fill-opacity:.32}
+:is(#pgFleet,#hCard) .rig .ty.t-old{fill:var(--crit);stroke:var(--crit);fill-opacity:.28}
+:is(#pgFleet,#hCard) .tdot{display:inline-block;width:7px;height:7px;border-radius:50%;
   margin-right:5px;vertical-align:baseline}
-#pgFleet .tdot.t-fresh{background:var(--good)} #pgFleet .tdot.t-mid{background:var(--warn)}
-#pgFleet .tdot.t-old{background:var(--crit)}
-#pgFleet .tyhist{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
-#pgFleet .tyhist summary{cursor:pointer;font-weight:650;font-size:13px;
+:is(#pgFleet,#hCard) .tdot.t-fresh{background:var(--good)} :is(#pgFleet,#hCard) .tdot.t-mid{background:var(--warn)}
+:is(#pgFleet,#hCard) .tdot.t-old{background:var(--crit)}
+:is(#pgFleet,#hCard) .tyhist{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
+:is(#pgFleet,#hCard) .tyhist summary{cursor:pointer;font-weight:650;font-size:13px;
   color:var(--ink2);padding:3px 0}
-#pgFleet .tyhist summary:hover{color:var(--ink)}
-#pgFleet .tyhist .scroll{margin-top:9px}
-#pgFleet .svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));
+:is(#pgFleet,#hCard) .tyhist summary:hover{color:var(--ink)}
+:is(#pgFleet,#hCard) .tyhist .scroll{margin-top:9px}
+:is(#pgFleet,#hCard) .svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));
   gap:16px;margin-bottom:6px}
-#pgFleet .svcgrid .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+:is(#pgFleet,#hCard) .svcgrid .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
   color:var(--muted);font-weight:600}
-#pgFleet .rig text{font:600 8.5px system-ui,sans-serif;fill:var(--muted)}
-#pgFleet .rig .tt{font:700 7px system-ui,sans-serif;fill:var(--muted);pointer-events:none}
-#pgFleet .tyrelist{font-size:12.5px}
-#pgFleet .tygrp{font-size:10px;letter-spacing:.07em;text-transform:uppercase;
+:is(#pgFleet,#hCard) .rig text{font:600 8.5px system-ui,sans-serif;fill:var(--muted)}
+:is(#pgFleet,#hCard) .rig .tt{font:700 7px system-ui,sans-serif;fill:var(--muted);pointer-events:none}
+:is(#pgFleet,#hCard) .tyrelist{font-size:12.5px}
+:is(#pgFleet,#hCard) .tygrp{font-size:10px;letter-spacing:.07em;text-transform:uppercase;
   color:var(--muted);font-weight:700;margin:11px 0 3px;padding-bottom:3px;
   border-bottom:1px solid var(--rule)}
-#pgFleet .tygrp:first-child{margin-top:0}
-#pgFleet .tyrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;
+:is(#pgFleet,#hCard) .tygrp:first-child{margin-top:0}
+:is(#pgFleet,#hCard) .tyrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;
   align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
-#pgFleet .tyrow:last-child{border-bottom:0}
-#pgFleet .tyrow .pos{font-weight:700;font-size:11px;letter-spacing:.04em;color:var(--muted)}
-#pgFleet .tyrow .age{font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
-@media (max-width:480px){#pgFleet .tyrow{grid-template-columns:44px minmax(0,1fr) auto;gap:7px}
-  #pgFleet .tyrow>span:nth-child(4){display:none}}
+:is(#pgFleet,#hCard) .tyrow:last-child{border-bottom:0}
+:is(#pgFleet,#hCard) .tyrow .pos{font-weight:700;font-size:11px;letter-spacing:.04em;color:var(--muted)}
+:is(#pgFleet,#hCard) .tyrow .age{font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+@media (max-width:480px){:is(#pgFleet,#hCard) .tyrow{grid-template-columns:44px minmax(0,1fr) auto;gap:7px}
+  :is(#pgFleet,#hCard) .tyrow>span:nth-child(4){display:none}}
 /* ---- odometer block ---- */
-#pgFleet .odo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));
+:is(#pgFleet,#hCard) .odo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));
   gap:16px;align-items:start}
-#pgFleet .bigno{font-size:29px;font-weight:650;letter-spacing:-.025em;line-height:1;
+:is(#pgFleet,#hCard) .bigno{font-size:29px;font-weight:650;letter-spacing:-.025em;line-height:1;
   font-variant-numeric:tabular-nums}
-#pgFleet .meter{height:9px;border-radius:5px;background:var(--gap-w);overflow:hidden;
+:is(#pgFleet,#hCard) .meter{height:9px;border-radius:5px;background:var(--gap-w);overflow:hidden;
   margin-top:9px}
-#pgFleet .meter i{display:block;height:100%;border-radius:5px;background:var(--good)}
-#pgFleet .linkrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+:is(#pgFleet,#hCard) .meter i{display:block;height:100%;border-radius:5px;background:var(--good)}
+:is(#pgFleet,#hCard) .linkrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 @media (max-width:820px){ #pgMap .leads{display:none} }
 @media (max-width:640px){ .wrap{padding:16px 14px 44px} }
-#pgFleet .ctabs{display:flex;gap:2px;margin:14px 0 14px;border-bottom:1px solid var(--rule);overflow-x:auto}
-#pgFleet .ctab{border:0;background:none;font:inherit;font-weight:600;color:var(--muted);padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
-#pgFleet .ctab:hover{color:var(--ink)}
-#pgFleet .ctab.on{color:var(--brand);border-bottom-color:var(--brand)}
-#pgFleet .ctab .cn{display:inline-block;background:var(--raise);color:var(--ink2);border-radius:99px;padding:0 7px;font-size:11px;margin-left:4px}
-#pgFleet .ctab .cn.hot{background:var(--crit-w);color:var(--crit-ink)}
-#pgFleet .cgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,270px);gap:14px;align-items:start}
-#pgFleet .ccol{display:flex;flex-direction:column;gap:14px;min-width:0}
-#pgFleet .ccol .panel{margin:0}
-@media (max-width:1180px){#pgFleet .cgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#pgFleet .cgrid .ccol:nth-child(2){order:-1;grid-column:1/-1}}
-@media (max-width:760px){#pgFleet .cgrid{grid-template-columns:1fr}}
-#pgFleet .ckpis{display:grid;grid-template-columns:repeat(5,1fr);padding:0}
-#pgFleet .ckpi{padding:12px 14px;border-right:1px solid var(--line)}#pgFleet .ckpi:last-child{border:0}
-#pgFleet .ckpi b{display:block;font-size:16px;margin-top:3px}#pgFleet .ckpi b.bad{color:var(--crit)}#pgFleet .ckpi b.warn{color:var(--warn-ink)}
-@media (max-width:760px){#pgFleet .ckpis{grid-template-columns:repeat(2,1fr)}}
-#pgFleet .catt{padding:9px 0;border-bottom:1px solid var(--line)}#pgFleet .catt:last-child{border:0}
-#pgFleet .ckv{display:grid;grid-template-columns:104px minmax(0,1fr);margin-top:0}
-#pgFleet .ckv>div{display:contents}
-#pgFleet .ckv .lbl,#pgFleet .ckv .v{padding:8px 0;border-top:1px solid var(--line)}
-#pgFleet .ckv>div:first-child .lbl,#pgFleet .ckv>div:first-child .v{border-top:0}
-#pgFleet .ckv .lbl{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;color:var(--muted)}
-@media (max-width:1500px){#pgFleet .cgrid{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
- #pgFleet .cgrid .ccol:nth-child(3){grid-column:1/-1;flex-direction:row;align-items:stretch}
- #pgFleet .cgrid .ccol:nth-child(3)>.panel{flex:1}}
+:is(#pgFleet,#hCard) .ctabs{display:flex;gap:2px;margin:14px 0 14px;border-bottom:1px solid var(--rule);overflow-x:auto}
+:is(#pgFleet,#hCard) .ctab{border:0;background:none;font:inherit;font-weight:600;color:var(--muted);padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+:is(#pgFleet,#hCard) .ctab:hover{color:var(--ink)}
+:is(#pgFleet,#hCard) .ctab.on{color:var(--brand);border-bottom-color:var(--brand)}
+:is(#pgFleet,#hCard) .ctab .cn{display:inline-block;background:var(--raise);color:var(--ink2);border-radius:99px;padding:0 7px;font-size:11px;margin-left:4px}
+:is(#pgFleet,#hCard) .ctab .cn.hot{background:var(--crit-w);color:var(--crit-ink)}
+:is(#pgFleet,#hCard) .cgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,270px);gap:14px;align-items:start}
+:is(#pgFleet,#hCard) .ccol{display:flex;flex-direction:column;gap:14px;min-width:0}
+:is(#pgFleet,#hCard) .ccol .panel{margin:0}
+@media (max-width:1180px){:is(#pgFleet,#hCard) .cgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}:is(#pgFleet,#hCard) .cgrid .ccol:nth-child(2){order:-1;grid-column:1/-1}}
+@media (max-width:760px){:is(#pgFleet,#hCard) .cgrid{grid-template-columns:1fr}}
+:is(#pgFleet,#hCard) .ckpis{display:grid;grid-template-columns:repeat(5,1fr);padding:0}
+:is(#pgFleet,#hCard) .ckpi{padding:12px 14px;border-right:1px solid var(--line)}:is(#pgFleet,#hCard) .ckpi:last-child{border:0}
+:is(#pgFleet,#hCard) .ckpi b{display:block;font-size:16px;margin-top:3px}:is(#pgFleet,#hCard) .ckpi b.bad{color:var(--crit)}:is(#pgFleet,#hCard) .ckpi b.warn{color:var(--warn-ink)}
+@media (max-width:760px){:is(#pgFleet,#hCard) .ckpis{grid-template-columns:repeat(2,1fr)}}
+:is(#pgFleet,#hCard) .catt{padding:9px 0;border-bottom:1px solid var(--line)}:is(#pgFleet,#hCard) .catt:last-child{border:0}
+:is(#pgFleet,#hCard) .ckv{display:grid;grid-template-columns:104px minmax(0,1fr);margin-top:0}
+:is(#pgFleet,#hCard) .ckv>div{display:contents}
+:is(#pgFleet,#hCard) .ckv .lbl,:is(#pgFleet,#hCard) .ckv .v{padding:8px 0;border-top:1px solid var(--line)}
+:is(#pgFleet,#hCard) .ckv>div:first-child .lbl,:is(#pgFleet,#hCard) .ckv>div:first-child .v{border-top:0}
+:is(#pgFleet,#hCard) .ckv .lbl{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;color:var(--muted)}
+@media (max-width:1500px){:is(#pgFleet,#hCard) .cgrid{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+ :is(#pgFleet,#hCard) .cgrid .ccol:nth-child(3){grid-column:1/-1;flex-direction:row;align-items:stretch}
+ :is(#pgFleet,#hCard) .cgrid .ccol:nth-child(3)>.panel{flex:1}}
 /* dark mode: the line drawings are navy on dark; lift them */
-:root[data-theme="dark"] #pgFleet img[src^="data:image/png"],:root[data-theme="dark"] #pgHired img[src^="data:image/png"]{filter:brightness(3.2) saturate(2.4) contrast(1.15) drop-shadow(0 0 5px rgba(140,200,255,.65))}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pgFleet img[src^="data:image/png"],:root:not([data-theme="light"]) #pgHired img[src^="data:image/png"]{filter:brightness(3.2) saturate(2.4) contrast(1.15) drop-shadow(0 0 5px rgba(140,200,255,.65))}}
+:root[data-theme="dark"] :is(#pgFleet,#hCard) img[src^="data:image/png"],:root[data-theme="dark"] #pgHired img[src^="data:image/png"]{filter:brightness(3.2) saturate(2.4) contrast(1.15) drop-shadow(0 0 5px rgba(140,200,255,.65))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#pgFleet,#hCard) img[src^="data:image/png"],:root:not([data-theme="light"]) #pgHired img[src^="data:image/png"]{filter:brightness(3.2) saturate(2.4) contrast(1.15) drop-shadow(0 0 5px rgba(140,200,255,.65))}}
 /* slimmer navy top band (5 Nov) */
 .band.mast{padding:8px 0}
 .mast-logo img{width:52px}
@@ -1103,12 +1103,12 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 .mast .period,.mast .period b{color:#9FB0CA}
 
 /* GPS card in the middle column above Compliance (13 Nov 2026) - only on vehicles that have GPS data saved */
-#pgFleet .gpsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:start}
-#pgFleet .gpsmap{width:100%;height:190px;border:0;border-radius:10px;background:var(--raise)}
-#pgFleet .gpsrow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
-#pgFleet .gpsrow:first-child{border-top:0;padding-top:0}
-#pgFleet .gpsrow .lbl{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;color:var(--muted)}
-#pgFleet .gpsbox .linkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+:is(#pgFleet,#hCard) .gpsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:start}
+:is(#pgFleet,#hCard) .gpsmap{width:100%;height:190px;border:0;border-radius:10px;background:var(--raise)}
+:is(#pgFleet,#hCard) .gpsrow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+:is(#pgFleet,#hCard) .gpsrow:first-child{border-top:0;padding-top:0}
+:is(#pgFleet,#hCard) .gpsrow .lbl{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;color:var(--muted)}
+:is(#pgFleet,#hCard) .gpsbox .linkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #pgRenew a.rlink{color:inherit;text-decoration:none;cursor:pointer}#pgRenew a.rlink:hover{text-decoration:underline}
 
 #dayBar1,#dayBar2{margin:0 0 10px}
@@ -1242,6 +1242,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 .todopanel .tdchips .c-e.on{background:#a32d2d;color:#fff}.todopanel .tdchips .c-d3.on{background:#d73a2a;color:#fff}.todopanel .tdchips .c-w1.on{background:#ef7d1a;color:#fff}.todopanel .tdchips .c-d30.on{background:#e0b400;color:#fff}.todopanel .tdchips .c-m.on{background:#6b7585;color:#fff}
 .todopanel .tdh{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--raise);border-top:1px solid var(--ring)}.todopanel .tdh i{width:9px;height:9px;border-radius:50%}.todopanel .tdh em{margin-left:auto;font-style:normal;color:var(--muted)}
 .todopanel .tdsub{padding:8px 10px 4px;font-size:12px;font-weight:700;border-top:1px solid var(--ring)}.todopanel .tdsub em{font-style:normal;color:var(--muted);margin-left:4px}
+.tgrp td{background:var(--raise);font-weight:700;font-size:13px}.tgrph{grid-column:1/-1;font-weight:700;font-size:14px;margin-top:6px}
 .todopanel .tdmore{display:block;width:100%;border:0;background:transparent;border-top:1px solid var(--ring);padding:8px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
 .todopanel a i.te,.todopanel a i.td3{background:#fde5e5;color:#a32d2d}.todopanel a i.tw1{background:#fdebd5;color:#9a5410}.todopanel a i.td30{background:#fdf3c9;color:#7a6200}.todopanel a i.tm{background:#e9ecf1;color:#4a5568}
 .bellcnt{position:absolute;top:0;right:-4px;background:#e5484d;color:#fff;font:700 11px/1 Arial,sans-serif;border-radius:9px;padding:2px 5px;border:2px solid #16305c}.bellcnt:empty{display:none}
@@ -1481,7 +1482,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 
 <style id="fleetview">
 /* Clean Sweep step 3: Fleet page, no tiles. Facts in one line, classes as a shelf */
-#pgFleet #fTiles.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;margin:0 0 10px}
+:is(#pgFleet,#hCard) #fTiles.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px;margin:0 0 10px}
 .fstrip .fs{font-size:13px;color:var(--ink2,#555);display:inline-flex;align-items:baseline;gap:6px}
 .fstrip .fs b{font-size:22px;font-weight:700;color:var(--ink,#111)}
 .fstrip .fs em{font-style:normal;font-size:12px;opacity:.8}
@@ -1489,34 +1490,34 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 :root[data-theme="dark"] .fstrip .fs-crit b{color:#ff8a80}:root[data-theme="dark"] .fstrip .fs-warn b{color:#ffc94d}
 .fstrip .fs-sp{flex:1}
 .fstrip #vAdd{display:inline-block}.fstrip #vAdd .btn{margin:0!important}
-#pgFleet #fLow{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
-#pgFleet #fLow #fGaps{flex:0 0 330px;max-width:100%}
-#pgFleet #fLow #fGaps:empty{display:none}
-#pgFleet #fLow #fGaps .soon{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#pgFleet #fLow #fOut,#pgFleet #fLow #fRent,#pgFleet #fLow #fCancel,#pgFleet #fLow #fSold{flex:0 1 auto;min-width:330px;max-width:100%}
-#pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note,#pgFleet #fLow #fSold .note{white-space:nowrap}
-#pgFleet #fLow #fSold:empty{display:none}
-#pgFleet #fLow #fSold .soon{display:grid;grid-template-columns:auto}
-#pgFleet #fLow #fCancel:empty{display:none}
-#pgFleet #fLow #fCancel .soon{display:grid;grid-template-columns:auto}
-#pgFleet #fLow #fRent:empty{display:none}
-#pgFleet #fLow #fRent .soon{display:grid;grid-template-columns:auto}
-#pgFleet #fLow #fOut:empty{display:none}
-#pgFleet #fLow #fOut .soon{display:grid;grid-template-columns:auto}
+:is(#pgFleet,#hCard) #fLow{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+:is(#pgFleet,#hCard) #fLow #fGaps{flex:0 0 330px;max-width:100%}
+:is(#pgFleet,#hCard) #fLow #fGaps:empty{display:none}
+:is(#pgFleet,#hCard) #fLow #fGaps .soon{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+:is(#pgFleet,#hCard) #fLow #fOut,:is(#pgFleet,#hCard) #fLow #fRent,:is(#pgFleet,#hCard) #fLow #fCancel,:is(#pgFleet,#hCard) #fLow #fSold{flex:0 1 auto;min-width:330px;max-width:100%}
+:is(#pgFleet,#hCard) #fLow #fOut .note,:is(#pgFleet,#hCard) #fLow #fRent .note,:is(#pgFleet,#hCard) #fLow #fCancel .note,:is(#pgFleet,#hCard) #fLow #fSold .note{white-space:nowrap}
+:is(#pgFleet,#hCard) #fLow #fSold:empty{display:none}
+:is(#pgFleet,#hCard) #fLow #fSold .soon{display:grid;grid-template-columns:auto}
+:is(#pgFleet,#hCard) #fLow #fCancel:empty{display:none}
+:is(#pgFleet,#hCard) #fLow #fCancel .soon{display:grid;grid-template-columns:auto}
+:is(#pgFleet,#hCard) #fLow #fRent:empty{display:none}
+:is(#pgFleet,#hCard) #fLow #fRent .soon{display:grid;grid-template-columns:auto}
+:is(#pgFleet,#hCard) #fLow #fOut:empty{display:none}
+:is(#pgFleet,#hCard) #fLow #fOut .soon{display:grid;grid-template-columns:auto}
 @media (min-width:901px){
-  #pgFleet #fList:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:14px;align-items:center}
-  #pgFleet #fList > .crumb{grid-column:1/-1;grid-row:1}
-  #pgFleet #fList > h2#fListTitle{grid-column:1;grid-row:2;border-bottom:0;margin:6px 0 0;padding-bottom:8px}
-  #pgFleet #fList > .listbar{display:contents}
-  #pgFleet #fList .listbar .fsearch{grid-column:2;grid-row:2;justify-self:center;width:100%;max-width:520px;margin:6px 0 0;flex:none}
-  #pgFleet #fList .listbar .viewsw{grid-column:3;grid-row:2;margin:6px 0 0}
-  #pgFleet #fList > .coltools{grid-column:4;grid-row:2;margin:6px 0 0}
-  #pgFleet #fList > .fhline{grid-column:1/-1;grid-row:3;height:2px;background:var(--navy,#16315c);margin:0 0 8px}
-  #pgFleet #fList > .cap{grid-column:1/-1;grid-row:4}
-  #pgFleet #fList > .tboxes{grid-column:1/-1;grid-row:5}
-  #pgFleet #fList > #fTable,#pgFleet #fList > #fGrid{grid-column:1/-1;grid-row:6}
+  :is(#pgFleet,#hCard) #fList:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:14px;align-items:center}
+  :is(#pgFleet,#hCard) #fList > .crumb{grid-column:1/-1;grid-row:1}
+  :is(#pgFleet,#hCard) #fList > h2#fListTitle{grid-column:1;grid-row:2;border-bottom:0;margin:6px 0 0;padding-bottom:8px}
+  :is(#pgFleet,#hCard) #fList > .listbar{display:contents}
+  :is(#pgFleet,#hCard) #fList .listbar .fsearch{grid-column:2;grid-row:2;justify-self:center;width:100%;max-width:520px;margin:6px 0 0;flex:none}
+  :is(#pgFleet,#hCard) #fList .listbar .viewsw{grid-column:3;grid-row:2;margin:6px 0 0}
+  :is(#pgFleet,#hCard) #fList > .coltools{grid-column:4;grid-row:2;margin:6px 0 0}
+  :is(#pgFleet,#hCard) #fList > .fhline{grid-column:1/-1;grid-row:3;height:2px;background:var(--navy,#16315c);margin:0 0 8px}
+  :is(#pgFleet,#hCard) #fList > .cap{grid-column:1/-1;grid-row:4}
+  :is(#pgFleet,#hCard) #fList > .tboxes{grid-column:1/-1;grid-row:5}
+  :is(#pgFleet,#hCard) #fList > #fTable,:is(#pgFleet,#hCard) #fList > #fGrid{grid-column:1/-1;grid-row:6}
 }
-@media (max-width:900px){#pgFleet #fList .fhline{display:none}}
+@media (max-width:900px){:is(#pgFleet,#hCard) #fList .fhline{display:none}}
 .tboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;margin:0 0 12px;padding:8px 10px;background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:12px}.tboxes:empty{display:none}
 .trow{display:flex;align-items:center;gap:12px;padding:5px 12px 5px 10px;border:0;border-left:4px solid transparent;border-radius:4px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .trow:hover{background:var(--soft,#f4f2ec)}
@@ -1535,29 +1536,29 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 .shbar{display:block;height:4px;width:62%;border-radius:3px;margin:6px 0 4px}
 .shp{display:flex;flex-direction:column;gap:4px;align-items:center;min-height:44px}
 @media (max-width:900px){
-  #pgFleet #fLow #fOut .note,#pgFleet #fLow #fRent .note,#pgFleet #fLow #fCancel .note,#pgFleet #fLow #fSold .note{white-space:normal}
+  :is(#pgFleet,#hCard) #fLow #fOut .note,:is(#pgFleet,#hCard) #fLow #fRent .note,:is(#pgFleet,#hCard) #fLow #fCancel .note,:is(#pgFleet,#hCard) #fLow #fSold .note{white-space:normal}
   .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.shv:nth-child(3n){border-right:0}.shv{border-bottom:1px solid var(--line,#eee)}
   .fbar{width:100%;order:9}
 }
 </style>
 <style id="fleet3">
 /* Fleet classes three per line, trailers third in the first line, larger on a computer (15 Dec 2026) */
-#pgFleet .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
-#pgFleet .shelf .shv{order:7;border-right:1px solid var(--line,#eee);border-bottom:1px solid var(--line,#eee)}
-#pgFleet .shelf .shv[data-cls="3XL Truck"]{order:1}
-#pgFleet .shelf .shv[data-cls="Six Wheel"]{order:2}
-#pgFleet .shelf .shv[data-cls="Trailer"]{order:3;border-right:0}
-#pgFleet .shelf .shv[data-cls="Equipment"]{order:4}
-#pgFleet .shelf .shv[data-cls="Other Vehicle"]{order:5}
-#pgFleet .shelf .shv[data-cls="Car / Light Vehicle"]{order:6;border-right:0}
-#pgFleet .shelf .shv[data-cls="Equipment"],#pgFleet .shelf .shv[data-cls="Other Vehicle"],#pgFleet .shelf .shv[data-cls="Car / Light Vehicle"]{border-bottom:0}
+:is(#pgFleet,#hCard) .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+:is(#pgFleet,#hCard) .shelf .shv{order:7;border-right:1px solid var(--line,#eee);border-bottom:1px solid var(--line,#eee)}
+:is(#pgFleet,#hCard) .shelf .shv[data-cls="3XL Truck"]{order:1}
+:is(#pgFleet,#hCard) .shelf .shv[data-cls="Six Wheel"]{order:2}
+:is(#pgFleet,#hCard) .shelf .shv[data-cls="Trailer"]{order:3;border-right:0}
+:is(#pgFleet,#hCard) .shelf .shv[data-cls="Equipment"]{order:4}
+:is(#pgFleet,#hCard) .shelf .shv[data-cls="Other Vehicle"]{order:5}
+:is(#pgFleet,#hCard) .shelf .shv[data-cls="Car / Light Vehicle"]{order:6;border-right:0}
+:is(#pgFleet,#hCard) .shelf .shv[data-cls="Equipment"],:is(#pgFleet,#hCard) .shelf .shv[data-cls="Other Vehicle"],:is(#pgFleet,#hCard) .shelf .shv[data-cls="Car / Light Vehicle"]{border-bottom:0}
 @media (min-width:901px){
-  #pgFleet .shelf .shv{padding:24px 10px 20px;gap:6px}
-  #pgFleet .shelf .shv img{height:112px}
-  #pgFleet .shelf .shn{font-size:46px}
-  #pgFleet .shelf .shl{font-size:15px}
-  #pgFleet .shelf .shbar{height:5px}
-  #pgFleet .shelf .pill{font-size:13.5px}
+  :is(#pgFleet,#hCard) .shelf .shv{padding:24px 10px 20px;gap:6px}
+  :is(#pgFleet,#hCard) .shelf .shv img{height:112px}
+  :is(#pgFleet,#hCard) .shelf .shn{font-size:46px}
+  :is(#pgFleet,#hCard) .shelf .shl{font-size:15px}
+  :is(#pgFleet,#hCard) .shelf .shbar{height:5px}
+  :is(#pgFleet,#hCard) .shelf .pill{font-size:13.5px}
 }
 </style>
 <section id="pgFleet" role="tabpanel">
@@ -2940,6 +2941,13 @@ let drawLeads = ()=>{};
       + XC.map(c=>xHtml(xval(v,c))).join('');
   }
   const DL_ORDER = () => D.cats.map(c=>c.name);
+  /* 23 Dec 2026: the same columns for the Renewals pages */
+  window.FLEETCOLS = ['Code','Driver / operator','Papers','Registration','Insurance','FNRC','Masar'].concat(XC.map(c=>c[0]), ['Updated']);
+  window.FLEETCELLS = plate => { const v = V[plate]; if(!v) return window.FLEETCOLS.map(()=>'<span class="dash">—</span>');
+    const [pc,txt] = pillFor(v), [uk,uw] = updLine(v), tr = document.createElement('tr'); tr.innerHTML = papCells(v);
+    return [v.code && !['?','NA','N/A'].includes(v.code.toUpperCase()) ? esc(v.code) : '<span class="dash">—</span>',
+      v.driver ? esc(v.driver) : v.trailer ? 'pulled by ' + esc(v.trailer) : '<span class="dash">—</span>',
+      `<span class="pill ${pc}">${txt}</span>`].concat([...tr.cells].map(c=>c.innerHTML), [uk==='none' ? '<span class="dash">never</span>' : esc(uw)]); };
   window.FLEETDL = {
     cur: () => listCls,
     classes: () => D.cats.map(c=>[c.name, D.order.map(p=>V[p]).filter(v=>v.cls===c.name && v.fleet!=='Out of fleet').length]).filter(c=>c[1]),
@@ -3772,6 +3780,7 @@ let drawLeads = ()=>{};
   window.mdPending = mdPending;
   window.mdPanelHired = m => mdBox('hired', m.vid, { type: m.type, make: m.make, year: m.year, chassis: m.chassis, number: m.number, engine: m.engine, owner: m.owner,
     firm: m.firm && m.firm !== '(supplier not stated)' ? m.firm : '', lpo: m.lpo, rate: m.rate, op: m.drv && m.drv.toUpperCase() !== 'NA' ? m.drv : '', start: m.start, end: m.end });
+  window.mdExtra = vid => mdOld(vid) + mdPending(vid);
   window.mdPanelOwn = v => mdBox('own', v._id, { type: v.type, make: v.model, year: v.year, chassis: v.chassis, number: v.plate, engine: v.engine, owner: v.owner });
   function openMachineDetails(kind, key){
     if(document.getElementById('mdDlg')) return;
@@ -5943,7 +5952,7 @@ let drawLeads = ()=>{};
         window.SITEVIEW.multi(mm, items, hmProj);
       }
       const rows = rows0.filter(x => (!hmType || x.kind === hmType) && (arch || !hmProj || x.proj === hmProj));
-      const grp = arch ? null : (homeView === 'firm' ? 'firm' : 'proj');
+      const grp = arch ? null : (homeView === 'firm' ? 'firm' : 'kind');
       const cmpS = (a, b) => a < b ? -1 : a > b ? 1 : 0;
       rows.sort((a, b) => (grp ? cmpS(a[grp], b[grp]) : 0) || cmpS(a.kind, b.kind) || cmpS(String(a.plate), String(b.plate)));
       let n = 0, cur = null, h = '';
@@ -5973,6 +5982,41 @@ let drawLeads = ()=>{};
   el('hMmap').addEventListener('pinpick', e => { hmProj = hmProj === e.detail ? '' : e.detail; paintMonth(); });
 
   window.__machineCard = (p) => machineCard(p);
+  function openHiredTerm(plate, field){
+    const m = ((window.APPDATA.HIRE || {}).rows || []).find(r => r.plate === plate); if(!m || document.getElementById('chgDlg')) return;
+    const rate = field === 'rate', title = rate ? 'Change rate' : 'Change LPO no';
+    const o = document.createElement('div'); o.id = 'chgDlg';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px';
+    o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${title}" style="width:min(400px,100%);background:var(--card,#fff);color:var(--ink,inherit);border-radius:16px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+      <h2 style="margin:0;font-size:21px">${title} · ${esc(m.plate)}</h2>
+      <div><label for="htV" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">${rate ? 'Monthly rate (AED)' : 'LPO no'}</label><input id="htV" ${rate ? 'type="number" min="0" step="any"' : 'type="text"'} style="width:100%;box-sizing:border-box;font:inherit;padding:11px;border:1px solid var(--line,#c9c6bb);border-radius:8px;min-height:44px;background:var(--card,#fff);color:inherit"></div>
+      <div id="htE" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="btn" id="htX">Cancel</button><button type="button" class="btn" id="htOk" style="background:var(--navy,#16315c);color:#fff">Save</button></div></div>`;
+    document.body.appendChild(o);
+    const i = o.querySelector('#htV'), e = o.querySelector('#htE'), ok = o.querySelector('#htOk');
+    i.value = (rate ? m.rate : m.lpo) || ''; i.focus();
+    o.onclick = ev => { if(ev.target === o) o.remove(); };
+    o.querySelector('#htX').onclick = () => o.remove();
+    ok.onclick = async () => {
+      const val = i.value.trim();
+      if(rate && val !== '' && !(Number(val) >= 0)){ e.textContent = 'Enter the rate as a number.'; return; }
+      ok.disabled = true; e.textContent = '';
+      const [a, b] = await Promise.all([sb.from('vehicles').select('*').eq('id', m.vid), sb.from('hire_terms').select('*').eq('vehicle_id', m.vid)]);
+      const v = (a.data || []).find(x => x.id === m.vid), t = (b.data || []).filter(x => x.vehicle_id === m.vid).sort((x, y) => y.id - x.id)[0];
+      if(a.error || b.error || !v || !t){ e.textContent = 'Could not read the record. Nothing was changed.'; ok.disabled = false; return; }
+      const { error } = await sb.rpc('edit_machine_details', {p_vehicle: m.vid, p_number: null, p_type: v.vehicle_type, p_make_model: v.make_model, p_year: v.year, p_chassis: v.chassis_no, p_engine: v.engine_no, p_owner: v.owner, p_reason: null,
+        p_supplier: t.supplier_id, p_lpo: rate ? t.lpo_no : (val || null), p_rate: rate ? (val === '' ? null : Number(val)) : t.monthly_rate, p_operator: t.operator_name, p_start: t.start_date, p_end: t.end_date});
+      if(error){ e.textContent = error.message; ok.disabled = false; return; }
+      if(rate) m.rate = val === '' ? null : Number(val); else m.lpo = val;
+      o.remove(); machineCard(m.plate);
+    };
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hterm]'); if(b) openHiredTerm(b.dataset.plate, b.dataset.hterm); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#hCard [data-htab]'); if(!b) return;
+    document.querySelectorAll('#hCard [data-htab]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+    document.querySelectorAll('#hCard [data-hpane]').forEach(x => x.hidden = x.dataset.hpane !== b.dataset.htab);
+  });
   function machineCard(plate){
     const m = ROWS.find(r=>r.plate===plate);
     if(!m){ el('hCard').innerHTML = `<div class="empty">Not on the hired list.</div>`; return; }
@@ -5996,67 +6040,49 @@ let drawLeads = ()=>{};
           ? `${esc(m.firm)} services this machine — it is part of what we pay for.`
           : `Hired bare, so our workshop services it. Nothing on record for this one yet.`}</p></div>`;
 
+    /* 23 Dec 2026: the same layout as our own vehicle card; nothing is written twice */
+    const drv = m.drv && m.drv.toUpperCase() !== 'NA' ? m.drv : '';
+    const req = m.now !== false && /^AMIA$/i.test(m.nowProj || m.proj || '');
+    const P = [['pass', 'AMIA landside pass'], ['dpass', 'Driver AMIA landside pass']];
+    const days = k => m[k] && m[k].exp ? until(m[k].exp) : null;
+    const bad = P.some(([k]) => days(k) !== null && days(k) < 0), soon = P.some(([k]) => days(k) !== null && days(k) >= 0 && days(k) <= 10);
+    const miss = req && P.some(([k]) => days(k) === null && (k === 'pass' || drv));
+    const state = bad ? ['p-crit', 'expired'] : soon ? ['p-warn', 'due soon'] : miss ? ['p-crit', 'pass missing'] : ['p-ok', 'all valid'];
+    const can = ['admin', 'editor', 'amia_editor'].includes(window.MYROLE || ''), canMd = ['admin', 'editor'].includes(window.MYROLE || '');
+    const cell = ([k, label]) => { const p = m[k], n = days(k), cls = n === null ? 'blank' : n < 0 ? 'ex' : n <= 10 ? 'so' : 'ok';
+      return `<div class="dcell ${cls}"><div class="lbl">${label}</div><div class="d">${p && p.exp ? fmt.format(parse(p.exp)) : '—'}</div>
+        <div class="left">${n === null ? (req ? 'not recorded' : 'not required here') : n < 0 ? (-n) + ' days ago' : n + ' days left'}</div>
+        ${can ? `<button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="margin-top:8px;padding:6px 12px;min-height:32px;font-size:13px">${p && p.exp ? 'Renew' : 'Enter date'}</button>` : ''}</div>`; };
+    const row = (l, v, mono) => v ? `<div><div class="lbl">${l}</div><div class="v${mono ? ' mono' : ''}">${esc(v)}</div></div>` : '';
+    const day = d => d ? fmt.format(parse(d)) : '';
+    const hd = window.hiredDrvBtn ? window.hiredDrvBtn(m) : '';
+    const menu = hd || canMd ? `<div class="actwrap rfact"><button type="button" class="btn actbtn" aria-haspopup="true" aria-expanded="false">Action ▾</button>
+      <div class="rfmenu" role="menu" hidden>${hd ? `<button type="button" role="menuitem" data-hd="${esc(m.plate)}">Change driver</button>` : ''}${canMd && !window.NOMONEY ? `<button type="button" role="menuitem" data-hterm="rate" data-plate="${esc(m.plate)}">Change rate</button>` : ''}${canMd ? `<button type="button" role="menuitem" data-hterm="lpo" data-plate="${esc(m.plate)}">Change LPO no</button>` : ''}</div></div>` : '';
+    const tabs = [{k:'papers', t:'Papers', h:`
+        <div class="panel"><div class="ph"><h3>Expiry dates</h3><span class="note">red expired · amber inside its window · green valid</span></div>
+          <div class="dates">${P.filter(([k]) => k === 'pass' || drv).map(cell).join('')}</div></div>
+        <div class="panel"><div class="ph" style="display:flex;align-items:center"><h3>Main information</h3><span class="note">rarely changes</span>
+          ${canMd ? `<button type="button" class="btn" data-md="hired" data-key="${esc(m.vid)}" style="margin-left:auto">Edit</button>` : ''}</div>
+          <div class="kv" style="border-top:0;padding-top:0;margin-top:0">${row('Make and model', m.make)}${row('Year', m.year)}${row('Chassis no', m.chassis, 1)}${row('Engine no', m.engine, 1)}${row('Registered to', m.owner)}${row('Project', m.proj)}${row('Hire start', day(m.start))}${row('Hire end', day(m.end))}</div>
+          ${window.mdExtra ? window.mdExtra(m.vid) : ''}
+          ${m.note && !m.jack ? `<p class="sm" style="margin:10px 0 0">${esc(m.note)}</p>` : ''}</div>`}];
+    if(window.mmPanel && window.mmPanel(m.mm)) tabs.push({k:'mm', t:'Timesheet', h:window.mmPanel(m.mm)});
     el('hCard').innerHTML = `
-      <div class="hcrumb"><a data-h="home">Hired In</a><span>›</span>
-        <a data-h="firm" data-firm="${esc(m.firm)}">${esc(m.firm)}</a>
-        <span>›</span><b>${esc(m.plate)}</b></div>
-      <div class="panel hcard">
-        <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
-          ${m.art&&ICONS[m.art]?`<img src="${ICONS[m.art]}" alt=""
-            style="width:150px;height:110px;object-fit:contain;flex:none">`:''}
-          <div style="flex:1;min-width:220px">
-            <div class="plate">${esc(m.plate)} <span class="pill p-hire">Hired in</span></div>
-            <div class="sm" style="margin-top:3px">${
-              [m.type, m.type===m.cls ? '' : m.cls].filter(Boolean).map(esc).join(' · ')} ·
-              hired from <b>${esc(m.firm)}</b></div>
-            <div class="gf" style="margin-top:8px">${terms(m)}</div>
-            ${m.idkind==='serial'?`<div class="sm" style="margin-top:5px">Serial number, not a plate.</div>`
-              :m.idkind==='none'?`<div class="sm" style="margin-top:5px">No plate — identified by type.</div>`:''}
-          </div>
-          <div class="mny" style="text-align:right">
-            <div class="k">Monthly rate</div>
-            <div class="v" style="font-size:19px">${m.rate?money(m.rate):'<span class="dash">not recorded</span>'}</div>
-          </div>
+      <p style="margin:0 0 10px"><a class="btn" data-h="firm" data-firm="${esc(m.firm)}">&larr; Back to ${esc(m.firm)}</a></p>
+      <div class="vhead">
+        <div><div class="shot">${m.art && ICONS[m.art] ? `<img src="${ICONS[m.art]}" alt="${esc(m.type)}">` : ''}</div></div>
+        <div class="vmain${menu ? ' hasact' : ''}">${menu}
+          <div class="vtitle"><span class="pl">${esc(m.plate)}</span><span class="pill p-hire">Hired in</span><span class="pill ${state[0]}">${state[1]}</span></div>
+          <p class="vsub"><b>${esc(m.type)}</b> · ${esc(m.cls)}</p>
+          <div class="vpills">${m.site ? `<span class="pill p-gap">At ${esc(m.site)}</span>` : ''}<span class="pill ${m.withDriver ? 'p-ok' : 'p-gap'}">${m.withDriver ? 'with' : 'without'} ${m.cls === 'Equipment' ? 'operator' : 'driver'}</span>${m.diesel ? `<span class="pill p-brand">diesel on ${m.dieselOurs ? 'us' : esc(m.diesel)}</span>` : ''}</div>
+          <div class="vbottom"><div class="vboxes">
+            <div class="vbox"><h4>Hired from</h4><div class="vbv"><b><a data-h="firm" data-firm="${esc(m.firm)}" style="color:var(--brand);cursor:pointer">${esc(m.firm)}</a></b></div></div>
+            <div class="vbox"><h4>Assigned operator</h4><div class="vbv">${drv ? `<b>${esc(drv)}</b>` : '<span class="dash">not named</span>'}</div></div></div>
+          <div class="upd" style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">${window.NOMONEY ? '' : `<div><span class="lbl">Monthly rate</span> <b>${m.rate ? money(m.rate) : 'not recorded'}</b></div>`}<div><span class="lbl">LPO no</span> <b>${m.lpo ? esc(m.lpo) : 'not recorded'}</b></div></div></div>
         </div>
-        <div class="grid4">
-          <div><div class="k">Supplier</div><div class="v">${esc(m.firm)}</div></div>
-          <div><div class="k">LPO no.</div><div class="v">${m.lpo?esc(m.lpo):'<span class="dash">not recorded</span>'}</div></div>
-          <div><div class="k">Project</div><div class="v">${esc(m.proj)}
-            <div class="sm">at ${esc(m.site)}</div></div></div>
-          <div><div class="k">Driver / operator</div>
-            <div class="v">${m.drv&&m.drv.toUpperCase()!=='NA'?esc(m.drv):'<span class="dash">not named</span>'}
-            ${m.opStatus?`<div class="sm">${esc(m.opStatus)}</div>`:''}
-            ${window.hiredDrvBtn ? window.hiredDrvBtn(m) : ''}</div></div>
-          <div><div class="k">Diesel</div>
-            <div class="v">${m.diesel
-              ? (m.dieselOurs ? 'On us' : esc(m.diesel))
-              : '<span class="dash">not recorded</span>'}
-            <div class="sm">${m.diesel
-              ? (m.dieselOurs ? 'FALA fuels this machine'
-                              : esc(m.diesel) + ' fuels it, not us')
-              : 'who pays for the fuel is not stated'}</div></div></div>
-        </div>
-        ${m.alsoWorked&&m.alsoWorked.length?`<p class="sm" style="margin:12px 0 0">
-          Also worked on <b>${m.alsoWorked.map(esc).join(', ')}</b> this month — the split of
-          hours and diesel between projects belongs to the monthly report.</p>`:''}
       </div>
-
-      ${window.mdPanelHired ? window.mdPanelHired(m) : ''}
-      <div class="panel">
-        <div class="ph"><h3>Papers</h3><span class="wtag">the supplier's responsibility</span></div>
-        <p class="sm" style="margin:0">Registration, insurance and permits belong to
-        ${esc(m.firm)}. Not tracked here and never in Renewals — nothing for the PRO to chase.
-        Only the airport Landside Gate Pass, for the machine and for its driver, is kept here.</p>
-        ${window.hiredPassBox ? window.hiredPassBox(m) : ''}
-      </div>
-      ${window.mmPanel ? window.mmPanel(m.mm) : ''}
-      ${svc}
-      ${m.note&&!m.jack?`<div class="panel"><div class="ph"><h3>Note</h3></div>
-        <p class="sm" style="margin:0">${esc(m.note)}</p></div>`:''}
-      <div class="linkrow"><a class="btn" data-h="firm" data-firm="${esc(m.firm)}">
-          ← All from ${esc(m.firm)}</a>
-        <a class="btn" data-h="proj" data-proj="${esc(m.proj)}">All on ${esc(m.proj)}</a>
-        <a class="btn" data-h="cls" data-cls="${esc(m.cls)}">All ${esc(m.cls)}</a></div>`;
+      ${tabs.length > 1 ? `<div class="ctabs" role="tablist">${tabs.map((t, i) => `<button type="button" role="tab" class="ctab${i ? '' : ' on'}" data-htab="${t.k}" aria-selected="${!i}">${esc(t.t)}</button>`).join('')}</div>` : ''}
+      ${tabs.map((t, i) => `<div class="cpane" data-hpane="${t.k}"${i ? ' hidden' : ''}>${t.h}</div>`).join('')}`;
   }
 
   const CLASS_ART_H = {'Equipment':'Equipment - Excavator','Six Wheel':'Sixwheel','Other Vehicle':'Other Tanker'};
@@ -6114,10 +6140,12 @@ let drawLeads = ()=>{};
 
     /* same page as a Fleet category: crumb, title + count, filter, Export, type strip, navy table (15 Dec 2026) */
     let typeSel = null, q = '';
-    const tmap = new Map(); mine.forEach(m => { const t = tmap.get(m.type) || {n:0, art:m.art}; t.n++; tmap.set(m.type, t); });
+    const kd = m => { const k = pjKind(m.type); return k === 'Other' ? m.type : k; };   // 23 Dec 2026: one group per kind (a single drum roller is a Roller)
+    const tmap = new Map(); mine.forEach(m => { const t = tmap.get(kd(m)) || {n:0, art:m.art}; t.n++; if(m.type === kd(m)) t.art = m.art; tmap.set(kd(m), t); });
     const types = [...tmap.entries()].sort((x,y)=>y[1].n-x[1].n);
     const hay = m => [m.plate, m.type, m.make, m.firm, m.proj, m.drv, m.lpo].join(' ').toLowerCase();
-    const shown = () => mine.filter(m => (!typeSel || m.type===typeSel) && (!q || hay(m).includes(q)));
+    const shown = () => mine.filter(m => (!typeSel || kd(m)===typeSel) && (!q || hay(m).includes(q)));
+    const grouped = (r, head, item) => types.map(([t]) => { const g = r.filter(m => kd(m) === t); return g.length ? head(t, g.length) + g.map(item).join('') : ''; }).join('');
     const allArt = ICONS[CLASS_ART_H[mine[0].cls]] || '';
     el('hList').innerHTML = `
       <div class="crumb"><a data-h="home">Hired in</a><span>›</span><b>${esc(key)}</b></div>
@@ -6141,8 +6169,8 @@ let drawLeads = ()=>{};
         <tbody id="hBody"></tbody></table></div>
       <div class="linkrow"><a class="btn" data-h="home">← Back</a></div>`;
     const paintH = () => { const r = shown();
-      el('hBody').innerHTML = r.length ? r.map(row).join('') : '<tr><td colspan="9" class="empty">Nothing matches.</td></tr>';
-      el('hGrid').innerHTML = r.map(card).join(''); el('hCount').textContent = r.length; };
+      el('hBody').innerHTML = r.length ? grouped(r, (t, n) => `<tr class="tgrp"><td colspan="9">${esc(t)} (${n})</td></tr>`, row) : '<tr><td colspan="9" class="empty">Nothing matches.</td></tr>';
+      el('hGrid').innerHTML = grouped(r, (t, n) => `<div class="tgrph">${esc(t)} (${n})</div>`, card); el('hCount').textContent = r.length; };
     el('hTypes').onclick = e => { const b = e.target.closest('.trow'); if(!b) return;
       typeSel = (!b.dataset.type || typeSel===b.dataset.type) ? null : b.dataset.type;
       el('hTypes').querySelectorAll('.trow').forEach(x => x.classList.toggle('on', x.dataset.type===(typeSel||''))); paintH(); };
@@ -7842,7 +7870,7 @@ function apply(hash){
   setTimeout(() => pageUpd(h), 0);
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
   if(h === 'notifications' && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
-  if(h === '' || h === 'home'){ show('map', false); return; }
+  if(h === 'home'){ show('map', false); return; }
   if(h === 'renewals/hired'){ show('renewals', false); openRenewGrp(); if(window.__rnView) window.__rnView('hired'); return; }
   if(h.startsWith('renewals/')){ show('rnw', false); openRenewGrp(); if(window.openRnw) window.openRnw(h.slice(9)); return; }
   if(h.startsWith('lists/')){ show('lists', false); openLists(h.slice(6)); return; }
@@ -8067,7 +8095,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
     item.onclick = () => ask(at);
     const menu = [...document.querySelectorAll(at.kind === 'v' ? '#fCard .actmenu' : at.kind === 'p' ? '#fPerson .rfmenu' : '#hCard .rfmenu')].find(m => m.parentNode.offsetParent);
     if(menu){ menu.appendChild(item); return; }
-    const host = [...document.querySelectorAll(at.kind === 'h' ? '#hCard .hcard > div:first-child' : at.kind === 'p' ? '#fPerson .person' : '#fCard .vmain')].find(e => e.offsetParent);
+    const host = [...document.querySelectorAll(at.kind === 'h' ? '#hCard .vmain' : at.kind === 'p' ? '#fPerson .person' : '#fCard .vmain')].find(e => e.offsetParent);
     if(!host) return;
     const w = document.createElement('div'); w.className = 'rfact';
     w.innerHTML = '<button type="button" class="btn" aria-haspopup="true" aria-expanded="false">Action ▾</button><div class="rfmenu" role="menu" hidden></div>';
@@ -8129,13 +8157,16 @@ if(window.MYROLE === 'admin') homeRefreshLog();
     if(t==='grid'||t==='list'){ b.innerHTML = IC[t]; b.title = b.getAttribute('aria-label') || (t==='grid'?'Grid':'List'); b.setAttribute('aria-label', t==='grid'?'Grid':'List'); b.classList.add('ic'); }
   });
 
-  const WL = ['pgFleet','pgRenew','pgHired','pgFines','pgLists','pgSettings'];
+  const WL = ['pgFleet','pgRenew','pgRnw','pgHired','pgFines','pgLists','pgSettings'];
   const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
   const sorts = {};                                  // key -> {ci, dir}
   const lab = th => th.textContent.replace(/[▲▼]/g,'').replace(/\s+/g,' ').trim();
   const XH = ['AMIA pass', 'Fujairah permit', 'Equipment pass', 'Airside pass', 'Aber', 'Tahseel', 'RTA Sharjah', 'Trailer', 'Trailer reg.', 'Trailer insurance', 'Trailer Fuj. permit', 'Trailer other papers'], NEWC = ['Registration','Insurance','FNRC','Masar'].concat(XH), DEFOFF = ['Code','Updated'].concat(NEWC);
   const isFleetKey = k => k.indexOf('pgFleet|') === 0 && k.indexOf('¦Registration¦Insurance¦FNRC¦Masar¦') > 0;
+  const isRnw = k => k.indexOf('pgRnw|') === 0;
+  const rnwOff = () => (window.RNW_EXTRA || []).slice();
   const getHidden = k => { try{ let raw = localStorage.getItem('fala.cols.'+k);
+      if(raw == null && isRnw(k)) return rnwOff();
       if(raw == null && isFleetKey(k)){ const kPrev = k.replace('¦Trailer¦Trailer reg.¦Trailer insurance¦Trailer Fuj. permit¦Trailer other papers','¦Reg. trailer'), rPrev = localStorage.getItem('fala.cols.'+kPrev);
         if(rPrev != null){ const a2 = JSON.parse(rPrev); return (Array.isArray(a2)?a2:[]).concat(['Trailer','Trailer reg.','Trailer insurance','Trailer Fuj. permit','Trailer other papers'].filter(x=>!(Array.isArray(a2)&&a2.includes(x)))); }
         const k12 = XH.reduce((a,h)=>a.split('¦'+h).join(''),k), r12 = localStorage.getItem('fala.cols.'+k12);
@@ -8236,7 +8267,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
           const pop = bar.querySelector('.colpop'), sig = JSON.stringify(want);
           if(pop.dataset.sig !== sig){
             pop.dataset.sig = sig; const fx = nFixed(orig), mv = want.slice(fx).filter(oi=>orig[oi]);
-            pop.innerHTML = (isFleetKey(key) ? '<div class="cview"><button type="button" data-cview="def">Default view</button><button type="button" data-cview="all">All details</button></div>' : '') + '<div class="cofix">'+(orig[fx-1]||'')+' stays first. Tick to show, drag or use the arrows to move.</div>'
+            pop.innerHTML = (isFleetKey(key) || (isRnw(key) && rnwOff().length) ? '<div class="cview"><button type="button" data-cview="def">Default view</button><button type="button" data-cview="all">All details</button></div>' : '') + '<div class="cofix">'+(orig[fx-1]||'')+' stays first. Tick to show, drag or use the arrows to move.</div>'
               + mv.map((oi,k)=>'<div class="corow" draggable="true" data-oi="'+oi+'"><span class="grip" aria-hidden="true">⋮⋮</span><label><input type="checkbox" data-cc="'+oi+'"> <span></span></label>'
                 + '<button type="button" class="cmv" data-cmv="-1" aria-label="Move left"'+(k===0?' disabled':'')+'>↑</button><button type="button" class="cmv" data-cmv="1" aria-label="Move right"'+(k===mv.length-1?' disabled':'')+'>↓</button></div>').join('')
               + '<button type="button" class="btn" data-creset>Reset</button>';
@@ -8246,7 +8277,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
           keep.add(bar);
           bar.hidden = !!box.closest('[hidden]') || box.hidden;
           bar.querySelectorAll('input[data-cc]').forEach(cb=>{ cb.checked = !hid.includes(orig[+cb.dataset.cc]); });
-          if(isFleetKey(key)){ const isDef = DEFOFF.length === hid.length && DEFOFF.every(x=>hid.includes(x)), isAll = !hid.length;
+          if(isFleetKey(key) || isRnw(key)){ const off = isRnw(key) ? rnwOff() : DEFOFF, isDef = off.length === hid.length && off.every(x=>hid.includes(x)), isAll = !hid.length;
             bar.querySelectorAll('[data-cview]').forEach(b=>b.classList.toggle('on', b.dataset.cview==='all' ? isAll : isDef)); }
         }
       });
@@ -8268,8 +8299,8 @@ if(window.MYROLE === 'admin') homeRefreshLog();
     if(g){ const p = g.parentNode.querySelector('.colpop'); p.hidden = !p.hidden; g.setAttribute('aria-expanded', !p.hidden); return; }
     const rs = e.target.closest('[data-creset]');
     const cv = e.target.closest('[data-cview]');
-    if(cv){ const bar = cv.closest('.coltools'), k = bar.dataset.ck; setHidden(k, cv.dataset.cview==='all' ? [] : DEFOFF.slice()); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
-    if(rs){ const bar = rs.closest('.coltools'), k = bar.dataset.ck; setHidden(k, isFleetKey(k) ? DEFOFF.slice() : []); setOrder(k, null); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
+    if(cv){ const bar = cv.closest('.coltools'), k = bar.dataset.ck; setHidden(k, cv.dataset.cview==='all' ? [] : isRnw(k) ? rnwOff() : DEFOFF.slice()); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
+    if(rs){ const bar = rs.closest('.coltools'), k = bar.dataset.ck; setHidden(k, isFleetKey(k) ? DEFOFF.slice() : isRnw(k) ? rnwOff() : []); setOrder(k, null); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
     const mvb = e.target.closest('[data-cmv]');
     if(mvb){ const bar = mvb.closest('.coltools'), rows = [...bar.querySelectorAll('.corow')], i = rows.indexOf(mvb.closest('.corow')), j = i + (+mvb.dataset.cmv);
       if(j < 0 || j >= rows.length) return; const ids = rows.map(r=>+r.dataset.oi); [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -9100,6 +9131,9 @@ function paint(){
   const tiles = [['', all.length, 'All', '#16315c']].concat(ST.filter(s => ['e','so','ok','blank'].includes(s[0]) || n(s[0])).map(s => [s[0], n(s[0]), s[1], s[2]]));
   const list = ON ? all.filter(r => r.i.st === ON) : all;
   const cols = person ? ['Driver', 'Truck', 'Site', 'Expiry', 'Status'] : ['Plate', 'Type', 'Make'].concat(k === 'fnrc' ? ['FNRC tag no.'] : [], ['Site', 'Expiry', 'Status']);
+  const more = person ? [] : (window.FLEETCOLS || []).filter(x => !cols.includes(x));
+  const extraOf = r => { if(!more.length) return []; const all2 = window.FLEETCELLS(r.plate); return more.map(x => all2[window.FLEETCOLS.indexOf(x)]); };
+  window.RNW_EXTRA = more;
   const cells = r => { const i = r.i, p = (ST.find(s => s[0] === i.st) || [])[3] || 'p-gap';
     const exp = i.e ? dmy(i.e) : (i.txt ? esc(i.txt) : dash), st = `<span class="pill ${p}">${left(i)}</span>`;
     return person ? [`<a class="vlink" href="#p/${encodeURIComponent(r.name)}">${esc(r.name)}</a>`, r.truck.map(link).join(', ') || dash, esc(r.site) || dash, exp, st]
@@ -9109,8 +9143,8 @@ function paint(){
   else { const order = data().F.classes.map(c => c.name || c);
     const names = [...new Set(all.map(r => r.cls))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b));
     names.forEach(g => { const rs = list.filter(r => r.cls === g); if(rs.length) groups.push([g, rs]); }); }
-  const table = ([g, rs]) => `<div class="lsec">${g ? `<h3>${esc(g)} <span class="sm">${rs.length}</span></h3>` : ''}<div class="scroll"><table><thead><tr><th class="n">#</th>${cols.map(x => `<th>${x}</th>`).join('')}</tr></thead>
-    <tbody>${rs.map((r, x) => `<tr><td class="n sm">${x + 1}</td>${cells(r).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  const table = ([g, rs]) => `<div class="lsec">${g ? `<h3>${esc(g)} <span class="sm">${rs.length}</span></h3>` : ''}<div class="scroll"><table><thead><tr><th class="n">#</th>${cols.concat(more).map(x => `<th>${x}</th>`).join('')}</tr></thead>
+    <tbody>${rs.map((r, x) => `<tr><td class="n sm">${x + 1}</td>${cells(r).concat(extraOf(r)).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   let foot = '';
   if(k === 'fnrc'){ const have = new Set(all.map(r => r.plate)), F = data().F;
     const extra = Object.values(F.vehicles).filter(v => v.fleet !== 'Out of fleet' && !have.has(v.plate)).map(v => { const t = (v.tags || []).find(t => t.k === 'FNRC Tag No.'), x = t ? String(t.v || '').trim() : '';
@@ -9123,6 +9157,12 @@ function paint(){
   window.XLPAGE = window.XLPAGE || {};
   window.XLPAGE.rnw = () => ({title, value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
     sheets:v => { const rs = v ? all.filter(r => r.i.st === v) : all;
+      const head = [...document.querySelectorAll('#pgRnw .lsec thead tr')][0];
+      if(head){ const shown = [...head.cells].filter(th => th.style.display !== 'none').map(th => th.textContent.replace(/[▲▼]/g, '').trim()).filter(x => x !== '#');
+        const text = h => { const d = document.createElement('div'); d.innerHTML = h; const t = d.textContent.replace(/\s+/g, ' ').trim(); return t === '—' ? '' : t; };
+        const base = cols.slice(), names = base.concat(more);
+        const rows = rs.map(r => { const vals = cells(r).concat(extraOf(r)), o = {}; shown.forEach((h, n) => { const i = names.indexOf(h); o['c' + n] = h === 'Expiry' && r.i.e ? {iso:r.i.e} : text(vals[i]); }); if(!person) o.cat = r.cls; return o; });
+        return [{name:title, title, sub:v ? (ST.find(s => s[0] === v) || [])[1] : 'All', cols:shown.map((h, n) => ['c' + n, h]).flatMap(c => !person && c[1] === 'Plate' ? [c, ['cat', 'Category']] : [c]), rows}]; }
       const cl = person ? [['a', 'Driver'], ['b', 'Truck'], ['s', 'Site'], ['e', 'Expiry'], ['st', 'Status']]
         : [['a', 'Plate'], ['c', 'Category'], ['b', 'Type'], ['m', 'Make']].concat(k === 'fnrc' ? [['t', 'FNRC tag no.']] : [], [['s', 'Site'], ['e', 'Expiry'], ['st', 'Status']]);
       return [{name:title, title, sub:v ? (ST.find(s => s[0] === v) || [])[1] : 'All', cols:cl,
