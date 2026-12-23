@@ -1242,6 +1242,7 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 .todopanel .tdchips .c-e.on{background:#a32d2d;color:#fff}.todopanel .tdchips .c-d3.on{background:#d73a2a;color:#fff}.todopanel .tdchips .c-w1.on{background:#ef7d1a;color:#fff}.todopanel .tdchips .c-d30.on{background:#e0b400;color:#fff}.todopanel .tdchips .c-m.on{background:#6b7585;color:#fff}
 .todopanel .tdh{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--raise);border-top:1px solid var(--ring)}.todopanel .tdh i{width:9px;height:9px;border-radius:50%}.todopanel .tdh em{margin-left:auto;font-style:normal;color:var(--muted)}
 .todopanel .tdsub{padding:8px 10px 4px;font-size:12px;font-weight:700;border-top:1px solid var(--ring)}.todopanel .tdsub em{font-style:normal;color:var(--muted);margin-left:4px}
+.tgrp td{background:var(--raise);font-weight:700;font-size:13px}.tgrph{grid-column:1/-1;font-weight:700;font-size:14px;margin-top:6px}
 .todopanel .tdmore{display:block;width:100%;border:0;background:transparent;border-top:1px solid var(--ring);padding:8px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
 .todopanel a i.te,.todopanel a i.td3{background:#fde5e5;color:#a32d2d}.todopanel a i.tw1{background:#fdebd5;color:#9a5410}.todopanel a i.td30{background:#fdf3c9;color:#7a6200}.todopanel a i.tm{background:#e9ecf1;color:#4a5568}
 .bellcnt{position:absolute;top:0;right:-4px;background:#e5484d;color:#fff;font:700 11px/1 Arial,sans-serif;border-radius:9px;padding:2px 5px;border:2px solid #16305c}.bellcnt:empty{display:none}
@@ -5944,7 +5945,7 @@ let drawLeads = ()=>{};
         window.SITEVIEW.multi(mm, items, hmProj);
       }
       const rows = rows0.filter(x => (!hmType || x.kind === hmType) && (arch || !hmProj || x.proj === hmProj));
-      const grp = arch ? null : (homeView === 'firm' ? 'firm' : 'proj');
+      const grp = arch ? null : (homeView === 'firm' ? 'firm' : 'kind');
       const cmpS = (a, b) => a < b ? -1 : a > b ? 1 : 0;
       rows.sort((a, b) => (grp ? cmpS(a[grp], b[grp]) : 0) || cmpS(a.kind, b.kind) || cmpS(String(a.plate), String(b.plate)));
       let n = 0, cur = null, h = '';
@@ -6132,10 +6133,12 @@ let drawLeads = ()=>{};
 
     /* same page as a Fleet category: crumb, title + count, filter, Export, type strip, navy table (15 Dec 2026) */
     let typeSel = null, q = '';
-    const tmap = new Map(); mine.forEach(m => { const t = tmap.get(m.type) || {n:0, art:m.art}; t.n++; tmap.set(m.type, t); });
+    const kd = m => { const k = pjKind(m.type); return k === 'Other' ? m.type : k; };   // 23 Dec 2026: one group per kind (a single drum roller is a Roller)
+    const tmap = new Map(); mine.forEach(m => { const t = tmap.get(kd(m)) || {n:0, art:m.art}; t.n++; if(m.type === kd(m)) t.art = m.art; tmap.set(kd(m), t); });
     const types = [...tmap.entries()].sort((x,y)=>y[1].n-x[1].n);
     const hay = m => [m.plate, m.type, m.make, m.firm, m.proj, m.drv, m.lpo].join(' ').toLowerCase();
-    const shown = () => mine.filter(m => (!typeSel || m.type===typeSel) && (!q || hay(m).includes(q)));
+    const shown = () => mine.filter(m => (!typeSel || kd(m)===typeSel) && (!q || hay(m).includes(q)));
+    const grouped = (r, head, item) => types.map(([t]) => { const g = r.filter(m => kd(m) === t); return g.length ? head(t, g.length) + g.map(item).join('') : ''; }).join('');
     const allArt = ICONS[CLASS_ART_H[mine[0].cls]] || '';
     el('hList').innerHTML = `
       <div class="crumb"><a data-h="home">Hired in</a><span>›</span><b>${esc(key)}</b></div>
@@ -6159,8 +6162,8 @@ let drawLeads = ()=>{};
         <tbody id="hBody"></tbody></table></div>
       <div class="linkrow"><a class="btn" data-h="home">← Back</a></div>`;
     const paintH = () => { const r = shown();
-      el('hBody').innerHTML = r.length ? r.map(row).join('') : '<tr><td colspan="9" class="empty">Nothing matches.</td></tr>';
-      el('hGrid').innerHTML = r.map(card).join(''); el('hCount').textContent = r.length; };
+      el('hBody').innerHTML = r.length ? grouped(r, (t, n) => `<tr class="tgrp"><td colspan="9">${esc(t)} (${n})</td></tr>`, row) : '<tr><td colspan="9" class="empty">Nothing matches.</td></tr>';
+      el('hGrid').innerHTML = grouped(r, (t, n) => `<div class="tgrph">${esc(t)} (${n})</div>`, card); el('hCount').textContent = r.length; };
     el('hTypes').onclick = e => { const b = e.target.closest('.trow'); if(!b) return;
       typeSel = (!b.dataset.type || typeSel===b.dataset.type) ? null : b.dataset.type;
       el('hTypes').querySelectorAll('.trow').forEach(x => x.classList.toggle('on', x.dataset.type===(typeSel||''))); paintH(); };
