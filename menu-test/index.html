@@ -1346,6 +1346,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <div class="mast-meta hact">
       <span class="envchip" id="envChip"><i></i><span id="envTxt">LIVE</span></span>
       <button class="bellbtn" id="bellBtn" type="button" aria-label="Notifications" title="Notifications" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bellcnt" id="bellCnt"></span></button>
+      <button class="bellbtn nbtn" id="flagBtn" type="button" aria-label="Red flags" title="Red flags" aria-expanded="false" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h13l-2.5 4.5L18 13H5"/></svg><span class="bellcnt" id="flagCnt"></span></button>
       <button class="bellbtn nbtn" id="expBtn" type="button" aria-label="Expired" title="Expired" aria-expanded="false" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 22 20H2z"/><path d="M12 10v4M12 17.2v.1"/></svg><span class="bellcnt" id="expCnt"></span></button>
       <button class="bellbtn nbtn" id="soonBtn" type="button" aria-label="Soon" title="Soon" aria-expanded="false" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span class="bellcnt" id="soonCnt"></span></button>
       <button class="bellbtn nbtn" id="todoBtn" type="button" aria-label="To do" title="To do" aria-expanded="false" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span class="bellcnt" id="todoCnt"></span></button>
@@ -4111,7 +4112,7 @@ let drawLeads = ()=>{};
      Admin only. Status Active / On Leave / Left, dates, role, employee no., note.
      Marking someone Left does not take him off his vehicle; the form lists the plates so Change driver can be used. */
   window.pedBtn = (name) => ((window.MYROLE||'') === 'admin' && D.persons[name] && D.persons[name]._id)
-    ? `<button type="button" class="btn" data-ped="${esc(name)}" style="padding:6px 12px;min-height:32px;font-size:13px">Edit details</button>` : '';
+    ? `<div class="rfact"><button type="button" class="btn" aria-haspopup="true" aria-expanded="false">Action ▾</button><div class="rfmenu" role="menu" hidden><button type="button" role="menuitem" data-ped="${esc(name)}">Edit details</button></div></div>` : '';
   function openPersonEdit(name){
     const p = D.persons[name]; if(!p || document.getElementById('chgDlg')) return;
     const el2 = document.createElement('div'); el2.id = 'chgDlg';
@@ -7879,8 +7880,8 @@ apply(location.hash.slice(1));
 if(window.MYROLE === 'admin') homeRefreshLog();
 
 /* ===================== EXPIRED / SOON / TO DO + RED FLAGS (23 Dec 2026) =====================
-   Three buttons: Expired (red), Soon (yellow), To do = missing (purple). Red flags the Admin put on a
-   machine or a person (Action menu on the card) count under Expired; everyone who is signed in sees them, only the Admin clears them.
+   Four buttons: Red flags (only what the Admin puts from the Action menu on a card), Expired (red),
+   Soon (yellow), To do = missing (purple). For the red flags, everyone who is signed in sees them, only the Admin clears them.
    The list follows what the signed-in level is allowed to change:
    Admin / Editor: every expired document, plus Landside passes not recorded where they are required.
    AMIA Project Editor: expired Landside passes, plus missing ones on hired machines (the only first dates that level may enter).
@@ -7946,6 +7947,8 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   const RED = '#d92d20', YEL = '#f5b800', PUR = '#7c3aed';
   const flagSvg = (c, z) => `<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4h13l-2.5 4.5L18 13H5"/></svg>`;
   const penSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${PUR}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>`;
+  const line = (c, d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const triSvg = line(RED, '<path d="M12 3 22 20H2z"/><path d="M12 10v4M12 17.2v.1"/>'), clockSvg = line('#c99400', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>');
   let flags = [];
   /* a flag keeps the machine's or person's id; the name and the page to open come from the data on screen */
   const hired = () => ((window.APPDATA || {}).HIRE || {}).rows || [];
@@ -7967,16 +7970,17 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   }
   const day = t => new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
   const PANELS = {
-    expBtn: {title: 'Expired', icon: flagSvg(RED, 18), sub: 'Needs action now', groups: [['e', 'Expired papers', RED]]},
-    soonBtn: {title: 'Soon', icon: flagSvg(YEL, 18), sub: 'Expires within 30 days', groups: [['d3', 'Within 3 days', '#e8590c'], ['w1', 'Within 1 week', '#f08c00'], ['d30', 'Less than 30 days', YEL]]},
+    flagBtn: {title: 'Red flags', icon: flagSvg(RED, 18), sub: 'Put by the Admin', groups: []},
+    expBtn: {title: 'Expired', icon: triSvg, sub: 'Needs action now', groups: [['e', 'Expired papers', RED]]},
+    soonBtn: {title: 'Soon', icon: clockSvg, sub: 'Expires within 30 days', groups: [['d3', 'Within 3 days', '#e8590c'], ['w1', 'Within 1 week', '#f08c00'], ['d30', 'Less than 30 days', YEL]]},
     todoBtn: {title: 'To do', icon: penSvg, sub: 'Nothing recorded yet', groups: [['m', 'Missing', PUR]]}};
   const gOf = i => i.days === null ? 'm' : !i.soon ? 'e' : i.days <= 3 ? 'd3' : i.days <= 7 ? 'w1' : 'd30';
-  const count = id => { const keys = PANELS[id].groups.map(g => g[0]); return list().filter(i => keys.includes(gOf(i))).length + (id === 'expBtn' ? flagged().length : 0); };
+  const count = id => { const keys = PANELS[id].groups.map(g => g[0]); return list().filter(i => keys.includes(gOf(i))).length + (id === 'flagBtn' ? flagged().length : 0); };
   let box = null, openId = '';
   const badge = () => {
-    Object.entries({expBtn: 'expCnt', soonBtn: 'soonCnt', todoBtn: 'todoCnt'}).forEach(([id, cnt]) => {
+    Object.entries({flagBtn: 'flagCnt', expBtn: 'expCnt', soonBtn: 'soonCnt', todoBtn: 'todoCnt'}).forEach(([id, cnt]) => {
       const n = count(id); el(cnt).textContent = n || '';
-      el(id).style.display = (FULL || AMIA || (id === 'expBtn' && n)) ? '' : 'none';
+      el(id).style.display = (id === 'flagBtn' ? role === 'admin' || n : FULL || AMIA) ? '' : 'none';
     });
   };
   window.todoBadge = () => { badge(); mark(); };
@@ -7988,9 +7992,9 @@ if(window.MYROLE === 'admin') homeRefreshLog();
     const pill = i => i.days === null ? '<i class="tm">Missing</i>' : i.soon ? `<i class="t${gOf(i)}">${i.days === 0 ? 'Today' : 'in ' + i.days + ' d'}</i>` : `<i class="te">${-i.days} d ago</i>`;
     const head = (name, n, c) => `<div class="tdh"><i style="background:${c}"></i>${name}<em>${n}</em></div>`;
     const draw = () => {
-      const fl = id === 'expBtn' ? flagged() : [];
+      const fl = id === 'flagBtn' ? flagged() : [];
       let h = `<h3>${P.icon}${P.title} · ${count(id)}</h3><p>${P.sub}</p>`;
-      if(fl.length) h += head('Flagged by Admin', fl.length, RED) + fl.map(x => `<a href="#${esc(encodeURI(x.m.hash))}"><div><b>${esc(x.m.plate)}</b><span>${esc(x.f.reason)}</span></div><i class="te">Flag</i></a>`).join('');
+      if(fl.length) h += fl.map(x => `<a href="#${esc(encodeURI(x.m.hash))}"><div><b>${esc(x.m.plate)}</b><span>${esc(x.f.reason)}</span></div><i class="te">Flag</i></a>`).join('');
       /* 23 Dec 2026: grouped by document, so Registration is apart from AMIA gate pass; Soon keeps its time sections */
       const CATS = ['Registration', 'AMIA gate pass', 'Insurance', 'Driving licence', 'Fujaira permit', 'FNRC WB ticket', 'Diesel Tanker Permit (DCDD)'];
       const catOf = i => /landside/i.test(i.what) ? 'AMIA gate pass' : i.what;
@@ -8056,22 +8060,22 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   function action(at, has){
     const id = at ? at.kind + '/' + at.name : '';
     document.querySelectorAll('[data-rfadd]').forEach(e => { if(has || e.dataset.rfadd !== id) e.remove(); });
-    document.querySelectorAll('.rfact').forEach(e => { if(!e.querySelector('[data-rfadd]')) e.remove(); });
+    document.querySelectorAll('.rfact').forEach(e => { if(!e.lastChild.children.length) e.remove(); });
     if(role !== 'admin' || !at || has || [...document.querySelectorAll('[data-rfadd]')].some(e => e.parentNode.parentNode.offsetParent)) return;
     const item = document.createElement('button');
     item.type = 'button'; item.setAttribute('role', 'menuitem'); item.dataset.rfadd = id; item.textContent = 'Add red flag';
     item.onclick = () => ask(at);
-    const menu = at.kind === 'v' && [...document.querySelectorAll('#fCard .actmenu')].find(m => m.parentNode.offsetParent);
+    const menu = [...document.querySelectorAll(at.kind === 'v' ? '#fCard .actmenu' : at.kind === 'p' ? '#fPerson .rfmenu' : '#hCard .rfmenu')].find(m => m.parentNode.offsetParent);
     if(menu){ menu.appendChild(item); return; }
     const host = [...document.querySelectorAll(at.kind === 'h' ? '#hCard .hcard > div:first-child' : at.kind === 'p' ? '#fPerson .person' : '#fCard .vmain')].find(e => e.offsetParent);
     if(!host) return;
     const w = document.createElement('div'); w.className = 'rfact';
     w.innerHTML = '<button type="button" class="btn" aria-haspopup="true" aria-expanded="false">Action ▾</button><div class="rfmenu" role="menu" hidden></div>';
     const b = w.firstChild, m = w.lastChild; m.appendChild(item);
-    b.onclick = () => { m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); };
     host.appendChild(w);
   }
-  document.addEventListener('click', ev => document.querySelectorAll('.rfact').forEach(w => { if(!w.contains(ev.target)) w.lastChild.hidden = true; }));
+  document.addEventListener('click', ev => document.querySelectorAll('.rfact').forEach(w => {
+    const m = w.lastChild; m.hidden = w.firstChild.contains(ev.target) ? !m.hidden : true; w.firstChild.setAttribute('aria-expanded', !m.hidden); }));
   function ask(at){
     if(document.getElementById('chgDlg')) return;
     const o = document.createElement('div'); o.id = 'chgDlg';

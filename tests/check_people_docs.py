@@ -41,7 +41,7 @@ async def main():
         assert closed == 'none' and opened[0] == 'flex' and 'DCD' in opened[1], (closed, opened)
         await pg.click('#chgX')
         pg, errs2 = await open_page(b, STUB, '#p/' + FIRST.replace(' ', '%20'))
-        await pg.click('[data-ped]'); await pg.wait_for_timeout(300)
+        await pg.click('#fPerson .rfact > button'); await pg.click('[data-ped]'); await pg.wait_for_timeout(300)   # Edit details is in Action
         await pg.click('#pdDcd'); await pg.wait_for_timeout(200)
         assert await pg.evaluate("document.getElementById('pdDcdBox').style.display") == 'flex'
         print('OK', out, 'errs', errs + errs2)
