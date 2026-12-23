@@ -1241,10 +1241,15 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 .todopanel .tdchips .c-e{background:#fde5e5;color:#a32d2d}.todopanel .tdchips .c-d3{background:#fde5e5;color:#a32d2d}.todopanel .tdchips .c-w1{background:#fdebd5;color:#9a5410}.todopanel .tdchips .c-d30{background:#fdf3c9;color:#7a6200}.todopanel .tdchips .c-m{background:#e9ecf1;color:#4a5568}
 .todopanel .tdchips .c-e.on{background:#a32d2d;color:#fff}.todopanel .tdchips .c-d3.on{background:#d73a2a;color:#fff}.todopanel .tdchips .c-w1.on{background:#ef7d1a;color:#fff}.todopanel .tdchips .c-d30.on{background:#e0b400;color:#fff}.todopanel .tdchips .c-m.on{background:#6b7585;color:#fff}
 .todopanel .tdh{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--raise);border-top:1px solid var(--ring)}.todopanel .tdh i{width:9px;height:9px;border-radius:50%}.todopanel .tdh em{margin-left:auto;font-style:normal;color:var(--muted)}
+.todopanel .tdsub{padding:8px 10px 4px;font-size:12px;font-weight:700;border-top:1px solid var(--ring)}.todopanel .tdsub em{font-style:normal;color:var(--muted);margin-left:4px}
 .todopanel .tdmore{display:block;width:100%;border:0;background:transparent;border-top:1px solid var(--ring);padding:8px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
 .todopanel a i.te,.todopanel a i.td3{background:#fde5e5;color:#a32d2d}.todopanel a i.tw1{background:#fdebd5;color:#9a5410}.todopanel a i.td30{background:#fdf3c9;color:#7a6200}.todopanel a i.tm{background:#e9ecf1;color:#4a5568}
 .bellcnt{position:absolute;top:0;right:-4px;background:#e5484d;color:#fff;font:700 11px/1 Arial,sans-serif;border-radius:9px;padding:2px 5px;border:2px solid #16305c}.bellcnt:empty{display:none}
 .envtest .bellcnt{border-color:#8a2f2f}
+.nbtn .bellcnt{top:auto;bottom:-5px;right:-7px}
+.todopanel h3{display:flex;align-items:center;gap:8px}.rflag{display:inline-block;vertical-align:-2px;margin-left:6px;line-height:0}
+.rfact{position:relative;flex:none;align-self:flex-start}.rfmenu{position:absolute;right:0;top:44px;z-index:40;min-width:180px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;box-shadow:0 10px 28px rgba(20,30,50,.18);padding:6px}.rfmenu[hidden]{display:none}.rfmenu button{display:block;width:100%;border:0;background:none;font:inherit;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.rfbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fee4e2;border:1px solid #f4b4ae;color:#7a1710;border-radius:12px;padding:11px 14px;margin:0 0 12px;font-size:14px}.rfbar div{flex:1;min-width:180px}.rfbar small{display:block;opacity:.75;font-size:12px}
 /* 12 Dec 2026: navy side menu, no section names (thin lines between groups) */
 .rail{background:var(--navy);border-right:0}
 .rail button,.rail a{color:#c9d3f2}
@@ -1341,7 +1346,10 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
     <div class="mast-meta hact">
       <span class="envchip" id="envChip"><i></i><span id="envTxt">LIVE</span></span>
       <button class="bellbtn" id="bellBtn" type="button" aria-label="Notifications" title="Notifications" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bellcnt" id="bellCnt"></span></button>
-      <button class="bellbtn" id="todoBtn" type="button" aria-label="To do" title="To do" aria-expanded="false" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 10l1.500 1.500 2.500-3M14 10.500h2M8 16l1.500 1.500 2.500-3M14 16.500h2"/></svg><span class="bellcnt" id="todoCnt"></span></button>
+      <button class="bellbtn nbtn" id="flagBtn" type="button" aria-label="Red flags" title="Red flags" aria-expanded="false" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h13l-2.5 4.5L18 13H5"/></svg><span class="bellcnt" id="flagCnt"></span></button>
+      <button class="bellbtn nbtn" id="expBtn" type="button" aria-label="Expired" title="Expired" aria-expanded="false" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 22 20H2z"/><path d="M12 10v4M12 17.2v.1"/></svg><span class="bellcnt" id="expCnt"></span></button>
+      <button class="bellbtn nbtn" id="soonBtn" type="button" aria-label="Soon" title="Soon" aria-expanded="false" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span class="bellcnt" id="soonCnt"></span></button>
+      <button class="bellbtn nbtn" id="todoBtn" type="button" aria-label="To do" title="To do" aria-expanded="false" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span class="bellcnt" id="todoCnt"></span></button>
       <button class="btn ghost" id="themeBtn" type="button">Dark mode</button>
       <button class="btn ghost" id="signOutBtn" type="button"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.5h-3v12h3M11 5l3.5 3.5L11 12M14.5 8.5h-8"/></svg> Sign out</button>
     </div>
@@ -4104,7 +4112,7 @@ let drawLeads = ()=>{};
      Admin only. Status Active / On Leave / Left, dates, role, employee no., note.
      Marking someone Left does not take him off his vehicle; the form lists the plates so Change driver can be used. */
   window.pedBtn = (name) => ((window.MYROLE||'') === 'admin' && D.persons[name] && D.persons[name]._id)
-    ? `<button type="button" class="btn" data-ped="${esc(name)}" style="padding:6px 12px;min-height:32px;font-size:13px">Edit details</button>` : '';
+    ? `<div class="rfact"><button type="button" class="btn" aria-haspopup="true" aria-expanded="false">Action ▾</button><div class="rfmenu" role="menu" hidden><button type="button" role="menuitem" data-ped="${esc(name)}">Edit details</button></div></div>` : '';
   function openPersonEdit(name){
     const p = D.persons[name]; if(!p || document.getElementById('chgDlg')) return;
     const el2 = document.createElement('div'); el2.id = 'chgDlg';
@@ -7871,19 +7879,22 @@ addEventListener('hashchange', ()=>apply(location.hash.slice(1)));
 apply(location.hash.slice(1));
 if(window.MYROLE === 'admin') homeRefreshLog();
 
-/* ===================== TO DO (12 Dec 2026) =====================
+/* ===================== EXPIRED / SOON / TO DO + RED FLAGS (23 Dec 2026) =====================
+   Four buttons: Red flags (only what the Admin puts from the Action menu on a card), Expired (red),
+   Soon (yellow), To do = missing (purple). For the red flags, everyone who is signed in sees them, only the Admin clears them.
    The list follows what the signed-in level is allowed to change:
    Admin / Editor: every expired document, plus Landside passes not recorded where they are required.
    AMIA Project Editor: expired Landside passes, plus missing ones on hired machines (the only first dates that level may enter).
    Manager / Viewer: no button. Airside permits are seasonal and are never chased (as on Renewals). */
 (function(){
-  const btn = el('todoBtn'), role = window.MYROLE || '';
+  const role = window.MYROLE || '';
   const FULL = role === 'admin' || role === 'editor', AMIA = role === 'amia_editor';
-  if(!btn || !(FULL || AMIA)) return;
+  if(!role || !el('expBtn')) return;
   const VF = [['Registration','Registration'],['Insurance','Insurance'],['AMIA landside pass','Landside gate pass',1],['Fujaira permit','Fujaira permit'],['FNRC WB tag','FNRC WB ticket']];
   const PF = [['Licence Expiry','Driving licence'],['Landside Gate Pass','Landside gate pass',1],['Diesel Tanker Permit (DCDD)','Diesel Tanker Permit (DCDD)']];
   const isDate = x => /^\d{4}-\d{2}-\d{2}/.test(x || '');
   function list(){
+    if(!(FULL || AMIA)) return [];
     const A = window.APPDATA || {}, F2 = A.F || {}, out = [];
     const add = (name, what, hash, days, soon) => out.push({name, what, hash, days, soon: !!soon});
     /* 15 Dec 2026: the same expired and due soon items the Renewals number counts */
@@ -7933,39 +7944,176 @@ if(window.MYROLE === 'admin') homeRefreshLog();
     const rank = x => x.days === null ? 1 : x.soon ? 2 : 0;   // expired, then missing, then due soon
     return out.sort((a, b) => rank(a) - rank(b) || a.days - b.days || String(a.name).localeCompare(String(b.name)));
   }
-  let box = null;
-  const badge = () => { const n = list().length; el('todoCnt').textContent = n || ''; };
-  window.todoBadge = badge;
-  const close = () => { if(box){ box.remove(); box = null; btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('on'); } };
-  function open(){
-    const L = list(); badge();
-    box = document.createElement('div'); box.className = 'todopanel'; box.id = 'todoPanel';
-    const G = [['e', 'Expired', '#a32d2d', 'e'], ['d3', 'Due within 3 days', '#d73a2a', 'c3'], ['w1', 'Due within 1 week', '#ef7d1a', 'c7'], ['d30', 'Due within 30 days', '#e0b400', 'c30'], ['m', 'Missing', '#8a94a3', 'cm']];
-    const gOf = i => i.days === null ? 'm' : !i.soon ? 'e' : i.days <= 3 ? 'd3' : i.days <= 7 ? 'w1' : 'd30';
-    const by = {}; G.forEach(g => by[g[0]] = []); L.forEach(i => by[gOf(i)].push(i));
-    const CH = {e:'Expired', d3:'3 days', w1:'1 week', d30:'30 days', m:'Missing'};
-    let only = '', more = {};
+  const RED = '#d92d20', YEL = '#f5b800', PUR = '#7c3aed';
+  const flagSvg = (c, z) => `<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4h13l-2.5 4.5L18 13H5"/></svg>`;
+  const penSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${PUR}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>`;
+  const line = (c, d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const triSvg = line(RED, '<path d="M12 3 22 20H2z"/><path d="M12 10v4M12 17.2v.1"/>'), clockSvg = line('#c99400', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>');
+  let flags = [];
+  /* a flag keeps the machine's or person's id; the name and the page to open come from the data on screen */
+  const hired = () => ((window.APPDATA || {}).HIRE || {}).rows || [];
+  const own = () => Object.values((((window.APPDATA || {}).F) || {}).vehicles || {});
+  function target(f){
+    if(f.person_id){ const p = (window.APPPEOPLE || []).find(x => x.id === f.person_id), n = p ? String(p.passport_name || '').trim() : ''; return n ? {plate: n, hash: 'p/' + n} : null; }
+    const h = hired().find(r => r.vid === f.vehicle_id); if(h) return {plate: h.plate, hash: 'h/' + h.plate};
+    const v = own().find(x => x._id === f.vehicle_id); return v ? {plate: v.plate, hash: 'v/' + v.plate} : null;
+  }
+  const flagged = () => flags.map(f => ({f, m: target(f)})).filter(x => x.m);
+  /* the machine or person whose own page is open */
+  function here(){
+    let at = ''; try{ at = decodeURIComponent(location.hash.slice(1)); }catch(e){ return null; }
+    const i = at.indexOf('/'), kind = at.slice(0, i), name = at.slice(i + 1); if(i < 0 || !name) return null;
+    if(kind === 'p'){ const p = (window.APPPEOPLE || []).find(x => String(x.passport_name || '').trim() === name); return p ? {kind, name, key: {person_id: p.id}} : null; }
+    if(kind === 'h'){ const h = hired().find(r => r.plate === name); return h && h.vid ? {kind, name, key: {vehicle_id: h.vid}} : null; }
+    if(kind === 'v'){ const v = own().find(x => x.plate === name); return v && v._id ? {kind, name, key: {vehicle_id: v._id}} : null; }
+    return null;
+  }
+  const day = t => new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+  const PANELS = {
+    flagBtn: {title: 'Red flags', icon: flagSvg(RED, 18), sub: 'Put by the Admin', groups: []},
+    expBtn: {title: 'Expired', icon: triSvg, sub: 'Needs action now', groups: [['e', 'Expired papers', RED]]},
+    soonBtn: {title: 'Soon', icon: clockSvg, sub: 'Expires within 30 days', groups: [['d3', 'Within 3 days', '#e8590c'], ['w1', 'Within 1 week', '#f08c00'], ['d30', 'Less than 30 days', YEL]]},
+    todoBtn: {title: 'To do', icon: penSvg, sub: 'Nothing recorded yet', groups: [['m', 'Missing', PUR]]}};
+  const gOf = i => i.days === null ? 'm' : !i.soon ? 'e' : i.days <= 3 ? 'd3' : i.days <= 7 ? 'w1' : 'd30';
+  const count = id => { const keys = PANELS[id].groups.map(g => g[0]); return list().filter(i => keys.includes(gOf(i))).length + (id === 'flagBtn' ? flagged().length : 0); };
+  let box = null, openId = '';
+  const badge = () => {
+    Object.entries({flagBtn: 'flagCnt', expBtn: 'expCnt', soonBtn: 'soonCnt', todoBtn: 'todoCnt'}).forEach(([id, cnt]) => {
+      const n = count(id); el(cnt).textContent = n || '';
+      el(id).style.display = (id === 'flagBtn' ? role === 'admin' || n : FULL || AMIA) ? '' : 'none';
+    });
+  };
+  window.todoBadge = () => { badge(); mark(); };
+  const close = () => { if(box){ box.remove(); box = null; const b = el(openId); b.setAttribute('aria-expanded', 'false'); b.classList.remove('on'); openId = ''; } };
+  function open(id){
+    const btn = el(id), P = PANELS[id], L = list(); badge();
+    box = document.createElement('div'); box.className = 'todopanel'; box.id = 'todoPanel'; openId = id;
+    const more = {};
     const pill = i => i.days === null ? '<i class="tm">Missing</i>' : i.soon ? `<i class="t${gOf(i)}">${i.days === 0 ? 'Today' : 'in ' + i.days + ' d'}</i>` : `<i class="te">${-i.days} d ago</i>`;
+    const head = (name, n, c) => `<div class="tdh"><i style="background:${c}"></i>${name}<em>${n}</em></div>`;
     const draw = () => {
-      box.innerHTML = `<h3>To do</h3><p>${AMIA ? 'Landside gate passes: expired, due soon, and missing on hired machines' : 'Press a number to see only that group'}</p>`
-        + (L.length ? `<div class="tdchips">${G.filter(g => by[g[0]].length).map(g => `<button type="button" data-g="${g[0]}" class="c-${g[0]}${only === g[0] ? ' on' : ''}">${CH[g[0]]} ${by[g[0]].length}</button>`).join('')}</div>` : '')
-        + (L.length ? G.filter(g => by[g[0]].length && (!only || only === g[0])).map(g => { const arr = by[g[0]], lim = (only === g[0] || more[g[0]]) ? arr.length : 3;
-          return `<div class="tdh"><i style="background:${g[2]}"></i>${g[1]}<em>${arr.length}</em></div>` + arr.slice(0, lim).map(i => `<a href="#${esc(encodeURI(i.hash))}"><div><b>${esc(i.name)}</b><span>${esc(i.what)}</span></div>${pill(i)}</a>`).join('')
-            + (arr.length > lim ? `<button type="button" class="tdmore" data-more="${g[0]}">+ ${arr.length - lim} more</button>` : ''); }).join('') : '<p>Nothing to do.</p>');
+      const fl = id === 'flagBtn' ? flagged() : [];
+      let h = `<h3>${P.icon}${P.title} · ${count(id)}</h3><p>${P.sub}</p>`;
+      if(fl.length) h += fl.map(x => `<a href="#${esc(encodeURI(x.m.hash))}"><div><b>${esc(x.m.plate)}</b><span>${esc(x.f.reason)}</span></div><i class="te">Flag</i></a>`).join('');
+      /* 23 Dec 2026: grouped by document, so Registration is apart from AMIA gate pass; Soon keeps its time sections */
+      const CATS = ['Registration', 'AMIA gate pass', 'Insurance', 'Driving licence', 'Fujaira permit', 'FNRC WB ticket', 'Diesel Tanker Permit (DCDD)'];
+      const catOf = i => /landside/i.test(i.what) ? 'AMIA gate pass' : i.what;
+      const rank = t => CATS.includes(t) ? CATS.indexOf(t) : CATS.length;
+      const who = i => /hired machine/.test(i.what) ? 'Hired machine' : /hired driver/.test(i.what) ? i.what.slice(i.what.indexOf('hired driver')).replace(/^h/, 'H') : i.hash.startsWith('p/') ? 'Person' : 'Vehicle';
+      const row = i => `<a href="#${esc(encodeURI(i.hash))}"><div><b>${esc(i.name)}</b><span>${esc(who(i))}</span></div>${pill(i)}</a>`;
+      P.groups.forEach(([k, name, c]) => {
+        const arr = L.filter(i => gOf(i) === k); if(!arr.length) return;
+        const soon = id === 'soonBtn';
+        if(soon) h += head(name, arr.length, c);
+        [...new Set(arr.map(catOf))].sort((x, y) => rank(x) - rank(y)).forEach(t => {
+          const sub = arr.filter(i => catOf(i) === t), key = k + '|' + t, lim = more[key] ? sub.length : 2;
+          h += soon ? `<div class="tdsub">${esc(t)} <em>${sub.length}</em></div>` : head(esc(t), sub.length, c);
+          h += sub.slice(0, lim).map(row).join('') + (sub.length > lim ? `<button type="button" class="tdmore" data-more="${esc(key)}">+ ${sub.length - lim} more</button>` : '');
+        });
+      });
+      box.innerHTML = count(id) ? h : h + '<p>Nothing here.</p>';
     };
-    box.onclick = ev => { const c = ev.target.closest('[data-g]'), m = ev.target.closest('[data-more]'); if(c){ only = only === c.dataset.g ? '' : c.dataset.g; draw(); ev.stopPropagation(); } else if(m){ more[m.dataset.more] = 1; draw(); ev.stopPropagation(); } };
+    box.onclick = ev => { const m = ev.target.closest('[data-more]'); if(m){ more[m.dataset.more] = 1; draw(); ev.stopPropagation(); } };
     draw();
     document.body.appendChild(box);
     const r = btn.getBoundingClientRect();
-    box.style.top = (r.bottom + 8) + 'px';
+    box.style.top = (r.bottom + 10) + 'px';
     box.style.left = Math.max(10, Math.min(r.right - box.offsetWidth, innerWidth - box.offsetWidth - 10)) + 'px';
     btn.setAttribute('aria-expanded', 'true'); btn.classList.add('on');
   }
-  btn.style.display = ''; btn.onclick = ev => { ev.stopPropagation(); box ? close() : open(); };
+  /* the red flag beside the plate, wherever the plate is written, and the reason on the machine's own page */
+  function mark(){
+    obs.disconnect();
+    const fl = flagged(), plates = new Set(fl.map(x => x.m.plate));
+    if(plates.size){
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), hit = [];
+      for(let n = w.nextNode(); n; n = w.nextNode()){
+        const t = n.nodeValue.trim(), e = n.parentElement;
+        if(plates.has(t) && e && !e.closest('script,style,#todoPanel,.qres,option,svg') && !e.querySelector(':scope > .rflag')) hit.push(e);
+      }
+      hit.forEach(e => { if(e.querySelector(':scope > .rflag')) return; const s = document.createElement('span'); s.className = 'rflag'; s.title = 'Red flag'; s.innerHTML = flagSvg(RED, 16); e.appendChild(s); });
+    }
+    const at = here(), x = at && fl.find(y => at.key.person_id ? y.f.person_id === at.key.person_id : y.f.vehicle_id === at.key.vehicle_id);
+    const bar = document.getElementById('rfBar');
+    if(bar && (!x || bar.dataset.id !== String(x.f.id))) bar.remove();
+    if(x && !document.getElementById('rfBar')){
+      const host = [...document.querySelectorAll('[id^=pg]')].find(e => e.offsetParent);
+      if(host){
+        const d = document.createElement('div'); d.id = 'rfBar'; d.className = 'rfbar'; d.dataset.id = x.f.id;
+        d.innerHTML = `${flagSvg(RED, 22)}<div><b>${esc(x.f.reason)}</b><small>Flagged by Admin · ${day(x.f.raised_at)}</small></div>${role === 'admin' ? '<button type="button" class="btn">Clear flag</button>' : ''}`;
+        const b = d.querySelector('button');
+        if(b) b.onclick = async () => {
+          if(!confirm('Clear the red flag on ' + x.m.plate + '?')) return;
+          b.disabled = true;
+          const { error } = await sb.from('red_flags').update({cleared_at: new Date().toISOString()}).eq('id', x.f.id);
+          if(error){ b.disabled = false; alert(error.message); return; }
+          flags = flags.filter(f => f.id !== x.f.id);
+          document.querySelectorAll('.rflag').forEach(e => e.remove()); d.remove(); badge(); mark();
+        };
+        host.prepend(d);
+      }
+    }
+    action(at, !!x);
+    obs.observe(document.body, {childList: true, subtree: true});
+  }
+  /* Add red flag lives in the card's Action menu, Admin only. Cards without that menu (hired, people) get one. */
+  function action(at, has){
+    const id = at ? at.kind + '/' + at.name : '';
+    document.querySelectorAll('[data-rfadd]').forEach(e => { if(has || e.dataset.rfadd !== id) e.remove(); });
+    document.querySelectorAll('.rfact').forEach(e => { if(!e.lastChild.children.length) e.remove(); });
+    if(role !== 'admin' || !at || has || [...document.querySelectorAll('[data-rfadd]')].some(e => e.parentNode.parentNode.offsetParent)) return;
+    const item = document.createElement('button');
+    item.type = 'button'; item.setAttribute('role', 'menuitem'); item.dataset.rfadd = id; item.textContent = 'Add red flag';
+    item.onclick = () => ask(at);
+    const menu = [...document.querySelectorAll(at.kind === 'v' ? '#fCard .actmenu' : at.kind === 'p' ? '#fPerson .rfmenu' : '#hCard .rfmenu')].find(m => m.parentNode.offsetParent);
+    if(menu){ menu.appendChild(item); return; }
+    const host = [...document.querySelectorAll(at.kind === 'h' ? '#hCard .hcard > div:first-child' : at.kind === 'p' ? '#fPerson .person' : '#fCard .vmain')].find(e => e.offsetParent);
+    if(!host) return;
+    const w = document.createElement('div'); w.className = 'rfact';
+    w.innerHTML = '<button type="button" class="btn" aria-haspopup="true" aria-expanded="false">Action ▾</button><div class="rfmenu" role="menu" hidden></div>';
+    const b = w.firstChild, m = w.lastChild; m.appendChild(item);
+    host.appendChild(w);
+  }
+  document.addEventListener('click', ev => document.querySelectorAll('.rfact').forEach(w => {
+    const m = w.lastChild; m.hidden = w.firstChild.contains(ev.target) ? !m.hidden : true; w.firstChild.setAttribute('aria-expanded', !m.hidden); }));
+  function ask(at){
+    if(document.getElementById('chgDlg')) return;
+    const o = document.createElement('div'); o.id = 'chgDlg';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px';
+    o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Add red flag" style="width:min(440px,100%);background:var(--card,#fff);color:var(--ink,inherit);border-radius:16px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+      <h2 style="margin:0;font-size:21px">Add red flag · ${esc(at.name)}</h2>
+      <div><label for="rfT" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">What is wrong?</label><textarea id="rfT" rows="3" maxlength="300" style="width:100%;box-sizing:border-box;font:inherit;padding:11px;border:1px solid var(--line,#c9c6bb);border-radius:8px;background:var(--card,#fff);color:inherit"></textarea></div>
+      <div id="rfE" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="btn" id="rfX">Cancel</button><button type="button" class="btn" id="rfOk" style="background:var(--navy,#16315c);color:#fff">Add flag</button></div></div>`;
+    document.body.appendChild(o);
+    const t = o.querySelector('#rfT'), e = o.querySelector('#rfE'), ok = o.querySelector('#rfOk');
+    o.onclick = ev => { if(ev.target === o) o.remove(); };
+    o.querySelector('#rfX').onclick = () => o.remove(); t.focus();
+    ok.onclick = async () => {
+      const reason = t.value.trim();
+      if(!reason){ e.textContent = 'Write what is wrong.'; return; }
+      ok.disabled = true;
+      const { error } = await sb.from('red_flags').insert({...at.key, reason});
+      if(error){ ok.disabled = false; e.textContent = error.message; return; }
+      o.remove();
+      const r = await sb.from('red_flags').select('*').order('raised_at');
+      flags = r.error ? flags.concat({id: 'new', ...at.key, reason, raised_at: new Date().toISOString()}) : (r.data || []).filter(f => !f.cleared_at);
+      badge(); mark();
+    };
+  }
+  let wait = 0;
+  const obs = new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(mark, 120); });
+  Object.keys(PANELS).forEach(id => { el(id).onclick = ev => { ev.stopPropagation(); const was = openId; close(); if(was !== id) open(id); }; });
   document.addEventListener('click', ev => { if(box && (!box.contains(ev.target) || ev.target.closest('a'))) close(); });
   document.addEventListener('keydown', ev => { if(ev.key === 'Escape') close(); });
-  addEventListener('hashchange', () => { close(); badge(); });
-  badge();
+  addEventListener('hashchange', () => { close(); badge(); mark(); });
+  badge(); mark();
+  (async () => {
+    try{
+      const { data, error } = await sb.from('red_flags').select('*').order('raised_at');
+      if(!error){ flags = (data || []).filter(f => !f.cleared_at); badge(); mark(); }
+    }catch(e){ console.warn('red flags', e); }
+  })();
 })();
 
 /* ===================== sort + columns on every list (17 Nov 2026) =====================
