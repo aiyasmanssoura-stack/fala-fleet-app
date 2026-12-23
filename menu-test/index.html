@@ -2626,7 +2626,8 @@ let drawLeads = ()=>{};
 
   function open(spec){
     if(document.getElementById('numDlg')) return;
-    const ADM = role() === 'admin';
+    // the Editor saves a machine's tags at once, like the Admin; plate, engine no. and owner still wait
+    const ADM = role() === 'admin' || (role() === 'editor' && spec.items.every(it => it.vehicle && !it.person && !['number','engine_no','owner'].includes(it.field)));
     const el2 = document.createElement('div'); el2.id = 'numDlg';
     el2.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
     const fld = 'font:inherit;padding:11px 12px;border:1px solid var(--line,#c9c6bb);border-radius:8px;min-height:44px;box-sizing:border-box;width:100%;background:var(--card,#fff);color:inherit';
@@ -2664,7 +2665,7 @@ let drawLeads = ()=>{};
       }
       const why = document.getElementById('numR').value.trim() || null;
       for(const x of todo){
-        const { error } = await sb.rpc('change_number', { p_field: x.it.field, p_vehicle: x.it.vehicle, p_person: x.it.person, p_type: x.it.type, p_new: x.val, p_reason: why, p_label: x.it.label });
+        const { error } = await sb.rpc('change_tag_number', { p_field: x.it.field, p_vehicle: x.it.vehicle, p_person: x.it.person, p_type: x.it.type, p_new: x.val, p_reason: why, p_label: x.it.label });
         if(error){ err.textContent = error.message; ok.disabled = false; ok.textContent = ADM ? 'Save' : 'Send for approval'; return; }
       }
       if(ADM){ err.style.color = '#1d6b3f'; err.textContent = 'Saved.'; setTimeout(() => location.reload(), 700); }
@@ -3070,7 +3071,6 @@ let drawLeads = ()=>{};
       rowsAll.forEach(t => grab(window.numTagBtn(v, t)));
       if(!CAN_EDIT()) return '';
       (v.allTags || []).forEach(n => { const def = (v.prefDefs || {})[n.key] || 'hide', mode = (v.prefs || {})[n.key] || def;
-        if(!IS_ADMIN() && (mode === 'hide' || !n.rec)) return;
         items.push({ field: 'paper_note', vehicle: v._id, person: null, type: n.tid, label: n.label, cur: n.v || '', key: n.key, mode, def, rec: n.rec }); });
       if(!isKid && v.cls !== 'Trailer' && v._id) items.unshift({ field: 'tracking', vehicle: v._id, person: null, type: null, label: 'Diesel Sensor', cur: v.trackingRaw || '',
         options: [['', 'Not set'], ['Diesel sensor', 'Installed'], ['UD Original', 'UD Original'], ['None', 'None (NA)']] });
@@ -3079,8 +3079,8 @@ let drawLeads = ()=>{};
     const tg = k => { const t = (v.tags||[]).find(x=>x.k===k && x.v && !['NA','N/A'].includes(String(x.v).toUpperCase())); return t ? t.v : ''; };
     const mainRow = (l, val, mono) => val ? `<div><div class="lbl">${l}</div><div class="v${mono?' mono':''}">${esc(val)}</div></div>` : '';
     const mainPanel = newDesign ? `<div class="panel"><div class="ph" style="display:flex;align-items:center"><h3>Main information</h3>
-        <span class="note">rarely changes</span>${IS_ADMIN() && v._id ? `<button type="button" class="btn" data-f="maininfo" data-plate="${esc(v.plate)}" style="margin-left:auto">Edit</button>` : ''}</div>
-      <div class="kv" style="border-top:0;padding-top:0;margin-top:0">${mainRow('Chassis no', v.chassis, 1)}${mainRow('Engine no', v.engine && !['NA','N/A'].includes(String(v.engine).toUpperCase()) ? v.engine : '', 1)}${mainRow('Registered to', v.owner)}${mainRow('Registration Emirate', tg('Registration Emirate'), 1)}${mainRow('Mortgage', tg('Mortgage'), 1)}</div></div>` : '';
+        <span class="note">rarely changes</span>${CAN_EDIT() && v._id ? `<button type="button" class="btn" data-f="maininfo" data-plate="${esc(v.plate)}" style="margin-left:auto">Edit</button>` : ''}</div>
+      <div class="kv" style="border-top:0;padding-top:0;margin-top:0">${mainRow('Chassis no', v.chassis, 1)}${mainRow('Engine no', v.engine && !['NA','N/A'].includes(String(v.engine).toUpperCase()) ? v.engine : '', 1)}${mainRow('Registered to', v.owner)}${mainRow('Registration Emirate', tg('Registration Emirate'), 1)}${mainRow('Mortgage', tg('Mortgage'), 1)}</div>${v._id && window.mdPending ? window.mdPending(v._id) : ''}</div>` : '';
     /* Most rows are NA on most columns — a trailer has no gate pass, a
        digger has no registration. Seven grey NA boxes bury the two dates
        that matter, so they collapse to one quiet line underneath. */
@@ -3094,7 +3094,7 @@ let drawLeads = ()=>{};
     return `
     <div class="panel">
       <div class="ph"><h3>${isKid?'Trailer expiry dates':'Expiry dates'}</h3>
-        <span class="note">red expired · amber inside its window · green valid</span>${IS_ADMIN() && v._id ? `<button type="button" class="btn" data-pboxes="${v._id}" style="margin-left:auto">Edit</button>` : ''}</div>
+        <span class="note">red expired · amber inside its window · green valid</span>${CAN_EDIT() && v._id ? `<button type="button" class="btn" data-pboxes="${v._id}" style="margin-left:auto">Edit</button>` : ''}</div>
       ${live.length?`<div class="dates">${live.map(d => opt(d) ? optCell(d) : dcell(d)).join('')}</div>`
         :`<p class="cap" style="margin:0">Nothing dated applies to this one.</p>`}
       ${na.length?`<p class="sm" style="margin:11px 0 0">Does not apply:
@@ -3761,6 +3761,7 @@ let drawLeads = ()=>{};
     return `<div style="margin-top:12px;background:var(--soft,#f4f2ec);border-radius:10px;padding:10px 12px;font-size:13px"><b>Waiting for the administrator's approval</b>
       ${p.map(r => `<div class="sm">${FN[r.field] || mdE(r.label || r.field)}: ${mdE(r.old_value || 'empty')} &rarr; <b>${mdE(r.new_value || 'empty')}</b> &middot; asked by ${mdE((r.requested_email || '').split('@')[0])}</div>`).join('')}</div>`;
   }
+  window.mdPending = mdPending;
   window.mdPanelHired = m => mdBox('hired', m.vid, { type: m.type, make: m.make, year: m.year, chassis: m.chassis, number: m.number, engine: m.engine, owner: m.owner,
     firm: m.firm && m.firm !== '(supplier not stated)' ? m.firm : '', lpo: m.lpo, rate: m.rate, op: m.drv && m.drv.toUpperCase() !== 'NA' ? m.drv : '', start: m.start, end: m.end });
   window.mdPanelOwn = v => mdBox('own', v._id, { type: v.type, make: v.model, year: v.year, chassis: v.chassis, number: v.plate, engine: v.engine, owner: v.owner });
@@ -4495,7 +4496,8 @@ let drawLeads = ()=>{};
   }
   /* 23 Dec 2026: Papers tab > Main information > Edit (Admin) */
   function openMainInfo(plate){
-    const v = V[plate]; if(!v || !v._id || !IS_ADMIN() || document.getElementById('chgDlg')) return;
+    const v = V[plate]; if(!v || !v._id || !CAN_EDIT() || document.getElementById('chgDlg')) return;
+    const ADM = IS_ADMIN();
     const emirates = ['Dubai','Abu Dhabi','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'];
     const tag = k => { const x = (v.tags || []).find(y => y.k === k); return x && x.v ? x.v : ''; };
     const engine = v.engine && !['NA','N/A'].includes(String(v.engine).toUpperCase()) ? v.engine : '';
@@ -4509,13 +4511,13 @@ let drawLeads = ()=>{};
       ${row('miNo', 'Plate number', v.plate)}${v.cls === 'Trailer' ? '' : row('miEn', 'Engine no', engine)}${row('miOw', 'Registered to', v.owner)}
       <div><label for="miEm" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">Registration Emirate</label><select id="miEm" style="${fld}"><option value="">Not known</option>${emirates.map(e => `<option${e === v.regEm ? ' selected' : ''}>${e}</option>`).join('')}</select></div>
       ${row('miMo', 'Mortgage (bank)', tag('Mortgage'))}
-      <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">Saved at once. The old value stays in the change history.</div>
-      ${['In fleet','Rented to Fala Road'].includes(v.fleet)
+      <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">${ADM ? 'Saved at once. The old value stays in the change history.' : 'The administrator must approve this before it changes.'}</div>
+      ${!ADM ? '' : ['In fleet','Rented to Fala Road'].includes(v.fleet)
         ? `<div style="border-top:1px solid var(--line,#e3e0d6);padding-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-veh="stOut">Out of the fleet</button><button type="button" class="btn" data-veh="stSold" style="color:#b3261e">Sold</button></div>`
         : (v.fleet === 'Out of fleet' && !v.sold ? `<div style="border-top:1px solid var(--line,#e3e0d6);padding-top:12px"><button type="button" class="btn" data-veh="stIn">Back in the fleet</button></div>` : '')}
       <div id="chgErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
       <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" id="chgX">Cancel</button>
-        <button type="button" class="btn" id="chgOk" style="background:var(--navy,#16315c);color:#fff">Save</button></div></div>`;
+        <button type="button" class="btn" id="chgOk" style="background:var(--navy,#16315c);color:#fff">${ADM ? 'Save' : 'Send for approval'}</button></div></div>`;
     document.body.appendChild(el2);
     const $ = id => document.getElementById(id), close = () => el2.remove(), err = $('chgErr');
     el2.addEventListener('click', e => { if(e.target === el2) close(); });
@@ -4527,8 +4529,15 @@ let drawLeads = ()=>{};
       if(JSON.stringify(read()) === before){ close(); return; }
       const ok = $('chgOk'); ok.disabled = true; ok.textContent = 'Saving…'; err.textContent = '';
       const { error } = await sb.rpc('edit_vehicle_main', Object.assign({ p_vehicle: v._id }, read()));
-      if(error){ err.textContent = error.message; ok.disabled = false; ok.textContent = 'Save'; return; }
-      location.reload();
+      if(error){ err.textContent = error.message; ok.disabled = false; ok.textContent = ADM ? 'Save' : 'Send for approval'; return; }
+      if(ADM){ location.reload(); return; }
+      try { const q = await sb.from('machine_change_requests').select('*').order('id', { ascending: false }).limit(300); if(!q.error) window.APPREQ = q.data; } catch(_){}
+      close(); renderCard(plate);
+      const host = document.getElementById('fCard'); if(!host) return;
+      const n = document.createElement('div'); n.setAttribute('role', 'status');
+      n.style.cssText = 'background:#e6f4ec;border:1px solid #b9dfc8;color:#1d6b3f;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:500;margin-bottom:12px';
+      n.textContent = 'Sent to the Admin for approval. The old value stays until it is approved.';
+      host.insertBefore(n, host.firstChild);
     };
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-f="maininfo"]'); if(b) openMainInfo(b.dataset.plate); });
