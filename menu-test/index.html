@@ -2828,8 +2828,11 @@ let drawLeads = ()=>{};
     const noDriver = all.filter(v=>!v.driver && v.cls!=='Trailer' && v.fleet==='In fleet');
     const noSite   = all.filter(v=>!v.site);
     { let box = el('fPort'); if(!box){ box = document.createElement('div'); box.id = 'fPort'; el('fGaps').parentNode.insertBefore(box, el('fGaps')); }
-      const n = Object.values(V).filter(v=>v.cls===PORT && v.fleet!=='Out of fleet').length;
-      box.innerHTML = n ? `<h2>Portable equipment</h2><div class="soon" style="width:150px"><div class="tile" style="text-align:center;padding:10px;min-width:0"><img src="${ARTOF(PORT)}" alt="" style="width:66px;height:40px;object-fit:contain;display:block;margin:0 auto"><b style="display:block;font-size:20px;line-height:1.3">${n}</b><span style="display:block;width:80px;height:3px;border-radius:2px;background:#0f8f86;margin:4px auto 8px"></span><button type="button" class="btn" data-f="list" data-cls="${PORT}" style="display:block;width:100%;padding:4px 0;font-size:12px;background:#0f8f86;color:#fff;border-color:#0f8f86">Open</button></div></div>` : ''; }
+      const list = Object.values(V).filter(v=>v.cls===PORT && v.fleet!=='Out of fleet');
+      box.innerHTML = list.length ? `<h2>Portable equipment</h2>
+        <div class="soon"><div class="tile" ${list.length === 1 ? `data-f="card" data-plate="${esc(list[0].plate)}"` : `data-f="list" data-cls="${PORT}"`} role="button" tabindex="0" style="cursor:pointer"><div class="lbl">Portable equipment</div>
+          <div class="val">${list.length}</div>
+          <div class="note">ours, serial number only. Not counted in the figures above:<br>${list.map(v=>`<a class="plink" data-f="card" data-plate="${esc(v.plate)}">${esc(v.plate)}</a> <span class="sm">${esc(v.type)}</span>`).join('<br>')}</div></div></div>` : ''; }
     el('fGaps').innerHTML = (noSite.length||noDriver.length) ? `
       <h2>Gaps worth closing</h2>
       <div class="soon">
