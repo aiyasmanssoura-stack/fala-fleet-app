@@ -1,9 +1,10 @@
 /* Turns the database tables into the data blocks the registry page expects.
    The page itself is unchanged; only its data source is new. */
 (function () {
-  const CLASSES = ['3XL Truck', 'Six Wheel', 'Equipment', 'Trailer', 'Other Vehicle', 'Car / Light Vehicle'];
+  const CLASSES = ['3XL Truck', 'Six Wheel', 'Equipment', 'Trailer', 'Other Vehicle', 'Car / Light Vehicle', 'Portable Equipment'];   // the last one is not part of the fleet count
   const CLASS_MAP = { 'Special Trailer': 'Trailer' };
   const WHAT = {
+    'Portable Equipment': 'No plate, known by serial number — not counted in the fleet',
     '3XL Truck': 'Tractor units on the 3XL contract', 'Six Wheel': 'Rigid six-wheel tippers',
     'Equipment': 'Plant — nothing road-registered', 'Trailer': 'Towed only — no engine, no driver',
     'Other Vehicle': 'The one-offs — tanker, crane, mixer, bus', 'Car / Light Vehicle': 'Staff and site vehicles'
@@ -30,9 +31,43 @@
     'SHOVEL': 'Wheel Dozer', 'WHEEL LOADER': 'Wheel Dozer', 'BOBCAT': 'Bobcat', 'GRADER': 'Grader', 'ROLLER': 'Roller',
     'BABY ROLLER': 'Roller', 'MINI ROLLER': 'Roller', 'HAND ROLLER': 'Roller', 'SINGLE DRUM ROLLER': 'Roller'
   };
-  const artFor = (t) => ART_EXACT[t] ? [ART_EXACT[t], 'exact']
+  // One way of writing names and types (26 Dec 2026). Display only: the stored records are not changed.
+  // Only general words belong here (public repo): never company or person names.
+  const KEEP = ['JCB', 'PTR', 'SUV', 'NA', 'LLC', 'L.L.C', 'SK'];
+  const WORDS = { 'baby rollar': 'Baby Roller', 'showel': 'Shovel', 'toyota hillux': 'Toyota Hilux', 'crain truck': 'Crane Truck', 'crain only': 'Crane Only',
+    '3xl / crain': '3XL / Crane', 'focklift sk 07': 'Forklift SK 07', 'roller compacter': 'Roller Compactor', 'pick up': 'Pick Up', 'pick-up': 'Pick Up', 'pickup': 'Pick Up',
+    'mini exc': 'Mini Excavator', 'mini excav': 'Mini Excavator', '6 wheel': 'Six Wheel' };
+  const cap = (w) => {
+    const up = w.toUpperCase();
+    if (KEEP.includes(up) || /^\d+xl$/i.test(w)) return up;
+    if (/\d/.test(w) || (w !== up && w !== w.toLowerCase())) return w;   // codes and mixed case stay
+    return up.charAt(0) + w.slice(1).toLowerCase();
+  };
+  // company = true: a one-word name of up to three letters is an abbreviation and stays in capitals
+  function tidyText(x, company) {
+    if (typeof x !== 'string') return x;
+    let t = x.replace(/\s+/g, ' ').trim();
+    if (WORDS[t.toLowerCase()]) return WORDS[t.toLowerCase()];
+    if (/^([A-Za-z] )+[A-Za-z]$/.test(t)) return t.replace(/ /g, '').toUpperCase();   // letters typed apart
+    if (company && /^[A-Z]{1,3}$/.test(t)) return t;
+    return t.replace(/[A-Za-z0-9.']+/g, (w) => (w === 'L.L.C' || w === 'L.L.C.' ? w : cap(w)));
+  }
+  const TIDY = { vehicles: { vehicle_type: 0, owner: 1, board_driver_text: 0 }, people: { passport_name: 0 }, suppliers: { name: 1 },
+    hire_terms: { operator_name: 0 }, machine_months: { equip_type: 0, operators: 0, supplier_as_written: 1 }, fines: { name_as_written: 0 },
+    board_history: { driver_as_written: 0 }, timesheet_days: { machine_type: 0, owner_text: 1, operator_text: 0 } };
+  function tidy(table, rows) {
+    const f = TIDY[table];
+    if (f) (rows || []).forEach((r) => { for (const k in f) if (r[k]) r[k] = tidyText(r[k], f[k]); });
+    return rows;
+  }
+  const lookNoCase = (map, t) => { const k = Object.keys(map).find((x) => x.toUpperCase() === String(t).toUpperCase()); return k ? map[k] : undefined; };
+  // new spellings find the same pictures as the old ones
+  const ART_AS = { 'CRANE TRUCK': 'Crain Truck', 'CRANE ONLY': 'Crain Only', '3XL / CRANE': '3XL / Crain', 'MINI EXCAVATOR': 'MINI EXCAV' };
+
+  const artFor = (t0) => { const t = ART_AS[String(t0).toUpperCase()] || t0, ex = lookNoCase(ART_EXACT, t), near = lookNoCase(ART_NEAR, t);
+    return ex ? [ex, 'exact']
     : ART_EQUIP[String(t).toUpperCase()] ? ['Equipment - ' + ART_EQUIP[String(t).toUpperCase()], 'exact']
-    : ART_NEAR[t] ? ART_NEAR[t] : ['', 'none'];
+    : near ? near : ['', 'none']; };
 
   const s = (x) => (x === null || x === undefined) ? '' : String(x).replace(/\s+/g, ' ').trim();
   const iso = (x) => x ? String(x).slice(0, 10) : '';
@@ -74,6 +109,7 @@
   // what the app does today for this vehicle: the choice shown when nothing was chosen
   function prefDefault(k, v, pp, cls, yard) {
     const name = (PREF_ITEMS.find((x) => x[0] === k) || [])[2];
+    if (cls === 'Portable Equipment') return 'hide';   // no registration papers to chase
     if (k === 'sensor') return v.tracking && v.tracking !== 'None' ? 'show' : 'hide';
     const c = cell(pp[name]);
     if (k === 'equip' || k === 'airside') return 'hide';
@@ -115,9 +151,10 @@
       const plate = plateOf(v); if (!plate) return;
       const pp = byVeh[v.id] || {};
       const pull = v.pulled_by_id ? byId[v.pulled_by_id] : null;
-      const cls = CLASS_MAP[v.class] || s(v.class);
+      // no plate, only its own serial number: Portable Equipment (26 Dec 2026)
+      const cls = v.number_type === 'Serial' && !/trailer/i.test(s(v.class)) ? 'Portable Equipment' : CLASS_MAP[v.class] || s(v.class);
 
-      const pr = prefsOf[v.id] || {};
+      const pr = cls === 'Portable Equipment' ? Object.fromEntries(PREF_ITEMS.map((x) => [x[0], 'hide'])) : prefsOf[v.id] || {};
       const tidOf = (name) => vtypeId[name] || ((db.paper_types.find((x) => x.name === name) || {}).id);
       const dated = (k, label, name, thr) => {
         const d = Object.assign({ k: label, thr, vid: v.id, tid: vtypeId[name] }, cell(pp[name]));
@@ -556,7 +593,7 @@
         rawproj: written(pr.note) || pr.name, site: pr.site_id ? site[pr.site_id] : pr.name,
         withDriver: /^with operator/i.test(op), opStatus: op ? op.replace(/\boperator\b/, 'Operator') : (opw ? opw[1] : ''),
         diesel: dz, dieselOurs: ['FALA', 'FALA AL MARWAN'].includes(dz.toUpperCase()), jack: !!t.jack_hammer, svcInc: type !== 'JCB',
-        note: s(t.note).replace(/^Operator Status written as: .*$/, ''), art: ART_HIRE[type] || '', svcd: false });
+        note: s(t.note).replace(/^Operator Status written as: .*$/, ''), art: lookNoCase(ART_HIRE, type) || '', svcd: false });
     });
     rows.sort((a, b) => cmp(a.proj, b.proj) || cmp(a.type, b.type) || cmp(a.plate, b.plate));
     back.sort((a, b) => cmp(b.end, a.end) || cmp(a.plate, b.plate));
@@ -622,5 +659,5 @@
         acc: accidents.length, accVehicles: new Set(accidents.map((x) => x.plate)).size, sheetN, sheetFee, linked: linked.size },
       source: rf ? 'Input/Traffic Reports/' + s(rf.file_name).replace(/ \(loaded.*$/, '') : 'no fines loaded' };
   }
-  window.AppData = { buildFINES, buildHIRE, buildPPL, buildM, buildR, buildF, indexPapers, cell, iso, s, CLASSES };
+  window.AppData = { tidy, tidyText, buildFINES, buildHIRE, buildPPL, buildM, buildR, buildF, indexPapers, cell, iso, s, CLASSES };
 })();
