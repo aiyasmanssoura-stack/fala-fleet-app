@@ -1,9 +1,10 @@
 /* Turns the database tables into the data blocks the registry page expects.
    The page itself is unchanged; only its data source is new. */
 (function () {
-  const CLASSES = ['3XL Truck', 'Six Wheel', 'Equipment', 'Trailer', 'Other Vehicle', 'Car / Light Vehicle'];
+  const CLASSES = ['3XL Truck', 'Six Wheel', 'Equipment', 'Trailer', 'Other Vehicle', 'Car / Light Vehicle', 'Portable Equipment'];   // the last one is not part of the fleet count
   const CLASS_MAP = { 'Special Trailer': 'Trailer' };
   const WHAT = {
+    'Portable Equipment': 'No plate, known by serial number — not counted in the fleet',
     '3XL Truck': 'Tractor units on the 3XL contract', 'Six Wheel': 'Rigid six-wheel tippers',
     'Equipment': 'Plant — nothing road-registered', 'Trailer': 'Towed only — no engine, no driver',
     'Other Vehicle': 'The one-offs — tanker, crane, mixer, bus', 'Car / Light Vehicle': 'Staff and site vehicles'
@@ -108,6 +109,7 @@
   // what the app does today for this vehicle: the choice shown when nothing was chosen
   function prefDefault(k, v, pp, cls, yard) {
     const name = (PREF_ITEMS.find((x) => x[0] === k) || [])[2];
+    if (cls === 'Portable Equipment') return 'hide';   // no registration papers to chase
     if (k === 'sensor') return v.tracking && v.tracking !== 'None' ? 'show' : 'hide';
     const c = cell(pp[name]);
     if (k === 'equip' || k === 'airside') return 'hide';
@@ -149,9 +151,10 @@
       const plate = plateOf(v); if (!plate) return;
       const pp = byVeh[v.id] || {};
       const pull = v.pulled_by_id ? byId[v.pulled_by_id] : null;
-      const cls = CLASS_MAP[v.class] || s(v.class);
+      // no plate, only its own serial number: Portable Equipment (26 Dec 2026)
+      const cls = v.number_type === 'Serial' && !/trailer/i.test(s(v.class)) ? 'Portable Equipment' : CLASS_MAP[v.class] || s(v.class);
 
-      const pr = prefsOf[v.id] || {};
+      const pr = cls === 'Portable Equipment' ? Object.fromEntries(PREF_ITEMS.map((x) => [x[0], 'hide'])) : prefsOf[v.id] || {};
       const tidOf = (name) => vtypeId[name] || ((db.paper_types.find((x) => x.name === name) || {}).id);
       const dated = (k, label, name, thr) => {
         const d = Object.assign({ k: label, thr, vid: v.id, tid: vtypeId[name] }, cell(pp[name]));
