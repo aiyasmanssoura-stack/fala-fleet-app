@@ -3311,8 +3311,10 @@ let drawLeads = ()=>{};
   window.servicePanel = v => servicePanel(v);
   function servicePanel(v){
     const rows = v.svc || [];
-    const last = rows[0];
-    const unit = last ? last.u : (/Equipment$/.test(v.cls) ? 'HM' : 'KM');
+    const isRep = r => /repair/i.test(r.t||'');
+    const srv = rows.filter(r => !isRep(r)), reps = rows.filter(isRep);
+    const last = srv[0];
+    const unit = rows[0] ? rows[0].u : (/Equipment$/.test(v.cls) ? 'HM' : 'KM');
     const word = unit === 'HM' ? 'Hour meter' : 'Odometer';
     const suff = unit === 'HM' ? 'h' : 'km';
     /* A reading of zero is a real reading — several machines have hour meters
@@ -3328,7 +3330,7 @@ let drawLeads = ()=>{};
     const head = `<div class="panel${rows.length?'':' waitingp'}">
       <div class="ph"><h3>${word} and oil</h3>
         <a class="llink" href="#lists/service" title="Last service and odometer, all vehicles">All vehicles &rsaquo;</a>
-        ${rows.length?`<span class="pill p-ok">${rows.length} service${rows.length>1?'s':''} on record</span>`
+        ${rows.length?`<span class="pill p-ok">${srv.length} service${srv.length===1?'':'s'} · ${reps.length} repair${reps.length===1?'':'s'}</span>`
                      :'<span class="wtag">waiting on records</span>'}</div>
       <div class="svcgrid">
         <div><div class="lbl"><a class="llink" style="font:inherit;text-transform:inherit;letter-spacing:inherit" href="#lists/service">${word} at last oil change</a></div>
@@ -3348,11 +3350,13 @@ let drawLeads = ()=>{};
                                :'runs once readings arrive'}</div></div>
       </div>`;
 
-    const table = rows.length ? `
-      <div class="scroll" style="margin-top:6px"><table>
+    const sub = (t, n) => `<h3 style="margin:16px 0 6px;font-size:14px">${t} <span class="sm">${n}</span></h3>`;
+    const none = t => `<p class="sm" style="margin:0">No ${t} recorded yet.</p>`;
+    const sTable = srv.length ? `
+      <div class="scroll"><table>
         <thead><tr><th class="n">Date</th><th class="n">${word}</th><th>Job</th>
           <th>Type</th><th>Where</th></tr></thead>
-        <tbody>${rows.map(r=>`<tr>
+        <tbody>${srv.map(r=>`<tr>
           <td class="n id">${fmt.format(parse(r.d))}</td>
           <td class="n">${isOil(r)&&r.r!==null&&r.r!==undefined
             ? NUM.format(r.r)+`<span class="sm"> ${r.u==='HM'?'h':'km'}</span>`
@@ -3360,8 +3364,16 @@ let drawLeads = ()=>{};
           <td>${esc(r.j||'')}</td>
           <td class="sm">${esc(r.t||'')}</td>
           <td class="sm">${esc(r.by||'')}</td></tr>`).join('')}
-        </tbody></table></div>` : `
-      <p class="sm" style="margin:11px 0 0">No service recorded yet for this one.</p>`;
+        </tbody></table></div>` : none('service');
+    const mTable = reps.length ? `
+      <div class="scroll"><table>
+        <thead><tr><th class="n">Date</th><th>Job</th><th>Where</th></tr></thead>
+        <tbody>${reps.map(r=>`<tr>
+          <td class="n id">${fmt.format(parse(r.d))}</td>
+          <td>${esc(r.j||'')}</td>
+          <td class="sm">${esc(r.by||'')}</td></tr>`).join('')}
+        </tbody></table></div>` : none('maintenance');
+    const table = sub('Service', srv.length) + sTable + sub('Maintenance', reps.length) + mTable;
 
     return head + table + '</div>';
   }
