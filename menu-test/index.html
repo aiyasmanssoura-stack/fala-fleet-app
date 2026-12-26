@@ -7447,6 +7447,7 @@ async function pjLoad(){
     if(error) throw error;
     rows.push(...(data || [])); if(!data || data.length < 1000) break;
   }
+  AppData.tidy('timesheet_days', rows);
   const names = {}; { const r = await sb.from('projects').select('id,name'); (r.data || []).forEach(p => names[p.id] = p.name); }
   const by = {};
   rows.forEach(r => {
@@ -8500,7 +8501,7 @@ async function pull(table) {
 async function start() {
   const names = ['vehicles', 'people', 'sites', 'paper_types', 'papers', 'log_entries', 'suppliers', 'projects', 'hire_terms', 'hire_postings', 'tyres', 'tyre_moves', 'service_jobs', 'fines', 'report_files', 'diesel_lines', 'machine_months', 'vehicle_old_numbers', 'board_history', 'coupling_history', 'paper_prefs'];
   const t = await Promise.all(names.map(n => pull(n === 'hire_terms' ? 'hire_terms_open' : n)));
-  const db = {}; names.forEach((n, i) => { db[n] = t[i]; });
+  const db = {}; names.forEach((n, i) => { db[n] = AppData.tidy(n, t[i]); });
   const today = new Date(); const pad = n => String(n).padStart(2, '0');
   const iso = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
   const X = window.TESTDATA || {};
