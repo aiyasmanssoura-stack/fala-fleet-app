@@ -7725,7 +7725,11 @@ function pjDraw(body){
   const total2 = pool.length + nCars, nSheetF = sheet.filter(m => m.fala).length;
   const cntAll = sheet.length + (pjView === 'map' ? cars.length : 0), cntOurs = nSheetF + (pjView === 'map' ? cars.length : 0), cntHired = sheet.length - nSheetF;
   const ownBtns = `<div class="pjown"><button type="button" data-own="all" class="${pjOwn === 'all' ? 'on' : ''}">All <i>${cntAll}</i></button><button type="button" data-own="ours" class="${pjOwn === 'ours' ? 'on' : ''}">Ours <i>${cntOurs}</i></button><button type="button" data-own="hired" class="${pjOwn === 'hired' ? 'on' : ''}">Hired In <i>${cntHired}</i></button></div>`;
-  const strip = `<div class="tboxes"><button type="button" class="trow${pjType ? '' : ' on'}" data-t="">${img(kart(kt[0] ? kt[0][0] : '', kt[0] ? kt[0][1].art : ''))}<b>${total2}</b><span>All</span></button>${kt.map(([k, x]) => `<button type="button" class="trow${pjType === k ? ' on' : ''}" data-t="${pjX(k)}">${img(kart(k, x.art))}<b>${x.n}</b><span>${pjX(k)}</span></button>`).join('')}</div>`;
+  /* 26 Dec 2026: one line each for equipment, trucks and other vehicles, as on Hired In */
+  const EQ = ['Excavator','Bobcat','Roller','Grader','Shovel / Loader','JCB','Compactor'], TR = ['Six Wheel','2XL Truck','3XL Truck','Trailer'];
+  const tile = (k, n, lab, pic) => `<button type="button" class="trow${pjType === k ? ' on' : ''}" data-t="${pjX(k)}">${pic}<b>${n}</b><span>${pjX(lab)}</span></button>`;
+  const line = (name, l) => l.length ? `<div class="hln"><em>${name} <i>${l.reduce((a, e) => a + e[1].n, 0)}</i></em><div>${l.map(([k, x]) => tile(k, x.n, k, img(kart(k, x.art)))).join('')}</div></div>` : '';
+  const strip = `<div class="tboxes hlines"><div class="hln"><em></em><div>${tile('', total2, 'All', img(kart(kt[0] ? kt[0][0] : '', kt[0] ? kt[0][1].art : '')))}</div></div>${line('Equipment', kt.filter(e => EQ.includes(e[0])))}${line('Trucks', kt.filter(e => TR.includes(e[0])))}${line('Other vehicles', kt.filter(e => !EQ.includes(e[0]) && !TR.includes(e[0])))}</div>`;
   const ovr = {n:(pjType ? (km.get(pjType) || {n:0}).n : total2), hired:pool.filter(m => !m.fala && (!pjType || m.kind === pjType)).length, segs:['#2f52a8', '#7b4fb0', '#4aa8e0', '#a81f1f', '#ef7d1a', '#ffd21e', '#2e9e4f', '#999'].map(c => [c, kt.filter(([k]) => (!pjType || k === pjType) && (PJ_COL[k] || '#999') === c).reduce((a, [, x]) => a + x.n, 0)])};
   const smallMap = at2 ? `<div class="pjsm"><div class="pjsmap">${SVW.small(at2.site, null, ovr)}</div><div class="pjsmcap">${pjX(at2.site.name)}${at2.site.kind === 'archive' ? ' · finished place' : ''}</div></div>` : '';
   const topBox = `<div class="${at2 ? 'pjmv' : ''}">${smallMap}<div class="pjmain">${ownBtns}${strip}${pjView === 'time' ? `<div class="pjbar"><input id="pjFind" type="search" placeholder="Search a plate, operator, owner…" value="${pjX(pjFind)}" autocomplete="off"></div>` : ''}</div></div>`;
@@ -9104,20 +9108,20 @@ window.XLBTN = {fromList, REP};
 })();
 </script>
 <style id="hlncss">
-#hMstrip.hlines{display:block}
-#hMstrip .hln{padding:4px 0}
-#hMstrip .hln + .hln{border-top:1px solid var(--rule,#e3e0d6)}
-#hMstrip .hln > em{display:block;font-style:normal;font-weight:700;font-size:12px;color:var(--ink2,#667);margin:2px 0}
-#hMstrip .hln > em:empty{display:none}
-#hMstrip .hln > em i{font-style:normal;font-weight:400;margin-left:4px}
-#hMstrip .hln > div{display:flex;flex-wrap:wrap;gap:4px}
-#hMstrip .hln .trow{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto auto;justify-content:center;justify-items:center;align-content:start;column-gap:5px;row-gap:0;min-height:0!important;height:auto;width:auto;flex:1 1 0;max-width:104px;min-width:70px;padding:5px 3px;border-left:0;border-bottom:3px solid transparent;text-align:center}
-#hMstrip .hln .trow > *{margin:0!important;padding:0!important;min-height:0!important;line-height:1.2}
-#hMstrip .hln .trow b{font-size:19px}
-#hMstrip .hln .trow.on{border-bottom-color:#d9a400}
-#hMstrip .hln .trow img{grid-column:1/-1;width:50px;height:32px;object-fit:contain}
-#hMstrip .hln .trow b{grid-column:1/-1;width:auto;min-width:0;text-align:center}
-#hMstrip .hln .trow span{grid-column:1/-1;width:auto;font-size:12px;line-height:1.2;text-align:center}
+:is(#hMstrip,#pgProjects .pjmain .tboxes).hlines{display:block}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln{padding:4px 0}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln + .hln{border-top:1px solid var(--rule,#e3e0d6)}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln > em{display:block;font-style:normal;font-weight:700;font-size:12px;color:var(--ink2,#667);margin:2px 0}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln > em:empty{display:none}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln > em i{font-style:normal;font-weight:400;margin-left:4px}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln > div{display:flex;flex-wrap:wrap;gap:4px}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln .trow{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto auto;justify-content:center;justify-items:center;align-content:start;column-gap:5px;row-gap:0;min-height:0!important;height:auto;width:auto;flex:1 1 0;max-width:104px;min-width:70px;padding:5px 3px;border-left:0;border-bottom:3px solid transparent;text-align:center}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln .trow > *{margin:0!important;padding:0!important;min-height:0!important;line-height:1.2}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln .trow b{font-size:19px}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln .trow.on{border-bottom-color:#d9a400}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln .trow img{grid-column:1/-1;width:50px;height:32px;object-fit:contain}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln .trow b{grid-column:1/-1;width:auto;min-width:0;text-align:center}
+:is(#hMstrip,#pgProjects .pjmain .tboxes.hlines) .hln .trow span{grid-column:1/-1;width:auto;font-size:12px;line-height:1.2;text-align:center}
 </style>
 <style id="rnwcss">
 .dlw-ov{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
