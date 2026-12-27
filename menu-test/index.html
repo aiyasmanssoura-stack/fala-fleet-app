@@ -6907,7 +6907,7 @@ function renderSettings(){
 }
 
 /* ---- Users (Admin): the manage-users server function does the real work and checks the caller is an Admin ---- */
-const US_NAMES = {admin: 'Admin', editor: 'Editor', manager: 'Manager', viewer: 'Guest', amia_editor: 'AMIA Project Editor'};
+const US_NAMES = {admin: 'Admin', editor: 'Editor', manager: 'Manager', viewer: 'Guest', amia_editor: 'AMIA project data entry'};
 const US_HELP = {admin: 'everything', editor: 'changes the fleet', manager: 'views everything incl. GPS, changes nothing', viewer: 'views only', amia_editor: 'views, renews the Landside pass'};
 let US_ROWS = [];
 async function usCall(body){
@@ -8537,7 +8537,7 @@ async function start() {
   document.documentElement.classList.toggle('noDl', window.MYROLE === 'viewer');
   try { const u2 = (await sb.auth.getUser()).data.user; const em = (u2 && u2.email) || ''; const nm = (u2 && u2.user_metadata && (u2.user_metadata.full_name || u2.user_metadata.name)) || em.split('@')[0];
     const parts = nm.split(/[\s._\-]+/).filter(Boolean); const ini = ((parts[0] || '?')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : (parts[0] || '')[1] || '')).toUpperCase();
-    const RN = {admin: 'Admin', editor: 'Editor', manager: 'Manager', viewer: 'Guest', amia_editor: 'AMIA Project Editor'};
+    const RN = {admin: 'Admin', editor: 'Editor', manager: 'Manager', viewer: 'Guest', amia_editor: 'AMIA project data entry'};
     const old0 = document.getElementById('whoBtn'); if (old0) old0.remove();
     const w = document.createElement('div'); w.id = 'whoBtn'; w.className = 'who';
     w.innerHTML = '<button type="button" class="whoc" aria-haspopup="true" aria-label="Signed in as ' + em + '"><span class="whol"></span></button><div class="whop" hidden><b></b><span></span><i></i></div>';
