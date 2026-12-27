@@ -8497,7 +8497,7 @@ addEventListener('load', ()=>requestAnimationFrame(drawLeads));
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#pgRenew a.rlink'); if(!a || e.ctrlKey || e.metaKey || e.button !== 0) return; e.preventDefault(); location.hash = a.dataset.plate ? '#v/' + encodeURIComponent(a.dataset.plate) : '#p/' + encodeURIComponent(a.dataset.name); scrollTo({top:0}); });
 
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script>
 /* 23 Dec 2026: the page and its data files must be from the same publish. The page's own date is added to each file name, so the browser cannot mix a new page with an old file. */
 window.APPV = '?v=' + encodeURIComponent(document.lastModified);
