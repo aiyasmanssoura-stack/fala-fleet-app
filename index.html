@@ -7951,6 +7951,8 @@ function apply(hash){
   setTimeout(() => pageUpd(h), 0);
   if(h === 'settings' || h === 'places' || h.startsWith('settings/')){ show('settings', false); renderSettings(); if(h === 'places' || h === 'settings/places' || h === 'settings/projects'){ el(PAGES.settings[0]).setAttribute('aria-selected', false); el(PAGES.map[0]).setAttribute('aria-selected', true); } return; }
   if(h === 'notifications' && window.MYROLE === 'admin'){ show('home', false); renderHome(); return; }
+  /* 27 Dec: Guest and AMIA data entry have no Trucks page (daily locations are not theirs to read) */
+  if((h === 'map' || h === 'home') && NOTRUCKS()){ history.replaceState(null, '', '#fleet'); h = 'fleet'; }
   if(h === 'home'){ show('map', false); return; }
   if(h === 'renewals/hired'){ show('renewals', false); openRenewGrp(); if(window.__rnView) window.__rnView('hired'); return; }
   if(h.startsWith('renewals/')){ show('rnw', false); openRenewGrp(); if(window.openRnw) window.openRnw(h.slice(9)); return; }
@@ -7978,6 +7980,8 @@ function apply(hash){
 el('tabFleet').onclick = ()=>{ location.hash='#fleet'; show('fleet', true); openFleet('home'); };
 el('tabRenew').onclick = ()=>{ if(route() === 'renewals'){ toggleRenew(); return; } location.hash='#renewals'; show('renewals', true);
   if(document.body.classList.contains('railclosed') && window.matchMedia('(min-width:901px)').matches) toggleRenew(); else openRenewGrp(); };
+const NOTRUCKS = () => ['viewer', 'amia_editor'].includes(window.MYROLE || '');
+if(NOTRUCKS()) el('tabMap').style.display = 'none';
 el('tabMap').onclick   = ()=>{ location.hash='#map';      show('map', true); };
 el('tabPeople').onclick= ()=>{ location.hash='#people';   show('people', true); openPeople('home'); };
 el('tabProjects').onclick= ()=>{ location.hash='#projects'; show('projects', true); openProjects(''); };
