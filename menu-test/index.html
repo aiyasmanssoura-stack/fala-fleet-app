@@ -6611,7 +6611,7 @@ let drawLeads = ()=>{};
 
 
   /* ===== Vehicle tables with every detail: one tick = shown and exported (29 Dec 2026). First on Lists > GPS. ===== */
-  const VT = (() => {
+  const VTmake = (() => {
     const role = () => window.MYROLE || '';
     const bare = h => { const d = document.createElement('div'); d.innerHTML = h; const t = d.textContent.replace(/\s+/g, ' ').trim(); return t === '—' ? '' : t; };
     const fc = name => v => { const i = (window.FLEETCOLS || []).indexOf(name); return i < 0 ? dash : window.FLEETCELLS(v.plate)[i]; };
@@ -6623,29 +6623,34 @@ let drawLeads = ()=>{};
         ['make', 'Make', v => txt(window.makeOf(v.model))], ['year', 'Year', v => na(v.year)], ['chassis', 'Chassis no', v => na(v.chassis)], ['engine', 'Engine no', v => na(v.engine)],
         ['owner', 'Owner', v => txt(v.owner)], ['fleet', 'Fleet status', fleetSt], ['emirate', 'Emirate', v => na(v.regEm)], ['mortgage', 'Mortgage', v => txt(v.mortgage)]]],
       ['Work', [['site', 'Site', v => txt(v.site)], ['driver', 'Driver', v => txt([v.driver, v.driver2].filter(Boolean).join(', '))], ['trailer', 'Coupled trailer', v => txt((v.kids || []).join(', '))],
-        ['gps', 'GPS status', gpsSt], ['sensor', 'Diesel sensor', v => na(tagv(v, 'Diesel Sensor'))]]],
+        ['gps', 'GPS status', gpsSt], ['sensor', 'Diesel sensor', v => na(tagv(v, 'Diesel Sensor'))], ['papers', 'Papers', fc('Papers')], ['updated', 'Updated', fc('Updated')]]],
       ['Expiry dates', [['reg', 'Registration', fc('Registration')], ['ins', 'Insurance', fc('Insurance')], ['amia', 'AMIA pass', fc('AMIA pass')], ['fuj', 'Fujairah permit', fc('Fujairah permit')],
         ['wb', 'FNRC WB', wb], ['equip', 'Equipment pass', fc('Equipment pass')], ['airside', 'Airside pass', fc('Airside pass')]]],
-      ['Tag numbers', [['fnrcno', 'FNRC tag', v => na(tagv(v, 'FNRC Tag No.'))], ['aber', 'Aber', fc('Aber')], ['tahseel', 'Tahseel', fc('Tahseel')], ['masar', 'Masar', fc('Masar')], ['rta', 'RTA Sharjah', fc('RTA Sharjah')]]]];
+      ['Tag numbers', [['fnrcno', 'FNRC tag', v => na(tagv(v, 'FNRC Tag No.'))], ['sensorno', 'Sensor no.', v => na(tagv(v, 'Diesel Sensor No.'))], ['aber', 'Aber', fc('Aber')], ['tahseel', 'Tahseel', fc('Tahseel')], ['masar', 'Masar', fc('Masar')], ['rta', 'RTA Sharjah', fc('RTA Sharjah')]]]];
     const allowed = k => k !== 'gps' || ['admin', 'editor'].includes(role());
-    const COL = {}; GROUPS.forEach(g => g[1].forEach(c => { COL[c[0]] = c; }));
-    const DEF = ['plate', 'type', 'make', 'fleet', 'driver', 'site', 'gps'];
-    const KEY = 'fala.vt.gps';
+    /* one set of settings per table: cfg = {key, def, host, on, redraw, own: [[key, label, cell, sortText]]} */
+    return cfg => {
+    const groups_ = cfg.own ? [['This page', cfg.own]].concat(GROUPS) : GROUPS;
+    const COL = {}; groups_.forEach(g => g[1].forEach(c => { COL[c[0]] = c; }));
+    const DEF = cfg.def, KEY = cfg.key;
     /* the ticked columns, in his order; Plate is always first */
     const load = () => { let s = null; try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
       let sel = s && Array.isArray(s.sel) ? s.sel.filter(k => COL[k]) : DEF;
-      if(s && s.v !== 2 && !sel.includes('fleet')){ sel = sel.slice(); const i = Math.max(sel.indexOf('make'), sel.indexOf('type')); sel.splice(i + 1, 0, 'fleet'); }
+      if(KEY === 'fala.vt.gps' && s && s.v !== 2 && !sel.includes('fleet')){ sel = sel.slice(); const i = Math.max(sel.indexOf('make'), sel.indexOf('type')); sel.splice(i + 1, 0, 'fleet'); }
       return ['plate'].concat([...new Set(sel)].filter(k => k !== 'plate')); };
     const save = sel => { try{ localStorage.setItem(KEY, JSON.stringify({v: 2, sel})); }catch(e){} };
     const cols = () => load().filter(allowed);
     let sort = null, open = false, drag = null;
     const sorted = vs => { if(!sort || !COL[sort.k]) return vs;
-      return vs.map(v => [v, bare(COL[sort.k][2](v))]).sort((a, b) => (!a[1] - !b[1]) || a[1].localeCompare(b[1], 'en', {numeric: true}) * sort.dir).map(x => x[0]); };
+      const c = COL[sort.k], MON = {Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+      /* dates sort by date, not by their first digits */
+      const key = v => c[3] ? String(c[3](v)) : bare(c[2](v)).replace(/^(\d{1,2}) ([A-Z][a-z]{2})[a-z]* (\d{2,4})/, (m, d, mo, y) => MON[mo] ? y.slice(-2) + MON[mo] + d.padStart(2, '0') : m);
+      return vs.map(v => [v, key(v)]).sort((a, b) => (!a[1] - !b[1]) || a[1].localeCompare(b[1], 'en', {numeric: true}) * sort.dir).map(x => x[0]); };
     function box(){
       const on = cols(), tick = (k, ch) => `<input type="checkbox" data-vt data-k="${k}" aria-label="${COL[k][1]}"${ch ? ' checked' : ''}${k === 'plate' ? ' disabled' : ''}>`;
       const mine = on.map((k, i) => `<div class="vtsel"${k === 'plate' ? '' : ` data-vtk="${k}" draggable="true"`}><b>${i + 1}</b>${tick(k, true)}<span>${COL[k][1]}</span>${k === 'plate' ? '<em>stays first</em>'
         : `<button type="button" data-vmv="-1" data-k="${k}" aria-label="Move ${COL[k][1]} up"${i === 1 ? ' disabled' : ''}>↑</button><button type="button" data-vmv="1" data-k="${k}" aria-label="Move ${COL[k][1]} down"${i === on.length - 1 ? ' disabled' : ''}>↓</button><i aria-hidden="true">⋮⋮</i>`}</div>`).join('');
-      const rest = GROUPS.map(([g, list]) => `<div><div class="vth">${g}</div>${list.filter(c => allowed(c[0]) && !on.includes(c[0])).map(([k, l]) => `<label class="vtoff">${tick(k, false)}${l}</label>`).join('')}</div>`).join('');
+      const rest = groups_.map(([g, list]) => `<div><div class="vth">${g}</div>${list.filter(c => allowed(c[0]) && !on.includes(c[0])).map(([k, l]) => `<label class="vtoff">${tick(k, false)}${l}</label>`).join('')}</div>`).join('');
       return `<div class="vtbox"><p class="sm" style="margin:0 0 10px">Ticked columns are shown on screen${role() !== 'viewer' ? ' and exported' : ''}, in the order on the left.</p>
         <div class="vtw"><div class="vtmine"><div class="vth">Your columns, in order</div>${mine}</div><div class="vtcols">${rest}</div></div>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button type="button" class="btn" data-vta="reset">Reset</button><button type="button" class="btn" data-vta="done" style="background:var(--navy,#16315c);color:#fff">Done</button></div></div>`;
@@ -6656,12 +6661,12 @@ let drawLeads = ()=>{};
         <tbody>${sorted(vs).map((v, i) => `<tr><td class="n sm">${i + 1}</td>${on.map(k => `<td>${COL[k][2](v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
     const tools = () => `<div style="display:flex;justify-content:flex-end;margin:4px 0"><button type="button" class="btn" data-vta="open" aria-expanded="${open}">⚙ Table settings</button></div>${open ? box() : ''}`;
-    const redraw = () => { const y = scrollY; sheet('gps'); scrollTo(0, y); };
+    const redraw = () => { const y = scrollY; cfg.redraw(); scrollTo(0, y); };
     const move = (from, to) => { const sel = load(); if(from === to || from === 'plate' || to === 'plate') return;
       const a = sel.indexOf(from), b = sel.indexOf(to); if(a < 0 || b < 0) return; sel.splice(a, 1); sel.splice(b, 0, from); save(sel); redraw(); };
-    const host = el('lBody');
+    const host = cfg.host;
     host.addEventListener('click', e => {
-      if(host.dataset.k !== 'gps') return;
+      if(!cfg.on()) return;
       const a = e.target.closest('[data-vta]');
       if(a){ const w = a.dataset.vta; if(w === 'reset'){ try{ localStorage.removeItem(KEY); }catch(x){} sort = null; } open = w === 'done' ? false : w === 'reset' ? true : !open; return redraw(); }
       const mv = e.target.closest('[data-vmv]');
@@ -6669,20 +6674,28 @@ let drawLeads = ()=>{};
       const th = e.target.closest('th[data-vtk]');
       if(th){ const k = th.dataset.vtk; sort = sort && sort.k === k ? {k, dir: -sort.dir} : {k, dir: 1}; redraw(); }
     });
-    host.addEventListener('keydown', e => { const th = e.target.closest('th[data-vtk]'); if(th && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); th.click(); } });
-    host.addEventListener('change', e => { const c = e.target.closest('input[data-vt]'); if(!c) return;
+    host.addEventListener('keydown', e => { if(!cfg.on()) return; const th = e.target.closest('th[data-vtk]'); if(th && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); th.click(); } });
+    host.addEventListener('change', e => { const c = cfg.on() && e.target.closest('input[data-vt]'); if(!c) return;
       const k = c.dataset.k, sel = load().filter(x => x !== k); if(c.checked) sel.push(k); else if(sort && sort.k === k) sort = null; save(sel); redraw(); });
-    host.addEventListener('dragstart', e => { const r = e.target.closest('[data-vtk]'); if(!r) return; drag = r.dataset.vtk; try{ e.dataTransfer.setData('text/plain', drag); }catch(x){} });
+    host.addEventListener('dragstart', e => { if(!cfg.on()) return; const r = e.target.closest('[data-vtk]'); if(!r) return; drag = r.dataset.vtk; try{ e.dataTransfer.setData('text/plain', drag); }catch(x){} });
     host.addEventListener('dragover', e => { if(drag && e.target.closest('[data-vtk]')) e.preventDefault(); });
-    host.addEventListener('drop', e => { const r = e.target.closest('[data-vtk]'); if(!r || !drag) return; e.preventDefault(); const f = drag; drag = null; move(f, r.dataset.vtk); });
+    host.addEventListener('drop', e => { if(!cfg.on()) return; const r = e.target.closest('[data-vtk]'); if(!r || !drag) return; e.preventDefault(); const f = drag; drag = null; move(f, r.dataset.vtk); });
     host.addEventListener('dragend', () => { drag = null; });
-    const xl = () => ({title: 'GPS', value: '', options: [['', 'All']], sheets: () => {
+    /* export = the ticked columns in the same order; groups(v) gives [[group name, vehicles]] */
+    const xl = (title, groups, options) => ({title, value: '', options: options || [['', 'All']], sheets: val => {
       const on = cols(), rows = [];
-      LISTS.gps.secs().forEach(g => sorted(g.vs).forEach(v => { const o = {_g: g.part + ' · ' + g.name}; on.forEach(k => { o[k] = bare(COL[k][2](v)); }); rows.push(o); }));
-      return [{name: 'GPS', title: 'GPS', sub: 'All', cols: on.map(k => [k, COL[k][1]]).concat([['_g', 'Group']]), rows}]; }});
+      groups(val).forEach(([g, vs]) => sorted(vs).forEach(v => { const o = {_g: g}; on.forEach(k => { o[k] = bare(COL[k][2](v)); }); rows.push(o); }));
+      return [{name: title.slice(0, 30), title, sub: ((options || []).find(x => x[0] === val) || [0, 'All'])[1], cols: on.map(k => [k, COL[k][1]]).concat([['_g', 'Group']]), rows}]; }});
     return {table, tools, xl, close: () => { open = false; }};
+    };
   })();
-  window.VT = VT;
+  window.VTmake = VTmake;
+  const VTL = {};
+  Object.entries({gps: ['plate','type','make','fleet','driver','site','gps'], diesel: ['plate','type','make','fleet','driver','sensorno','site'], tahseel: ['plate','type','make','fleet','tahseel','masar','site']}).forEach(([k, def]) => {
+    VTL[k] = VTmake({key: 'fala.vt.' + k, def, host: el('lBody'), on: () => el('lBody').dataset.k === k, redraw: () => sheet(k)});
+  });
+  window.VTL = VTL;
+  window.VTLX = k => VTL[k].xl(LISTS[k].title, () => LISTS[k].secs().map(g => [[g.part, g.name].filter(Boolean).join(' · '), g.vs]));
 
   function sheet(k){
     const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+(g.extra?0:g.vs.length),0);
@@ -6695,7 +6708,7 @@ let drawLeads = ()=>{};
         html += `<h2 class="lpart">${esc(g.part)} <span>${pn}</span></h2>`;
       }
       lastPart = g.part;
-      if(k === 'gps'){ html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}${VT.table(g.vs)}</div>`; continue; }
+      if(VTL[k]){ html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}${VTL[k].table(g.vs)}</div>`; continue; }
       html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}
         <div class="scroll"><table><thead><tr><th class="n">#</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
         <tbody>${g.vs.map((v,i)=>`<tr><td class="n sm">${i+1}</td>${rowOf(v).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -6707,13 +6720,13 @@ let drawLeads = ()=>{};
       <div class="phd"><b>FALA &middot; ${esc(L.title)}</b><span>${n} ${L.unit||'vehicles'} &middot; ${LONG.format(T0)}</span></div>
       <h2 class="lscr" style="margin-top:6px">${esc(L.title)} <span class="sm" style="font-weight:500">${n}</span></h2>
       <p class="cap">${esc(L.cap)}</p>
-      ${k === 'gps' ? VT.tools() : ''}
+      ${VTL[k] ? VTL[k].tools() : ''}
       ${html || '<p class="cap">Nothing to list.</p>'}
       ${foot?`<p class="sm lfoot">${foot}</p>`:''}`;
   }
 
   window.openLists = key => { if(key === 'finemonths'){ location.replace('#fines'); return; }
-    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } if(window.LISTNOW !== key) VT.close(); window.LISTNOW = key; el('lBody').dataset.k = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
+    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } if(window.LISTNOW !== key) Object.values(VTL).forEach(t => t.close()); window.LISTNOW = key; el('lBody').dataset.k = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
   setTimeout(() => ['gps','diesel','tahseel'].forEach(k => { const c = document.getElementById('cntL_' + k); try{ if(c && LISTS[k]) c.textContent = count(k); }catch(e){ console.warn('count', k, e); } }), 0);
 })();
 
@@ -9276,7 +9289,7 @@ window.DLW = {open: noGuest(open), savePdf: noGuest(savePdf), saveSheets: noGues
 document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.target.closest('[data-fdl],.xlb [data-xla],.dl-b[data-a="xl"],#hDl,#homeXl,#uDl,#pjDl')){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
-  const kind = b.closest('.xlb').dataset.xlb, own = kind === 'list' && window.LISTNOW === 'gps' && window.VT ? window.VT.xl : (window.XLPAGE || {})[kind];
+  const kind = b.closest('.xlb').dataset.xlb, own = kind === 'list' && window.VTL && window.VTL[window.LISTNOW] ? () => window.VTLX(window.LISTNOW) : (window.XLPAGE || {})[kind];
   if(own){ const c = own(); return open({title:c.title, options:c.options, value:c.value, run:(fmt, v) => saveSheets(c.sheets(v), fmt)}); }
   const h = b.closest('section').querySelector('h2'), title = h ? h.firstChild.textContent.trim() : 'list';
   open({title, options:[['all', 'All'], ['now', 'Shown now']], value:'all', run:(fmt, v) => saveSheets(sheetsFor(kind, v === 'all'), fmt)});
@@ -9354,6 +9367,9 @@ const catOf = k => data().R.cats.find(c => c.name === PAGES[k][0]) || {};
 const itemsOf = k => data().R.items.filter(i => i.c === PAGES[k][0]);
 const needOf = k => catOf(k).opt === true ? 0 : itemsOf(k).filter(i => i.st === 'e' || i.st === 'so').length;
 let KEY = 'reg', ON = '';
+const VTR = {rec:{}};
+const cells0 = r => { const i = r.i, p = (ST.find(s => s[0] === i.st) || [])[3] || 'p-gap';
+  return {exp: i.e ? dmy(i.e) : (i.txt ? esc(i.txt) : dash), st: `<span class="pill ${p}">${left(i)}</span>`}; };
 
 window.rnStrip = o => {
   const R = 54, C = 2 * Math.PI * R, parts = o.tiles.slice(1), tot = parts.reduce((a, t) => a + t[1], 0);
@@ -9407,11 +9423,25 @@ function paint(){
       return ['', 'NA', 'N/A', 'NO', 'NONE', '-', '—'].includes(x.toUpperCase()) ? '' : esc(v.plate) + ' (' + esc(x) + ')'; }).filter(Boolean);
     if(extra.length) foot = `<p class="sm lfoot">Tag number on file, no FNRC ticket needed: ${extra.join(', ')}.</p>`; }
   const seas = c.opt === true;
+  let vt = null;
+  if(!person && window.VTmake){
+    const host = document.getElementById('pgRnw'), F = data().F, rec = new Map();
+    all.forEach(r => { if(F.vehicles[r.i.s]) rec.set(F.vehicles[r.i.s], r); });
+    VTR.rec[k] = rec;
+    vt = VTR[k] || (VTR[k] = window.VTmake({key:'fala.vt.rnw.' + k, host, on:() => KEY === k && location.hash.startsWith('#renewals/'), redraw:paint,
+      def:['plate', 'type', 'make'].concat(k === 'fnrc' ? ['fnrcno'] : [], ['site', 'xexp', 'xst']),
+      own:[['xexp', 'Expiry', v => { const r = VTR.rec[k].get(v); return r ? cells0(r).exp : dash; }, v => (VTR.rec[k].get(v) || {i:{}}).i.e || ''],
+           ['xst', 'Status', v => { const r = VTR.rec[k].get(v); return r ? cells0(r).st : dash; }, v => { const r = VTR.rec[k].get(v); return r && r.i.d != null ? String(100000 + r.i.d) : ''; }]]}));
+  }
+  const vehiclesOf = rs => rs.map(r => data().F.vehicles[r.i.s]).filter(Boolean);
+  if(vt) groups.forEach(g => { g[2] = vehiclesOf(g[1]); });
   document.getElementById('pgRnw').innerHTML = `${window.rnStrip({need:seas ? n('e') + n('so') : needOf(k), label:seas ? 'ending soon' : 'need action', on:ON, tiles, title:esc(title), xlb:'rnw'})}
     ${k === 'landside' || k === 'dland' ? window.rnSwitch(k) : ''}
-    ${groups.filter(g => g[1].length).map(table).join('') || '<p class="cap">Nothing to list.</p>'}${foot}`;
+    ${vt ? vt.tools() : ''}
+    ${groups.filter(g => g[1].length).map(g => vt ? `<div class="lsec">${g[0] ? `<h3>${esc(g[0])} <span class="sm">${g[1].length}</span></h3>` : ''}${vt.table(g[2])}</div>` : table(g)).join('') || '<p class="cap">Nothing to list.</p>'}${foot}`;
   window.XLPAGE = window.XLPAGE || {};
-  window.XLPAGE.rnw = () => ({title, value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
+  window.XLPAGE.rnw = () => vt ? vt.xl(title, v => { const rs = v ? all.filter(r => r.i.st === v) : all;
+      return [...new Set(rs.map(r => r.cls))].map(c => [c, vehiclesOf(rs.filter(r => r.cls === c))]); }, [['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']]) : ({title, value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
     sheets:v => { const rs = v ? all.filter(r => r.i.st === v) : all;
       const head = [...document.querySelectorAll('#pgRnw .lsec thead tr')][0];
       if(head){ const shown = [...head.cells].filter(th => th.style.display !== 'none').map(th => th.textContent.replace(/[▲▼]/g, '').trim()).filter(x => x !== '#');
