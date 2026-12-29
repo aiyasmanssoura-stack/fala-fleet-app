@@ -6543,6 +6543,13 @@ let drawLeads = ()=>{};
   const groups = (vs, part, sorter) => CLS.map(c=>({part, name:c,
     vs: vs.filter(v=>v.cls===c).sort(sorter||(()=>0))})).filter(g=>g.vs.length);
   const flat = vs => [{part:'', name:'', vs}];
+  /* 29 Dec 2026: every list says each vehicle's fleet status; out of fleet and sold ones are listed apart and not counted */
+  const GONE = F.order.concat(F.outfleet || []).map(p=>V[p]).filter((v,i,a)=>v && v.fleet==='Out of fleet' && a.indexOf(v)===i);
+  const fleetSt = v => v.sold ? `<span class="pill p-crit">Sold${v.soldOn ? ' ' + fmt.format(parse(v.soldOn)) : ''}</span>`
+    : `<span class="pill ${v.fleet==='In fleet'?'p-ok':v.fleet==='Out of fleet'?'p-gap':'p-brand'}">${esc(v.fleet||'—')}</span>`;
+  const gone = has => GONE.filter(has).length ? [{part:'Out of fleet and sold', name:'', vs:GONE.filter(has), extra:true}] : [];
+  const hasGps = v => v.gps==='Active' || v.gps==='UD Active';
+  const tracked = v => !!(window.APPGPS||{})[v._id];
 
   const LISTS = {
     diesel:{ title:'Diesel sensors',
@@ -6550,19 +6557,22 @@ let drawLeads = ()=>{};
       cols:['Plate','Type','Driver','Sensor no.','Site'],
       secs:()=>[
         ...groups(OURS.filter(v=>tagv(v,'Diesel Sensor')==='Installed'),'Installed'),
-        ...groups(OURS.filter(v=>tagv(v,'Diesel Sensor')==='UD Original'),'UD original (factory-fitted)')],
+        ...groups(OURS.filter(v=>tagv(v,'Diesel Sensor')==='UD Original'),'UD original (factory-fitted)'),
+        ...gone(v=>['Installed','UD Original'].includes(tagv(v,'Diesel Sensor')))],
       row:v=>[plate(v),esc(v.type),txt(v.driver),txt(tagv(v,'Diesel Sensor No.')),txt(v.site)] },
     gps:{ title:'GPS',
       cap:'Vehicles with GPS, by category. Factory-fitted units (UD) are listed apart.',
       get cols(){ return ['Plate','Type','Driver','Site'].concat(['admin','editor'].includes(window.MYROLE||'') ? ['Status'] : []); },
       secs:()=>[
         ...groups(OURS.filter(v=>v.gps==='Active'),'GPS active'),
-        ...groups(OURS.filter(v=>v.gps==='UD Active'),'UD GPS (factory-fitted)')],
+        ...groups(OURS.filter(v=>v.gps==='UD Active'),'UD GPS (factory-fitted)'),
+        ...(OURS.some(v=>!hasGps(v)&&tracked(v)) ? [{part:'GPS not active', name:'', vs:OURS.filter(v=>!hasGps(v)&&tracked(v)), extra:true}] : []),
+        ...gone(v=>hasGps(v)||tracked(v))],
       row:v=>{ const r=[plate(v),esc(v.type),txt(v.driver),txt(v.site)]; if(['admin','editor'].includes(window.MYROLE||'')){ const g=(window.APPGPS||{})[v._id]; r.push(g ? '<span class="pill '+(g.status==='online'?'p-ok':'p-gap')+'">'+(g.status==='online'?'Online':'Offline')+' &middot; '+(g.parking?'parked':(g.speed_kmh>0?'moving':'stopped'))+'</span>' : '<span class="dash">&mdash;</span>'); } return r; } },
     tahseel:{ title:'Tahseel cards and Masar numbers',
       cap:'Sharjah Tahseel card number with the Masar number, per vehicle.',
       cols:['Plate','Type','Tahseel card no.','Masar no.','Site'],
-      secs:()=>flat(OURS.filter(v=>real(tagv(v,'Tahseel Sharjah'))||real(tagv(v,'Masar Sharjah')))),
+      secs:()=>{ const has = v=>real(tagv(v,'Tahseel Sharjah'))||real(tagv(v,'Masar Sharjah')); return [...flat(OURS.filter(has)), ...gone(has)]; },
       row:v=>{const a=tagv(v,'Tahseel Sharjah'),b=tagv(v,'Masar Sharjah');
         return [plate(v),esc(v.type),real(a)?esc(a):dash,real(b)?esc(b):dash,txt(v.site)];} },
   };
@@ -6593,7 +6603,7 @@ let drawLeads = ()=>{};
      accident happened. A ticket or accident shared by two trucks is one event
      (its AED adds back to the full amount); undated ones are listed apart. */
   const ORDER = ['diesel','gps','tahseel','service'].filter(k=>LISTS[k]);
-  const count = k => LISTS[k].count ? LISTS[k].count() : LISTS[k].secs().reduce((n,g)=>n+g.vs.length,0);
+  const count = k => LISTS[k].count ? LISTS[k].count() : LISTS[k].secs().reduce((n,g)=>n+(g.extra?0:g.vs.length),0);
 
 
   /* ===== Vehicle tables with every detail: one tick = shown and exported (29 Dec 2026). First on Lists > GPS. ===== */
@@ -6607,7 +6617,7 @@ let drawLeads = ()=>{};
     const GROUPS = [
       ['Vehicle', [['plate', 'Plate', plate], ['code', 'Code', v => na(v.code === '?' ? '' : v.code)], ['cat', 'Category', v => txt(v.cls)], ['type', 'Type', v => txt(v.type)],
         ['make', 'Make', v => txt(window.makeOf(v.model))], ['year', 'Year', v => na(v.year)], ['chassis', 'Chassis no', v => na(v.chassis)], ['engine', 'Engine no', v => na(v.engine)],
-        ['owner', 'Owner', v => txt(v.owner)], ['fleet', 'Fleet status', v => txt(v.fleet)], ['emirate', 'Emirate', v => na(v.regEm)], ['mortgage', 'Mortgage', v => txt(v.mortgage)]]],
+        ['owner', 'Owner', v => txt(v.owner)], ['fleet', 'Fleet status', fleetSt], ['emirate', 'Emirate', v => na(v.regEm)], ['mortgage', 'Mortgage', v => txt(v.mortgage)]]],
       ['Work', [['site', 'Site', v => txt(v.site)], ['driver', 'Driver', v => txt([v.driver, v.driver2].filter(Boolean).join(', '))], ['trailer', 'Coupled trailer', v => txt((v.kids || []).join(', '))],
         ['gps', 'GPS status', gpsSt], ['sensor', 'Diesel sensor', v => na(tagv(v, 'Diesel Sensor'))]]],
       ['Expiry dates', [['reg', 'Registration', fc('Registration')], ['ins', 'Insurance', fc('Insurance')], ['amia', 'AMIA pass', fc('AMIA pass')], ['fuj', 'Fujairah permit', fc('Fujairah permit')],
@@ -6615,13 +6625,14 @@ let drawLeads = ()=>{};
       ['Tag numbers', [['fnrcno', 'FNRC tag', v => na(tagv(v, 'FNRC Tag No.'))], ['aber', 'Aber', fc('Aber')], ['tahseel', 'Tahseel', fc('Tahseel')], ['masar', 'Masar', fc('Masar')], ['rta', 'RTA Sharjah', fc('RTA Sharjah')]]]];
     const allowed = k => k !== 'gps' || ['admin', 'editor'].includes(role());
     const COL = {}; GROUPS.forEach(g => g[1].forEach(c => { COL[c[0]] = c; }));
-    const DEF = ['plate', 'type', 'make', 'driver', 'site', 'gps'];
+    const DEF = ['plate', 'type', 'make', 'fleet', 'driver', 'site', 'gps'];
     const KEY = 'fala.vt.gps';
     /* the ticked columns, in his order; Plate is always first */
     const load = () => { let s = null; try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
-      const sel = s && Array.isArray(s.sel) ? s.sel.filter(k => COL[k]) : DEF;
+      let sel = s && Array.isArray(s.sel) ? s.sel.filter(k => COL[k]) : DEF;
+      if(s && s.v !== 2 && !sel.includes('fleet')){ sel = sel.slice(); const i = Math.max(sel.indexOf('make'), sel.indexOf('type')); sel.splice(i + 1, 0, 'fleet'); }
       return ['plate'].concat([...new Set(sel)].filter(k => k !== 'plate')); };
-    const save = sel => { try{ localStorage.setItem(KEY, JSON.stringify({sel})); }catch(e){} };
+    const save = sel => { try{ localStorage.setItem(KEY, JSON.stringify({v: 2, sel})); }catch(e){} };
     const cols = () => load().filter(allowed);
     let sort = null, open = false, drag = null;
     const sorted = vs => { if(!sort || !COL[sort.k]) return vs;
@@ -6670,10 +6681,10 @@ let drawLeads = ()=>{};
   window.VT = VT;
 
   function sheet(k){
-    const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+g.vs.length,0);
+    const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+(g.extra?0:g.vs.length),0);
     let lastPart = null, html = L.custom ? L.render() : '';
-    const mk = !L.custom && L.cols[1] === 'Type', cols = mk ? [...L.cols.slice(0,2), 'Make', ...L.cols.slice(2)] : L.cols;
-    const rowOf = v => { const r = L.row(v); if(mk) r.splice(2, 0, makeTd(v.model).slice(4, -5)); return r; };
+    const mk = !L.custom && L.cols[1] === 'Type', fs = mk && ['diesel','tahseel'].includes(k), cols = mk ? [...L.cols.slice(0,2), 'Make', ...(fs ? ['Fleet status'] : []), ...L.cols.slice(2)] : L.cols;
+    const rowOf = v => { const r = L.row(v); if(mk) r.splice(2, 0, makeTd(v.model).slice(4, -5)); if(fs) r.splice(3, 0, fleetSt(v)); return r; };
     for(const g of secs){
       if(g.part && g.part !== lastPart){
         const pn = secs.filter(x=>x.part===g.part).reduce((a,x)=>a+x.vs.length,0);
