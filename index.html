@@ -230,25 +230,25 @@ h1{margin:0}
 #pgLists table.vt{table-layout:auto}
 #pgLists table.vt th,#pgLists table.vt td{white-space:nowrap}
 #pgLists table.vt th{cursor:pointer}
-#pgLists .vtbox{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px 18px;margin:6px 0 14px}
-#pgLists .vtw{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
-#pgLists .vtmine{width:320px;max-width:100%}
-#pgLists .vtcols{flex:1;min-width:240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;align-items:start}
-#pgLists .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px;font-weight:700}
-#pgLists .vtsel{display:flex;align-items:center;gap:8px;border:1px solid var(--ring);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:13px;min-height:36px;box-sizing:border-box}
-#pgLists .vtsel b{width:18px;font-weight:400;color:var(--ink2);font-size:12px}
-#pgLists .vtsel span{flex:1}
-#pgLists .vtsel em{font-style:normal;font-size:11px;color:var(--ink2)}
-#pgLists .vtsel button{font:inherit;cursor:pointer;width:30px;height:26px;border:1px solid var(--ring);border-radius:6px;background:var(--surface);color:inherit}
-#pgLists .vtsel button[disabled]{opacity:.3;cursor:default}
-#pgLists .vtsel i{font-style:normal;color:var(--ink2);cursor:grab}
-#pgLists .vtoff{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ring);font-size:13px;cursor:pointer}
+:is(#pgLists,#pgFleet) .vtbox{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px 18px;margin:6px 0 14px}
+:is(#pgLists,#pgFleet) .vtw{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+:is(#pgLists,#pgFleet) .vtmine{width:320px;max-width:100%}
+:is(#pgLists,#pgFleet) .vtcols{flex:1;min-width:240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;align-items:start}
+:is(#pgLists,#pgFleet) .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px;font-weight:700}
+:is(#pgLists,#pgFleet) .vtsel{display:flex;align-items:center;gap:8px;border:1px solid var(--ring);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:13px;min-height:36px;box-sizing:border-box}
+:is(#pgLists,#pgFleet) .vtsel b{width:18px;font-weight:400;color:var(--ink2);font-size:12px}
+:is(#pgLists,#pgFleet) .vtsel span{flex:1}
+:is(#pgLists,#pgFleet) .vtsel em{font-style:normal;font-size:11px;color:var(--ink2)}
+:is(#pgLists,#pgFleet) .vtsel button{font:inherit;cursor:pointer;width:30px;height:26px;border:1px solid var(--ring);border-radius:6px;background:var(--surface);color:inherit}
+:is(#pgLists,#pgFleet) .vtsel button[disabled]{opacity:.3;cursor:default}
+:is(#pgLists,#pgFleet) .vtsel i{font-style:normal;color:var(--ink2);cursor:grab}
+:is(#pgLists,#pgFleet) .vtoff{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ring);font-size:13px;cursor:pointer}
 #pgLists .noex .vth,#pgLists .noex .vtrow{grid-template-columns:1fr 46px}
-#pgLists .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px}
-#pgLists .vth b,#pgLists .vtrow span{justify-self:start}
-#pgLists .vth span{font-size:11px;color:var(--ink2)}
-#pgLists .vtrow{padding:5px 0;border-bottom:1px solid var(--ring);font-size:13px}
-#pgLists .vtrow i{font-style:normal;color:var(--ink2);margin-right:6px;cursor:grab}
+:is(#pgLists,#pgFleet) .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px}
+:is(#pgLists,#pgFleet) .vth b,:is(#pgLists,#pgFleet) .vtrow span{justify-self:start}
+:is(#pgLists,#pgFleet) .vth span{font-size:11px;color:var(--ink2)}
+:is(#pgLists,#pgFleet) .vtrow{padding:5px 0;border-bottom:1px solid var(--ring);font-size:13px}
+:is(#pgLists,#pgFleet) .vtrow i{font-style:normal;color:var(--ink2);margin-right:6px;cursor:grab}
 #pgLists th:first-child,#pgLists td:first-child{width:44px}
 #pgLists .phd{display:none}
 @page{size:A4 landscape;margin:12mm}
@@ -1611,10 +1611,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
         <button type="button" id="fvList" aria-pressed="true">List</button>
       </div>
     </div>
-    <div id="fTable" class="scroll"><table>
-      <thead><tr><th>Plate</th><th>Type</th><th>Make</th><th>Code</th><th>Site</th>
-        <th>Driver / operator</th><th>Papers</th><th>Registration</th><th>Insurance</th><th>FNRC</th><th>Masar</th><th>AMIA pass</th><th>Fujairah permit</th><th>Equipment pass</th><th>Airside pass</th><th>Aber</th><th>Tahseel</th><th>RTA Sharjah</th><th>Trailer</th><th>Trailer reg.</th><th>Trailer insurance</th><th>Trailer Fuj. permit</th><th>Trailer other papers</th><th>Updated</th></tr></thead>
-      <tbody id="fListBody"></tbody></table></div>
+    <div id="fTable"></div>
     <div id="fGrid" class="vgrid" hidden></div>
   </div>
 
@@ -2993,8 +2990,35 @@ let drawLeads = ()=>{};
           XC.forEach(c=>{ const x = xval(v,c); o[c[3]] = typeof x==='object' ? wrap(x) : (realTag(x)?x:''); });
           return o;
         }); },
-    repaint: () => { if(listCls) paint(el('fFind').value.trim().toLowerCase()); }
+    repaint: () => { if(listCls) paint(el('fFind').value.trim().toLowerCase()); },
+    /* the export takes the ticked columns of the Fleet table, in the same order */
+    table: (rows) => { const t = fleetTable(), same = {wb:'fnrc'};
+      const cols = t.cols().map(k => [same[k] || k, t.label(k)]);
+      rows.forEach(o => { const v = V[o.plate]; t.cols().forEach(k => { const x = same[k] || k; if(o[x] === undefined) o[x] = t.text(v, k); }); });
+      return cols; }
   };
+
+  /* 29 Dec 2026: the Fleet table uses the same settings as the Lists: every vehicle detail, what is ticked is shown and exported */
+  let fvt = null, lastQ = '', lastMine = [];
+  const plateCell = v => `<span class="clsdot" style="background:${SCF[cix(v.cls)]}"></span> <b>${esc(v.plate)}</b>${v.high?' <span class="tag t-high">HIGH</span>':''}`;
+  const driverCell = v => v.driver ? esc(v.driver) : v.trailer ? `<span class="sm">pulled by ${esc(v.trailer)}</span>` : vacantTxt(v) ? `<span class="dash">no driver · ${vacantTxt(v)}</span>` : '<span class="dash">—</span>';
+  function fleetTable(){
+    if(!fvt && window.VTmake) fvt = window.VTmake({key:'fala.vt.fleet', host: el('fTable'), on: () => true,
+      redraw: () => paint(el('fFind').value.trim().toLowerCase()),
+      def: ['plate','type','make','code','site','driver','papers','reg','ins','wb','fnrcno','masar','updated'],
+      over: [['plate','Plate',plateCell], ['site','Site',siteCell], ['driver','Driver / operator',driverCell]],
+      row: v => `class="rowlink" data-f="card" data-plate="${esc(v.plate)}"`});
+    return fvt;
+  }
+  function drawTable(mine){
+    lastMine = mine;
+    const t = fleetTable();
+    if(!t){ setTimeout(() => drawTable(lastMine), 150); return; }
+    /* Export and Table settings on one line */
+    const ex = window.MYROLE !== 'viewer' ? '<button type="button" class="btn" data-fdl>Export</button>' : '';
+    el('fTable').innerHTML = t.tools().replace('margin:4px 0"><button', 'gap:8px;margin:4px 0">' + ex + '<button')
+      + (mine.length ? t.table(mine) : '<p class="sm" style="text-align:center;padding:22px">Nothing matches that.</p>');
+  }
 
   function paint(q){
     const mine = D.order.map(p=>V[p]).filter(v=>v.cls===listCls).filter(v=>!typeSel || v.type===typeSel).filter(v=>!q ||
@@ -3003,24 +3027,7 @@ let drawLeads = ()=>{};
     el('fFound').textContent = (q||typeSel)
       ? `${mine.length} of ${D.cats.find(x=>x.name===listCls).n}` : typeSel ? `${mine.length} ${typeSel}` : '';
 
-    el('fListBody').innerHTML = mine.length ? mine.map(v=>{
-      const [pc,txt] = pillFor(v);
-      const [uk,uw,uy] = updLine(v);
-      const code = v.code && !['?','NA','N/A'].includes(v.code.toUpperCase());
-      return `<tr class="rowlink" data-f="card" data-plate="${esc(v.plate)}">
-        <td><span class="clsdot" style="background:${SCF[cix(v.cls)]}"></span>
-          <b>${esc(v.plate)}</b>${v.high?' <span class="tag t-high">HIGH</span>':''}</td>
-        <td>${esc(v.type)}</td>
-        ${makeTd(v.model)}
-        <td class="sm">${code?esc(v.code):'<span class="dash">—</span>'}</td>
-        <td>${siteCell(v)}</td>
-        <td>${v.driver?esc(v.driver):(v.trailer
-          ?`<span class="sm">pulled by ${esc(v.trailer)}</span>`:vacantTxt(v)?`<span class="dash">no driver · ${vacantTxt(v)}</span>`:'<span class="dash">—</span>')}</td>
-        <td><span class="pill ${pc}">${txt}</span></td>
-        ${papCells(v)}
-        <td class="sm">${uk==='none'?'<span class="dash">never</span>':esc(uw)}</td></tr>`;
-    }).join('') : `<tr><td colspan="24" class="sm" style="text-align:center;padding:22px">
-      Nothing matches that.</td></tr>`;
+    lastQ = q; drawTable(mine);
 
     el('fGrid').innerHTML = mine.length ? mine.map(v=>{
       const [pc,txt] = pillFor(v);
@@ -6611,7 +6618,7 @@ let drawLeads = ()=>{};
 
 
   /* ===== Vehicle tables with every detail: one tick = shown and exported (29 Dec 2026). First on Lists > GPS. ===== */
-  const VT = (() => {
+  const VTmake = (() => {
     const role = () => window.MYROLE || '';
     const bare = h => { const d = document.createElement('div'); d.innerHTML = h; const t = d.textContent.replace(/\s+/g, ' ').trim(); return t === '—' ? '' : t; };
     const fc = name => v => { const i = (window.FLEETCOLS || []).indexOf(name); return i < 0 ? dash : window.FLEETCELLS(v.plate)[i]; };
@@ -6623,29 +6630,36 @@ let drawLeads = ()=>{};
         ['make', 'Make', v => txt(window.makeOf(v.model))], ['year', 'Year', v => na(v.year)], ['chassis', 'Chassis no', v => na(v.chassis)], ['engine', 'Engine no', v => na(v.engine)],
         ['owner', 'Owner', v => txt(v.owner)], ['fleet', 'Fleet status', fleetSt], ['emirate', 'Emirate', v => na(v.regEm)], ['mortgage', 'Mortgage', v => txt(v.mortgage)]]],
       ['Work', [['site', 'Site', v => txt(v.site)], ['driver', 'Driver', v => txt([v.driver, v.driver2].filter(Boolean).join(', '))], ['trailer', 'Coupled trailer', v => txt((v.kids || []).join(', '))],
-        ['gps', 'GPS status', gpsSt], ['sensor', 'Diesel sensor', v => na(tagv(v, 'Diesel Sensor'))]]],
+        ['gps', 'GPS status', gpsSt], ['sensor', 'Diesel sensor', v => na(tagv(v, 'Diesel Sensor'))], ['papers', 'Papers', fc('Papers')], ['updated', 'Updated', fc('Updated')]]],
       ['Expiry dates', [['reg', 'Registration', fc('Registration')], ['ins', 'Insurance', fc('Insurance')], ['amia', 'AMIA pass', fc('AMIA pass')], ['fuj', 'Fujairah permit', fc('Fujairah permit')],
         ['wb', 'FNRC WB', wb], ['equip', 'Equipment pass', fc('Equipment pass')], ['airside', 'Airside pass', fc('Airside pass')]]],
-      ['Tag numbers', [['fnrcno', 'FNRC tag', v => na(tagv(v, 'FNRC Tag No.'))], ['aber', 'Aber', fc('Aber')], ['tahseel', 'Tahseel', fc('Tahseel')], ['masar', 'Masar', fc('Masar')], ['rta', 'RTA Sharjah', fc('RTA Sharjah')]]]];
+      ['Trailer', [['trreg', 'Trailer reg.', fc('Trailer reg.')], ['trins', 'Trailer insurance', fc('Trailer insurance')], ['trfuj', 'Trailer Fuj. permit', fc('Trailer Fuj. permit')], ['trother', 'Trailer other papers', fc('Trailer other papers')]]],
+      ['Tag numbers', [['fnrcno', 'FNRC tag', v => na(tagv(v, 'FNRC Tag No.'))], ['sensorno', 'Sensor no.', v => na(tagv(v, 'Diesel Sensor No.'))], ['aber', 'Aber', fc('Aber')], ['tahseel', 'Tahseel', fc('Tahseel')], ['masar', 'Masar', fc('Masar')], ['rta', 'RTA Sharjah', fc('RTA Sharjah')]]]];
     const allowed = k => k !== 'gps' || ['admin', 'editor'].includes(role());
-    const COL = {}; GROUPS.forEach(g => g[1].forEach(c => { COL[c[0]] = c; }));
-    const DEF = ['plate', 'type', 'make', 'fleet', 'driver', 'site', 'gps'];
-    const KEY = 'fala.vt.gps';
+    /* one set of settings per table: cfg = {key, def, host, on, redraw, own: [[key, label, cell, sortText]]} */
+    return cfg => {
+    const groups_ = cfg.own ? [['This page', cfg.own]].concat(GROUPS) : GROUPS;
+    const COL = {}; groups_.forEach(g => g[1].forEach(c => { COL[c[0]] = c; }));
+    (cfg.over || []).forEach(c => { COL[c[0]] = c; });
+    const DEF = cfg.def, KEY = cfg.key;
     /* the ticked columns, in his order; Plate is always first */
     const load = () => { let s = null; try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
       let sel = s && Array.isArray(s.sel) ? s.sel.filter(k => COL[k]) : DEF;
-      if(s && s.v !== 2 && !sel.includes('fleet')){ sel = sel.slice(); const i = Math.max(sel.indexOf('make'), sel.indexOf('type')); sel.splice(i + 1, 0, 'fleet'); }
+      if(KEY === 'fala.vt.gps' && s && s.v !== 2 && !sel.includes('fleet')){ sel = sel.slice(); const i = Math.max(sel.indexOf('make'), sel.indexOf('type')); sel.splice(i + 1, 0, 'fleet'); }
       return ['plate'].concat([...new Set(sel)].filter(k => k !== 'plate')); };
     const save = sel => { try{ localStorage.setItem(KEY, JSON.stringify({v: 2, sel})); }catch(e){} };
     const cols = () => load().filter(allowed);
     let sort = null, open = false, drag = null;
     const sorted = vs => { if(!sort || !COL[sort.k]) return vs;
-      return vs.map(v => [v, bare(COL[sort.k][2](v))]).sort((a, b) => (!a[1] - !b[1]) || a[1].localeCompare(b[1], 'en', {numeric: true}) * sort.dir).map(x => x[0]); };
+      const c = COL[sort.k], MON = {Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+      /* dates sort by date, not by their first digits */
+      const key = v => c[3] ? String(c[3](v)) : bare(c[2](v)).replace(/^(\d{1,2}) ([A-Z][a-z]{2})[a-z]* (\d{2,4})/, (m, d, mo, y) => MON[mo] ? y.slice(-2) + MON[mo] + d.padStart(2, '0') : m);
+      return vs.map(v => [v, key(v)]).sort((a, b) => (!a[1] - !b[1]) || a[1].localeCompare(b[1], 'en', {numeric: true}) * sort.dir).map(x => x[0]); };
     function box(){
       const on = cols(), tick = (k, ch) => `<input type="checkbox" data-vt data-k="${k}" aria-label="${COL[k][1]}"${ch ? ' checked' : ''}${k === 'plate' ? ' disabled' : ''}>`;
       const mine = on.map((k, i) => `<div class="vtsel"${k === 'plate' ? '' : ` data-vtk="${k}" draggable="true"`}><b>${i + 1}</b>${tick(k, true)}<span>${COL[k][1]}</span>${k === 'plate' ? '<em>stays first</em>'
         : `<button type="button" data-vmv="-1" data-k="${k}" aria-label="Move ${COL[k][1]} up"${i === 1 ? ' disabled' : ''}>↑</button><button type="button" data-vmv="1" data-k="${k}" aria-label="Move ${COL[k][1]} down"${i === on.length - 1 ? ' disabled' : ''}>↓</button><i aria-hidden="true">⋮⋮</i>`}</div>`).join('');
-      const rest = GROUPS.map(([g, list]) => `<div><div class="vth">${g}</div>${list.filter(c => allowed(c[0]) && !on.includes(c[0])).map(([k, l]) => `<label class="vtoff">${tick(k, false)}${l}</label>`).join('')}</div>`).join('');
+      const rest = groups_.map(([g, list]) => `<div><div class="vth">${g}</div>${list.filter(c => allowed(c[0]) && !on.includes(c[0])).map(([k, l]) => `<label class="vtoff">${tick(k, false)}${l}</label>`).join('')}</div>`).join('');
       return `<div class="vtbox"><p class="sm" style="margin:0 0 10px">Ticked columns are shown on screen${role() !== 'viewer' ? ' and exported' : ''}, in the order on the left.</p>
         <div class="vtw"><div class="vtmine"><div class="vth">Your columns, in order</div>${mine}</div><div class="vtcols">${rest}</div></div>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button type="button" class="btn" data-vta="reset">Reset</button><button type="button" class="btn" data-vta="done" style="background:var(--navy,#16315c);color:#fff">Done</button></div></div>`;
@@ -6653,15 +6667,15 @@ let drawLeads = ()=>{};
     function table(vs){
       const on = cols();
       return `<div class="scroll"><table class="vt"><thead><tr><th class="n">#</th>${on.map(k => `<th data-vtk="${k}" tabindex="0"${k === 'plate' ? '' : ' draggable="true"'}>${COL[k][1]}${sort && sort.k === k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
-        <tbody>${sorted(vs).map((v, i) => `<tr><td class="n sm">${i + 1}</td>${on.map(k => `<td>${COL[k][2](v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        <tbody>${sorted(vs).map((v, i) => `<tr${cfg.row ? ' ' + cfg.row(v) : ''}><td class="n sm">${i + 1}</td>${on.map(k => `<td>${COL[k][2](v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
     const tools = () => `<div style="display:flex;justify-content:flex-end;margin:4px 0"><button type="button" class="btn" data-vta="open" aria-expanded="${open}">⚙ Table settings</button></div>${open ? box() : ''}`;
-    const redraw = () => { const y = scrollY; sheet('gps'); scrollTo(0, y); };
+    const redraw = () => { const y = scrollY; cfg.redraw(); scrollTo(0, y); };
     const move = (from, to) => { const sel = load(); if(from === to || from === 'plate' || to === 'plate') return;
       const a = sel.indexOf(from), b = sel.indexOf(to); if(a < 0 || b < 0) return; sel.splice(a, 1); sel.splice(b, 0, from); save(sel); redraw(); };
-    const host = el('lBody');
+    const host = cfg.host;
     host.addEventListener('click', e => {
-      if(host.dataset.k !== 'gps') return;
+      if(!cfg.on()) return;
       const a = e.target.closest('[data-vta]');
       if(a){ const w = a.dataset.vta; if(w === 'reset'){ try{ localStorage.removeItem(KEY); }catch(x){} sort = null; } open = w === 'done' ? false : w === 'reset' ? true : !open; return redraw(); }
       const mv = e.target.closest('[data-vmv]');
@@ -6669,20 +6683,28 @@ let drawLeads = ()=>{};
       const th = e.target.closest('th[data-vtk]');
       if(th){ const k = th.dataset.vtk; sort = sort && sort.k === k ? {k, dir: -sort.dir} : {k, dir: 1}; redraw(); }
     });
-    host.addEventListener('keydown', e => { const th = e.target.closest('th[data-vtk]'); if(th && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); th.click(); } });
-    host.addEventListener('change', e => { const c = e.target.closest('input[data-vt]'); if(!c) return;
+    host.addEventListener('keydown', e => { if(!cfg.on()) return; const th = e.target.closest('th[data-vtk]'); if(th && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); th.click(); } });
+    host.addEventListener('change', e => { const c = cfg.on() && e.target.closest('input[data-vt]'); if(!c) return;
       const k = c.dataset.k, sel = load().filter(x => x !== k); if(c.checked) sel.push(k); else if(sort && sort.k === k) sort = null; save(sel); redraw(); });
-    host.addEventListener('dragstart', e => { const r = e.target.closest('[data-vtk]'); if(!r) return; drag = r.dataset.vtk; try{ e.dataTransfer.setData('text/plain', drag); }catch(x){} });
+    host.addEventListener('dragstart', e => { if(!cfg.on()) return; const r = e.target.closest('[data-vtk]'); if(!r) return; drag = r.dataset.vtk; try{ e.dataTransfer.setData('text/plain', drag); }catch(x){} });
     host.addEventListener('dragover', e => { if(drag && e.target.closest('[data-vtk]')) e.preventDefault(); });
-    host.addEventListener('drop', e => { const r = e.target.closest('[data-vtk]'); if(!r || !drag) return; e.preventDefault(); const f = drag; drag = null; move(f, r.dataset.vtk); });
+    host.addEventListener('drop', e => { if(!cfg.on()) return; const r = e.target.closest('[data-vtk]'); if(!r || !drag) return; e.preventDefault(); const f = drag; drag = null; move(f, r.dataset.vtk); });
     host.addEventListener('dragend', () => { drag = null; });
-    const xl = () => ({title: 'GPS', value: '', options: [['', 'All']], sheets: () => {
+    /* export = the ticked columns in the same order; groups(v) gives [[group name, vehicles]] */
+    const xl = (title, groups, options) => ({title, value: '', options: options || [['', 'All']], sheets: val => {
       const on = cols(), rows = [];
-      LISTS.gps.secs().forEach(g => sorted(g.vs).forEach(v => { const o = {_g: g.part + ' · ' + g.name}; on.forEach(k => { o[k] = bare(COL[k][2](v)); }); rows.push(o); }));
-      return [{name: 'GPS', title: 'GPS', sub: 'All', cols: on.map(k => [k, COL[k][1]]).concat([['_g', 'Group']]), rows}]; }});
-    return {table, tools, xl, close: () => { open = false; }};
+      groups(val).forEach(([g, vs]) => sorted(vs).forEach(v => { const o = {_g: g}; on.forEach(k => { o[k] = bare(COL[k][2](v)); }); rows.push(o); }));
+      return [{name: title.slice(0, 30), title, sub: ((options || []).find(x => x[0] === val) || [0, 'All'])[1], cols: on.map(k => [k, COL[k][1]]).concat([['_g', 'Group']]), rows}]; }});
+    return {table, tools, xl, close: () => { open = false; }, cols, label: k => COL[k] ? COL[k][1] : k, text: (v, k) => COL[k] ? bare(COL[k][2](v)) : '', sorted};
+    };
   })();
-  window.VT = VT;
+  window.VTmake = VTmake;
+  const VTL = {};
+  Object.entries({gps: ['plate','type','make','fleet','driver','site','gps'], diesel: ['plate','type','make','fleet','driver','sensorno','site'], tahseel: ['plate','type','make','fleet','tahseel','masar','site']}).forEach(([k, def]) => {
+    VTL[k] = VTmake({key: 'fala.vt.' + k, def, host: el('lBody'), on: () => el('lBody').dataset.k === k, redraw: () => sheet(k)});
+  });
+  window.VTL = VTL;
+  window.VTLX = k => VTL[k].xl(LISTS[k].title, () => LISTS[k].secs().map(g => [[g.part, g.name].filter(Boolean).join(' · '), g.vs]));
 
   function sheet(k){
     const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+(g.extra?0:g.vs.length),0);
@@ -6695,7 +6717,7 @@ let drawLeads = ()=>{};
         html += `<h2 class="lpart">${esc(g.part)} <span>${pn}</span></h2>`;
       }
       lastPart = g.part;
-      if(k === 'gps'){ html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}${VT.table(g.vs)}</div>`; continue; }
+      if(VTL[k]){ html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}${VTL[k].table(g.vs)}</div>`; continue; }
       html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}
         <div class="scroll"><table><thead><tr><th class="n">#</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
         <tbody>${g.vs.map((v,i)=>`<tr><td class="n sm">${i+1}</td>${rowOf(v).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -6707,13 +6729,13 @@ let drawLeads = ()=>{};
       <div class="phd"><b>FALA &middot; ${esc(L.title)}</b><span>${n} ${L.unit||'vehicles'} &middot; ${LONG.format(T0)}</span></div>
       <h2 class="lscr" style="margin-top:6px">${esc(L.title)} <span class="sm" style="font-weight:500">${n}</span></h2>
       <p class="cap">${esc(L.cap)}</p>
-      ${k === 'gps' ? VT.tools() : ''}
+      ${VTL[k] ? VTL[k].tools() : ''}
       ${html || '<p class="cap">Nothing to list.</p>'}
       ${foot?`<p class="sm lfoot">${foot}</p>`:''}`;
   }
 
   window.openLists = key => { if(key === 'finemonths'){ location.replace('#fines'); return; }
-    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } if(window.LISTNOW !== key) VT.close(); window.LISTNOW = key; el('lBody').dataset.k = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
+    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } if(window.LISTNOW !== key) Object.values(VTL).forEach(t => t.close()); window.LISTNOW = key; el('lBody').dataset.k = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
   setTimeout(() => ['gps','diesel','tahseel'].forEach(k => { const c = document.getElementById('cntL_' + k); try{ if(c && LISTS[k]) c.textContent = count(k); }catch(e){ console.warn('count', k, e); } }), 0);
 })();
 
@@ -7028,10 +7050,11 @@ function renderSettings(){
       <td>${p.status === 'archived' ? '<span class="pill p-crit">Archived</span>' : p.status === 'completed' ? '<span class="pill p-ok">Completed</span>' : 'Active'}</td><td class="n">${h ? h.hired : 0}</td></tr>`; };
   const view = (() => { const h = decodeURIComponent((location.hash || '').slice(1)); return h.startsWith('settings/') ? h.slice(9) : ''; })();
   const ICON = {
+    names: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
     places: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>',
     projects: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h8"/><path d="M9 21V6"/><path d="M2 6h19"/><path d="M5.5 6L9 3l9 3"/><path d="M3.5 6v3h3V6"/><path d="M18 6v6"/><path d="M16.5 12h3v3h-3z"/></svg>',
     users: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h2.5"/><path d="M17.001 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M19.001 15.5v1.5"/><path d="M19.001 21v1.5"/><path d="M22.032 17.25l-1.299 .75"/><path d="M17.27 20l-1.3 .75"/><path d="M15.97 17.25l1.3 .75"/><path d="M20.733 20l1.3 .75"/></svg>'};
-  const CARDS = [['users', 'Users', 'Add users, levels, passwords, switch off']];
+  const CARDS = [['users', 'Users', 'Add users, levels, passwords, switch off'], ['names', 'Export file names', 'Start of the name, date, number, category names']];
   const head = (t, extra) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px"><a class="btn" href="${view === 'places' || view === 'projects' ? '#map' : '#settings'}">&lsaquo; ${view === 'places' || view === 'projects' ? 'Map' : 'Settings'}</a><h2 style="margin:0">${t}</h2><span class="sm">Click a line to change it.</span><span style="flex:1"></span>${extra}</div>`;
   if(view === 'places'){
     root.innerHTML = head('Places &amp; Sites', '<button type="button" class="btn" id="plAddSite" style="background:var(--navy,#16315c);color:#fff">+ Add place</button>') + `
@@ -7044,6 +7067,8 @@ function renderSettings(){
     <div class="scroll"><table><thead><tr><th>Project</th><th>Place</th><th>Status</th><th class="n">Hired machines</th></tr></thead><tbody>
       ${prs.filter(p => p.status !== 'archived').map(prow).join('')}${prs.filter(p => p.status === 'archived').map(prow).join('')}</tbody></table></div>`;
     el('plAddProj').onclick = () => plProjectDialog(null);
+  }else if(view === 'names'){
+    namesPage(root, head('Export file names', '').replace(/<span[^>]*>Click a line to change it\.<\/span>/, ''));
   }else if(view === 'users'){
     root.innerHTML = head('Users', '<button type="button" class="btn" id="usAdd" style="background:var(--navy,#16315c);color:#fff">+ Add user</button>') + `<div class="scroll" id="usBox"><p class="sm">Loading…</p></div>`;
     el('usAdd').onclick = () => usDialog(null);
@@ -7057,6 +7082,65 @@ function renderSettings(){
     el('setXl').onclick = e => { if(e.target.closest('button')) return; homeExcel(); };
     el('homeXl').onclick = homeExcel;
   }
+}
+
+/* ---- Export file names (Admin), 29 Dec 2026 ---- */
+function namesPage(root, top){
+  if(window.MYROLE !== 'admin'){ root.innerHTML = top + '<p class="cap">Only the administrator can change the file names.</p>'; return; }
+  /* the name builder and the saved choice arrive just after the page: draw again when they do */
+  window.ffLoaded = () => { if(location.hash === '#settings/names') namesPage(root, top); };
+  if(!window.ffBuild){ setTimeout(window.ffLoaded, 200); return; }
+  const c = Object.assign({start:'FFReg', date:'ymd6', end:'_', cats:{}}, window.FFCFG), all = window.FF_CATS || [];
+  /* grouped like the menu, each line named as its page; anything new lands under Other */
+  const GROUPS = [['Renewals', [['Registration','Registration'],['Insurance','Insurance'],['Truck-Landside','Airport landside'],['Fujairah','Fujairah permit'],['FNRC','FNRC ticket'],['Driver-Licence','Driver licence'],['Driver-Landside','Driver landside'],['Airside-Permit','Airside permit'],['DCD','DCD'],['Hired-Landside','Hired in'],['Renewals','All renewals']]],
+    ['Records', [['Traffic-Fines','Traffic fines'],['Accidents','Accidents'],['Diesel','Diesel and hours'],['Service-Maintenance','Service and maintenance'],['Last-Service','Last service'],['Tyres','Tyres']]],
+    ['Trucks and lists', [['Truck-Tracker','Trucks page'],['GPS','GPS'],['Diesel-Sensors','Diesel sensors'],['Tahseel-Masar','Tahseel and Masar']]],
+    ['Fleet and people', [['Fleet','Fleet'],['Hired-In','Hired In'],['People','People'],['Project','Project (then its name)'],['Full-Registry','Full registry']]]];
+  const known = GROUPS.flatMap(g => g[1].map(x => x[0])), rest = all.filter(k => !known.includes(k));
+  if(rest.length) GROUPS[3][1].push(...rest.map(k => [k, k]));
+  const radio = (name, list, on) => `<div class="fnchips" role="radiogroup">${list.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}"${v === on ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+  const part = (id, t) => `<div class="fnpart"><b id="${id}"></b><small>${t}</small></div>`;
+  root.innerHTML = top + `<style>
+    .fncard{background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:14px;padding:16px 18px}
+    .fntop{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .fnname{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.fnpart{text-align:center}.fnpart b{display:block;font-size:22px;padding:6px 12px;border-radius:8px;background:var(--soft,#eef1f7);overflow-wrap:anywhere}.fnpart small{display:block;font-size:11px;font-weight:600;opacity:.65;margin-top:4px}
+    .fncap{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+    .fnin{font:inherit;font-size:14px;border:1px solid var(--line,#d5d2c8);border-radius:8px;padding:8px 10px;min-height:40px;width:100%;box-sizing:border-box;background:var(--card,#fff);color:inherit}
+    .fnchips{display:flex;flex-wrap:wrap;gap:8px}.fnchips label{position:relative;cursor:pointer}.fnchips input{position:absolute;opacity:0}.fnchips span{display:block;border:1px solid var(--line,#c9c6bb);border-radius:999px;padding:8px 14px;font-size:13px}.fnchips input:checked+span{background:var(--navy,#16315c);border-color:var(--navy,#16315c);color:#fff}.fnchips input:focus-visible+span{outline:3px solid #e0a100}
+    .fngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.fngrid h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+    .fnline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line,#efede7);font-size:14px}
+  </style>
+  <div class="fncard fntop">
+    <div class="fnname" id="fnEx">${part('fnP0', 'Start')}${part('fnP1', 'Category')}${part('fnP2', 'Date')}${part('fnP3', 'Number')}</div>
+    <label><span class="fncap">Start of the name</span><input id="fnStart" class="fnin" style="width:200px" maxlength="40" value="${esc(c.start)}"></label>
+    <div><span class="fncap">Date</span>${radio('fnDate', [['ymd6','261229'],['ymd8','20261229'],['dmy','29-12-2026'],['dMon','29Dec2026']], c.date)}</div>
+    <div><span class="fncap">Ending number</span>${radio('fnEnd', [['_','_01'],['-','-01'],['none','No number']], c.end)}</div>
+    <div style="display:flex;gap:10px;align-items:center"><span id="fnOk" role="status" class="sm"></span><button type="button" class="btn" id="fnSave" style="background:var(--navy,#16315c);color:#fff;padding:10px 30px">Save</button></div>
+  </div>
+  <div id="fnErr" role="alert" style="color:#b3261e;font-size:13px;margin:0 0 6px"></div>
+  <div class="fngrid">${GROUPS.map(([t, rows]) => `<div class="fncard"><h3>${t}</h3>${rows.map(([k, label]) => `<label class="fnline"><span>${esc(label)}</span><input class="fnin" data-cat="${esc(k)}" maxlength="40" placeholder="${esc(k)}" value="${esc((c.cats || {})[k] || k)}"></label>`).join('')}</div>`).join('')}</div>
+  <p class="sm" style="margin:10px 2px 0">Admin only. One choice for everyone.</p>`;
+  const pick = n => root.querySelector('input[name="' + n + '"]:checked').value;
+  const read = () => { const o = {start:el('fnStart').value.trim(), date:pick('fnDate'), end:pick('fnEnd'), cats:{}};
+    root.querySelectorAll('[data-cat]').forEach(x => { const v = x.value.trim(); if(v && v !== x.dataset.cat) o.cats[x.dataset.cat] = v; }); return o; };
+  const show = () => { const v = read(), iso = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+    /* each box shows one part, built by the same code that names the files */
+    const one = o => window.ffBuild(Object.assign({start:'', date:v.date, end:'none', cats:{}}, o), 'x', iso, 1);
+    const cat = window.ffBuild({start:'', end:'none', cats:v.cats}, 'Truck-Tracker', iso, 1).replace(/_[^_]*$/, '');
+    el('fnP0').textContent = one({start:v.start}).split('_').slice(0, -2).join('_') || '—';
+    el('fnP1').textContent = cat; el('fnP2').textContent = one({}).split('_').pop();
+    el('fnP3').textContent = v.end === 'none' ? '—' : v.end + '01';
+    el('fnEx').dataset.name = window.ffBuild(v, 'Truck-Tracker', iso, 1); el('fnOk').textContent = ''; };
+  root.querySelectorAll('#fnStart, [data-cat]').forEach(x => { x.oninput = show; });
+  root.querySelectorAll('input[type=radio]').forEach(x => { x.onchange = show; });
+  show();
+  el('fnSave').onclick = async () => {
+    const v = read(), b = el('fnSave'); b.disabled = true; el('fnErr').textContent = '';
+    const { error } = await sb.rpc('set_export_names', { p_value: v });
+    b.disabled = false;
+    if(error){ el('fnErr').textContent = error.message; return; }
+    window.FFCFG = v; el('fnOk').textContent = 'Saved';
+  };
 }
 
 /* ---- Users (Admin): the manage-users server function does the real work and checks the caller is an Admin ---- */
@@ -9070,9 +9154,7 @@ function paintDlg(){
     <div class="dlw-l">File</div>${pill('data-fmt="pdf"', S.fmt==='pdf', 'PDF')}${pill('data-fmt="xlsx"', S.fmt==='xlsx', 'Excel')}
     <div class="dlw-l">Which vehicles</div>${cur ? pill('data-sc="list"', S.scope==='list', 'This list: '+esc(cur)+' · '+nList) : ''}${pill('data-sc="all"', S.scope==='all', 'Whole fleet · '+nAll)}${pill('data-sc="pick"', S.scope==='pick', 'Choose classes'+(S.scope==='pick'?' · '+nSel:''))}
     ${S.scope==='pick' ? '<div class="cls">'+cls.map(c=>'<label><input type="checkbox" data-cl="'+esc(c[0])+'" '+(S.classes.has(c[0])?'checked':'')+'>'+esc(c[0])+' <span class="c">'+c[1]+'</span></label>').join('')+'</div>' : ''}
-    <div class="dlw-l">Include (plate is always there)</div>
-    ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>'
-      + (g[0]==='trailer' && S.inc.includes('trailer') ? '<div class="cls">'+g[2].map(c=>'<label><input type="checkbox" data-tsub="'+c[0]+'" '+(S.tsub.has(c[0])?'checked':'')+'>'+esc(c[1].replace(' expiry',''))+'</label>').join('')+'</div>' : '')).join('')}
+    <p class="sm" style="margin:10px 0 0">Columns: the ones ticked in Table settings, in the same order.</p>
     ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
     <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Export'}</button></div>`;
 }
@@ -9107,8 +9189,7 @@ async function go(){
   if(!rows.length){ S.err = 'No vehicles in that choice.'; paintDlg(); return; }
   S.busy = true; S.err = ''; paintDlg();
   try{
-    const cols = [['plate','Plate']]; if(names.length > 1) cols.push(['cls','Class']);
-    colsFor(S.inc).forEach(c=>cols.push(c));
+    const cols = F.table(rows); if(names.length > 1) cols.splice(1, 0, ['cls','Class']);
     const scopeName = S.scope==='all' ? 'Whole fleet' : names.length===1 ? names[0] : names.length + ' classes';
     const o = {title:'Fleet Registry', sub: scopeName + ' · ' + rows.length + ' vehicle' + (rows.length===1?'':'s') + ' · ' + dLong, cols, rows};
     const base = window.ffName('Fleet');
@@ -9264,19 +9345,32 @@ function open(c){
 }
 /* One file name for every download: FFReg_<category>_YYMMDD_NN (NN counts per device, per category, per day). */
 const FF_CAT = {'traffic fines':'Traffic-Fines','traffic fines by vehicle':'Traffic-Fines','fines and accidents per month':'Traffic-Fines','accidents':'Accidents','diesel and hours':'Diesel','service and maintenance':'Service-Maintenance','tyres on the vehicle now':'Tyres','tyre changes on record':'Tyres','tahseel cards and masar numbers':'Tahseel-Masar','last service and odometer':'Last-Service','diesel sensors':'Diesel-Sensors','gps':'GPS','hired in landside':'Hired-Landside','hired in landside passes':'Hired-Landside','renewals':'Renewals','registration':'Registration','insurance':'Insurance','airport landside':'Truck-Landside','fujaira permit':'Fujairah','fujairah permit':'Fujairah','fnrc wb ticket':'FNRC','driver licence':'Driver-Licence','driver landside':'Driver-Landside','airside driving permit':'Airside-Permit','dcd':'DCD','fleet registry':'Fleet','fleet':'Fleet','hired in':'Hired-In'};
+/* 29 Dec 2026: the parts of the name are chosen in Settings > Export file names (saved in the database, one choice for everyone) */
+const FF_DEF = {start:'FFReg', date:'ymd6', end:'_', cats:{}};
+const ffClean = t => String(t == null ? '' : t).trim().replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+const ffDate = (iso, f) => { const [y, m, d] = iso.split('-');
+  return f === 'ymd8' ? y + m + d : f === 'dmy' ? d + '-' + m + '-' + y : f === 'dMon' ? d + 'Mon'.replace('Mon', 'JanFebMarAprMayJunJulAugSepOctNovDec'.substr((m - 1) * 3, 3)) + y : y.slice(2) + m + d; };
+window.ffBuild = (cfg, cat, iso, n) => { const c = Object.assign({}, FF_DEF, cfg), cats = c.cats || {};
+  const base = /^Project-/.test(cat) && !cats[cat] ? ffClean(cats.Project || 'Project') + cat.slice(7) : ffClean(cats[cat] || cat);
+  return [ffClean(c.start), base, ffDate(iso, c.date)].filter(Boolean).join('_') + (c.end === 'none' ? '' : (c.end === '-' ? '-' : '_') + String(n).padStart(2, '0')); };
+window.FF_CATS = [...new Set(Object.values(FF_CAT).concat(['People', 'Truck-Tracker', 'Full-Registry', 'Project']))].sort();
 window.ffName = function(cat){
   const key = String(cat || '').toLowerCase().trim();
   const c = FF_CAT[key] || String(cat || 'Report').trim().replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const d = today().slice(2).replace(/-/g, ''), k = 'ffreg_' + c + '_' + d; let n = 1;
+  const iso = today(), k = 'ffreg_' + c + '_' + iso.slice(2).replace(/-/g, ''); let n = 1;
   try{ n = (parseInt(localStorage.getItem(k), 10) || 0) + 1; localStorage.setItem(k, String(n)); }catch(x){}
-  return 'FFReg_' + c + '_' + d + '_' + String(n).padStart(2, '0');
+  return window.ffBuild(window.FFCFG, c, iso, n);
 };
+(function ffLoad(n){
+  if(typeof sb === 'undefined' || window.MYROLE === undefined){ if(n < 80) setTimeout(() => ffLoad(n + 1), 500); return; }
+  (async () => { try{ const g = await sb.from('app_settings').select('*'); const r = !g.error && (g.data || []).find(x => x.key === 'export_names'); if(r){ window.FFCFG = r.value; if(window.ffLoaded) window.ffLoaded(); } }catch(x){} })();
+})(0);
 const noGuest = f => function(){ if(window.MYROLE === 'viewer') return; return f.apply(this, arguments); };
 window.DLW = {open: noGuest(open), savePdf: noGuest(savePdf), saveSheets: noGuest(saveSheets)};
 document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.target.closest('[data-fdl],.xlb [data-xla],.dl-b[data-a="xl"],#hDl,#homeXl,#uDl,#pjDl')){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
-  const kind = b.closest('.xlb').dataset.xlb, own = kind === 'list' && window.LISTNOW === 'gps' && window.VT ? window.VT.xl : (window.XLPAGE || {})[kind];
+  const kind = b.closest('.xlb').dataset.xlb, own = kind === 'list' && window.VTL && window.VTL[window.LISTNOW] ? () => window.VTLX(window.LISTNOW) : (window.XLPAGE || {})[kind];
   if(own){ const c = own(); return open({title:c.title, options:c.options, value:c.value, run:(fmt, v) => saveSheets(c.sheets(v), fmt)}); }
   const h = b.closest('section').querySelector('h2'), title = h ? h.firstChild.textContent.trim() : 'list';
   open({title, options:[['all', 'All'], ['now', 'Shown now']], value:'all', run:(fmt, v) => saveSheets(sheetsFor(kind, v === 'all'), fmt)});
@@ -9354,6 +9448,9 @@ const catOf = k => data().R.cats.find(c => c.name === PAGES[k][0]) || {};
 const itemsOf = k => data().R.items.filter(i => i.c === PAGES[k][0]);
 const needOf = k => catOf(k).opt === true ? 0 : itemsOf(k).filter(i => i.st === 'e' || i.st === 'so').length;
 let KEY = 'reg', ON = '';
+const VTR = {rec:{}};
+const cells0 = r => { const i = r.i, p = (ST.find(s => s[0] === i.st) || [])[3] || 'p-gap';
+  return {exp: i.e ? dmy(i.e) : (i.txt ? esc(i.txt) : dash), st: `<span class="pill ${p}">${left(i)}</span>`}; };
 
 window.rnStrip = o => {
   const R = 54, C = 2 * Math.PI * R, parts = o.tiles.slice(1), tot = parts.reduce((a, t) => a + t[1], 0);
@@ -9407,11 +9504,25 @@ function paint(){
       return ['', 'NA', 'N/A', 'NO', 'NONE', '-', '—'].includes(x.toUpperCase()) ? '' : esc(v.plate) + ' (' + esc(x) + ')'; }).filter(Boolean);
     if(extra.length) foot = `<p class="sm lfoot">Tag number on file, no FNRC ticket needed: ${extra.join(', ')}.</p>`; }
   const seas = c.opt === true;
+  let vt = null;
+  if(!person && window.VTmake){
+    const host = document.getElementById('pgRnw'), F = data().F, rec = new Map();
+    all.forEach(r => { if(F.vehicles[r.i.s]) rec.set(F.vehicles[r.i.s], r); });
+    VTR.rec[k] = rec;
+    vt = VTR[k] || (VTR[k] = window.VTmake({key:'fala.vt.rnw.' + k, host, on:() => KEY === k && location.hash.startsWith('#renewals/'), redraw:paint,
+      def:['plate', 'type', 'make'].concat(k === 'fnrc' ? ['fnrcno'] : [], ['site', 'xexp', 'xst']),
+      own:[['xexp', 'Expiry', v => { const r = VTR.rec[k].get(v); return r ? cells0(r).exp : dash; }, v => (VTR.rec[k].get(v) || {i:{}}).i.e || ''],
+           ['xst', 'Status', v => { const r = VTR.rec[k].get(v); return r ? cells0(r).st : dash; }, v => { const r = VTR.rec[k].get(v); return r && r.i.d != null ? String(100000 + r.i.d) : ''; }]]}));
+  }
+  const vehiclesOf = rs => rs.map(r => data().F.vehicles[r.i.s]).filter(Boolean);
+  if(vt) groups.forEach(g => { g[2] = vehiclesOf(g[1]); });
   document.getElementById('pgRnw').innerHTML = `${window.rnStrip({need:seas ? n('e') + n('so') : needOf(k), label:seas ? 'ending soon' : 'need action', on:ON, tiles, title:esc(title), xlb:'rnw'})}
     ${k === 'landside' || k === 'dland' ? window.rnSwitch(k) : ''}
-    ${groups.filter(g => g[1].length).map(table).join('') || '<p class="cap">Nothing to list.</p>'}${foot}`;
+    ${vt ? vt.tools() : ''}
+    ${groups.filter(g => g[1].length).map(g => vt ? `<div class="lsec">${g[0] ? `<h3>${esc(g[0])} <span class="sm">${g[1].length}</span></h3>` : ''}${vt.table(g[2])}</div>` : table(g)).join('') || '<p class="cap">Nothing to list.</p>'}${foot}`;
   window.XLPAGE = window.XLPAGE || {};
-  window.XLPAGE.rnw = () => ({title, value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
+  window.XLPAGE.rnw = () => vt ? vt.xl(title, v => { const rs = v ? all.filter(r => r.i.st === v) : all;
+      return [...new Set(rs.map(r => r.cls))].map(c => [c, vehiclesOf(rs.filter(r => r.cls === c))]); }, [['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']]) : ({title, value:'', options:[['', 'All'], ['e', 'Expired'], ['so', 'Due soon'], ['ok', 'Valid']],
     sheets:v => { const rs = v ? all.filter(r => r.i.st === v) : all;
       const head = [...document.querySelectorAll('#pgRnw .lsec thead tr')][0];
       if(head){ const shown = [...head.cells].filter(th => th.style.display !== 'none').map(th => th.textContent.replace(/[▲▼]/g, '').trim()).filter(x => x !== '#');
