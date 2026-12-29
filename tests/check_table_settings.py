@@ -1,4 +1,4 @@
-"""Lists > GPS: every detail offered, Show and Export ticks, order, sort, export columns (stub data)."""
+"""Lists > GPS: every detail offered, one tick per column (shown and exported), order, sort, export columns (stub data)."""
 import asyncio, re, sys
 from playwright.async_api import async_playwright
 STUB = open('tests/stub_admin.js', encoding='utf8').read().replace("const T={", "const T={red_flags:[],", 1)
@@ -17,20 +17,19 @@ async def main():
         if h != ['#', 'Plate', 'Type', 'Make', 'Driver', 'Site', 'GPS status']: bad.append(('default', h))
         await pg.screenshot(path='/tmp/mock/gps.png')
         await pg.click('[data-vta="open"]')
-        await pg.check('[data-vt="show"][data-k="year"]'); await pg.check('[data-vt="exp"][data-k="chassis"]'); await pg.uncheck('[data-vt="exp"][data-k="make"]')
-        h = await head()
-        if 'Year' not in h or 'Chassis no' in h or 'Make' not in h: bad.append(('show', h))
+        await pg.check('input[data-vt][data-k="year"]'); await pg.check('input[data-vt][data-k="chassis"]'); await pg.uncheck('input[data-vt][data-k="make"]')
+        want = ['#', 'Plate', 'Type', 'Driver', 'Site', 'GPS status', 'Year', 'Chassis no']
+        if await head() != want: bad.append(('tick', await head()))
+        await pg.click('[data-vmv="-1"][data-k="year"]'); await pg.drag_and_drop('.vtsel[data-vtk="driver"]', '.vtsel[data-vtk="type"]')
+        want = ['#', 'Plate', 'Driver', 'Type', 'Site', 'Year', 'GPS status', 'Chassis no']
+        if await head() != want: bad.append(('order', await head()))
         ex = await pg.evaluate("window.VT.xl().sheets()[0].cols.map(c=>c[1])")
-        if 'Chassis no' not in ex or 'Make' in ex or 'Year' in ex: bad.append(('export', ex))
+        if ex[:-1] != want[1:]: bad.append(('export', ex))
         await pg.screenshot(path='/tmp/mock/settings.png')
-        for k in await pg.eval_on_selector_all('[data-vt="show"]:not([disabled])', 'a=>a.map(x=>x.dataset.k)'):
-            await pg.check('[data-vt="show"][data-k="%s"]' % k)
-        h = await head()
-        if len(h) != 30: bad.append(('all columns', len(h), h))
-        await pg.screenshot(path='/tmp/mock/all.png')
-        await pg.drag_and_drop('[data-vtk="driver"].vtrow', '[data-vtk="site"].vtrow'); await pg.click('[data-vta="done"]')
-        h = await head()
-        if h.index('Driver') < h.index('Site') and False: bad.append(('order', h))
+        for k in await pg.eval_on_selector_all('.vtoff input', 'a=>a.map(x=>x.dataset.k)'):
+            await pg.check('input[data-vt][data-k="%s"]' % k)
+        if len(await head()) != 30: bad.append(('all columns', await head()))
+        await pg.click('[data-vta="done"]')
         await pg.click('th[data-vtk="plate"]')
         if '▲' not in (await head())[1]: bad.append('sort')
         await pg.click('#pgLists .xlb [data-xla]'); await pg.wait_for_timeout(300)

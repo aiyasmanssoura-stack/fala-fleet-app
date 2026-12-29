@@ -231,8 +231,18 @@ h1{margin:0}
 #pgLists table.vt th,#pgLists table.vt td{white-space:nowrap}
 #pgLists table.vt th{cursor:pointer}
 #pgLists .vtbox{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px 18px;margin:6px 0 14px}
-#pgLists .vtcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:20px;align-items:start}
-#pgLists .vth,#pgLists .vtrow{display:grid;grid-template-columns:1fr 46px 50px;align-items:center;justify-items:center}
+#pgLists .vtw{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+#pgLists .vtmine{width:320px;max-width:100%}
+#pgLists .vtcols{flex:1;min-width:240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;align-items:start}
+#pgLists .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px;font-weight:700}
+#pgLists .vtsel{display:flex;align-items:center;gap:8px;border:1px solid var(--ring);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:13px;min-height:36px;box-sizing:border-box}
+#pgLists .vtsel b{width:18px;font-weight:400;color:var(--ink2);font-size:12px}
+#pgLists .vtsel span{flex:1}
+#pgLists .vtsel em{font-style:normal;font-size:11px;color:var(--ink2)}
+#pgLists .vtsel button{font:inherit;cursor:pointer;width:30px;height:26px;border:1px solid var(--ring);border-radius:6px;background:var(--surface);color:inherit}
+#pgLists .vtsel button[disabled]{opacity:.3;cursor:default}
+#pgLists .vtsel i{font-style:normal;color:var(--ink2);cursor:grab}
+#pgLists .vtoff{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ring);font-size:13px;cursor:pointer}
 #pgLists .noex .vth,#pgLists .noex .vtrow{grid-template-columns:1fr 46px}
 #pgLists .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px}
 #pgLists .vth b,#pgLists .vtrow span{justify-self:start}
@@ -6586,7 +6596,7 @@ let drawLeads = ()=>{};
   const count = k => LISTS[k].count ? LISTS[k].count() : LISTS[k].secs().reduce((n,g)=>n+g.vs.length,0);
 
 
-  /* ===== Vehicle tables with every detail: Show and Export ticks (29 Dec 2026). First on Lists > GPS. ===== */
+  /* ===== Vehicle tables with every detail: one tick = shown and exported (29 Dec 2026). First on Lists > GPS. ===== */
   const VT = (() => {
     const role = () => window.MYROLE || '';
     const bare = h => { const d = document.createElement('div'); d.innerHTML = h; const t = d.textContent.replace(/\s+/g, ' ').trim(); return t === '—' ? '' : t; };
@@ -6607,51 +6617,52 @@ let drawLeads = ()=>{};
     const COL = {}; GROUPS.forEach(g => g[1].forEach(c => { COL[c[0]] = c; }));
     const DEF = ['plate', 'type', 'make', 'driver', 'site', 'gps'];
     const KEY = 'fala.vt.gps';
-    const load = () => { let s = null; try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){} s = s || {};
-      const all = Object.keys(COL); let order = (s.order || []).filter(k => COL[k]);
-      const base = DEF.concat(all.filter(k => !DEF.includes(k)));
-      base.forEach(k => { if(!order.includes(k)) order.push(k); });
-      order = ['plate'].concat(order.filter(k => k !== 'plate'));
-      return { order, show: s.show || DEF.slice(), exp: s.exp || DEF.slice() }; };
-    const save = s => { try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} };
-    const cols = (s, which) => s.order.filter(k => (k === 'plate' || s[which].includes(k)) && allowed(k));
+    /* the ticked columns, in his order; Plate is always first */
+    const load = () => { let s = null; try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+      const sel = s && Array.isArray(s.sel) ? s.sel.filter(k => COL[k]) : DEF;
+      return ['plate'].concat([...new Set(sel)].filter(k => k !== 'plate')); };
+    const save = sel => { try{ localStorage.setItem(KEY, JSON.stringify({sel})); }catch(e){} };
+    const cols = () => load().filter(allowed);
     let sort = null, open = false, drag = null;
     const sorted = vs => { if(!sort || !COL[sort.k]) return vs;
       return vs.map(v => [v, bare(COL[sort.k][2](v))]).sort((a, b) => (!a[1] - !b[1]) || a[1].localeCompare(b[1], 'en', {numeric: true}) * sort.dir).map(x => x[0]); };
-    const tick = (which, k, on, locked, lab) => `<input type="checkbox" data-vt="${which}" data-k="${k}" aria-label="${lab}" ${on ? 'checked' : ''}${locked ? ' disabled' : ''}>`;
-    function box(s){
-      const ex = role() !== 'viewer';
-      return `<div class="vtbox${ex ? '' : ' noex'}"><p class="sm" style="margin:0 0 10px">Show = on screen.${ex ? ' Export = in Excel / PDF.' : ''} Drag to change the order. Plate stays first.</p><div class="vtcols">${GROUPS.map(([g, list]) => `<div><div class="vth"><b>${g}</b><span>Show</span>${ex ? '<span>Export</span>' : ''}</div>${
-        list.filter(c => allowed(c[0])).sort((a, b) => s.order.indexOf(a[0]) - s.order.indexOf(b[0])).map(([k, l]) => { const lk = k === 'plate';
-          return `<div class="vtrow" data-vtk="${k}"${lk ? '' : ' draggable="true"'}><span><i aria-hidden="true">⋮⋮</i>${l}</span>${tick('show', k, lk || s.show.includes(k), lk, 'Show ' + l)}${ex ? tick('exp', k, lk || s.exp.includes(k), lk, 'Export ' + l) : ''}</div>`; }).join('')}</div>`).join('')}</div>
+    function box(){
+      const on = cols(), tick = (k, ch) => `<input type="checkbox" data-vt data-k="${k}" aria-label="${COL[k][1]}"${ch ? ' checked' : ''}${k === 'plate' ? ' disabled' : ''}>`;
+      const mine = on.map((k, i) => `<div class="vtsel"${k === 'plate' ? '' : ` data-vtk="${k}" draggable="true"`}><b>${i + 1}</b>${tick(k, true)}<span>${COL[k][1]}</span>${k === 'plate' ? '<em>stays first</em>'
+        : `<button type="button" data-vmv="-1" data-k="${k}" aria-label="Move ${COL[k][1]} up"${i === 1 ? ' disabled' : ''}>↑</button><button type="button" data-vmv="1" data-k="${k}" aria-label="Move ${COL[k][1]} down"${i === on.length - 1 ? ' disabled' : ''}>↓</button><i aria-hidden="true">⋮⋮</i>`}</div>`).join('');
+      const rest = GROUPS.map(([g, list]) => `<div><div class="vth">${g}</div>${list.filter(c => allowed(c[0]) && !on.includes(c[0])).map(([k, l]) => `<label class="vtoff">${tick(k, false)}${l}</label>`).join('')}</div>`).join('');
+      return `<div class="vtbox"><p class="sm" style="margin:0 0 10px">Ticked columns are shown on screen${role() !== 'viewer' ? ' and exported' : ''}, in the order on the left.</p>
+        <div class="vtw"><div class="vtmine"><div class="vth">Your columns, in order</div>${mine}</div><div class="vtcols">${rest}</div></div>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button type="button" class="btn" data-vta="reset">Reset</button><button type="button" class="btn" data-vta="done" style="background:var(--navy,#16315c);color:#fff">Done</button></div></div>`;
     }
     function table(vs){
-      const s = load(), on = cols(s, 'show');
+      const on = cols();
       return `<div class="scroll"><table class="vt"><thead><tr><th class="n">#</th>${on.map(k => `<th data-vtk="${k}" tabindex="0"${k === 'plate' ? '' : ' draggable="true"'}>${COL[k][1]}${sort && sort.k === k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
         <tbody>${sorted(vs).map((v, i) => `<tr><td class="n sm">${i + 1}</td>${on.map(k => `<td>${COL[k][2](v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
-    const tools = () => `<div style="display:flex;justify-content:flex-end;margin:4px 0"><button type="button" class="btn" data-vta="open" aria-expanded="${open}">⚙ Table settings</button></div>${open ? box(load()) : ''}`;
+    const tools = () => `<div style="display:flex;justify-content:flex-end;margin:4px 0"><button type="button" class="btn" data-vta="open" aria-expanded="${open}">⚙ Table settings</button></div>${open ? box() : ''}`;
     const redraw = () => { const y = scrollY; sheet('gps'); scrollTo(0, y); };
-    const move = (from, to) => { const s = load(); if(from === to || from === 'plate' || to === 'plate') return;
-      const a = s.order.indexOf(from), b = s.order.indexOf(to); s.order.splice(a, 1); s.order.splice(b, 0, from); save(s); redraw(); };
+    const move = (from, to) => { const sel = load(); if(from === to || from === 'plate' || to === 'plate') return;
+      const a = sel.indexOf(from), b = sel.indexOf(to); if(a < 0 || b < 0) return; sel.splice(a, 1); sel.splice(b, 0, from); save(sel); redraw(); };
     const host = el('lBody');
     host.addEventListener('click', e => {
       if(host.dataset.k !== 'gps') return;
       const a = e.target.closest('[data-vta]');
       if(a){ const w = a.dataset.vta; if(w === 'reset'){ try{ localStorage.removeItem(KEY); }catch(x){} sort = null; } open = w === 'done' ? false : w === 'reset' ? true : !open; return redraw(); }
+      const mv = e.target.closest('[data-vmv]');
+      if(mv){ const on = cols(), other = on[on.indexOf(mv.dataset.k) + (+mv.dataset.vmv)]; if(other) move(mv.dataset.k, other); return; }
       const th = e.target.closest('th[data-vtk]');
       if(th){ const k = th.dataset.vtk; sort = sort && sort.k === k ? {k, dir: -sort.dir} : {k, dir: 1}; redraw(); }
     });
     host.addEventListener('keydown', e => { const th = e.target.closest('th[data-vtk]'); if(th && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); th.click(); } });
     host.addEventListener('change', e => { const c = e.target.closest('input[data-vt]'); if(!c) return;
-      const s = load(), w = c.dataset.vt, k = c.dataset.k; s[w] = s[w].filter(x => x !== k); if(c.checked) s[w].push(k); save(s); redraw(); });
+      const k = c.dataset.k, sel = load().filter(x => x !== k); if(c.checked) sel.push(k); else if(sort && sort.k === k) sort = null; save(sel); redraw(); });
     host.addEventListener('dragstart', e => { const r = e.target.closest('[data-vtk]'); if(!r) return; drag = r.dataset.vtk; try{ e.dataTransfer.setData('text/plain', drag); }catch(x){} });
     host.addEventListener('dragover', e => { if(drag && e.target.closest('[data-vtk]')) e.preventDefault(); });
     host.addEventListener('drop', e => { const r = e.target.closest('[data-vtk]'); if(!r || !drag) return; e.preventDefault(); const f = drag; drag = null; move(f, r.dataset.vtk); });
     host.addEventListener('dragend', () => { drag = null; });
     const xl = () => ({title: 'GPS', value: '', options: [['', 'All']], sheets: () => {
-      const s = load(), on = cols(s, 'exp'), rows = [];
+      const on = cols(), rows = [];
       LISTS.gps.secs().forEach(g => sorted(g.vs).forEach(v => { const o = {_g: g.part + ' · ' + g.name}; on.forEach(k => { o[k] = bare(COL[k][2](v)); }); rows.push(o); }));
       return [{name: 'GPS', title: 'GPS', sub: 'All', cols: on.map(k => [k, COL[k][1]]).concat([['_g', 'Group']]), rows}]; }});
     return {table, tools, xl, close: () => { open = false; }};
