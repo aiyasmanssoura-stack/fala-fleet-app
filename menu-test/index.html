@@ -6566,7 +6566,7 @@ let drawLeads = ()=>{};
       secs:()=>[
         ...groups(OURS.filter(v=>v.gps==='Active'),'GPS active'),
         ...groups(OURS.filter(v=>v.gps==='UD Active'),'UD GPS (factory-fitted)'),
-        ...(OURS.some(v=>!hasGps(v)&&tracked(v)) ? [{part:'GPS not active', name:'', vs:OURS.filter(v=>!hasGps(v)&&tracked(v)), extra:true}] : []),
+        ...(OURS.some(v=>v.gps==='Not installed') ? [{part:'GPS not installed', name:'', vs:OURS.filter(v=>v.gps==='Not installed'), extra:true}] : []),
         ...gone(v=>hasGps(v)||tracked(v))],
       row:v=>{ const r=[plate(v),esc(v.type),txt(v.driver),txt(v.site)]; if(['admin','editor'].includes(window.MYROLE||'')){ const g=(window.APPGPS||{})[v._id]; r.push(g ? '<span class="pill '+(g.status==='online'?'p-ok':'p-gap')+'">'+(g.status==='online'?'Online':'Offline')+' &middot; '+(g.parking?'parked':(g.speed_kmh>0?'moving':'stopped'))+'</span>' : '<span class="dash">&mdash;</span>'); } return r; } },
     tahseel:{ title:'Tahseel cards and Masar numbers',
@@ -6611,7 +6611,7 @@ let drawLeads = ()=>{};
     const role = () => window.MYROLE || '';
     const bare = h => { const d = document.createElement('div'); d.innerHTML = h; const t = d.textContent.replace(/\s+/g, ' ').trim(); return t === '—' ? '' : t; };
     const fc = name => v => { const i = (window.FLEETCOLS || []).indexOf(name); return i < 0 ? dash : window.FLEETCELLS(v.plate)[i]; };
-    const gpsSt = v => { const g = (window.APPGPS || {})[v._id]; return g ? '<span class="pill ' + (g.status === 'online' ? 'p-ok' : 'p-gap') + '">' + (g.status === 'online' ? 'Online' : 'Offline') + ' &middot; ' + (g.parking ? 'parked' : (g.speed_kmh > 0 ? 'moving' : 'stopped')) + '</span>' : dash; };
+    const gpsSt = v => { if (v.gps === 'Not installed') return '<span class="pill p-gap">Not installed</span>'; const g = (window.APPGPS || {})[v._id]; return g ? '<span class="pill ' + (g.status === 'online' ? 'p-ok' : 'p-gap') + '">' + (g.status === 'online' ? 'Online' : 'Offline') + ' &middot; ' + (g.parking ? 'parked' : (g.speed_kmh > 0 ? 'moving' : 'stopped')) + '</span>' : dash; };
     const wb = v => { const d = (v.dates || []).find(x => x.k === 'FNRC WB tag'); return d && d.st === 'date' ? fmt.format(parse(d.v)) : dash; };
     const na = x => real(x) ? esc(x) : dash;
     const GROUPS = [

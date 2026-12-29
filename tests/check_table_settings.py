@@ -2,7 +2,7 @@
 import asyncio, re, sys
 from playwright.async_api import async_playwright
 STUB = open('tests/stub_admin.js', encoding='utf8').read().replace("const T={", "const T={red_flags:[],", 1)
-STUB = STUB.replace("const T={", "vehicles.slice(0,6).forEach(v=>{v.gps='Active'});vehicles[9].gps='No';vehicles[10].fleet_status='Out of fleet';vehicles[10].gps='Active';vehicles[11].sold_on='2026-12-15';vehicles[11].fleet_status='Out of fleet';vehicles[11].gps='Active';const gps_positions=[{vehicle_id:vehicles[9].id,status:'offline',parking:true}];const T={gps_positions,", 1)
+STUB = STUB.replace("const T={", "vehicles.slice(0,6).forEach(v=>{v.gps='Active'});vehicles[9].gps='Not installed';vehicles[10].fleet_status='Out of fleet';vehicles[10].gps='Active';vehicles[11].sold_on='2026-12-15';vehicles[11].fleet_status='Out of fleet';vehicles[11].gps='Active';const gps_positions=[{vehicle_id:vehicles[9].id,status:'offline',parking:true}];const T={gps_positions,", 1)
 async def main():
     bad = []
     async with async_playwright() as p:
@@ -17,7 +17,7 @@ async def main():
         if h != ['#', 'Plate', 'Type', 'Make', 'Fleet status', 'Driver', 'Site', 'GPS status']: bad.append(('default', h))
         await pg.screenshot(path='/tmp/mock/gps.png', full_page=True)
         body = await pg.inner_text('#lBody')
-        for w in ('GPS not active', 'Out of fleet and sold', 'Sold 15 Dec'):
+        for w in ('GPS not installed', 'Out of fleet and sold', 'Sold 15 Dec'):
             if w.lower() not in body.lower(): bad.append(('section', w))
         n = await pg.inner_text('#lBody .pbl .pbt b')
         if n != '6': bad.append(('count', n))
