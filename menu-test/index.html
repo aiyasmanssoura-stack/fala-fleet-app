@@ -6635,7 +6635,7 @@ let drawLeads = ()=>{};
         ['wb', 'FNRC WB', wb], ['equip', 'Equipment pass', fc('Equipment pass')], ['airside', 'Airside pass', fc('Airside pass')]]],
       ['Trailer', [['trreg', 'Trailer reg.', fc('Trailer reg.')], ['trins', 'Trailer insurance', fc('Trailer insurance')], ['trfuj', 'Trailer Fuj. permit', fc('Trailer Fuj. permit')], ['trother', 'Trailer other papers', fc('Trailer other papers')]]],
       ['Tag numbers', [['fnrcno', 'FNRC tag', v => na(tagv(v, 'FNRC Tag No.'))], ['sensorno', 'Sensor no.', v => na(tagv(v, 'Diesel Sensor No.'))], ['aber', 'Aber', fc('Aber')], ['tahseel', 'Tahseel', fc('Tahseel')], ['masar', 'Masar', fc('Masar')], ['rta', 'RTA Sharjah', fc('RTA Sharjah')]]]];
-    const allowed = k => k !== 'gps' || ['admin', 'editor'].includes(role());
+    const allowed = k => k !== 'gps' || ['admin', 'editor', 'manager'].includes(role());
     /* one set of settings per table: cfg = {key, def, host, on, redraw, own: [[key, label, cell, sortText]]} */
     return cfg => {
     const groups_ = cfg.own ? [['This page', cfg.own]].concat(GROUPS) : GROUPS;
