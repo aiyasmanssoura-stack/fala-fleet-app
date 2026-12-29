@@ -7059,7 +7059,7 @@ function renderSettings(){
       ${prs.filter(p => p.status !== 'archived').map(prow).join('')}${prs.filter(p => p.status === 'archived').map(prow).join('')}</tbody></table></div>`;
     el('plAddProj').onclick = () => plProjectDialog(null);
   }else if(view === 'names'){
-    namesPage(root, head('Export file names', ''));
+    namesPage(root, head('Export file names', '').replace(/<span[^>]*>Click a line to change it\.<\/span>/, ''));
   }else if(view === 'users'){
     root.innerHTML = head('Users', '<button type="button" class="btn" id="usAdd" style="background:var(--navy,#16315c);color:#fff">+ Add user</button>') + `<div class="scroll" id="usBox"><p class="sm">Loading…</p></div>`;
     el('usAdd').onclick = () => usDialog(null);
