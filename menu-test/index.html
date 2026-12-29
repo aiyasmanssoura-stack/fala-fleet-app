@@ -7041,10 +7041,11 @@ function renderSettings(){
       <td>${p.status === 'archived' ? '<span class="pill p-crit">Archived</span>' : p.status === 'completed' ? '<span class="pill p-ok">Completed</span>' : 'Active'}</td><td class="n">${h ? h.hired : 0}</td></tr>`; };
   const view = (() => { const h = decodeURIComponent((location.hash || '').slice(1)); return h.startsWith('settings/') ? h.slice(9) : ''; })();
   const ICON = {
+    names: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
     places: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>',
     projects: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h8"/><path d="M9 21V6"/><path d="M2 6h19"/><path d="M5.5 6L9 3l9 3"/><path d="M3.5 6v3h3V6"/><path d="M18 6v6"/><path d="M16.5 12h3v3h-3z"/></svg>',
     users: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h2.5"/><path d="M17.001 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M19.001 15.5v1.5"/><path d="M19.001 21v1.5"/><path d="M22.032 17.25l-1.299 .75"/><path d="M17.27 20l-1.3 .75"/><path d="M15.97 17.25l1.3 .75"/><path d="M20.733 20l1.3 .75"/></svg>'};
-  const CARDS = [['users', 'Users', 'Add users, levels, passwords, switch off']];
+  const CARDS = [['users', 'Users', 'Add users, levels, passwords, switch off'], ['names', 'Export file names', 'Start of the name, date, number, category names']];
   const head = (t, extra) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px"><a class="btn" href="${view === 'places' || view === 'projects' ? '#map' : '#settings'}">&lsaquo; ${view === 'places' || view === 'projects' ? 'Map' : 'Settings'}</a><h2 style="margin:0">${t}</h2><span class="sm">Click a line to change it.</span><span style="flex:1"></span>${extra}</div>`;
   if(view === 'places'){
     root.innerHTML = head('Places &amp; Sites', '<button type="button" class="btn" id="plAddSite" style="background:var(--navy,#16315c);color:#fff">+ Add place</button>') + `
@@ -7057,6 +7058,8 @@ function renderSettings(){
     <div class="scroll"><table><thead><tr><th>Project</th><th>Place</th><th>Status</th><th class="n">Hired machines</th></tr></thead><tbody>
       ${prs.filter(p => p.status !== 'archived').map(prow).join('')}${prs.filter(p => p.status === 'archived').map(prow).join('')}</tbody></table></div>`;
     el('plAddProj').onclick = () => plProjectDialog(null);
+  }else if(view === 'names'){
+    namesPage(root, head('Export file names', ''));
   }else if(view === 'users'){
     root.innerHTML = head('Users', '<button type="button" class="btn" id="usAdd" style="background:var(--navy,#16315c);color:#fff">+ Add user</button>') + `<div class="scroll" id="usBox"><p class="sm">Loading…</p></div>`;
     el('usAdd').onclick = () => usDialog(null);
@@ -7070,6 +7073,41 @@ function renderSettings(){
     el('setXl').onclick = e => { if(e.target.closest('button')) return; homeExcel(); };
     el('homeXl').onclick = homeExcel;
   }
+}
+
+/* ---- Export file names (Admin), 29 Dec 2026 ---- */
+function namesPage(root, top){
+  if(window.MYROLE !== 'admin'){ root.innerHTML = top + '<p class="cap">Only the administrator can change the file names.</p>'; return; }
+  /* the name builder and the saved choice arrive just after the page: draw again when they do */
+  window.ffLoaded = () => { if(location.hash === '#settings/names') namesPage(root, top); };
+  if(!window.ffBuild){ setTimeout(window.ffLoaded, 200); return; }
+  const c = Object.assign({start:'FFReg', date:'ymd6', end:'_', cats:{}}, window.FFCFG), cats = window.FF_CATS || [];
+  const f = 'font:inherit;padding:11px 12px;border:1px solid var(--line,#c9c6bb);border-radius:8px;min-height:44px;box-sizing:border-box;width:100%;background:var(--card,#fff);color:inherit';
+  const lab = (id, t, h) => `<label for="${id}" style="display:block"><span style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">${t}</span>${h}</label>`;
+  const opt = (v, t, on) => `<option value="${v}"${v === on ? ' selected' : ''}>${t}</option>`;
+  root.innerHTML = top + `<div style="max-width:720px"><div style="background:var(--soft,#f4f2ec);border-radius:10px;padding:12px 14px;margin-bottom:16px"><span class="sm">Example</span><br><b id="fnEx" style="font-size:18px;overflow-wrap:anywhere"></b></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+      ${lab('fnStart', 'Start of the name', `<input id="fnStart" style="${f}" maxlength="40" value="${esc(c.start)}">`)}
+      ${lab('fnDate', 'Date format', `<select id="fnDate" style="${f}">${[['ymd6','YYMMDD (261229)'],['ymd8','YYYYMMDD (20261229)'],['dmy','DD-MM-YYYY (29-12-2026)'],['dMon','DDMonYYYY (29Dec2026)']].map(a => opt(a[0], a[1], c.date)).join('')}</select>`)}
+      ${lab('fnEnd', 'Ending number', `<select id="fnEnd" style="${f}">${[['_','_01, _02 …'],['-','-01, -02 …'],['none','No number']].map(a => opt(a[0], a[1], c.end)).join('')}</select>`)}
+    </div>
+    <h3 style="margin:18px 0 8px">Category name for each export</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px">${cats.map((k, i) => lab('fnC' + i, k, `<input id="fnC${i}" data-cat="${esc(k)}" style="${f}" maxlength="40" placeholder="${esc(k)}" value="${esc((c.cats || {})[k] || k)}">`)).join('')}</div>
+    <div id="fnErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px;margin-top:8px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center"><span id="fnOk" role="status" class="sm"></span><button type="button" class="btn" id="fnSave" style="background:var(--navy,#16315c);color:#fff">Save</button></div></div>`;
+  const read = () => { const o = {start:el('fnStart').value.trim(), date:el('fnDate').value, end:el('fnEnd').value, cats:{}};
+    root.querySelectorAll('[data-cat]').forEach(x => { const v = x.value.trim(); if(v && v !== x.dataset.cat) o.cats[x.dataset.cat] = v; }); return o; };
+  const show = () => { el('fnEx').textContent = window.ffBuild(read(), 'Truck-Tracker', new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10), 1); el('fnOk').textContent = ''; };
+  root.firstElementChild && ['fnStart', 'fnDate', 'fnEnd'].forEach(id => { el(id).oninput = show; el(id).onchange = show; });
+  root.querySelectorAll('[data-cat]').forEach(x => { x.oninput = show; });
+  show();
+  el('fnSave').onclick = async () => {
+    const v = read(), b = el('fnSave'); b.disabled = true; el('fnErr').textContent = '';
+    const { error } = await sb.rpc('set_export_names', { p_value: v });
+    b.disabled = false;
+    if(error){ el('fnErr').textContent = error.message; return; }
+    window.FFCFG = v; el('fnOk').textContent = 'Saved';
+  };
 }
 
 /* ---- Users (Admin): the manage-users server function does the real work and checks the caller is an Admin ---- */
@@ -9277,13 +9315,26 @@ function open(c){
 }
 /* One file name for every download: FFReg_<category>_YYMMDD_NN (NN counts per device, per category, per day). */
 const FF_CAT = {'traffic fines':'Traffic-Fines','traffic fines by vehicle':'Traffic-Fines','fines and accidents per month':'Traffic-Fines','accidents':'Accidents','diesel and hours':'Diesel','service and maintenance':'Service-Maintenance','tyres on the vehicle now':'Tyres','tyre changes on record':'Tyres','tahseel cards and masar numbers':'Tahseel-Masar','last service and odometer':'Last-Service','diesel sensors':'Diesel-Sensors','gps':'GPS','hired in landside':'Hired-Landside','hired in landside passes':'Hired-Landside','renewals':'Renewals','registration':'Registration','insurance':'Insurance','airport landside':'Truck-Landside','fujaira permit':'Fujairah','fujairah permit':'Fujairah','fnrc wb ticket':'FNRC','driver licence':'Driver-Licence','driver landside':'Driver-Landside','airside driving permit':'Airside-Permit','dcd':'DCD','fleet registry':'Fleet','fleet':'Fleet','hired in':'Hired-In'};
+/* 29 Dec 2026: the parts of the name are chosen in Settings > Export file names (saved in the database, one choice for everyone) */
+const FF_DEF = {start:'FFReg', date:'ymd6', end:'_', cats:{}};
+const ffClean = t => String(t == null ? '' : t).trim().replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+const ffDate = (iso, f) => { const [y, m, d] = iso.split('-');
+  return f === 'ymd8' ? y + m + d : f === 'dmy' ? d + '-' + m + '-' + y : f === 'dMon' ? d + 'Mon'.replace('Mon', 'JanFebMarAprMayJunJulAugSepOctNovDec'.substr((m - 1) * 3, 3)) + y : y.slice(2) + m + d; };
+window.ffBuild = (cfg, cat, iso, n) => { const c = Object.assign({}, FF_DEF, cfg), cats = c.cats || {};
+  const base = /^Project-/.test(cat) && !cats[cat] ? ffClean(cats.Project || 'Project') + cat.slice(7) : ffClean(cats[cat] || cat);
+  return [ffClean(c.start), base, ffDate(iso, c.date)].filter(Boolean).join('_') + (c.end === 'none' ? '' : (c.end === '-' ? '-' : '_') + String(n).padStart(2, '0')); };
+window.FF_CATS = [...new Set(Object.values(FF_CAT).concat(['People', 'Truck-Tracker', 'Full-Registry', 'Project']))].sort();
 window.ffName = function(cat){
   const key = String(cat || '').toLowerCase().trim();
   const c = FF_CAT[key] || String(cat || 'Report').trim().replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const d = today().slice(2).replace(/-/g, ''), k = 'ffreg_' + c + '_' + d; let n = 1;
+  const iso = today(), k = 'ffreg_' + c + '_' + iso.slice(2).replace(/-/g, ''); let n = 1;
   try{ n = (parseInt(localStorage.getItem(k), 10) || 0) + 1; localStorage.setItem(k, String(n)); }catch(x){}
-  return 'FFReg_' + c + '_' + d + '_' + String(n).padStart(2, '0');
+  return window.ffBuild(window.FFCFG, c, iso, n);
 };
+(function ffLoad(n){
+  if(typeof sb === 'undefined' || window.MYROLE === undefined){ if(n < 80) setTimeout(() => ffLoad(n + 1), 500); return; }
+  (async () => { try{ const g = await sb.from('app_settings').select('*'); const r = !g.error && (g.data || []).find(x => x.key === 'export_names'); if(r){ window.FFCFG = r.value; if(window.ffLoaded) window.ffLoaded(); } }catch(x){} })();
+})(0);
 const noGuest = f => function(){ if(window.MYROLE === 'viewer') return; return f.apply(this, arguments); };
 window.DLW = {open: noGuest(open), savePdf: noGuest(savePdf), saveSheets: noGuest(saveSheets)};
 document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.target.closest('[data-fdl],.xlb [data-xla],.dl-b[data-a="xl"],#hDl,#homeXl,#uDl,#pjDl')){ e.preventDefault(); e.stopPropagation(); } }, true);
