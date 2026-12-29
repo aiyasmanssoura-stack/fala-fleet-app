@@ -230,25 +230,25 @@ h1{margin:0}
 #pgLists table.vt{table-layout:auto}
 #pgLists table.vt th,#pgLists table.vt td{white-space:nowrap}
 #pgLists table.vt th{cursor:pointer}
-:is(#pgLists,#pgFleet) .vtbox{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px 18px;margin:6px 0 14px}
-:is(#pgLists,#pgFleet) .vtw{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
-:is(#pgLists,#pgFleet) .vtmine{width:320px;max-width:100%}
-:is(#pgLists,#pgFleet) .vtcols{flex:1;min-width:240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;align-items:start}
-:is(#pgLists,#pgFleet) .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px;font-weight:700}
-:is(#pgLists,#pgFleet) .vtsel{display:flex;align-items:center;gap:8px;border:1px solid var(--ring);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:13px;min-height:36px;box-sizing:border-box}
-:is(#pgLists,#pgFleet) .vtsel b{width:18px;font-weight:400;color:var(--ink2);font-size:12px}
-:is(#pgLists,#pgFleet) .vtsel span{flex:1}
-:is(#pgLists,#pgFleet) .vtsel em{font-style:normal;font-size:11px;color:var(--ink2)}
-:is(#pgLists,#pgFleet) .vtsel button{font:inherit;cursor:pointer;width:30px;height:26px;border:1px solid var(--ring);border-radius:6px;background:var(--surface);color:inherit}
-:is(#pgLists,#pgFleet) .vtsel button[disabled]{opacity:.3;cursor:default}
-:is(#pgLists,#pgFleet) .vtsel i{font-style:normal;color:var(--ink2);cursor:grab}
-:is(#pgLists,#pgFleet) .vtoff{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ring);font-size:13px;cursor:pointer}
+:is(#pgLists,#pgFleet,.coltools) .vtbox{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px 18px;margin:6px 0 14px}
+:is(#pgLists,#pgFleet,.coltools) .vtw{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+:is(#pgLists,#pgFleet,.coltools) .vtmine{width:320px;max-width:100%}
+:is(#pgLists,#pgFleet,.coltools) .vtcols{flex:1;min-width:240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;align-items:start}
+:is(#pgLists,#pgFleet,.coltools) .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px;font-weight:700}
+:is(#pgLists,#pgFleet,.coltools) .vtsel{display:flex;align-items:center;gap:8px;border:1px solid var(--ring);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:13px;min-height:36px;box-sizing:border-box}
+:is(#pgLists,#pgFleet,.coltools) .vtsel b{width:18px;font-weight:400;color:var(--ink2);font-size:12px}
+:is(#pgLists,#pgFleet,.coltools) .vtsel span{flex:1}
+:is(#pgLists,#pgFleet,.coltools) .vtsel em{font-style:normal;font-size:11px;color:var(--ink2)}
+:is(#pgLists,#pgFleet,.coltools) .vtsel button{font:inherit;cursor:pointer;width:30px;height:26px;border:1px solid var(--ring);border-radius:6px;background:var(--surface);color:inherit}
+:is(#pgLists,#pgFleet,.coltools) .vtsel button[disabled]{opacity:.3;cursor:default}
+:is(#pgLists,#pgFleet,.coltools) .vtsel i{font-style:normal;color:var(--ink2);cursor:grab}
+:is(#pgLists,#pgFleet,.coltools) .vtoff{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ring);font-size:13px;cursor:pointer}
 #pgLists .noex .vth,#pgLists .noex .vtrow{grid-template-columns:1fr 46px}
-:is(#pgLists,#pgFleet) .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px}
-:is(#pgLists,#pgFleet) .vth b,:is(#pgLists,#pgFleet) .vtrow span{justify-self:start}
-:is(#pgLists,#pgFleet) .vth span{font-size:11px;color:var(--ink2)}
-:is(#pgLists,#pgFleet) .vtrow{padding:5px 0;border-bottom:1px solid var(--ring);font-size:13px}
-:is(#pgLists,#pgFleet) .vtrow i{font-style:normal;color:var(--ink2);margin-right:6px;cursor:grab}
+:is(#pgLists,#pgFleet,.coltools) .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px}
+:is(#pgLists,#pgFleet,.coltools) .vth b,:is(#pgLists,#pgFleet,.coltools) .vtrow span{justify-self:start}
+:is(#pgLists,#pgFleet,.coltools) .vth span{font-size:11px;color:var(--ink2)}
+:is(#pgLists,#pgFleet,.coltools) .vtrow{padding:5px 0;border-bottom:1px solid var(--ring);font-size:13px}
+:is(#pgLists,#pgFleet,.coltools) .vtrow i{font-style:normal;color:var(--ink2);margin-right:6px;cursor:grab}
 #pgLists th:first-child,#pgLists td:first-child{width:44px}
 #pgLists .phd{display:none}
 @page{size:A4 landscape;margin:12mm}
@@ -422,6 +422,15 @@ footer{color:var(--muted);font-size:11.5px;margin-top:34px;line-height:1.7;max-w
 .viewsw button.ic{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px}
 .coltools{position:relative;display:flex;justify-content:flex-end;margin:0 0 6px}
 .coltools[hidden]{display:none}
+.coltools{flex-wrap:wrap}
+.coltools .colpop.vtp{position:static;width:100%;flex-basis:100%;background:none;border:0;box-shadow:none;padding:0;max-height:none;text-align:left}
+.coltools .colpop.vtp[hidden]{display:none}
+.coltools .vtsel.drag{opacity:.45}
+.coltools .vtsel.over{background:var(--soft,#f1efe8)}
+/* small places: the box opens over the page on Trucks and Fines, and takes the full row on a hired list */
+#pgMap .coltools .colpop.vtp:not([hidden]),#pgFines .coltools .colpop.vtp:not([hidden]){position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:70px;width:min(1200px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto}
+#pgMap .coltools .colpop .vtbox,#pgFines .coltools .colpop .vtbox{margin:0;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+#pgHired #hList > .coltools:has(.colpop:not([hidden])){grid-column:1/-1;grid-row:auto}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;line-height:0}
 .coltools .colpop{top:calc(100% + 4px)}
 /* sortable tables + column picker (17 Nov 2026) */
@@ -1731,7 +1740,6 @@ html.noDl .dlbtn,html.noDl .btn[data-xla="open"],html.noDl #hDl,html.noDl #homeX
 #pgMap .uae .pin{cursor:pointer}
 #pgMap #siteDetail .sh{margin-top:6px}
 #pgMap .msite{overflow:auto;padding:8px 12px}
-#pgMap #siteDetail th:nth-child(n+5),#pgMap #siteDetail td:nth-child(n+5){display:none}
 #pgMap #siteDetail .sh{margin-top:0}
 /* Trucks page (21 Dec 2026): rings in one row, calendar and map side by side, the day board under them */
 #pgMap .mrings{padding:4px 8px}
@@ -6277,9 +6285,9 @@ let drawLeads = ()=>{};
     el('hFind').oninput = e => { q = e.target.value.trim().toLowerCase(); paintH(); };
     el('hDl').onclick = () => window.DLW && window.DLW.open({title:'Hired in', options:[['all','All'],['now','Shown now']], value:'all', run:(fmt, v) => {
       const r = v === 'now' ? shown() : mine, man = !window.NOMONEY;
-      return window.DLW.saveSheets([{name:'Hired in', title:'Hired in', sub:key,
+      return window.DLW.saveSheets(window.TSET([{name:'Hired in', title:'Hired in', sub:key,
         cols:[['p','Plate'],['t','Type'],['k','Make'],['f','Supplier'],['j','Project'],['o','Operator'],['d','Diesel'],['l','LPO']].concat(man ? [['r','Rate']] : []),
-        rows:r.map(m => ({p:m.plate, t:m.type, k:m.make||'', f:m.firm, j:m.proj, o:m.drv && m.drv.toUpperCase()!=='NA' ? m.drv : '', d:m.diesel ? (m.dieselOurs ? 'on us' : m.diesel) : '', l:m.lpo||'', r:m.rate||''}))}], fmt); }});
+        rows:r.map(m => ({p:m.plate, t:m.type, k:m.make||'', f:m.firm, j:m.proj, o:m.drv && m.drv.toUpperCase()!=='NA' ? m.drv : '', d:m.diesel ? (m.dieselOurs ? 'on us' : m.diesel) : '', l:m.lpo||'', r:m.rate||''}))}]), fmt); }});
     el('hvGrid').onclick = ()=>setView('grid');
     el('hvList').onclick = ()=>setView('list');
     paintH();
@@ -6636,6 +6644,11 @@ let drawLeads = ()=>{};
       ['Trailer', [['trreg', 'Trailer reg.', fc('Trailer reg.')], ['trins', 'Trailer insurance', fc('Trailer insurance')], ['trfuj', 'Trailer Fuj. permit', fc('Trailer Fuj. permit')], ['trother', 'Trailer other papers', fc('Trailer other papers')]]],
       ['Tag numbers', [['fnrcno', 'FNRC tag', v => na(tagv(v, 'FNRC Tag No.'))], ['sensorno', 'Sensor no.', v => na(tagv(v, 'Diesel Sensor No.'))], ['aber', 'Aber', fc('Aber')], ['tahseel', 'Tahseel', fc('Tahseel')], ['masar', 'Masar', fc('Masar')], ['rta', 'RTA Sharjah', fc('RTA Sharjah')]]]];
     const allowed = k => k !== 'gps' || ['admin', 'editor', 'manager'].includes(role());
+    const BY = {}; GROUPS.forEach(g => g[1].forEach(c => { BY[c[0]] = c; }));
+    window.VTX = {groups: () => GROUPS.map(g => [g[0], g[1].filter(c => c[0] !== 'plate' && allowed(c[0])).map(c => [c[0], c[1]])]),
+      find: t => { const V = (window.APPDATA && window.APPDATA.F.vehicles) || {}; if(V[t]) return t;
+        const m = String(t).replace(/\s*(HIGH|TRAILER)\b.*$/i, '').trim(); return V[m] ? m : ''; },
+      cell: (p, k) => { const v = window.APPDATA.F.vehicles[p]; try{ return v ? BY[k][2](v) : dash; }catch(e){ return dash; } }};
     /* one set of settings per table: cfg = {key, def, host, on, redraw, own: [[key, label, cell, sortText]]} */
     return cfg => {
     const groups_ = cfg.own ? [['This page', cfg.own]].concat(GROUPS) : GROUPS;
@@ -8480,7 +8493,8 @@ if(window.MYROLE === 'admin') homeRefreshLog();
     if(t==='grid'||t==='list'){ b.innerHTML = IC[t]; b.title = b.getAttribute('aria-label') || (t==='grid'?'Grid':'List'); b.setAttribute('aria-label', t==='grid'?'Grid':'List'); b.classList.add('ic'); }
   });
 
-  const WL = ['pgFleet','pgRenew','pgRnw','pgHired','pgFines','pgLists','pgSettings'];
+  const WL = ['pgFleet','pgRenew','pgRnw','pgHired','pgFines','pgLists','pgSettings','pgDsl','pgSvc','pgTyres','pgAcc','pgMap','pgProjects'];
+  const pageOf = t => t.closest(WL.map(x => '#' + x).join(','));
   const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
   const sorts = {};                                  // key -> {ci, dir}
   const lab = th => th.textContent.replace(/[▲▼]/g,'').replace(/\s+/g,' ').trim();
@@ -8488,8 +8502,10 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   const isFleetKey = k => k.indexOf('pgFleet|') === 0 && k.indexOf('¦Registration¦Insurance¦FNRC¦Masar¦') > 0;
   const isRnw = k => k.indexOf('pgRnw|') === 0;
   const rnwOff = () => (window.RNW_EXTRA || []).slice();
+  const MAPOFF = ['At site since','Driver since','Note'];
   const getHidden = k => { try{ let raw = localStorage.getItem('fala.cols.'+k);
       if(raw == null && isRnw(k)) return rnwOff();
+      if(raw == null && k.startsWith('pgMap|')) return MAPOFF.slice();   /* the Trucks list is narrow: these three start unticked */
       if(raw == null && isFleetKey(k)){ const kPrev = k.replace('¦Trailer¦Trailer reg.¦Trailer insurance¦Trailer Fuj. permit¦Trailer other papers','¦Reg. trailer'), rPrev = localStorage.getItem('fala.cols.'+kPrev);
         if(rPrev != null){ const a2 = JSON.parse(rPrev); return (Array.isArray(a2)?a2:[]).concat(['Trailer','Trailer reg.','Trailer insurance','Trailer Fuj. permit','Trailer other papers'].filter(x=>!(Array.isArray(a2)&&a2.includes(x)))); }
         const k12 = XH.reduce((a,h)=>a.split('¦'+h).join(''),k), r12 = localStorage.getItem('fala.cols.'+k12);
@@ -8508,16 +8524,39 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   const cellText = (r,ci) => { const c = r.cells[ci]; if(!c) return ''; return (c.dataset.sort != null ? c.dataset.sort : c.textContent).replace(/\s+/g,' ').trim(); };
 
   function candidates(){
-    return [...document.querySelectorAll('section[id] .scroll table')].filter(t=>{
-      const sec = t.closest('section[id]'); if(!sec || !WL.includes(sec.id)) return false;
-      if(t.closest('.panel,.card,#uTable') || t.classList.contains('vt')) return false;
-      if(sec.id==='pgFleet' && !t.closest('#fTable')) return false;
-      if(sec.id==='pgHired' && !t.closest('#hTable,#hFirmTable')) return false;
+    return [...document.querySelectorAll('.scroll table, .hmwrap table')].filter(t=>{
+      const sec = pageOf(t); if(!sec) return false;
+      if(t.classList.contains('vt') || (t.closest('.panel,.card,#uTable') && !['pgDsl','pgSvc','pgTyres'].includes(sec.id))) return false;
+      if(sec.id==='pgFleet') return false;
       const th = t.tHead && t.tHead.rows[0]; return !!th && th.cells.length >= 2 && t.tBodies.length > 0;
     });
   }
+  /* tables that list our own vehicles can show every vehicle detail (hired machines are not our vehicles) */
+  const OWNPAGES = ['pgFines','pgAcc','pgMap','pgProjects'];
+  const plain = l => String(l).toLowerCase().replace(/^driver \/ operator$/, 'driver').trim();
+  function augment(t){
+    const sec = pageOf(t);
+    if(t.dataset.nb === undefined){
+      const hs = [...t.tHead.rows[0].cells], labs = hs.map(lab), vi = labs.findIndex(l => /^(plate|vehicle)$/i.test(l));
+      if(vi >= 0 && OWNPAGES.includes(sec.id) && !window.VTX) return false;
+      t.dataset.nb = hs.length; t.dataset.vi = OWNPAGES.includes(sec.id) ? vi : -1;
+      if(+t.dataset.vi >= 0){ const have = labs.map(plain), x = [];
+        window.VTX.groups().forEach(([g, list]) => list.forEach(([k, l]) => { if(!have.includes(plain(l))) x.push([k, l, g]); }));
+        x.forEach(([k, l]) => { const th = document.createElement('th'); th.textContent = l; th.dataset.x = k; t.tHead.rows[0].appendChild(th); });
+        t.dataset.xg = JSON.stringify(x.map(e => e[2])); }
+    }
+    const nb = +t.dataset.nb, nx = t.tHead.rows[0].cells.length - nb;
+    if(nx) [...t.tBodies[0].rows].forEach(r => { if(r.dataset.vx) return; r.dataset.vx = '1';
+      if(r.cells.length === nb) [...t.tHead.rows[0].cells].filter(th => th.dataset.x).sort((a, b) => +a.dataset.oi - +b.dataset.oi).forEach(th => { const td = document.createElement('td'); td.dataset.x = th.dataset.x; r.appendChild(td); });
+      else { const c = [...r.cells].find(c => c.colSpan > 1); if(c) c.colSpan += nx; } });
+    return true;
+  }
   const origOf = t => { if(!t.dataset.orig){ const hs = [...t.tHead.rows[0].cells]; hs.forEach((th,i)=>{ th.dataset.oi = i; }); t.dataset.orig = JSON.stringify(hs.map(lab)); } return JSON.parse(t.dataset.orig); };
-  const keyOf = t => t.closest('section[id]').id + '|' + origOf(t).join('¦');
+  const keyOf = t => pageOf(t).id + '|' + origOf(t).slice(0, +t.dataset.nb).join('¦');
+  const getShown = k => { try{ const a = JSON.parse(localStorage.getItem('fala.colx.'+k)); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+  const setShown = (k,a) => { try{ localStorage.setItem('fala.colx.'+k, JSON.stringify(a)); }catch(e){} };
+  /* hidden columns of one table: the saved ones, plus every vehicle detail not ticked */
+  const hiddenOf = (t, key) => { const o = origOf(t), shown = getShown(key); return getHidden(key).concat(o.slice(+t.dataset.nb).filter(l => !shown.includes(l))); };
   const getOrder = k => { try{ const a = JSON.parse(localStorage.getItem('fala.colorder.'+k)); return Array.isArray(a)?a:null; }catch(e){ return null; } };
   const setOrder = (k,a) => { try{ if(a) localStorage.setItem('fala.colorder.'+k, JSON.stringify(a)); else localStorage.removeItem('fala.colorder.'+k); }catch(e){} };
   const nFixed = orig => orig[0] === '#' ? 2 : 1;          // the first column (and # before it) never moves
@@ -8541,9 +8580,10 @@ if(window.MYROLE === 'admin') homeRefreshLog();
 
   function sortBody(t, st){
     const tb = t.tBodies[0], rows = [...tb.rows];
-    if(rows.some(r=>r.cells.length===1 && r.cells[0].colSpan>1 && !r.classList.contains('secthead'))) return;   // "nothing here" row
+    if(rows.some(r=>r.cells.length===1 && r.cells[0].colSpan>1 && !r.matches('.secthead,.hmsec,.tgrp'))) return;   // "nothing here" row
     const blocks = []; let cur = null;
-    rows.forEach(r=>{ if(r.classList.contains('secthead') || !cur){ cur = {head: r.classList.contains('secthead') ? r : null, rows: []}; blocks.push(cur); } if(!r.classList.contains('secthead')) cur.rows.push(r); });
+    const isHead = r => r.matches('.secthead,.hmsec,.tgrp');
+    rows.forEach(r=>{ if(isHead(r) || !cur){ cur = {head: isHead(r) ? r : null, rows: []}; blocks.push(cur); } if(!isHead(r)) cur.rows.push(r); });
     const all = blocks.flatMap(b=>b.rows);
     const vals = all.map(r=>cellText(r, st.ci)).filter(s=>!empty(s));
     const share = f => vals.length && vals.filter(v=>f(v)!==null).length / vals.length >= .8;
@@ -8557,17 +8597,62 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       if(b.head) out.push(b.head); dec.forEach(x=>out.push(x.r));
     });
     out.forEach(r=>tb.appendChild(r));
-    if(lab(t.tHead.rows[0].cells[0]) === '#'){ let n = 0; [...tb.rows].forEach(r=>{ if(!r.classList.contains('secthead') && r.cells[0]) r.cells[0].textContent = ++n; }); }
+    if(lab(t.tHead.rows[0].cells[0]) === '#'){ let n = 0; [...tb.rows].forEach(r=>{ if(!r.matches('.secthead,.hmsec,.tgrp') && r.cells[0]) r.cells[0].textContent = ++n; }); }
   }
+
+  /* the same box as on the Lists: ticked columns in order on the left, the rest grouped on the right */
+  function panel(t, orig, want, hid){
+    const fx = nFixed(orig), nb = +t.dataset.nb, xg = JSON.parse(t.dataset.xg || '[]'), h = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const on = want.slice(fx).filter(oi => orig[oi] && !hid.includes(orig[oi]));
+    const tick = (oi, c, dis) => '<input type="checkbox" data-cc="'+oi+'" aria-label="'+h(orig[oi])+'"'+(c?' checked':'')+(dis?' disabled':'')+'>';
+    const mine = '<div class="vtsel"><b>1</b>'+tick(fx-1, true, true)+'<span>'+h(orig[fx-1])+'</span><em>stays first</em></div>'
+      + on.map((oi, i) => '<div class="vtsel corow" draggable="true" data-oi="'+oi+'"><b>'+(i+2)+'</b>'+tick(oi, true)+'<span>'+h(orig[oi])+'</span>'
+        + '<button type="button" data-cmv="-1" aria-label="Move '+h(orig[oi])+' up"'+(i?'':' disabled')+'>↑</button><button type="button" data-cmv="1" aria-label="Move '+h(orig[oi])+' down"'+(i<on.length-1?'':' disabled')+'>↓</button><i aria-hidden="true">⋮⋮</i></div>').join('');
+    const groups = {};
+    orig.forEach((l, oi) => { if(oi >= fx && l && hid.includes(l)) (groups[oi < nb ? 'This table' : xg[oi - nb]] ||= []).push('<label class="vtoff">'+tick(oi, false)+h(l)+'</label>'); });
+    return '<div class="vtbox"><p class="sm" style="margin:0 0 10px">Ticked columns are shown on screen'+(window.MYROLE !== 'viewer' ? ' and exported' : '')+', in the order on the left.</p>'
+      + '<div class="vtw"><div class="vtmine"><div class="vth">Your columns, in order</div>'+mine+'</div><div class="vtcols">'+Object.entries(groups).map(([g, l]) => '<div><div class="vth">'+g+'</div>'+l.join('')+'</div>').join('')+'</div></div>'
+      + '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button type="button" class="btn" data-creset>Reset</button><button type="button" class="btn" data-cdone style="background:var(--navy,#16315c);color:#fff">Done</button></div></div>';
+  }
+  /* what is shown is what is exported: a page's export takes the ticks and the order of its table */
+  /* a table heading and the export heading for the same thing are not always the same words */
+  const SAME = {pgFines:{'ticket date':['date'], fee:['aed']}, pgSvc:{odometer:['reading at oil change'], hours:['reading at oil change'], type:['type of service']},
+    pgTyres:{pos:['position'], date:['date','fitted']}};
+  window.TSET = sheets => {
+    const tables = candidates().filter(t => t.dataset.orig && t.offsetParent);
+    sheets.forEach(sh => {
+      let best = null, hits = 1;
+      const have = sh.cols.map(c => plain(c[1]));
+      const names = (t, l) => (SAME[pageOf(t).id] || {})[plain(l)] || [plain(l)];
+      tables.forEach(t => { const n = origOf(t).slice(0, +t.dataset.nb).filter(l => names(t, l).some(x => have.includes(x))).length; if(n > hits){ hits = n; best = t; } });
+      if(!best) return;
+      const orig = origOf(best), key = keyOf(best), hid = hiddenOf(best, key).flatMap(l => names(best, l)), order = wanted(orig, key).map(i => orig[i]);
+      const keyCol = sh.cols.find(c => /^(plate|vehicle)$/i.test(c[1]));
+      const inTable = c => order.findIndex(l => names(best, l).includes(plain(c[1])));
+      const fixed = sh.cols.filter(c => c[0] !== '_g' && (c === keyCol || inTable(c) < 0)), moved = sh.cols.filter(c => c !== keyCol && inTable(c) >= 0 && !hid.includes(plain(c[1])));
+      const extras = +best.dataset.vi >= 0 ? orig.slice(+best.dataset.nb).filter(l => !hid.includes(plain(l))) : [];
+      const xk = l => [...best.tHead.rows[0].cells].find(th => lab(th) === l).dataset.x;
+      extras.forEach(l => sh.rows.forEach(r => { const p = keyCol && window.VTX.find(String(r[keyCol[0]])); const d = document.createElement('div'); d.innerHTML = p ? window.VTX.cell(p, xk(l)) : ''; const v = d.textContent.trim(); r['x_' + xk(l)] = v === '—' ? '' : v; }));
+      const all = moved.concat(extras.map(l => ['x_' + xk(l), l])).sort((a, b) => inTable(a) - inTable(b));
+      sh.cols = fixed.concat(all, sh.cols.filter(c => c[0] === '_g'));
+    });
+    return sheets;
+  };
 
   function pass(){
     obs.disconnect();
     try{
       const seen = {}; const keep = new Set();
       candidates().forEach(t=>{
+        if(!augment(t)) return;
         const orig = origOf(t), key = keyOf(t), want = wanted(orig, key);
         [t.tHead.rows[0], ...t.tBodies[0].rows].forEach(r=>arrange(r, want));
-        const heads = [...t.tHead.rows[0].cells], hid = getHidden(key), st0 = sorts[key];
+        const heads = [...t.tHead.rows[0].cells], hid = hiddenOf(t, key), st0 = sorts[key];
+        /* fill the vehicle details that are on screen */
+        if(+t.dataset.vi >= 0){ const pi = heads.findIndex(h => +h.dataset.oi === +t.dataset.vi);
+          [...t.tBodies[0].rows].forEach(r => { if(r.cells.length !== heads.length) return; let p = null;
+            [...r.cells].forEach((c, i) => { if(!c.dataset.x || c.dataset.f || hid.includes(lab(heads[i]))) return;
+              if(p === null) p = window.VTX.find(r.cells[pi].textContent.trim()); c.innerHTML = p ? window.VTX.cell(p, c.dataset.x) : '<span class="dash">—</span>'; c.dataset.f = '1'; }); }); }
         const st = st0 ? {ci: heads.findIndex(h=>+h.dataset.oi===st0.oi), dir: st0.dir} : null;
         heads.forEach((th,i)=>{
           if(!th.dataset.lt){ th.dataset.lt = '1'; th.classList.add('sortable'); th.tabIndex = 0; th.insertAdjacentHTML('beforeend',' <span class="sa"></span>'); }
@@ -8578,30 +8663,20 @@ if(window.MYROLE === 'admin') homeRefreshLog();
         const labels = heads.map(lab);
         [t.tHead.rows[0], ...t.tBodies[0].rows].forEach(r=>{ if(r.cells.length !== heads.length) return;
           [...r.cells].forEach((c,i)=>{ const h = i>0 && labels[i] && hid.includes(labels[i]); if(h) c.style.display='none'; else if(c.style.display==='none') c.style.display=''; }); });
-        const box = t.closest('.scroll'), sk = key.split('|')[0] + '|' + key;
+        const box = t.closest('.scroll, .hmwrap'), sk = key.split('|')[0] + '|' + key;
         if(!seen[sk]){
           seen[sk] = 1; let bar = box.previousElementSibling;
           if(!(bar && bar.classList.contains('coltools') && bar.dataset.ck === key)){
             if(bar && bar.classList.contains('coltools')) bar.remove();
             bar = document.createElement('div'); bar.className = 'coltools'; bar.dataset.ck = key;
-            bar.innerHTML = (isFleetKey(key) ? '<button type="button" class="dlbtn" data-fdl>Export</button>' : '') + '<button type="button" class="btn iconbtn" data-gear aria-expanded="false" title="Choose columns" aria-label="Choose columns">'+IC.gear+'</button><div class="colpop" hidden></div>';
+            bar.innerHTML = '<button type="button" class="btn" data-gear aria-expanded="false">⚙ Table settings</button><div class="colpop vtp" hidden></div>';
             box.parentNode.insertBefore(bar, box);
           }
-          const pop = bar.querySelector('.colpop'), sig = JSON.stringify(want);
-          if(pop.dataset.sig !== sig){
-            pop.dataset.sig = sig; const fx = nFixed(orig), mv = want.slice(fx).filter(oi=>orig[oi]);
-            pop.innerHTML = (isFleetKey(key) || (isRnw(key) && rnwOff().length) ? '<div class="cview"><button type="button" data-cview="def">Default view</button><button type="button" data-cview="all">All details</button></div>' : '') + '<div class="cofix">'+(orig[fx-1]||'')+' stays first. Tick to show, drag or use the arrows to move.</div>'
-              + mv.map((oi,k)=>'<div class="corow" draggable="true" data-oi="'+oi+'"><span class="grip" aria-hidden="true">⋮⋮</span><label><input type="checkbox" data-cc="'+oi+'"> <span></span></label>'
-                + '<button type="button" class="cmv" data-cmv="-1" aria-label="Move left"'+(k===0?' disabled':'')+'>↑</button><button type="button" class="cmv" data-cmv="1" aria-label="Move right"'+(k===mv.length-1?' disabled':'')+'>↓</button></div>').join('')
-              + '<button type="button" class="btn" data-creset>Reset</button>';
-            pop.querySelectorAll('.corow').forEach(rw=>{ rw.querySelector('label span').textContent = orig[+rw.dataset.oi]; });
-            pop.querySelector('.cofix').textContent = (orig[fx-1]||'') + ' stays first. Tick to show; drag or use the arrows to move.';
-          }
+          const pop = bar.querySelector('.colpop'), sig = JSON.stringify([want, hid]);
+          bar.dataset.orig = t.dataset.orig; bar.dataset.nb = t.dataset.nb; bar.dataset.want = JSON.stringify(want);
+          if(pop.dataset.sig !== sig){ pop.dataset.sig = sig; pop.innerHTML = panel(t, orig, want, hid); }
           keep.add(bar);
           bar.hidden = !!box.closest('[hidden]') || box.hidden;
-          bar.querySelectorAll('input[data-cc]').forEach(cb=>{ cb.checked = !hid.includes(orig[+cb.dataset.cc]); });
-          if(isFleetKey(key) || isRnw(key)){ const off = isRnw(key) ? rnwOff() : DEFOFF, isDef = off.length === hid.length && off.every(x=>hid.includes(x)), isAll = !hid.length;
-            bar.querySelectorAll('[data-cview]').forEach(b=>b.classList.toggle('on', b.dataset.cview==='all' ? isAll : isDef)); }
         }
       });
       document.querySelectorAll('.coltools').forEach(b=>{ if(!keep.has(b)) b.remove(); });
@@ -8618,12 +8693,13 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       const t = th.closest('table'), key = keyOf(t), oi = +th.dataset.oi, st = sorts[key];
       sorts[key] = (st && st.oi===oi) ? {oi, dir:-st.dir} : {oi, dir:1}; pass(); return; }
     const g = e.target.closest('[data-gear]');
-    document.querySelectorAll('.coltools .colpop').forEach(p=>{ if(!g || p.parentNode !== g.parentNode) p.hidden = true; });
+    if(e.target.closest('[data-cdone]')){ e.target.closest('.colpop').hidden = true; return; }
+    if(!e.target.closest('.colpop')) document.querySelectorAll('.coltools .colpop').forEach(p=>{ if(!g || p.parentNode !== g.parentNode) p.hidden = true; });
     if(g){ const p = g.parentNode.querySelector('.colpop'); p.hidden = !p.hidden; g.setAttribute('aria-expanded', !p.hidden); return; }
     const rs = e.target.closest('[data-creset]');
     const cv = e.target.closest('[data-cview]');
     if(cv){ const bar = cv.closest('.coltools'), k = bar.dataset.ck; setHidden(k, cv.dataset.cview==='all' ? [] : isRnw(k) ? rnwOff() : DEFOFF.slice()); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
-    if(rs){ const bar = rs.closest('.coltools'), k = bar.dataset.ck; setHidden(k, isFleetKey(k) ? DEFOFF.slice() : isRnw(k) ? rnwOff() : []); setOrder(k, null); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
+    if(rs){ const bar = rs.closest('.coltools'), k = bar.dataset.ck; setHidden(k, isRnw(k) ? rnwOff() : k.startsWith('pgMap|') ? MAPOFF.slice() : []); setShown(k, []); setOrder(k, null); delete sorts[k]; pass(); bar.querySelector('.colpop').hidden = false; return; }
     const mvb = e.target.closest('[data-cmv]');
     if(mvb){ const bar = mvb.closest('.coltools'), rows = [...bar.querySelectorAll('.corow')], i = rows.indexOf(mvb.closest('.corow')), j = i + (+mvb.dataset.cmv);
       if(j < 0 || j >= rows.length) return; const ids = rows.map(r=>+r.dataset.oi); [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -8631,8 +8707,10 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       const again = pp.querySelector('.corow[data-oi="'+ids[j]+'"] [data-cmv="'+mvb.dataset.cmv+'"]'); if(again && !again.disabled) again.focus(); }
   });
   function saveOrderFrom(bar, ids){
-    const key = bar.dataset.ck, orig = key.slice(key.indexOf('|')+1).split('¦');
-    setOrder(key, ids.map(oi=>orig[oi])); pass();
+    /* ids = the ticked columns in their new order; the unticked ones keep their places */
+    const key = bar.dataset.ck, orig = JSON.parse(bar.dataset.orig), full = JSON.parse(bar.dataset.want).slice(nFixed(orig));
+    let n = 0; const next = full.map(oi => ids.includes(oi) ? ids[n++] : oi);
+    setOrder(key, next.map(oi=>orig[oi])); pass();
   }
   /* drag a row of the gear menu to a new place */
   let dragRow = null;
@@ -8648,9 +8726,11 @@ if(window.MYROLE === 'admin') homeRefreshLog();
     saveOrderFrom(bar, ids); bar.querySelector('.colpop').hidden = false; });
   document.addEventListener('change', e=>{
     const cb = e.target.closest('input[data-cc]'); if(!cb) return;
-    const bar = cb.closest('.coltools'), key = bar.dataset.ck, labels = key.slice(key.indexOf('|')+1).split('¦');
-    const hid = [...bar.querySelectorAll('input[data-cc]')].filter(x=>!x.checked).map(x=>labels[+x.dataset.cc]);
-    setHidden(key, hid); const st = sorts[key]; if(st && hid.includes(labels[st.oi])) delete sorts[key]; pass(); bar.querySelector('.colpop').hidden = false;
+    const bar = cb.closest('.coltools'), key = bar.dataset.ck, orig = JSON.parse(bar.dataset.orig), nb = +bar.dataset.nb, oi = +cb.dataset.cc, l = orig[oi];
+    if(oi < nb) setHidden(key, getHidden(key).filter(x => x !== l).concat(cb.checked ? [] : [l]));
+    else setShown(key, getShown(key).filter(x => x !== l).concat(cb.checked ? [l] : []));
+    if(cb.checked){ const fx = nFixed(orig); setOrder(key, JSON.parse(bar.dataset.want).slice(fx).filter(i => i !== oi).concat(oi).map(i => orig[i])); }
+    const st = sorts[key]; if(st && !cb.checked && st.oi === oi) delete sorts[key]; pass(); bar.querySelector('.colpop').hidden = false;
   });
   document.addEventListener('keydown', e=>{ const th = e.target.closest && e.target.closest('th.sortable'); if(th && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); th.click(); } });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.querySelectorAll('.coltools .colpop').forEach(p=>p.hidden=true); });
@@ -9371,9 +9451,9 @@ document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.tar
 document.addEventListener('click', e => {
   const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
   const kind = b.closest('.xlb').dataset.xlb, own = kind === 'list' && window.VTL && window.VTL[window.LISTNOW] ? () => window.VTLX(window.LISTNOW) : (window.XLPAGE || {})[kind];
-  if(own){ const c = own(); return open({title:c.title, options:c.options, value:c.value, run:(fmt, v) => saveSheets(c.sheets(v), fmt)}); }
+  if(own){ const c = own(); return open({title:c.title, options:c.options, value:c.value, run:(fmt, v) => saveSheets(window.TSET(c.sheets(v)), fmt)}); }
   const h = b.closest('section').querySelector('h2'), title = h ? h.firstChild.textContent.trim() : 'list';
-  open({title, options:[['all', 'All'], ['now', 'Shown now']], value:'all', run:(fmt, v) => saveSheets(sheetsFor(kind, v === 'all'), fmt)});
+  open({title, options:[['all', 'All'], ['now', 'Shown now']], value:'all', run:(fmt, v) => saveSheets(window.TSET(sheetsFor(kind, v === 'all')), fmt)});
 });
 new MutationObserver(fill).observe(document.body, {childList:true, subtree:true});
 fill();

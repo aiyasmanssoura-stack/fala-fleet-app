@@ -8,7 +8,7 @@ page = sys.argv[1] if len(sys.argv) > 1 else 'menu-test/index.html'
 shot = sys.argv[2] if len(sys.argv) > 2 else ''
 SRC = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stub_admin.js'), encoding='utf8').read().replace('latitude:', 'lat:').replace('longitude:', 'lng:')
 bad, errs = [], []
-Q = "()=>({tiles:[...document.querySelectorAll('#hTiles span')].map(s=>s.innerText.replace(/\\s+/g,' ')),strip:[...document.querySelectorAll('#hMstrip button')].map(b=>b.innerText.replace(/\\s+/g,' ')),sec:[...document.querySelectorAll('#hMbox .hmsec')].map(r=>r.innerText),rows:document.querySelectorAll('#hMbox .hmrow').length,head:[...document.querySelectorAll('#hMbox th')].map(t=>t.innerText),cap:document.getElementById('hMcap').innerText})"
+Q = "()=>({tiles:[...document.querySelectorAll('#hTiles span')].map(s=>s.innerText.replace(/\\s+/g,' ')),strip:[...document.querySelectorAll('#hMstrip button')].map(b=>b.innerText.replace(/\\s+/g,' ')),sec:[...document.querySelectorAll('#hMbox .hmsec')].map(r=>r.innerText),rows:document.querySelectorAll('#hMbox .hmrow').length,head:[...document.querySelectorAll('#hMbox th')].map(t=>t.innerText.trim()),cap:document.getElementById('hMcap').innerText})"
 with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport={'width': 1300, 'height': 900})
     g.on('pageerror', lambda e: errs.append(str(e)))
