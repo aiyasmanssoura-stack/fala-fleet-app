@@ -227,6 +227,28 @@ h1{margin:0}
 #pgLists .pill.p-ok{background:var(--good-w);color:var(--good-ink)}
 #pgLists .lfoot{margin-top:14px}
 #pgLists table{table-layout:fixed}
+#pgLists table.vt{table-layout:auto}
+#pgLists table.vt th,#pgLists table.vt td{white-space:nowrap}
+#pgLists table.vt th{cursor:pointer}
+#pgLists .vtbox{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px 18px;margin:6px 0 14px}
+#pgLists .vtw{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+#pgLists .vtmine{width:320px;max-width:100%}
+#pgLists .vtcols{flex:1;min-width:240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;align-items:start}
+#pgLists .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px;font-weight:700}
+#pgLists .vtsel{display:flex;align-items:center;gap:8px;border:1px solid var(--ring);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:13px;min-height:36px;box-sizing:border-box}
+#pgLists .vtsel b{width:18px;font-weight:400;color:var(--ink2);font-size:12px}
+#pgLists .vtsel span{flex:1}
+#pgLists .vtsel em{font-style:normal;font-size:11px;color:var(--ink2)}
+#pgLists .vtsel button{font:inherit;cursor:pointer;width:30px;height:26px;border:1px solid var(--ring);border-radius:6px;background:var(--surface);color:inherit}
+#pgLists .vtsel button[disabled]{opacity:.3;cursor:default}
+#pgLists .vtsel i{font-style:normal;color:var(--ink2);cursor:grab}
+#pgLists .vtoff{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ring);font-size:13px;cursor:pointer}
+#pgLists .noex .vth,#pgLists .noex .vtrow{grid-template-columns:1fr 46px}
+#pgLists .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px}
+#pgLists .vth b,#pgLists .vtrow span{justify-self:start}
+#pgLists .vth span{font-size:11px;color:var(--ink2)}
+#pgLists .vtrow{padding:5px 0;border-bottom:1px solid var(--ring);font-size:13px}
+#pgLists .vtrow i{font-style:normal;color:var(--ink2);margin-right:6px;cursor:grab}
 #pgLists th:first-child,#pgLists td:first-child{width:44px}
 #pgLists .phd{display:none}
 @page{size:A4 landscape;margin:12mm}
@@ -4024,6 +4046,37 @@ let drawLeads = ()=>{};
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hp]'); if(b) openHiredPass(b.dataset.plate, b.dataset.hp); });
 
+  /* ================= HIRED IN: CHASE / SHOW ONLY / NOT APPLICABLE ============= */
+  function openHiredModes(plate){
+    const m = ((window.APPDATA.HIRE || {}).rows || []).find(r => r.plate === plate); if(!m || document.getElementById('chgDlg')) return;
+    const ITEMS = [['pass', 'amia', 'AMIA landside pass'], ['dpass', 'dpass', 'Driver (name and AMIA pass)']];
+    const el2 = document.createElement('div'); el2.id = 'chgDlg';
+    el2.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+    const fld = 'font:inherit;padding:9px 10px;border:1px solid var(--line,#c9c6bb);border-radius:8px;min-height:44px;width:180px;background:var(--card,#fff);color:inherit';
+    el2.innerHTML = `<div role="dialog" aria-modal="true" style="width:min(520px,100%);background:var(--card,#fff);color:var(--ink,inherit);border-radius:16px;border:1px solid var(--line,#d9d6cc);padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+      <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Expiry dates</div><h2 style="margin:4px 0 0;font-size:22px">${esc(m.plate)}</h2></div>
+      ${ITEMS.map(([k, , lab]) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><label for="hm_${k}" style="font-weight:600;font-size:14px">${lab}</label>
+        <select id="hm_${k}" style="${fld}">${[['chase', 'Chase'], ['show', 'Show only'], ['hide', 'Not applicable']].map(o => `<option value="${o[0]}"${m.mode[k] === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>`).join('')}
+      <div id="chgErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" id="chgX">Cancel</button>
+        <button type="button" class="btn" id="chgOk" style="background:var(--navy,#16315c);color:#fff">Save</button></div></div>`;
+    document.body.appendChild(el2);
+    const close = () => el2.remove(), err = document.getElementById('chgErr');
+    el2.addEventListener('click', e => { if(e.target === el2) close(); });
+    document.getElementById('chgX').onclick = close;
+    document.getElementById('chgOk').onclick = async () => {
+      const ch = {}, next = {};
+      ITEMS.forEach(([k, item]) => { const v = document.getElementById('hm_' + k).value; next[k] = v; if(v !== m.mode[k]) ch[item] = v === m.prefDef ? null : v; });
+      if(!Object.keys(ch).length){ close(); return; }
+      const btn = document.getElementById('chgOk'); btn.disabled = true; btn.textContent = 'Saving…';
+      const { error } = await sb.rpc('set_paper_prefs', { p_vehicle: m.vid, p_prefs: ch });
+      if(error){ err.textContent = error.message; btn.disabled = false; btn.textContent = 'Save'; return; }
+      ((window.APPDATA.HIRE || {}).rows || []).forEach(r => { if(r.vid === m.vid) r.mode = Object.assign({}, next); });
+      close(); window.openHired('card', m.plate);
+    };
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hpm]'); if(b) openHiredModes(b.dataset.hpm); });
+
   /* ================= HIRED IN: CHANGE THE DRIVER'S NAME (18 Nov 2026) ============
      A small window with only the name. It saves through edit_machine_details like Machine details > Edit,
      sending every other value unchanged, so nothing else moves, and the change is written to the change log. */
@@ -4081,7 +4134,8 @@ let drawLeads = ()=>{};
       .map(m => m.nowProj && m.nowProj !== m.proj ? Object.assign({}, m, {proj: m.nowProj}) : m); };
     const drvName = m => (m.drv && m.drv.toUpperCase() !== 'NA') ? m.drv : '';
     const stOf = p => { if(!p || !p.exp) return {s: 'missing', d: null}; const d = until(p.exp); return {s: d < 0 ? 'expired' : d <= WARN ? 'soon' : 'valid', d}; };
-    const items = m => KIND.filter(k => k === 'pass' || drvName(m)).map(k => Object.assign({k, p: m[k]}, stOf(m[k]))).filter(i => i.s !== 'missing' || HP_REQ(m));
+    const chased = (m, k) => ((m.mode || {})[k] || 'chase') === 'chase';
+    const items = m => KIND.filter(k => chased(m, k) && (k === 'pass' || drvName(m))).map(k => Object.assign({k, p: m[k]}, stOf(m[k]))).filter(i => i.s !== 'missing' || HP_REQ(m));
     let VIEW = 'own', F = {proj: '', sup: '', show: 'both', st: ''};
     function chaseCount(){ let n = 0; rows().forEach(m => items(m).forEach(i => { if(i.s !== 'valid') n++; })); return n; }
     function head(){
@@ -4101,7 +4155,8 @@ let drawLeads = ()=>{};
       list = list.filter(m => { const it = items(m).filter(i => kinds.includes(i.k)); return it.length && (!F.st || it.some(i => i.s === F.st)); });
       list.sort((a, b) => { const w = m => Math.min(...items(m).filter(i => kinds.includes(i.k)).map(i => ORD[i.s])); return w(a) - w(b) || (a.plate < b.plate ? -1 : 1); });
       const sel = (id, opts, v) => `<select id="${id}" style="font:inherit;padding:8px 10px;border:1px solid var(--line,#c9c6bb);border-radius:8px;background:var(--card,#fff);color:inherit">${opts.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
-      const cell = (m, k) => { const i = items(m).find(x => x.k === k); if(!i) return k === 'dpass' && !drvName(m) ? '<span class="dash">not named</span>' : (HP_REQ(m) ? '' : '<span class="dash">optional</span>') + (CAN() && !HP_REQ(m) && (k === 'pass' || drvName(m)) ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">Enter date</button>` : ''); const dim = !kinds.includes(k) ? 'opacity:.45;' : '';
+      const cell = (m, k) => { if(!chased(m, k)){ const p = m[k]; return m.mode[k] === 'show' && p && p.exp ? `<span class="sm">${fmt.format(parse(p.exp))} · not chased</span>` : '<span class="dash">not applicable</span>'; }
+        const i = items(m).find(x => x.k === k); if(!i) return k === 'dpass' && !drvName(m) ? '<span class="dash">not named</span>' : (HP_REQ(m) ? '' : '<span class="dash">optional</span>') + (CAN() && !HP_REQ(m) && (k === 'pass' || drvName(m)) ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">Enter date</button>` : ''); const dim = !kinds.includes(k) ? 'opacity:.45;' : '';
         return `<span style="${dim}">${pill(i)}</span>${CAN() ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">${i.s === 'missing' ? 'Enter date' : 'Renew'}</button>` : ''}`; };
       const tot = cnt.missing + cnt.expired + cnt.soon + cnt.valid;
       const HC = {expired:'var(--crit)', missing:'#7a2e2e', soon:'var(--warn)', valid:'var(--good)'};
@@ -4125,7 +4180,7 @@ let drawLeads = ()=>{};
           return [{name: 'Hired in landside', title: 'Hired in landside passes', sub: v ? LBL[v] : 'All',
             cols: [['m', 'Machine'], ['t', 'Type'], ['pr', 'Project'], ['su', 'Supplier'], ['md', 'Machine pass'], ['ms', 'Status'], ['dr', 'Driver'], ['dd', 'Driver pass'], ['ds', 'Driver status']],
             rows: got.map(m => { const a = items(m).find(i => i.k === 'pass'), d = items(m).find(i => i.k === 'dpass');
-              return {m: m.plate, t: m.type || '', pr: m.proj || '', su: m.firm || '', md: day(m.pass), ms: a ? LBL[a.s] : 'not required', dr: drvName(m), dd: day(m.dpass), ds: d ? LBL[d.s] : (drvName(m) ? 'not required' : 'no driver named')}; })}]; }});
+              return {m: m.plate, t: m.type || '', pr: m.proj || '', su: m.firm || '', md: day(m.pass), ms: a ? LBL[a.s] : chased(m, 'pass') ? 'not required' : 'not chased', dr: drvName(m), dd: day(m.dpass), ds: d ? LBL[d.s] : !chased(m, 'dpass') ? 'not chased' : (drvName(m) ? 'not required' : 'no driver named')}; })}]; }});
     }
     /* Our fleet / Hired in: only on the two landside pages and the hired list itself */
     let BACK = 'landside';
@@ -4549,6 +4604,7 @@ let drawLeads = ()=>{};
       ${row('miNo', 'Plate number', v.plate)}${v.cls === 'Trailer' ? '' : row('miEn', 'Engine no', engine)}${row('miOw', 'Registered to', v.owner)}
       <div><label for="miEm" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">Registration Emirate</label><select id="miEm" style="${fld}"><option value="">Not known</option>${emirates.map(e => `<option${e === v.regEm ? ' selected' : ''}>${e}</option>`).join('')}</select></div>
       ${row('miMo', 'Mortgage (bank)', tag('Mortgage'))}
+      ${ADM ? `<div><label for="miGps" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">GPS</label><select id="miGps" style="${fld}">${[['Active','Active'],['UD Active','Active, factory-fitted (UD)'],['Not installed','Not installed'],['No','No GPS']].map(([k,t]) => `<option value="${k}"${k === (['Active','UD Active','Not installed'].includes(v.gps) ? v.gps : 'No') ? ' selected' : ''}>${t}</option>`).join('')}</select></div>` : ''}
       <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">${ADM ? 'Saved at once. The old value stays in the change history.' : 'The administrator must approve this before it changes.'}</div>
       ${!ADM ? '' : ['In fleet','Rented to Fala Road'].includes(v.fleet)
         ? `<div style="border-top:1px solid var(--line,#e3e0d6);padding-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-veh="stOut">Out of the fleet</button><button type="button" class="btn" data-veh="stSold" style="color:#b3261e">Sold</button></div>`
@@ -4562,11 +4618,14 @@ let drawLeads = ()=>{};
     $('chgX').onclick = close;
     el2.querySelectorAll('[data-veh]').forEach(b => b.onclick = () => { close(); if(b.dataset.veh === 'stSold') openSold(plate); else openSettings(plate, b.dataset.veh); });
     const read = () => ({ p_owner: $('miOw').value, p_emirate: $('miEm').value, p_number: $('miNo').value, p_engine: $('miEn') ? $('miEn').value : engine, p_mortgage: $('miMo').value });
-    const before = JSON.stringify(read());
+    const before = JSON.stringify(read()), gpsBefore = $('miGps') ? $('miGps').value : null;
     $('chgOk').onclick = async () => {
-      if(JSON.stringify(read()) === before){ close(); return; }
+      const main = JSON.stringify(read()) !== before, gpsNew = $('miGps') && $('miGps').value !== gpsBefore ? $('miGps').value : null;
+      if(!main && !gpsNew){ close(); return; }
       const ok = $('chgOk'); ok.disabled = true; ok.textContent = 'Saving…'; err.textContent = '';
-      const { error } = await sb.rpc('edit_vehicle_main', Object.assign({ p_vehicle: v._id }, read()));
+      let error = null;
+      if(main) ({ error } = await sb.rpc('edit_vehicle_main', Object.assign({ p_vehicle: v._id }, read())));
+      if(!error && gpsNew) ({ error } = await sb.rpc('set_vehicle_gps', { p_vehicle: v._id, p_gps: gpsNew }));
       if(error){ err.textContent = error.message; ok.disabled = false; ok.textContent = ADM ? 'Save' : 'Send for approval'; return; }
       if(ADM){ location.reload(); return; }
       try { const q = await sb.from('machine_change_requests').select('*').order('id', { ascending: false }).limit(300); if(!q.error) window.APPREQ = q.data; } catch(_){}
@@ -5987,7 +6046,8 @@ let drawLeads = ()=>{};
       const named = r => r && r.drv && r.drv.toUpperCase() !== 'NA' ? r.drv : '';
       const day = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
       const pass = (x, key) => { const r = x.rec; if(!r) return '<span class="dash">—</span>';
-        const p = r[key], drv = key === 'dpass' && !named(r);
+        const p = r[key], drv = key === 'dpass' && !named(r), md = (r.mode || {})[key] || 'chase';
+        if(!arch && md !== 'chase') return md === 'show' && p && p.exp ? day(p.exp) : '<span class="dash">not applicable</span>';
         if(arch) return p && p.exp ? day(p.exp) : '<span class="dash">none</span>';
         if(p && p.exp){ const l = until(p.exp); return `<span class="hpl ${l < 0 ? 'bad' : l <= 10 ? 'soon' : 'ok'}">${l < 0 ? 'Expired ' + (-l) + ' d' : 'Valid · ' + l + ' d'}</span>`; }
         if(drv) return '<span class="dash">driver not named</span>';
@@ -5996,7 +6056,7 @@ let drawLeads = ()=>{};
         if(grp && x[grp] !== cur){ cur = x[grp]; const c = rows.filter(y => y[grp] === cur).length; h += `<tr class="hmsec"><td colspan="${cols}">${esc(cur)} (${c})</td></tr>`; }
         n++;
         h += `<tr class="hmrow"><td>${n}</td><td>${plate(x)}${x.rec ? '' : ' <span class="nr">no hire record</span>'}</td><td>${esc(x.type)}</td><td>${esc(x.firm)}</td>` +
-          `<td>${named(x.rec) ? esc(named(x.rec)) : '<span class="dash">not named</span>'}</td><td>${pass(x, 'pass')}</td><td>${pass(x, 'dpass')}</td></tr>`;
+          `<td>${named(x.rec) ? esc(named(x.rec)) : x.rec && (x.rec.mode || {}).dpass === 'hide' ? '<span class="dash">not applicable</span>' : '<span class="dash">not named</span>'}</td><td>${pass(x, 'pass')}</td><td>${pass(x, 'dpass')}</td></tr>`;
       });
       el('hMbox').innerHTML = `<div class="hmwrap"><table class="hmtab"><thead><tr><th>#</th><th>Plate</th><th>Type</th><th>Supplier</th><th>Driver</th><th>Machine AMIA pass</th><th>Driver AMIA pass</th></tr></thead><tbody>${h || `<tr><td colspan="${cols}">Nothing here.</td></tr>`}</tbody></table></div>`;
     } finally { hmBusy = false; }
@@ -6070,12 +6130,19 @@ let drawLeads = ()=>{};
     const drv = m.drv && m.drv.toUpperCase() !== 'NA' ? m.drv : '';
     const req = m.now !== false && /^AMIA$/i.test(m.nowProj || m.proj || '');
     const P = [['pass', 'AMIA landside pass'], ['dpass', 'Driver AMIA landside pass']];
+    const md = k => (m.mode || {})[k] || 'chase';
+    const PC = P.filter(([k]) => md(k) === 'chase');
     const days = k => m[k] && m[k].exp ? until(m[k].exp) : null;
-    const bad = P.some(([k]) => days(k) !== null && days(k) < 0), soon = P.some(([k]) => days(k) !== null && days(k) >= 0 && days(k) <= 10);
-    const miss = req && P.some(([k]) => days(k) === null && (k === 'pass' || drv));
-    const state = bad ? ['p-crit', 'expired'] : soon ? ['p-warn', 'due soon'] : miss ? ['p-crit', 'pass missing'] : ['p-ok', 'all valid'];
+    const bad = PC.some(([k]) => days(k) !== null && days(k) < 0), soon = PC.some(([k]) => days(k) !== null && days(k) >= 0 && days(k) <= 10);
+    const miss = req && PC.some(([k]) => days(k) === null && (k === 'pass' || drv));
+    const state = bad ? ['p-crit', 'expired'] : soon ? ['p-warn', 'due soon'] : miss ? ['p-crit', 'pass missing'] : PC.length ? ['p-ok', 'all valid'] : null;
     const can = ['admin', 'editor', 'amia_editor'].includes(window.MYROLE || ''), canMd = ['admin', 'editor'].includes(window.MYROLE || '');
-    const cell = ([k, label]) => { const p = m[k], n = days(k), cls = n === null ? 'blank' : n < 0 ? 'ex' : n <= 10 ? 'so' : 'ok';
+    const cell = ([k, label]) => { const p = m[k], n = days(k);
+      if(md(k) !== 'chase'){ const shown = md(k) === 'show';
+        return `<div class="dcell blank"><div class="lbl">${label}</div><div class="d">${shown && p && p.exp ? fmt.format(parse(p.exp)) : '—'}</div>
+        <div class="left">${shown ? 'not chased' : 'not applicable'}</div>
+        ${shown && can ? `<button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="margin-top:8px;padding:6px 12px;min-height:32px;font-size:13px">${p && p.exp ? 'Renew' : 'Enter date'}</button>` : ''}</div>`; }
+      const cls = n === null ? 'blank' : n < 0 ? 'ex' : n <= 10 ? 'so' : 'ok';
       return `<div class="dcell ${cls}"><div class="lbl">${label}</div><div class="d">${p && p.exp ? fmt.format(parse(p.exp)) : '—'}</div>
         <div class="left">${n === null ? (req ? 'not recorded' : 'not required here') : n < 0 ? (-n) + ' days ago' : n + ' days left'}</div>
         ${can ? `<button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="margin-top:8px;padding:6px 12px;min-height:32px;font-size:13px">${p && p.exp ? 'Renew' : 'Enter date'}</button>` : ''}</div>`; };
@@ -6085,8 +6152,8 @@ let drawLeads = ()=>{};
     const menu = hd || canMd ? `<div class="actwrap rfact"><button type="button" class="btn actbtn" aria-haspopup="true" aria-expanded="false">Action ▾</button>
       <div class="rfmenu" role="menu" hidden>${hd ? `<button type="button" role="menuitem" data-hd="${esc(m.plate)}">Change driver</button>` : ''}${canMd && !window.NOMONEY ? `<button type="button" role="menuitem" data-hterm="rate" data-plate="${esc(m.plate)}">Change rate</button>` : ''}${canMd ? `<button type="button" role="menuitem" data-hterm="lpo" data-plate="${esc(m.plate)}">Change LPO no</button>` : ''}</div></div>` : '';
     const tabs = [{k:'papers', t:'Papers', h:`
-        <div class="panel"><div class="ph"><h3>Expiry dates</h3><span class="note">red expired · amber inside its window · green valid</span></div>
-          <div class="dates">${P.filter(([k]) => k === 'pass' || drv).map(cell).join('')}</div></div>
+        <div class="panel"><div class="ph" style="display:flex;align-items:center;gap:10px"><h3>Expiry dates</h3><span class="note">red expired · amber inside its window · green valid</span>${window.MYROLE === 'admin' ? `<button type="button" class="btn" data-hpm="${esc(m.plate)}" style="margin-left:auto">Edit</button>` : ''}</div>
+          <div class="dates">${P.filter(([k]) => k === 'pass' || drv || md(k) === 'hide').map(cell).join('')}</div></div>
         <div class="panel"><div class="ph" style="display:flex;align-items:center"><h3>Main information</h3><span class="note">rarely changes</span>
           ${canMd ? `<button type="button" class="btn" data-md="hired" data-key="${esc(m.vid)}" style="margin-left:auto">Edit</button>` : ''}</div>
           <div class="kv" style="border-top:0;padding-top:0;margin-top:0">${row('Make and model', m.make)}${row('Year', m.year)}${row('Chassis no', m.chassis, 1)}${row('Engine no', m.engine, 1)}${row('Registered to', m.owner)}${row('Project', m.proj)}${row('Hire start', day(m.start))}${row('Hire end', day(m.end))}</div>
@@ -6098,12 +6165,12 @@ let drawLeads = ()=>{};
       <div class="vhead">
         <div><div class="shot">${m.art && ICONS[m.art] ? `<img src="${ICONS[m.art]}" alt="${esc(m.type)}">` : ''}</div></div>
         <div class="vmain${menu ? ' hasact' : ''}">${menu}
-          <div class="vtitle"><span class="pl">${esc(m.plate)}</span><span class="pill p-hire">Hired in</span><span class="pill ${state[0]}">${state[1]}</span></div>
+          <div class="vtitle"><span class="pl">${esc(m.plate)}</span><span class="pill p-hire">Hired in</span>${state ? `<span class="pill ${state[0]}">${state[1]}</span>` : ''}</div>
           <p class="vsub"><b>${esc(m.type)}</b> · ${esc(m.cls)}</p>
           <div class="vpills">${m.site ? `<span class="pill p-gap">At ${esc(m.site)}</span>` : ''}<span class="pill ${m.withDriver ? 'p-ok' : 'p-gap'}">${m.withDriver ? 'with' : 'without'} ${m.cls === 'Equipment' ? 'operator' : 'driver'}</span>${m.diesel ? `<span class="pill p-brand">diesel on ${m.dieselOurs ? 'us' : esc(m.diesel)}</span>` : ''}</div>
           <div class="vbottom"><div class="vboxes">
             <div class="vbox"><h4>Hired from</h4><div class="vbv"><b><a data-h="firm" data-firm="${esc(m.firm)}" style="color:var(--brand);cursor:pointer">${esc(m.firm)}</a></b></div></div>
-            <div class="vbox"><h4>Assigned operator</h4><div class="vbv">${drv ? `<b>${esc(drv)}</b>` : '<span class="dash">not named</span>'}</div></div></div>
+            <div class="vbox"><h4>Assigned operator</h4><div class="vbv">${drv ? `<b>${esc(drv)}</b>` : `<span class="dash">${md('dpass') === 'hide' ? 'not applicable' : 'not named'}</span>`}</div></div></div>
           <div class="upd" style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">${window.NOMONEY ? '' : `<div><span class="lbl">Monthly rate</span> <b>${m.rate ? money(m.rate) : 'not recorded'}</b></div>`}<div><span class="lbl">LPO no</span> <b>${m.lpo ? esc(m.lpo) : 'not recorded'}</b></div></div></div>
         </div>
       </div>
@@ -6480,6 +6547,13 @@ let drawLeads = ()=>{};
   const groups = (vs, part, sorter) => CLS.map(c=>({part, name:c,
     vs: vs.filter(v=>v.cls===c).sort(sorter||(()=>0))})).filter(g=>g.vs.length);
   const flat = vs => [{part:'', name:'', vs}];
+  /* 29 Dec 2026: every list says each vehicle's fleet status; out of fleet and sold ones are listed apart and not counted */
+  const GONE = F.order.concat(F.outfleet || []).map(p=>V[p]).filter((v,i,a)=>v && v.fleet==='Out of fleet' && a.indexOf(v)===i);
+  const fleetSt = v => v.sold ? `<span class="pill p-crit">Sold${v.soldOn ? ' ' + fmt.format(parse(v.soldOn)) : ''}</span>`
+    : `<span class="pill ${v.fleet==='In fleet'?'p-ok':v.fleet==='Out of fleet'?'p-gap':'p-brand'}">${esc(v.fleet||'—')}</span>`;
+  const gone = has => GONE.filter(has).length ? [{part:'Out of fleet and sold', name:'', vs:GONE.filter(has), extra:true}] : [];
+  const hasGps = v => v.gps==='Active' || v.gps==='UD Active';
+  const tracked = v => !!(window.APPGPS||{})[v._id];
 
   const LISTS = {
     diesel:{ title:'Diesel sensors',
@@ -6487,19 +6561,22 @@ let drawLeads = ()=>{};
       cols:['Plate','Type','Driver','Sensor no.','Site'],
       secs:()=>[
         ...groups(OURS.filter(v=>tagv(v,'Diesel Sensor')==='Installed'),'Installed'),
-        ...groups(OURS.filter(v=>tagv(v,'Diesel Sensor')==='UD Original'),'UD original (factory-fitted)')],
+        ...groups(OURS.filter(v=>tagv(v,'Diesel Sensor')==='UD Original'),'UD original (factory-fitted)'),
+        ...gone(v=>['Installed','UD Original'].includes(tagv(v,'Diesel Sensor')))],
       row:v=>[plate(v),esc(v.type),txt(v.driver),txt(tagv(v,'Diesel Sensor No.')),txt(v.site)] },
     gps:{ title:'GPS',
       cap:'Vehicles with GPS, by category. Factory-fitted units (UD) are listed apart.',
       get cols(){ return ['Plate','Type','Driver','Site'].concat(['admin','editor'].includes(window.MYROLE||'') ? ['Status'] : []); },
       secs:()=>[
         ...groups(OURS.filter(v=>v.gps==='Active'),'GPS active'),
-        ...groups(OURS.filter(v=>v.gps==='UD Active'),'UD GPS (factory-fitted)')],
+        ...groups(OURS.filter(v=>v.gps==='UD Active'),'UD GPS (factory-fitted)'),
+        ...(OURS.some(v=>v.gps==='Not installed') ? [{part:'GPS not installed', name:'', vs:OURS.filter(v=>v.gps==='Not installed'), extra:true}] : []),
+        ...gone(v=>hasGps(v)||tracked(v))],
       row:v=>{ const r=[plate(v),esc(v.type),txt(v.driver),txt(v.site)]; if(['admin','editor'].includes(window.MYROLE||'')){ const g=(window.APPGPS||{})[v._id]; r.push(g ? '<span class="pill '+(g.status==='online'?'p-ok':'p-gap')+'">'+(g.status==='online'?'Online':'Offline')+' &middot; '+(g.parking?'parked':(g.speed_kmh>0?'moving':'stopped'))+'</span>' : '<span class="dash">&mdash;</span>'); } return r; } },
     tahseel:{ title:'Tahseel cards and Masar numbers',
       cap:'Sharjah Tahseel card number with the Masar number, per vehicle.',
       cols:['Plate','Type','Tahseel card no.','Masar no.','Site'],
-      secs:()=>flat(OURS.filter(v=>real(tagv(v,'Tahseel Sharjah'))||real(tagv(v,'Masar Sharjah')))),
+      secs:()=>{ const has = v=>real(tagv(v,'Tahseel Sharjah'))||real(tagv(v,'Masar Sharjah')); return [...flat(OURS.filter(has)), ...gone(has)]; },
       row:v=>{const a=tagv(v,'Tahseel Sharjah'),b=tagv(v,'Masar Sharjah');
         return [plate(v),esc(v.type),real(a)?esc(a):dash,real(b)?esc(b):dash,txt(v.site)];} },
   };
@@ -6530,20 +6607,95 @@ let drawLeads = ()=>{};
      accident happened. A ticket or accident shared by two trucks is one event
      (its AED adds back to the full amount); undated ones are listed apart. */
   const ORDER = ['diesel','gps','tahseel','service'].filter(k=>LISTS[k]);
-  const count = k => LISTS[k].count ? LISTS[k].count() : LISTS[k].secs().reduce((n,g)=>n+g.vs.length,0);
+  const count = k => LISTS[k].count ? LISTS[k].count() : LISTS[k].secs().reduce((n,g)=>n+(g.extra?0:g.vs.length),0);
 
+
+  /* ===== Vehicle tables with every detail: one tick = shown and exported (29 Dec 2026). First on Lists > GPS. ===== */
+  const VT = (() => {
+    const role = () => window.MYROLE || '';
+    const bare = h => { const d = document.createElement('div'); d.innerHTML = h; const t = d.textContent.replace(/\s+/g, ' ').trim(); return t === '—' ? '' : t; };
+    const fc = name => v => { const i = (window.FLEETCOLS || []).indexOf(name); return i < 0 ? dash : window.FLEETCELLS(v.plate)[i]; };
+    const gpsSt = v => { if (v.gps === 'Not installed') return '<span class="pill p-gap">Not installed</span>'; const g = (window.APPGPS || {})[v._id]; return g ? '<span class="pill ' + (g.status === 'online' ? 'p-ok' : 'p-gap') + '">' + (g.status === 'online' ? 'Online' : 'Offline') + ' &middot; ' + (g.parking ? 'parked' : (g.speed_kmh > 0 ? 'moving' : 'stopped')) + '</span>' : dash; };
+    const wb = v => { const d = (v.dates || []).find(x => x.k === 'FNRC WB tag'); return d && d.st === 'date' ? fmt.format(parse(d.v)) : dash; };
+    const na = x => real(x) ? esc(x) : dash;
+    const GROUPS = [
+      ['Vehicle', [['plate', 'Plate', plate], ['code', 'Code', v => na(v.code === '?' ? '' : v.code)], ['cat', 'Category', v => txt(v.cls)], ['type', 'Type', v => txt(v.type)],
+        ['make', 'Make', v => txt(window.makeOf(v.model))], ['year', 'Year', v => na(v.year)], ['chassis', 'Chassis no', v => na(v.chassis)], ['engine', 'Engine no', v => na(v.engine)],
+        ['owner', 'Owner', v => txt(v.owner)], ['fleet', 'Fleet status', fleetSt], ['emirate', 'Emirate', v => na(v.regEm)], ['mortgage', 'Mortgage', v => txt(v.mortgage)]]],
+      ['Work', [['site', 'Site', v => txt(v.site)], ['driver', 'Driver', v => txt([v.driver, v.driver2].filter(Boolean).join(', '))], ['trailer', 'Coupled trailer', v => txt((v.kids || []).join(', '))],
+        ['gps', 'GPS status', gpsSt], ['sensor', 'Diesel sensor', v => na(tagv(v, 'Diesel Sensor'))]]],
+      ['Expiry dates', [['reg', 'Registration', fc('Registration')], ['ins', 'Insurance', fc('Insurance')], ['amia', 'AMIA pass', fc('AMIA pass')], ['fuj', 'Fujairah permit', fc('Fujairah permit')],
+        ['wb', 'FNRC WB', wb], ['equip', 'Equipment pass', fc('Equipment pass')], ['airside', 'Airside pass', fc('Airside pass')]]],
+      ['Tag numbers', [['fnrcno', 'FNRC tag', v => na(tagv(v, 'FNRC Tag No.'))], ['aber', 'Aber', fc('Aber')], ['tahseel', 'Tahseel', fc('Tahseel')], ['masar', 'Masar', fc('Masar')], ['rta', 'RTA Sharjah', fc('RTA Sharjah')]]]];
+    const allowed = k => k !== 'gps' || ['admin', 'editor'].includes(role());
+    const COL = {}; GROUPS.forEach(g => g[1].forEach(c => { COL[c[0]] = c; }));
+    const DEF = ['plate', 'type', 'make', 'fleet', 'driver', 'site', 'gps'];
+    const KEY = 'fala.vt.gps';
+    /* the ticked columns, in his order; Plate is always first */
+    const load = () => { let s = null; try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+      let sel = s && Array.isArray(s.sel) ? s.sel.filter(k => COL[k]) : DEF;
+      if(s && s.v !== 2 && !sel.includes('fleet')){ sel = sel.slice(); const i = Math.max(sel.indexOf('make'), sel.indexOf('type')); sel.splice(i + 1, 0, 'fleet'); }
+      return ['plate'].concat([...new Set(sel)].filter(k => k !== 'plate')); };
+    const save = sel => { try{ localStorage.setItem(KEY, JSON.stringify({v: 2, sel})); }catch(e){} };
+    const cols = () => load().filter(allowed);
+    let sort = null, open = false, drag = null;
+    const sorted = vs => { if(!sort || !COL[sort.k]) return vs;
+      return vs.map(v => [v, bare(COL[sort.k][2](v))]).sort((a, b) => (!a[1] - !b[1]) || a[1].localeCompare(b[1], 'en', {numeric: true}) * sort.dir).map(x => x[0]); };
+    function box(){
+      const on = cols(), tick = (k, ch) => `<input type="checkbox" data-vt data-k="${k}" aria-label="${COL[k][1]}"${ch ? ' checked' : ''}${k === 'plate' ? ' disabled' : ''}>`;
+      const mine = on.map((k, i) => `<div class="vtsel"${k === 'plate' ? '' : ` data-vtk="${k}" draggable="true"`}><b>${i + 1}</b>${tick(k, true)}<span>${COL[k][1]}</span>${k === 'plate' ? '<em>stays first</em>'
+        : `<button type="button" data-vmv="-1" data-k="${k}" aria-label="Move ${COL[k][1]} up"${i === 1 ? ' disabled' : ''}>↑</button><button type="button" data-vmv="1" data-k="${k}" aria-label="Move ${COL[k][1]} down"${i === on.length - 1 ? ' disabled' : ''}>↓</button><i aria-hidden="true">⋮⋮</i>`}</div>`).join('');
+      const rest = GROUPS.map(([g, list]) => `<div><div class="vth">${g}</div>${list.filter(c => allowed(c[0]) && !on.includes(c[0])).map(([k, l]) => `<label class="vtoff">${tick(k, false)}${l}</label>`).join('')}</div>`).join('');
+      return `<div class="vtbox"><p class="sm" style="margin:0 0 10px">Ticked columns are shown on screen${role() !== 'viewer' ? ' and exported' : ''}, in the order on the left.</p>
+        <div class="vtw"><div class="vtmine"><div class="vth">Your columns, in order</div>${mine}</div><div class="vtcols">${rest}</div></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button type="button" class="btn" data-vta="reset">Reset</button><button type="button" class="btn" data-vta="done" style="background:var(--navy,#16315c);color:#fff">Done</button></div></div>`;
+    }
+    function table(vs){
+      const on = cols();
+      return `<div class="scroll"><table class="vt"><thead><tr><th class="n">#</th>${on.map(k => `<th data-vtk="${k}" tabindex="0"${k === 'plate' ? '' : ' draggable="true"'}>${COL[k][1]}${sort && sort.k === k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
+        <tbody>${sorted(vs).map((v, i) => `<tr><td class="n sm">${i + 1}</td>${on.map(k => `<td>${COL[k][2](v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    const tools = () => `<div style="display:flex;justify-content:flex-end;margin:4px 0"><button type="button" class="btn" data-vta="open" aria-expanded="${open}">⚙ Table settings</button></div>${open ? box() : ''}`;
+    const redraw = () => { const y = scrollY; sheet('gps'); scrollTo(0, y); };
+    const move = (from, to) => { const sel = load(); if(from === to || from === 'plate' || to === 'plate') return;
+      const a = sel.indexOf(from), b = sel.indexOf(to); if(a < 0 || b < 0) return; sel.splice(a, 1); sel.splice(b, 0, from); save(sel); redraw(); };
+    const host = el('lBody');
+    host.addEventListener('click', e => {
+      if(host.dataset.k !== 'gps') return;
+      const a = e.target.closest('[data-vta]');
+      if(a){ const w = a.dataset.vta; if(w === 'reset'){ try{ localStorage.removeItem(KEY); }catch(x){} sort = null; } open = w === 'done' ? false : w === 'reset' ? true : !open; return redraw(); }
+      const mv = e.target.closest('[data-vmv]');
+      if(mv){ const on = cols(), other = on[on.indexOf(mv.dataset.k) + (+mv.dataset.vmv)]; if(other) move(mv.dataset.k, other); return; }
+      const th = e.target.closest('th[data-vtk]');
+      if(th){ const k = th.dataset.vtk; sort = sort && sort.k === k ? {k, dir: -sort.dir} : {k, dir: 1}; redraw(); }
+    });
+    host.addEventListener('keydown', e => { const th = e.target.closest('th[data-vtk]'); if(th && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); th.click(); } });
+    host.addEventListener('change', e => { const c = e.target.closest('input[data-vt]'); if(!c) return;
+      const k = c.dataset.k, sel = load().filter(x => x !== k); if(c.checked) sel.push(k); else if(sort && sort.k === k) sort = null; save(sel); redraw(); });
+    host.addEventListener('dragstart', e => { const r = e.target.closest('[data-vtk]'); if(!r) return; drag = r.dataset.vtk; try{ e.dataTransfer.setData('text/plain', drag); }catch(x){} });
+    host.addEventListener('dragover', e => { if(drag && e.target.closest('[data-vtk]')) e.preventDefault(); });
+    host.addEventListener('drop', e => { const r = e.target.closest('[data-vtk]'); if(!r || !drag) return; e.preventDefault(); const f = drag; drag = null; move(f, r.dataset.vtk); });
+    host.addEventListener('dragend', () => { drag = null; });
+    const xl = () => ({title: 'GPS', value: '', options: [['', 'All']], sheets: () => {
+      const on = cols(), rows = [];
+      LISTS.gps.secs().forEach(g => sorted(g.vs).forEach(v => { const o = {_g: g.part + ' · ' + g.name}; on.forEach(k => { o[k] = bare(COL[k][2](v)); }); rows.push(o); }));
+      return [{name: 'GPS', title: 'GPS', sub: 'All', cols: on.map(k => [k, COL[k][1]]).concat([['_g', 'Group']]), rows}]; }});
+    return {table, tools, xl, close: () => { open = false; }};
+  })();
+  window.VT = VT;
 
   function sheet(k){
-    const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+g.vs.length,0);
+    const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+(g.extra?0:g.vs.length),0);
     let lastPart = null, html = L.custom ? L.render() : '';
-    const mk = !L.custom && L.cols[1] === 'Type', cols = mk ? [...L.cols.slice(0,2), 'Make', ...L.cols.slice(2)] : L.cols;
-    const rowOf = v => { const r = L.row(v); if(mk) r.splice(2, 0, makeTd(v.model).slice(4, -5)); return r; };
+    const mk = !L.custom && L.cols[1] === 'Type', fs = mk && ['diesel','tahseel'].includes(k), cols = mk ? [...L.cols.slice(0,2), 'Make', ...(fs ? ['Fleet status'] : []), ...L.cols.slice(2)] : L.cols;
+    const rowOf = v => { const r = L.row(v); if(mk) r.splice(2, 0, makeTd(v.model).slice(4, -5)); if(fs) r.splice(3, 0, fleetSt(v)); return r; };
     for(const g of secs){
       if(g.part && g.part !== lastPart){
         const pn = secs.filter(x=>x.part===g.part).reduce((a,x)=>a+x.vs.length,0);
         html += `<h2 class="lpart">${esc(g.part)} <span>${pn}</span></h2>`;
       }
       lastPart = g.part;
+      if(k === 'gps'){ html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}${VT.table(g.vs)}</div>`; continue; }
       html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}
         <div class="scroll"><table><thead><tr><th class="n">#</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
         <tbody>${g.vs.map((v,i)=>`<tr><td class="n sm">${i+1}</td>${rowOf(v).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -6555,12 +6707,13 @@ let drawLeads = ()=>{};
       <div class="phd"><b>FALA &middot; ${esc(L.title)}</b><span>${n} ${L.unit||'vehicles'} &middot; ${LONG.format(T0)}</span></div>
       <h2 class="lscr" style="margin-top:6px">${esc(L.title)} <span class="sm" style="font-weight:500">${n}</span></h2>
       <p class="cap">${esc(L.cap)}</p>
+      ${k === 'gps' ? VT.tools() : ''}
       ${html || '<p class="cap">Nothing to list.</p>'}
       ${foot?`<p class="sm lfoot">${foot}</p>`:''}`;
   }
 
   window.openLists = key => { if(key === 'finemonths'){ location.replace('#fines'); return; }
-    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } window.LISTNOW = key; el('lBody').dataset.k = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
+    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } if(window.LISTNOW !== key) VT.close(); window.LISTNOW = key; el('lBody').dataset.k = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
   setTimeout(() => ['gps','diesel','tahseel'].forEach(k => { const c = document.getElementById('cntL_' + k); try{ if(c && LISTS[k]) c.textContent = count(k); }catch(e){ console.warn('count', k, e); } }), 0);
 })();
 
@@ -8049,6 +8202,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       const drv = m.drv && m.drv.toUpperCase() !== 'NA' ? m.drv : '', req = /^AMIA$/i.test(m.nowProj || m.proj || '');
       [['pass', 'Landside gate pass · hired machine'], ['dpass', 'Landside gate pass · hired driver ' + drv]].forEach(([k, lab]) => {
         if(k === 'dpass' && !drv) return;
+        if(((m.mode || {})[k] || 'chase') !== 'chase') return;
         const p = m[k];
         if(p && p.exp){ const n = until(p.exp); if(n <= 10) add(m.plate, lab, 'h/' + m.plate, n, n >= 0); }
         else if(req) add(m.plate, lab, 'h/' + m.plate, null);
@@ -8272,7 +8426,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   function candidates(){
     return [...document.querySelectorAll('section[id] .scroll table')].filter(t=>{
       const sec = t.closest('section[id]'); if(!sec || !WL.includes(sec.id)) return false;
-      if(t.closest('.panel,.card,#uTable')) return false;
+      if(t.closest('.panel,.card,#uTable') || t.classList.contains('vt')) return false;
       if(sec.id==='pgFleet' && !t.closest('#fTable')) return false;
       if(sec.id==='pgHired' && !t.closest('#hTable,#hFirmTable')) return false;
       const th = t.tHead && t.tHead.rows[0]; return !!th && th.cells.length >= 2 && t.tBodies.length > 0;
@@ -9122,7 +9276,7 @@ window.DLW = {open: noGuest(open), savePdf: noGuest(savePdf), saveSheets: noGues
 document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.target.closest('[data-fdl],.xlb [data-xla],.dl-b[data-a="xl"],#hDl,#homeXl,#uDl,#pjDl')){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
-  const kind = b.closest('.xlb').dataset.xlb, own = (window.XLPAGE || {})[kind];
+  const kind = b.closest('.xlb').dataset.xlb, own = kind === 'list' && window.LISTNOW === 'gps' && window.VT ? window.VT.xl : (window.XLPAGE || {})[kind];
   if(own){ const c = own(); return open({title:c.title, options:c.options, value:c.value, run:(fmt, v) => saveSheets(c.sheets(v), fmt)}); }
   const h = b.closest('section').querySelector('h2'), title = h ? h.firstChild.textContent.trim() : 'list';
   open({title, options:[['all', 'All'], ['now', 'Shown now']], value:'all', run:(fmt, v) => saveSheets(sheetsFor(kind, v === 'all'), fmt)});
