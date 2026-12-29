@@ -7081,25 +7081,49 @@ function namesPage(root, top){
   /* the name builder and the saved choice arrive just after the page: draw again when they do */
   window.ffLoaded = () => { if(location.hash === '#settings/names') namesPage(root, top); };
   if(!window.ffBuild){ setTimeout(window.ffLoaded, 200); return; }
-  const c = Object.assign({start:'FFReg', date:'ymd6', end:'_', cats:{}}, window.FFCFG), cats = window.FF_CATS || [];
-  const f = 'font:inherit;padding:11px 12px;border:1px solid var(--line,#c9c6bb);border-radius:8px;min-height:44px;box-sizing:border-box;width:100%;background:var(--card,#fff);color:inherit';
-  const lab = (id, t, h) => `<label for="${id}" style="display:block"><span style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">${t}</span>${h}</label>`;
-  const opt = (v, t, on) => `<option value="${v}"${v === on ? ' selected' : ''}>${t}</option>`;
-  root.innerHTML = top + `<div style="max-width:720px"><div style="background:var(--soft,#f4f2ec);border-radius:10px;padding:12px 14px;margin-bottom:16px"><span class="sm">Example</span><br><b id="fnEx" style="font-size:18px;overflow-wrap:anywhere"></b></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-      ${lab('fnStart', 'Start of the name', `<input id="fnStart" style="${f}" maxlength="40" value="${esc(c.start)}">`)}
-      ${lab('fnDate', 'Date format', `<select id="fnDate" style="${f}">${[['ymd6','YYMMDD (261229)'],['ymd8','YYYYMMDD (20261229)'],['dmy','DD-MM-YYYY (29-12-2026)'],['dMon','DDMonYYYY (29Dec2026)']].map(a => opt(a[0], a[1], c.date)).join('')}</select>`)}
-      ${lab('fnEnd', 'Ending number', `<select id="fnEnd" style="${f}">${[['_','_01, _02 …'],['-','-01, -02 …'],['none','No number']].map(a => opt(a[0], a[1], c.end)).join('')}</select>`)}
-    </div>
-    <h3 style="margin:18px 0 8px">Category name for each export</h3>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px">${cats.map((k, i) => lab('fnC' + i, k, `<input id="fnC${i}" data-cat="${esc(k)}" style="${f}" maxlength="40" placeholder="${esc(k)}" value="${esc((c.cats || {})[k] || k)}">`)).join('')}</div>
-    <div id="fnErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px;margin-top:8px"></div>
-    <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center"><span id="fnOk" role="status" class="sm"></span><button type="button" class="btn" id="fnSave" style="background:var(--navy,#16315c);color:#fff">Save</button></div></div>`;
-  const read = () => { const o = {start:el('fnStart').value.trim(), date:el('fnDate').value, end:el('fnEnd').value, cats:{}};
+  const c = Object.assign({start:'FFReg', date:'ymd6', end:'_', cats:{}}, window.FFCFG), all = window.FF_CATS || [];
+  /* grouped like the menu, each line named as its page; anything new lands under Other */
+  const GROUPS = [['Renewals', [['Registration','Registration'],['Insurance','Insurance'],['Truck-Landside','Airport landside'],['Fujairah','Fujairah permit'],['FNRC','FNRC ticket'],['Driver-Licence','Driver licence'],['Driver-Landside','Driver landside'],['Airside-Permit','Airside permit'],['DCD','DCD'],['Hired-Landside','Hired in'],['Renewals','All renewals']]],
+    ['Records', [['Traffic-Fines','Traffic fines'],['Accidents','Accidents'],['Diesel','Diesel and hours'],['Service-Maintenance','Service and maintenance'],['Last-Service','Last service'],['Tyres','Tyres']]],
+    ['Trucks and lists', [['Truck-Tracker','Trucks page'],['GPS','GPS'],['Diesel-Sensors','Diesel sensors'],['Tahseel-Masar','Tahseel and Masar']]],
+    ['Fleet and people', [['Fleet','Fleet'],['Hired-In','Hired In'],['People','People'],['Project','Project (then its name)'],['Full-Registry','Full registry']]]];
+  const known = GROUPS.flatMap(g => g[1].map(x => x[0])), rest = all.filter(k => !known.includes(k));
+  if(rest.length) GROUPS[3][1].push(...rest.map(k => [k, k]));
+  const radio = (name, list, on) => `<div class="fnchips" role="radiogroup">${list.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}"${v === on ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+  const part = (id, t) => `<div class="fnpart"><b id="${id}"></b><small>${t}</small></div>`;
+  root.innerHTML = top + `<style>
+    .fncard{background:var(--card,#fff);border:1px solid var(--line,#d9d6cc);border-radius:14px;padding:16px 18px}
+    .fntop{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .fnname{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.fnpart{text-align:center}.fnpart b{display:block;font-size:22px;padding:6px 12px;border-radius:8px;background:var(--soft,#eef1f7);overflow-wrap:anywhere}.fnpart small{display:block;font-size:11px;font-weight:600;opacity:.65;margin-top:4px}
+    .fncap{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+    .fnin{font:inherit;font-size:14px;border:1px solid var(--line,#d5d2c8);border-radius:8px;padding:8px 10px;min-height:40px;width:100%;box-sizing:border-box;background:var(--card,#fff);color:inherit}
+    .fnchips{display:flex;flex-wrap:wrap;gap:8px}.fnchips label{position:relative;cursor:pointer}.fnchips input{position:absolute;opacity:0}.fnchips span{display:block;border:1px solid var(--line,#c9c6bb);border-radius:999px;padding:8px 14px;font-size:13px}.fnchips input:checked+span{background:var(--navy,#16315c);border-color:var(--navy,#16315c);color:#fff}.fnchips input:focus-visible+span{outline:3px solid #e0a100}
+    .fngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.fngrid h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+    .fnline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line,#efede7);font-size:14px}
+  </style>
+  <div class="fncard fntop">
+    <div class="fnname" id="fnEx">${part('fnP0', 'Start')}${part('fnP1', 'Category')}${part('fnP2', 'Date')}${part('fnP3', 'Number')}</div>
+    <label><span class="fncap">Start of the name</span><input id="fnStart" class="fnin" style="width:200px" maxlength="40" value="${esc(c.start)}"></label>
+    <div><span class="fncap">Date</span>${radio('fnDate', [['ymd6','261229'],['ymd8','20261229'],['dmy','29-12-2026'],['dMon','29Dec2026']], c.date)}</div>
+    <div><span class="fncap">Ending number</span>${radio('fnEnd', [['_','_01'],['-','-01'],['none','No number']], c.end)}</div>
+    <div style="display:flex;gap:10px;align-items:center"><span id="fnOk" role="status" class="sm"></span><button type="button" class="btn" id="fnSave" style="background:var(--navy,#16315c);color:#fff;padding:10px 30px">Save</button></div>
+  </div>
+  <div id="fnErr" role="alert" style="color:#b3261e;font-size:13px;margin:0 0 6px"></div>
+  <div class="fngrid">${GROUPS.map(([t, rows]) => `<div class="fncard"><h3>${t}</h3>${rows.map(([k, label]) => `<label class="fnline"><span>${esc(label)}</span><input class="fnin" data-cat="${esc(k)}" maxlength="40" placeholder="${esc(k)}" value="${esc((c.cats || {})[k] || k)}"></label>`).join('')}</div>`).join('')}</div>
+  <p class="sm" style="margin:10px 2px 0">Admin only. One choice for everyone.</p>`;
+  const pick = n => root.querySelector('input[name="' + n + '"]:checked').value;
+  const read = () => { const o = {start:el('fnStart').value.trim(), date:pick('fnDate'), end:pick('fnEnd'), cats:{}};
     root.querySelectorAll('[data-cat]').forEach(x => { const v = x.value.trim(); if(v && v !== x.dataset.cat) o.cats[x.dataset.cat] = v; }); return o; };
-  const show = () => { el('fnEx').textContent = window.ffBuild(read(), 'Truck-Tracker', new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10), 1); el('fnOk').textContent = ''; };
-  root.firstElementChild && ['fnStart', 'fnDate', 'fnEnd'].forEach(id => { el(id).oninput = show; el(id).onchange = show; });
-  root.querySelectorAll('[data-cat]').forEach(x => { x.oninput = show; });
+  const show = () => { const v = read(), iso = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+    /* each box shows one part, built by the same code that names the files */
+    const one = o => window.ffBuild(Object.assign({start:'', date:v.date, end:'none', cats:{}}, o), 'x', iso, 1);
+    const cat = window.ffBuild({start:'', end:'none', cats:v.cats}, 'Truck-Tracker', iso, 1).replace(/_[^_]*$/, '');
+    el('fnP0').textContent = one({start:v.start}).split('_').slice(0, -2).join('_') || '—';
+    el('fnP1').textContent = cat; el('fnP2').textContent = one({}).split('_').pop();
+    el('fnP3').textContent = v.end === 'none' ? '—' : v.end + '01';
+    el('fnEx').dataset.name = window.ffBuild(v, 'Truck-Tracker', iso, 1); el('fnOk').textContent = ''; };
+  root.querySelectorAll('#fnStart, [data-cat]').forEach(x => { x.oninput = show; });
+  root.querySelectorAll('input[type=radio]').forEach(x => { x.onchange = show; });
   show();
   el('fnSave').onclick = async () => {
     const v = read(), b = el('fnSave'); b.disabled = true; el('fnErr').textContent = '';
