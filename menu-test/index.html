@@ -227,6 +227,18 @@ h1{margin:0}
 #pgLists .pill.p-ok{background:var(--good-w);color:var(--good-ink)}
 #pgLists .lfoot{margin-top:14px}
 #pgLists table{table-layout:fixed}
+#pgLists table.vt{table-layout:auto}
+#pgLists table.vt th,#pgLists table.vt td{white-space:nowrap}
+#pgLists table.vt th{cursor:pointer}
+#pgLists .vtbox{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px 18px;margin:6px 0 14px}
+#pgLists .vtcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:20px;align-items:start}
+#pgLists .vth,#pgLists .vtrow{display:grid;grid-template-columns:1fr 46px 50px;align-items:center;justify-items:center}
+#pgLists .noex .vth,#pgLists .noex .vtrow{grid-template-columns:1fr 46px}
+#pgLists .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px}
+#pgLists .vth b,#pgLists .vtrow span{justify-self:start}
+#pgLists .vth span{font-size:11px;color:var(--ink2)}
+#pgLists .vtrow{padding:5px 0;border-bottom:1px solid var(--ring);font-size:13px}
+#pgLists .vtrow i{font-style:normal;color:var(--ink2);margin-right:6px;cursor:grab}
 #pgLists th:first-child,#pgLists td:first-child{width:44px}
 #pgLists .phd{display:none}
 @page{size:A4 landscape;margin:12mm}
@@ -6574,6 +6586,78 @@ let drawLeads = ()=>{};
   const count = k => LISTS[k].count ? LISTS[k].count() : LISTS[k].secs().reduce((n,g)=>n+g.vs.length,0);
 
 
+  /* ===== Vehicle tables with every detail: Show and Export ticks (29 Dec 2026). First on Lists > GPS. ===== */
+  const VT = (() => {
+    const role = () => window.MYROLE || '';
+    const bare = h => { const d = document.createElement('div'); d.innerHTML = h; const t = d.textContent.replace(/\s+/g, ' ').trim(); return t === '—' ? '' : t; };
+    const fc = name => v => { const i = (window.FLEETCOLS || []).indexOf(name); return i < 0 ? dash : window.FLEETCELLS(v.plate)[i]; };
+    const gpsSt = v => { const g = (window.APPGPS || {})[v._id]; return g ? '<span class="pill ' + (g.status === 'online' ? 'p-ok' : 'p-gap') + '">' + (g.status === 'online' ? 'Online' : 'Offline') + ' &middot; ' + (g.parking ? 'parked' : (g.speed_kmh > 0 ? 'moving' : 'stopped')) + '</span>' : dash; };
+    const wb = v => { const d = (v.dates || []).find(x => x.k === 'FNRC WB tag'); return d && d.st === 'date' ? fmt.format(parse(d.v)) : dash; };
+    const na = x => real(x) ? esc(x) : dash;
+    const GROUPS = [
+      ['Vehicle', [['plate', 'Plate', plate], ['code', 'Code', v => na(v.code === '?' ? '' : v.code)], ['cat', 'Category', v => txt(v.cls)], ['type', 'Type', v => txt(v.type)],
+        ['make', 'Make', v => txt(window.makeOf(v.model))], ['year', 'Year', v => na(v.year)], ['chassis', 'Chassis no', v => na(v.chassis)], ['engine', 'Engine no', v => na(v.engine)],
+        ['owner', 'Owner', v => txt(v.owner)], ['fleet', 'Fleet status', v => txt(v.fleet)], ['emirate', 'Emirate', v => na(v.regEm)], ['mortgage', 'Mortgage', v => txt(v.mortgage)]]],
+      ['Work', [['site', 'Site', v => txt(v.site)], ['driver', 'Driver', v => txt([v.driver, v.driver2].filter(Boolean).join(', '))], ['trailer', 'Coupled trailer', v => txt((v.kids || []).join(', '))],
+        ['gps', 'GPS status', gpsSt], ['sensor', 'Diesel sensor', v => na(tagv(v, 'Diesel Sensor'))]]],
+      ['Expiry dates', [['reg', 'Registration', fc('Registration')], ['ins', 'Insurance', fc('Insurance')], ['amia', 'AMIA pass', fc('AMIA pass')], ['fuj', 'Fujairah permit', fc('Fujairah permit')],
+        ['wb', 'FNRC WB', wb], ['equip', 'Equipment pass', fc('Equipment pass')], ['airside', 'Airside pass', fc('Airside pass')]]],
+      ['Tag numbers', [['fnrcno', 'FNRC tag', v => na(tagv(v, 'FNRC Tag No.'))], ['aber', 'Aber', fc('Aber')], ['tahseel', 'Tahseel', fc('Tahseel')], ['masar', 'Masar', fc('Masar')], ['rta', 'RTA Sharjah', fc('RTA Sharjah')]]]];
+    const allowed = k => k !== 'gps' || ['admin', 'editor'].includes(role());
+    const COL = {}; GROUPS.forEach(g => g[1].forEach(c => { COL[c[0]] = c; }));
+    const DEF = ['plate', 'type', 'make', 'driver', 'site', 'gps'];
+    const KEY = 'fala.vt.gps';
+    const load = () => { let s = null; try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){} s = s || {};
+      const all = Object.keys(COL); let order = (s.order || []).filter(k => COL[k]);
+      const base = DEF.concat(all.filter(k => !DEF.includes(k)));
+      base.forEach(k => { if(!order.includes(k)) order.push(k); });
+      order = ['plate'].concat(order.filter(k => k !== 'plate'));
+      return { order, show: s.show || DEF.slice(), exp: s.exp || DEF.slice() }; };
+    const save = s => { try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} };
+    const cols = (s, which) => s.order.filter(k => (k === 'plate' || s[which].includes(k)) && allowed(k));
+    let sort = null, open = false, drag = null;
+    const sorted = vs => { if(!sort || !COL[sort.k]) return vs;
+      return vs.map(v => [v, bare(COL[sort.k][2](v))]).sort((a, b) => (!a[1] - !b[1]) || a[1].localeCompare(b[1], 'en', {numeric: true}) * sort.dir).map(x => x[0]); };
+    const tick = (which, k, on, locked, lab) => `<input type="checkbox" data-vt="${which}" data-k="${k}" aria-label="${lab}" ${on ? 'checked' : ''}${locked ? ' disabled' : ''}>`;
+    function box(s){
+      const ex = role() !== 'viewer';
+      return `<div class="vtbox${ex ? '' : ' noex'}"><p class="sm" style="margin:0 0 10px">Show = on screen.${ex ? ' Export = in Excel / PDF.' : ''} Drag to change the order. Plate stays first.</p><div class="vtcols">${GROUPS.map(([g, list]) => `<div><div class="vth"><b>${g}</b><span>Show</span>${ex ? '<span>Export</span>' : ''}</div>${
+        list.filter(c => allowed(c[0])).sort((a, b) => s.order.indexOf(a[0]) - s.order.indexOf(b[0])).map(([k, l]) => { const lk = k === 'plate';
+          return `<div class="vtrow" data-vtk="${k}"${lk ? '' : ' draggable="true"'}><span><i aria-hidden="true">⋮⋮</i>${l}</span>${tick('show', k, lk || s.show.includes(k), lk, 'Show ' + l)}${ex ? tick('exp', k, lk || s.exp.includes(k), lk, 'Export ' + l) : ''}</div>`; }).join('')}</div>`).join('')}</div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button type="button" class="btn" data-vta="reset">Reset</button><button type="button" class="btn" data-vta="done" style="background:var(--navy,#16315c);color:#fff">Done</button></div></div>`;
+    }
+    function table(vs){
+      const s = load(), on = cols(s, 'show');
+      return `<div class="scroll"><table class="vt"><thead><tr><th class="n">#</th>${on.map(k => `<th data-vtk="${k}" tabindex="0"${k === 'plate' ? '' : ' draggable="true"'}>${COL[k][1]}${sort && sort.k === k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
+        <tbody>${sorted(vs).map((v, i) => `<tr><td class="n sm">${i + 1}</td>${on.map(k => `<td>${COL[k][2](v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    const tools = () => `<div style="display:flex;justify-content:flex-end;margin:4px 0"><button type="button" class="btn" data-vta="open" aria-expanded="${open}">⚙ Table settings</button></div>${open ? box(load()) : ''}`;
+    const redraw = () => { const y = scrollY; sheet('gps'); scrollTo(0, y); };
+    const move = (from, to) => { const s = load(); if(from === to || from === 'plate' || to === 'plate') return;
+      const a = s.order.indexOf(from), b = s.order.indexOf(to); s.order.splice(a, 1); s.order.splice(b, 0, from); save(s); redraw(); };
+    const host = el('lBody');
+    host.addEventListener('click', e => {
+      if(host.dataset.k !== 'gps') return;
+      const a = e.target.closest('[data-vta]');
+      if(a){ const w = a.dataset.vta; if(w === 'reset'){ try{ localStorage.removeItem(KEY); }catch(x){} sort = null; } open = w === 'done' ? false : w === 'reset' ? true : !open; return redraw(); }
+      const th = e.target.closest('th[data-vtk]');
+      if(th){ const k = th.dataset.vtk; sort = sort && sort.k === k ? {k, dir: -sort.dir} : {k, dir: 1}; redraw(); }
+    });
+    host.addEventListener('keydown', e => { const th = e.target.closest('th[data-vtk]'); if(th && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); th.click(); } });
+    host.addEventListener('change', e => { const c = e.target.closest('input[data-vt]'); if(!c) return;
+      const s = load(), w = c.dataset.vt, k = c.dataset.k; s[w] = s[w].filter(x => x !== k); if(c.checked) s[w].push(k); save(s); redraw(); });
+    host.addEventListener('dragstart', e => { const r = e.target.closest('[data-vtk]'); if(!r) return; drag = r.dataset.vtk; try{ e.dataTransfer.setData('text/plain', drag); }catch(x){} });
+    host.addEventListener('dragover', e => { if(drag && e.target.closest('[data-vtk]')) e.preventDefault(); });
+    host.addEventListener('drop', e => { const r = e.target.closest('[data-vtk]'); if(!r || !drag) return; e.preventDefault(); const f = drag; drag = null; move(f, r.dataset.vtk); });
+    host.addEventListener('dragend', () => { drag = null; });
+    const xl = () => ({title: 'GPS', value: '', options: [['', 'All']], sheets: () => {
+      const s = load(), on = cols(s, 'exp'), rows = [];
+      LISTS.gps.secs().forEach(g => sorted(g.vs).forEach(v => { const o = {_g: g.part + ' · ' + g.name}; on.forEach(k => { o[k] = bare(COL[k][2](v)); }); rows.push(o); }));
+      return [{name: 'GPS', title: 'GPS', sub: 'All', cols: on.map(k => [k, COL[k][1]]).concat([['_g', 'Group']]), rows}]; }});
+    return {table, tools, xl, close: () => { open = false; }};
+  })();
+  window.VT = VT;
+
   function sheet(k){
     const L = LISTS[k], secs = L.custom ? [] : L.secs(), n = L.custom ? L.count() : secs.reduce((a,g)=>a+g.vs.length,0);
     let lastPart = null, html = L.custom ? L.render() : '';
@@ -6585,6 +6669,7 @@ let drawLeads = ()=>{};
         html += `<h2 class="lpart">${esc(g.part)} <span>${pn}</span></h2>`;
       }
       lastPart = g.part;
+      if(k === 'gps'){ html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}${VT.table(g.vs)}</div>`; continue; }
       html += `<div class="lsec">${g.name?`<h3>${esc(g.name)} <span class="sm">${g.vs.length}</span></h3>`:''}
         <div class="scroll"><table><thead><tr><th class="n">#</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
         <tbody>${g.vs.map((v,i)=>`<tr><td class="n sm">${i+1}</td>${rowOf(v).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -6596,12 +6681,13 @@ let drawLeads = ()=>{};
       <div class="phd"><b>FALA &middot; ${esc(L.title)}</b><span>${n} ${L.unit||'vehicles'} &middot; ${LONG.format(T0)}</span></div>
       <h2 class="lscr" style="margin-top:6px">${esc(L.title)} <span class="sm" style="font-weight:500">${n}</span></h2>
       <p class="cap">${esc(L.cap)}</p>
+      ${k === 'gps' ? VT.tools() : ''}
       ${html || '<p class="cap">Nothing to list.</p>'}
       ${foot?`<p class="sm lfoot">${foot}</p>`:''}`;
   }
 
   window.openLists = key => { if(key === 'finemonths'){ location.replace('#fines'); return; }
-    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } window.LISTNOW = key; el('lBody').dataset.k = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
+    if(key === 'fnrc' || key === 'fujairah'){ location.replace('#renewals/' + (key === 'fnrc' ? 'fnrc' : 'fuj')); return; } if(window.LISTNOW !== key) VT.close(); window.LISTNOW = key; el('lBody').dataset.k = key; if(LISTS[key]) sheet(key); else el('lBody').innerHTML = '<p class="cap">Nothing to list.</p>'; scrollTo({top:0}); };
   setTimeout(() => ['gps','diesel','tahseel'].forEach(k => { const c = document.getElementById('cntL_' + k); try{ if(c && LISTS[k]) c.textContent = count(k); }catch(e){ console.warn('count', k, e); } }), 0);
 })();
 
@@ -8314,7 +8400,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
   function candidates(){
     return [...document.querySelectorAll('section[id] .scroll table')].filter(t=>{
       const sec = t.closest('section[id]'); if(!sec || !WL.includes(sec.id)) return false;
-      if(t.closest('.panel,.card,#uTable')) return false;
+      if(t.closest('.panel,.card,#uTable') || t.classList.contains('vt')) return false;
       if(sec.id==='pgFleet' && !t.closest('#fTable')) return false;
       if(sec.id==='pgHired' && !t.closest('#hTable,#hFirmTable')) return false;
       const th = t.tHead && t.tHead.rows[0]; return !!th && th.cells.length >= 2 && t.tBodies.length > 0;
@@ -9164,7 +9250,7 @@ window.DLW = {open: noGuest(open), savePdf: noGuest(savePdf), saveSheets: noGues
 document.addEventListener('click', e => { if(window.MYROLE === 'viewer' && e.target.closest('[data-fdl],.xlb [data-xla],.dl-b[data-a="xl"],#hDl,#homeXl,#uDl,#pjDl')){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('.xlb [data-xla]'); if(!b) return;
-  const kind = b.closest('.xlb').dataset.xlb, own = (window.XLPAGE || {})[kind];
+  const kind = b.closest('.xlb').dataset.xlb, own = kind === 'list' && window.LISTNOW === 'gps' && window.VT ? window.VT.xl : (window.XLPAGE || {})[kind];
   if(own){ const c = own(); return open({title:c.title, options:c.options, value:c.value, run:(fmt, v) => saveSheets(c.sheets(v), fmt)}); }
   const h = b.closest('section').querySelector('h2'), title = h ? h.firstChild.textContent.trim() : 'list';
   open({title, options:[['all', 'All'], ['now', 'Shown now']], value:'all', run:(fmt, v) => saveSheets(sheetsFor(kind, v === 'all'), fmt)});
