@@ -33,7 +33,7 @@ async def main():
         await pg.screenshot(path='/tmp/mock/settings.png')
         for k in await pg.eval_on_selector_all('.vtoff input', 'a=>a.map(x=>x.dataset.k)'):
             await pg.check('input[data-vt][data-k="%s"]' % k)
-        if len(await head()) != 33: bad.append(('all columns', await head()))
+        if len(await head()) != 37: bad.append(('all columns', await head()))
         await pg.click('[data-vta="done"]')
         await pg.click('th[data-vtk="plate"]')
         if '▲' not in (await head())[1]: bad.append('sort')

@@ -230,25 +230,25 @@ h1{margin:0}
 #pgLists table.vt{table-layout:auto}
 #pgLists table.vt th,#pgLists table.vt td{white-space:nowrap}
 #pgLists table.vt th{cursor:pointer}
-#pgLists .vtbox{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px 18px;margin:6px 0 14px}
-#pgLists .vtw{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
-#pgLists .vtmine{width:320px;max-width:100%}
-#pgLists .vtcols{flex:1;min-width:240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;align-items:start}
-#pgLists .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px;font-weight:700}
-#pgLists .vtsel{display:flex;align-items:center;gap:8px;border:1px solid var(--ring);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:13px;min-height:36px;box-sizing:border-box}
-#pgLists .vtsel b{width:18px;font-weight:400;color:var(--ink2);font-size:12px}
-#pgLists .vtsel span{flex:1}
-#pgLists .vtsel em{font-style:normal;font-size:11px;color:var(--ink2)}
-#pgLists .vtsel button{font:inherit;cursor:pointer;width:30px;height:26px;border:1px solid var(--ring);border-radius:6px;background:var(--surface);color:inherit}
-#pgLists .vtsel button[disabled]{opacity:.3;cursor:default}
-#pgLists .vtsel i{font-style:normal;color:var(--ink2);cursor:grab}
-#pgLists .vtoff{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ring);font-size:13px;cursor:pointer}
+:is(#pgLists,#pgFleet) .vtbox{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px 18px;margin:6px 0 14px}
+:is(#pgLists,#pgFleet) .vtw{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+:is(#pgLists,#pgFleet) .vtmine{width:320px;max-width:100%}
+:is(#pgLists,#pgFleet) .vtcols{flex:1;min-width:240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;align-items:start}
+:is(#pgLists,#pgFleet) .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px;font-weight:700}
+:is(#pgLists,#pgFleet) .vtsel{display:flex;align-items:center;gap:8px;border:1px solid var(--ring);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:13px;min-height:36px;box-sizing:border-box}
+:is(#pgLists,#pgFleet) .vtsel b{width:18px;font-weight:400;color:var(--ink2);font-size:12px}
+:is(#pgLists,#pgFleet) .vtsel span{flex:1}
+:is(#pgLists,#pgFleet) .vtsel em{font-style:normal;font-size:11px;color:var(--ink2)}
+:is(#pgLists,#pgFleet) .vtsel button{font:inherit;cursor:pointer;width:30px;height:26px;border:1px solid var(--ring);border-radius:6px;background:var(--surface);color:inherit}
+:is(#pgLists,#pgFleet) .vtsel button[disabled]{opacity:.3;cursor:default}
+:is(#pgLists,#pgFleet) .vtsel i{font-style:normal;color:var(--ink2);cursor:grab}
+:is(#pgLists,#pgFleet) .vtoff{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ring);font-size:13px;cursor:pointer}
 #pgLists .noex .vth,#pgLists .noex .vtrow{grid-template-columns:1fr 46px}
-#pgLists .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px}
-#pgLists .vth b,#pgLists .vtrow span{justify-self:start}
-#pgLists .vth span{font-size:11px;color:var(--ink2)}
-#pgLists .vtrow{padding:5px 0;border-bottom:1px solid var(--ring);font-size:13px}
-#pgLists .vtrow i{font-style:normal;color:var(--ink2);margin-right:6px;cursor:grab}
+:is(#pgLists,#pgFleet) .vth{border-bottom:2px solid var(--brand);padding-bottom:6px;font-size:13px}
+:is(#pgLists,#pgFleet) .vth b,:is(#pgLists,#pgFleet) .vtrow span{justify-self:start}
+:is(#pgLists,#pgFleet) .vth span{font-size:11px;color:var(--ink2)}
+:is(#pgLists,#pgFleet) .vtrow{padding:5px 0;border-bottom:1px solid var(--ring);font-size:13px}
+:is(#pgLists,#pgFleet) .vtrow i{font-style:normal;color:var(--ink2);margin-right:6px;cursor:grab}
 #pgLists th:first-child,#pgLists td:first-child{width:44px}
 #pgLists .phd{display:none}
 @page{size:A4 landscape;margin:12mm}
@@ -1611,10 +1611,7 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
         <button type="button" id="fvList" aria-pressed="true">List</button>
       </div>
     </div>
-    <div id="fTable" class="scroll"><table>
-      <thead><tr><th>Plate</th><th>Type</th><th>Make</th><th>Code</th><th>Site</th>
-        <th>Driver / operator</th><th>Papers</th><th>Registration</th><th>Insurance</th><th>FNRC</th><th>Masar</th><th>AMIA pass</th><th>Fujairah permit</th><th>Equipment pass</th><th>Airside pass</th><th>Aber</th><th>Tahseel</th><th>RTA Sharjah</th><th>Trailer</th><th>Trailer reg.</th><th>Trailer insurance</th><th>Trailer Fuj. permit</th><th>Trailer other papers</th><th>Updated</th></tr></thead>
-      <tbody id="fListBody"></tbody></table></div>
+    <div id="fTable"></div>
     <div id="fGrid" class="vgrid" hidden></div>
   </div>
 
@@ -2993,8 +2990,35 @@ let drawLeads = ()=>{};
           XC.forEach(c=>{ const x = xval(v,c); o[c[3]] = typeof x==='object' ? wrap(x) : (realTag(x)?x:''); });
           return o;
         }); },
-    repaint: () => { if(listCls) paint(el('fFind').value.trim().toLowerCase()); }
+    repaint: () => { if(listCls) paint(el('fFind').value.trim().toLowerCase()); },
+    /* the export takes the ticked columns of the Fleet table, in the same order */
+    table: (rows) => { const t = fleetTable(), same = {wb:'fnrc'};
+      const cols = t.cols().map(k => [same[k] || k, t.label(k)]);
+      rows.forEach(o => { const v = V[o.plate]; t.cols().forEach(k => { const x = same[k] || k; if(o[x] === undefined) o[x] = t.text(v, k); }); });
+      return cols; }
   };
+
+  /* 29 Dec 2026: the Fleet table uses the same settings as the Lists: every vehicle detail, what is ticked is shown and exported */
+  let fvt = null, lastQ = '', lastMine = [];
+  const plateCell = v => `<span class="clsdot" style="background:${SCF[cix(v.cls)]}"></span> <b>${esc(v.plate)}</b>${v.high?' <span class="tag t-high">HIGH</span>':''}`;
+  const driverCell = v => v.driver ? esc(v.driver) : v.trailer ? `<span class="sm">pulled by ${esc(v.trailer)}</span>` : vacantTxt(v) ? `<span class="dash">no driver · ${vacantTxt(v)}</span>` : '<span class="dash">—</span>';
+  function fleetTable(){
+    if(!fvt && window.VTmake) fvt = window.VTmake({key:'fala.vt.fleet', host: el('fTable'), on: () => true,
+      redraw: () => paint(el('fFind').value.trim().toLowerCase()),
+      def: ['plate','type','make','code','site','driver','papers','reg','ins','wb','fnrcno','masar','updated'],
+      over: [['plate','Plate',plateCell], ['site','Site',siteCell], ['driver','Driver / operator',driverCell]],
+      row: v => `class="rowlink" data-f="card" data-plate="${esc(v.plate)}"`});
+    return fvt;
+  }
+  function drawTable(mine){
+    lastMine = mine;
+    const t = fleetTable();
+    if(!t){ setTimeout(() => drawTable(lastMine), 150); return; }
+    /* Export and Table settings on one line */
+    const ex = window.MYROLE !== 'viewer' ? '<button type="button" class="btn" data-fdl>Export</button>' : '';
+    el('fTable').innerHTML = t.tools().replace('margin:4px 0"><button', 'gap:8px;margin:4px 0">' + ex + '<button')
+      + (mine.length ? t.table(mine) : '<p class="sm" style="text-align:center;padding:22px">Nothing matches that.</p>');
+  }
 
   function paint(q){
     const mine = D.order.map(p=>V[p]).filter(v=>v.cls===listCls).filter(v=>!typeSel || v.type===typeSel).filter(v=>!q ||
@@ -3003,24 +3027,7 @@ let drawLeads = ()=>{};
     el('fFound').textContent = (q||typeSel)
       ? `${mine.length} of ${D.cats.find(x=>x.name===listCls).n}` : typeSel ? `${mine.length} ${typeSel}` : '';
 
-    el('fListBody').innerHTML = mine.length ? mine.map(v=>{
-      const [pc,txt] = pillFor(v);
-      const [uk,uw,uy] = updLine(v);
-      const code = v.code && !['?','NA','N/A'].includes(v.code.toUpperCase());
-      return `<tr class="rowlink" data-f="card" data-plate="${esc(v.plate)}">
-        <td><span class="clsdot" style="background:${SCF[cix(v.cls)]}"></span>
-          <b>${esc(v.plate)}</b>${v.high?' <span class="tag t-high">HIGH</span>':''}</td>
-        <td>${esc(v.type)}</td>
-        ${makeTd(v.model)}
-        <td class="sm">${code?esc(v.code):'<span class="dash">—</span>'}</td>
-        <td>${siteCell(v)}</td>
-        <td>${v.driver?esc(v.driver):(v.trailer
-          ?`<span class="sm">pulled by ${esc(v.trailer)}</span>`:vacantTxt(v)?`<span class="dash">no driver · ${vacantTxt(v)}</span>`:'<span class="dash">—</span>')}</td>
-        <td><span class="pill ${pc}">${txt}</span></td>
-        ${papCells(v)}
-        <td class="sm">${uk==='none'?'<span class="dash">never</span>':esc(uw)}</td></tr>`;
-    }).join('') : `<tr><td colspan="24" class="sm" style="text-align:center;padding:22px">
-      Nothing matches that.</td></tr>`;
+    lastQ = q; drawTable(mine);
 
     el('fGrid').innerHTML = mine.length ? mine.map(v=>{
       const [pc,txt] = pillFor(v);
@@ -6626,12 +6633,14 @@ let drawLeads = ()=>{};
         ['gps', 'GPS status', gpsSt], ['sensor', 'Diesel sensor', v => na(tagv(v, 'Diesel Sensor'))], ['papers', 'Papers', fc('Papers')], ['updated', 'Updated', fc('Updated')]]],
       ['Expiry dates', [['reg', 'Registration', fc('Registration')], ['ins', 'Insurance', fc('Insurance')], ['amia', 'AMIA pass', fc('AMIA pass')], ['fuj', 'Fujairah permit', fc('Fujairah permit')],
         ['wb', 'FNRC WB', wb], ['equip', 'Equipment pass', fc('Equipment pass')], ['airside', 'Airside pass', fc('Airside pass')]]],
+      ['Trailer', [['trreg', 'Trailer reg.', fc('Trailer reg.')], ['trins', 'Trailer insurance', fc('Trailer insurance')], ['trfuj', 'Trailer Fuj. permit', fc('Trailer Fuj. permit')], ['trother', 'Trailer other papers', fc('Trailer other papers')]]],
       ['Tag numbers', [['fnrcno', 'FNRC tag', v => na(tagv(v, 'FNRC Tag No.'))], ['sensorno', 'Sensor no.', v => na(tagv(v, 'Diesel Sensor No.'))], ['aber', 'Aber', fc('Aber')], ['tahseel', 'Tahseel', fc('Tahseel')], ['masar', 'Masar', fc('Masar')], ['rta', 'RTA Sharjah', fc('RTA Sharjah')]]]];
     const allowed = k => k !== 'gps' || ['admin', 'editor'].includes(role());
     /* one set of settings per table: cfg = {key, def, host, on, redraw, own: [[key, label, cell, sortText]]} */
     return cfg => {
     const groups_ = cfg.own ? [['This page', cfg.own]].concat(GROUPS) : GROUPS;
     const COL = {}; groups_.forEach(g => g[1].forEach(c => { COL[c[0]] = c; }));
+    (cfg.over || []).forEach(c => { COL[c[0]] = c; });
     const DEF = cfg.def, KEY = cfg.key;
     /* the ticked columns, in his order; Plate is always first */
     const load = () => { let s = null; try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
@@ -6658,7 +6667,7 @@ let drawLeads = ()=>{};
     function table(vs){
       const on = cols();
       return `<div class="scroll"><table class="vt"><thead><tr><th class="n">#</th>${on.map(k => `<th data-vtk="${k}" tabindex="0"${k === 'plate' ? '' : ' draggable="true"'}>${COL[k][1]}${sort && sort.k === k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
-        <tbody>${sorted(vs).map((v, i) => `<tr><td class="n sm">${i + 1}</td>${on.map(k => `<td>${COL[k][2](v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        <tbody>${sorted(vs).map((v, i) => `<tr${cfg.row ? ' ' + cfg.row(v) : ''}><td class="n sm">${i + 1}</td>${on.map(k => `<td>${COL[k][2](v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
     const tools = () => `<div style="display:flex;justify-content:flex-end;margin:4px 0"><button type="button" class="btn" data-vta="open" aria-expanded="${open}">⚙ Table settings</button></div>${open ? box() : ''}`;
     const redraw = () => { const y = scrollY; cfg.redraw(); scrollTo(0, y); };
@@ -6686,7 +6695,7 @@ let drawLeads = ()=>{};
       const on = cols(), rows = [];
       groups(val).forEach(([g, vs]) => sorted(vs).forEach(v => { const o = {_g: g}; on.forEach(k => { o[k] = bare(COL[k][2](v)); }); rows.push(o); }));
       return [{name: title.slice(0, 30), title, sub: ((options || []).find(x => x[0] === val) || [0, 'All'])[1], cols: on.map(k => [k, COL[k][1]]).concat([['_g', 'Group']]), rows}]; }});
-    return {table, tools, xl, close: () => { open = false; }};
+    return {table, tools, xl, close: () => { open = false; }, cols, label: k => COL[k] ? COL[k][1] : k, text: (v, k) => COL[k] ? bare(COL[k][2](v)) : '', sorted};
     };
   })();
   window.VTmake = VTmake;
@@ -9145,9 +9154,7 @@ function paintDlg(){
     <div class="dlw-l">File</div>${pill('data-fmt="pdf"', S.fmt==='pdf', 'PDF')}${pill('data-fmt="xlsx"', S.fmt==='xlsx', 'Excel')}
     <div class="dlw-l">Which vehicles</div>${cur ? pill('data-sc="list"', S.scope==='list', 'This list: '+esc(cur)+' · '+nList) : ''}${pill('data-sc="all"', S.scope==='all', 'Whole fleet · '+nAll)}${pill('data-sc="pick"', S.scope==='pick', 'Choose classes'+(S.scope==='pick'?' · '+nSel:''))}
     ${S.scope==='pick' ? '<div class="cls">'+cls.map(c=>'<label><input type="checkbox" data-cl="'+esc(c[0])+'" '+(S.classes.has(c[0])?'checked':'')+'>'+esc(c[0])+' <span class="c">'+c[1]+'</span></label>').join('')+'</div>' : ''}
-    <div class="dlw-l">Include (plate is always there)</div>
-    ${INC.map(g=>'<label class="r"><input type="checkbox" data-inc="'+g[0]+'" '+(S.inc.includes(g[0])?'checked':'')+'><span class="n">'+esc(g[1])+'</span></label>'
-      + (g[0]==='trailer' && S.inc.includes('trailer') ? '<div class="cls">'+g[2].map(c=>'<label><input type="checkbox" data-tsub="'+c[0]+'" '+(S.tsub.has(c[0])?'checked':'')+'>'+esc(c[1].replace(' expiry',''))+'</label>').join('')+'</div>' : '')).join('')}
+    <p class="sm" style="margin:10px 0 0">Columns: the ones ticked in Table settings, in the same order.</p>
     ${S.err ? '<div class="er">'+esc(S.err)+'</div>' : ''}
     <div class="dlw-f"><button type="button" class="dlw-p" data-x>Cancel</button><button type="button" class="dlw-p on" data-go ${S.busy?'disabled':''}>${S.busy?'Preparing…':'Export'}</button></div>`;
 }
@@ -9182,8 +9189,7 @@ async function go(){
   if(!rows.length){ S.err = 'No vehicles in that choice.'; paintDlg(); return; }
   S.busy = true; S.err = ''; paintDlg();
   try{
-    const cols = [['plate','Plate']]; if(names.length > 1) cols.push(['cls','Class']);
-    colsFor(S.inc).forEach(c=>cols.push(c));
+    const cols = F.table(rows); if(names.length > 1) cols.splice(1, 0, ['cls','Class']);
     const scopeName = S.scope==='all' ? 'Whole fleet' : names.length===1 ? names[0] : names.length + ' classes';
     const o = {title:'Fleet Registry', sub: scopeName + ' · ' + rows.length + ' vehicle' + (rows.length===1?'':'s') + ' · ' + dLong, cols, rows};
     const base = window.ffName('Fleet');

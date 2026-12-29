@@ -38,7 +38,7 @@ async def main():
             await pg.evaluate("()=>{const e=[...document.querySelectorAll('.rail a,.rail button')].find(x=>x.textContent.trim().startsWith('Fleet'));e&&e.click()}")
             await pg.wait_for_timeout(500)
             await pg.evaluate("()=>{const b=document.querySelector('.shv');b&&b.click()}"); await pg.wait_for_timeout(500)
-            rows = await pg.evaluate("()=>document.querySelectorAll('#fListBody tr').length")
+            rows = await pg.evaluate("()=>document.querySelectorAll('#fTable table.vt tbody tr').length")
             sw = await pg.evaluate("()=>[document.documentElement.scrollWidth, innerWidth]")
             print(w, 'TEST label' if env else 'LIVE label', '| list rows', rows, '| scroll/window', sw, '| errs', errs)
             await ctx.close()
