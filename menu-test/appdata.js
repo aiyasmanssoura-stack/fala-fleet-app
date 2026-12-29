@@ -570,6 +570,8 @@
   function buildHIRE(db, todayIso) {
     const veh = {}; db.vehicles.forEach((v) => { veh[v.id] = v; });
     const sup = {}; (db.suppliers || []).forEach((x) => { sup[x.id] = x.name; });
+    const ownP = {}; (db.suppliers || []).forEach((x) => { if (x.own_papers) ownP[x.id] = 1; });
+    const hpref = {}; (db.paper_prefs || []).forEach((r) => { (hpref[r.vehicle_id] = hpref[r.vehicle_id] || {})[r.item] = r.mode; });
     const prj = {}; db.projects.forEach((x) => { prj[x.id] = x; });
     const site = {}; db.sites.forEach((x) => { site[x.id] = x.name; });
     const terms = {}; db.hire_terms.forEach((x) => { terms[x.id] = x; });
@@ -588,7 +590,8 @@
       const plate = kind === 'none' ? (type.toUpperCase()) : plateW;
       const op = s(t.operator), opw = /Operator Status written as: (.*)$/.exec(s(t.note));
       const dz = s(t.diesel_by), rate = t.monthly_rate === null || t.monthly_rate === undefined ? null : Number(t.monthly_rate);
-      (ended ? back : rows).push({ tid: t.id, vid: v.id, pass: hpOf(v.id, 'Landside Gate Pass'), dpass: hpOf(v.id, 'Hired driver Landside Pass'), engine: s(v.engine_no), owner: s(v.owner), number: s(v.number), make: s(v.make_model), year: v.year == null ? '' : v.year, chassis: s(v.chassis_no), sid: t.supplier_id, start: t.start_date ? iso(t.start_date) : '', end: t.end_date ? iso(t.end_date) : '', plate, idkind: kind, dig: plateW.split('/')[0].replace(/\D/g, ''), type, cls: s(v.class) || 'Equipment', firm: sup[t.supplier_id] || '(supplier not stated)', mm: mmz[v.id] || [],
+      const def = ownP[t.supplier_id] ? 'hide' : 'chase', pf = hpref[v.id] || {};
+      (ended ? back : rows).push({ prefDef: def, mode: { pass: pf.amia || def, dpass: pf.dpass || def }, tid: t.id, vid: v.id, pass: hpOf(v.id, 'Landside Gate Pass'), dpass: hpOf(v.id, 'Hired driver Landside Pass'), engine: s(v.engine_no), owner: s(v.owner), number: s(v.number), make: s(v.make_model), year: v.year == null ? '' : v.year, chassis: s(v.chassis_no), sid: t.supplier_id, start: t.start_date ? iso(t.start_date) : '', end: t.end_date ? iso(t.end_date) : '', plate, idkind: kind, dig: plateW.split('/')[0].replace(/\D/g, ''), type, cls: s(v.class) || 'Equipment', firm: sup[t.supplier_id] || '(supplier not stated)', mm: mmz[v.id] || [],
         drv: s(t.operator_name) === 'NA' ? 'NA' : s(t.operator_name), lpo: s(t.lpo_no), rate, proj: pr.name,
         rawproj: written(pr.note) || pr.name, site: pr.site_id ? site[pr.site_id] : pr.name,
         withDriver: /^with operator/i.test(op), opStatus: op ? op.replace(/\boperator\b/, 'Operator') : (opw ? opw[1] : ''),

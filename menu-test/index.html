@@ -4024,6 +4024,37 @@ let drawLeads = ()=>{};
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hp]'); if(b) openHiredPass(b.dataset.plate, b.dataset.hp); });
 
+  /* ================= HIRED IN: CHASE / SHOW ONLY / NOT APPLICABLE ============= */
+  function openHiredModes(plate){
+    const m = ((window.APPDATA.HIRE || {}).rows || []).find(r => r.plate === plate); if(!m || document.getElementById('chgDlg')) return;
+    const ITEMS = [['pass', 'amia', 'AMIA landside pass'], ['dpass', 'dpass', 'Driver (name and AMIA pass)']];
+    const el2 = document.createElement('div'); el2.id = 'chgDlg';
+    el2.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+    const fld = 'font:inherit;padding:9px 10px;border:1px solid var(--line,#c9c6bb);border-radius:8px;min-height:44px;width:180px;background:var(--card,#fff);color:inherit';
+    el2.innerHTML = `<div role="dialog" aria-modal="true" style="width:min(520px,100%);background:var(--card,#fff);color:var(--ink,inherit);border-radius:16px;border:1px solid var(--line,#d9d6cc);padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+      <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Expiry dates</div><h2 style="margin:4px 0 0;font-size:22px">${esc(m.plate)}</h2></div>
+      ${ITEMS.map(([k, , lab]) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><label for="hm_${k}" style="font-weight:600;font-size:14px">${lab}</label>
+        <select id="hm_${k}" style="${fld}">${[['chase', 'Chase'], ['show', 'Show only'], ['hide', 'Not applicable']].map(o => `<option value="${o[0]}"${m.mode[k] === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>`).join('')}
+      <div id="chgErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" id="chgX">Cancel</button>
+        <button type="button" class="btn" id="chgOk" style="background:var(--navy,#16315c);color:#fff">Save</button></div></div>`;
+    document.body.appendChild(el2);
+    const close = () => el2.remove(), err = document.getElementById('chgErr');
+    el2.addEventListener('click', e => { if(e.target === el2) close(); });
+    document.getElementById('chgX').onclick = close;
+    document.getElementById('chgOk').onclick = async () => {
+      const ch = {}, next = {};
+      ITEMS.forEach(([k, item]) => { const v = document.getElementById('hm_' + k).value; next[k] = v; if(v !== m.mode[k]) ch[item] = v === m.prefDef ? null : v; });
+      if(!Object.keys(ch).length){ close(); return; }
+      const btn = document.getElementById('chgOk'); btn.disabled = true; btn.textContent = 'Saving…';
+      const { error } = await sb.rpc('set_paper_prefs', { p_vehicle: m.vid, p_prefs: ch });
+      if(error){ err.textContent = error.message; btn.disabled = false; btn.textContent = 'Save'; return; }
+      ((window.APPDATA.HIRE || {}).rows || []).forEach(r => { if(r.vid === m.vid) r.mode = Object.assign({}, next); });
+      close(); window.openHired('card', m.plate);
+    };
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hpm]'); if(b) openHiredModes(b.dataset.hpm); });
+
   /* ================= HIRED IN: CHANGE THE DRIVER'S NAME (18 Nov 2026) ============
      A small window with only the name. It saves through edit_machine_details like Machine details > Edit,
      sending every other value unchanged, so nothing else moves, and the change is written to the change log. */
@@ -4081,7 +4112,8 @@ let drawLeads = ()=>{};
       .map(m => m.nowProj && m.nowProj !== m.proj ? Object.assign({}, m, {proj: m.nowProj}) : m); };
     const drvName = m => (m.drv && m.drv.toUpperCase() !== 'NA') ? m.drv : '';
     const stOf = p => { if(!p || !p.exp) return {s: 'missing', d: null}; const d = until(p.exp); return {s: d < 0 ? 'expired' : d <= WARN ? 'soon' : 'valid', d}; };
-    const items = m => KIND.filter(k => k === 'pass' || drvName(m)).map(k => Object.assign({k, p: m[k]}, stOf(m[k]))).filter(i => i.s !== 'missing' || HP_REQ(m));
+    const chased = (m, k) => ((m.mode || {})[k] || 'chase') === 'chase';
+    const items = m => KIND.filter(k => chased(m, k) && (k === 'pass' || drvName(m))).map(k => Object.assign({k, p: m[k]}, stOf(m[k]))).filter(i => i.s !== 'missing' || HP_REQ(m));
     let VIEW = 'own', F = {proj: '', sup: '', show: 'both', st: ''};
     function chaseCount(){ let n = 0; rows().forEach(m => items(m).forEach(i => { if(i.s !== 'valid') n++; })); return n; }
     function head(){
@@ -4101,7 +4133,8 @@ let drawLeads = ()=>{};
       list = list.filter(m => { const it = items(m).filter(i => kinds.includes(i.k)); return it.length && (!F.st || it.some(i => i.s === F.st)); });
       list.sort((a, b) => { const w = m => Math.min(...items(m).filter(i => kinds.includes(i.k)).map(i => ORD[i.s])); return w(a) - w(b) || (a.plate < b.plate ? -1 : 1); });
       const sel = (id, opts, v) => `<select id="${id}" style="font:inherit;padding:8px 10px;border:1px solid var(--line,#c9c6bb);border-radius:8px;background:var(--card,#fff);color:inherit">${opts.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
-      const cell = (m, k) => { const i = items(m).find(x => x.k === k); if(!i) return k === 'dpass' && !drvName(m) ? '<span class="dash">not named</span>' : (HP_REQ(m) ? '' : '<span class="dash">optional</span>') + (CAN() && !HP_REQ(m) && (k === 'pass' || drvName(m)) ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">Enter date</button>` : ''); const dim = !kinds.includes(k) ? 'opacity:.45;' : '';
+      const cell = (m, k) => { if(!chased(m, k)){ const p = m[k]; return m.mode[k] === 'show' && p && p.exp ? `<span class="sm">${fmt.format(parse(p.exp))} · not chased</span>` : '<span class="dash">not applicable</span>'; }
+        const i = items(m).find(x => x.k === k); if(!i) return k === 'dpass' && !drvName(m) ? '<span class="dash">not named</span>' : (HP_REQ(m) ? '' : '<span class="dash">optional</span>') + (CAN() && !HP_REQ(m) && (k === 'pass' || drvName(m)) ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">Enter date</button>` : ''); const dim = !kinds.includes(k) ? 'opacity:.45;' : '';
         return `<span style="${dim}">${pill(i)}</span>${CAN() ? ` <button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="padding:2px 9px;min-height:26px;font-size:12px;margin-left:4px">${i.s === 'missing' ? 'Enter date' : 'Renew'}</button>` : ''}`; };
       const tot = cnt.missing + cnt.expired + cnt.soon + cnt.valid;
       const HC = {expired:'var(--crit)', missing:'#7a2e2e', soon:'var(--warn)', valid:'var(--good)'};
@@ -4125,7 +4158,7 @@ let drawLeads = ()=>{};
           return [{name: 'Hired in landside', title: 'Hired in landside passes', sub: v ? LBL[v] : 'All',
             cols: [['m', 'Machine'], ['t', 'Type'], ['pr', 'Project'], ['su', 'Supplier'], ['md', 'Machine pass'], ['ms', 'Status'], ['dr', 'Driver'], ['dd', 'Driver pass'], ['ds', 'Driver status']],
             rows: got.map(m => { const a = items(m).find(i => i.k === 'pass'), d = items(m).find(i => i.k === 'dpass');
-              return {m: m.plate, t: m.type || '', pr: m.proj || '', su: m.firm || '', md: day(m.pass), ms: a ? LBL[a.s] : 'not required', dr: drvName(m), dd: day(m.dpass), ds: d ? LBL[d.s] : (drvName(m) ? 'not required' : 'no driver named')}; })}]; }});
+              return {m: m.plate, t: m.type || '', pr: m.proj || '', su: m.firm || '', md: day(m.pass), ms: a ? LBL[a.s] : chased(m, 'pass') ? 'not required' : 'not chased', dr: drvName(m), dd: day(m.dpass), ds: d ? LBL[d.s] : !chased(m, 'dpass') ? 'not chased' : (drvName(m) ? 'not required' : 'no driver named')}; })}]; }});
     }
     /* Our fleet / Hired in: only on the two landside pages and the hired list itself */
     let BACK = 'landside';
@@ -5987,7 +6020,8 @@ let drawLeads = ()=>{};
       const named = r => r && r.drv && r.drv.toUpperCase() !== 'NA' ? r.drv : '';
       const day = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
       const pass = (x, key) => { const r = x.rec; if(!r) return '<span class="dash">—</span>';
-        const p = r[key], drv = key === 'dpass' && !named(r);
+        const p = r[key], drv = key === 'dpass' && !named(r), md = (r.mode || {})[key] || 'chase';
+        if(!arch && md !== 'chase') return md === 'show' && p && p.exp ? day(p.exp) : '<span class="dash">not applicable</span>';
         if(arch) return p && p.exp ? day(p.exp) : '<span class="dash">none</span>';
         if(p && p.exp){ const l = until(p.exp); return `<span class="hpl ${l < 0 ? 'bad' : l <= 10 ? 'soon' : 'ok'}">${l < 0 ? 'Expired ' + (-l) + ' d' : 'Valid · ' + l + ' d'}</span>`; }
         if(drv) return '<span class="dash">driver not named</span>';
@@ -5996,7 +6030,7 @@ let drawLeads = ()=>{};
         if(grp && x[grp] !== cur){ cur = x[grp]; const c = rows.filter(y => y[grp] === cur).length; h += `<tr class="hmsec"><td colspan="${cols}">${esc(cur)} (${c})</td></tr>`; }
         n++;
         h += `<tr class="hmrow"><td>${n}</td><td>${plate(x)}${x.rec ? '' : ' <span class="nr">no hire record</span>'}</td><td>${esc(x.type)}</td><td>${esc(x.firm)}</td>` +
-          `<td>${named(x.rec) ? esc(named(x.rec)) : '<span class="dash">not named</span>'}</td><td>${pass(x, 'pass')}</td><td>${pass(x, 'dpass')}</td></tr>`;
+          `<td>${named(x.rec) ? esc(named(x.rec)) : x.rec && (x.rec.mode || {}).dpass === 'hide' ? '<span class="dash">not applicable</span>' : '<span class="dash">not named</span>'}</td><td>${pass(x, 'pass')}</td><td>${pass(x, 'dpass')}</td></tr>`;
       });
       el('hMbox').innerHTML = `<div class="hmwrap"><table class="hmtab"><thead><tr><th>#</th><th>Plate</th><th>Type</th><th>Supplier</th><th>Driver</th><th>Machine AMIA pass</th><th>Driver AMIA pass</th></tr></thead><tbody>${h || `<tr><td colspan="${cols}">Nothing here.</td></tr>`}</tbody></table></div>`;
     } finally { hmBusy = false; }
@@ -6070,12 +6104,19 @@ let drawLeads = ()=>{};
     const drv = m.drv && m.drv.toUpperCase() !== 'NA' ? m.drv : '';
     const req = m.now !== false && /^AMIA$/i.test(m.nowProj || m.proj || '');
     const P = [['pass', 'AMIA landside pass'], ['dpass', 'Driver AMIA landside pass']];
+    const md = k => (m.mode || {})[k] || 'chase';
+    const PC = P.filter(([k]) => md(k) === 'chase');
     const days = k => m[k] && m[k].exp ? until(m[k].exp) : null;
-    const bad = P.some(([k]) => days(k) !== null && days(k) < 0), soon = P.some(([k]) => days(k) !== null && days(k) >= 0 && days(k) <= 10);
-    const miss = req && P.some(([k]) => days(k) === null && (k === 'pass' || drv));
-    const state = bad ? ['p-crit', 'expired'] : soon ? ['p-warn', 'due soon'] : miss ? ['p-crit', 'pass missing'] : ['p-ok', 'all valid'];
+    const bad = PC.some(([k]) => days(k) !== null && days(k) < 0), soon = PC.some(([k]) => days(k) !== null && days(k) >= 0 && days(k) <= 10);
+    const miss = req && PC.some(([k]) => days(k) === null && (k === 'pass' || drv));
+    const state = bad ? ['p-crit', 'expired'] : soon ? ['p-warn', 'due soon'] : miss ? ['p-crit', 'pass missing'] : PC.length ? ['p-ok', 'all valid'] : null;
     const can = ['admin', 'editor', 'amia_editor'].includes(window.MYROLE || ''), canMd = ['admin', 'editor'].includes(window.MYROLE || '');
-    const cell = ([k, label]) => { const p = m[k], n = days(k), cls = n === null ? 'blank' : n < 0 ? 'ex' : n <= 10 ? 'so' : 'ok';
+    const cell = ([k, label]) => { const p = m[k], n = days(k);
+      if(md(k) !== 'chase'){ const shown = md(k) === 'show';
+        return `<div class="dcell blank"><div class="lbl">${label}</div><div class="d">${shown && p && p.exp ? fmt.format(parse(p.exp)) : '—'}</div>
+        <div class="left">${shown ? 'not chased' : 'not applicable'}</div>
+        ${shown && can ? `<button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="margin-top:8px;padding:6px 12px;min-height:32px;font-size:13px">${p && p.exp ? 'Renew' : 'Enter date'}</button>` : ''}</div>`; }
+      const cls = n === null ? 'blank' : n < 0 ? 'ex' : n <= 10 ? 'so' : 'ok';
       return `<div class="dcell ${cls}"><div class="lbl">${label}</div><div class="d">${p && p.exp ? fmt.format(parse(p.exp)) : '—'}</div>
         <div class="left">${n === null ? (req ? 'not recorded' : 'not required here') : n < 0 ? (-n) + ' days ago' : n + ' days left'}</div>
         ${can ? `<button type="button" class="btn" data-hp="${k}" data-plate="${esc(m.plate)}" style="margin-top:8px;padding:6px 12px;min-height:32px;font-size:13px">${p && p.exp ? 'Renew' : 'Enter date'}</button>` : ''}</div>`; };
@@ -6085,8 +6126,8 @@ let drawLeads = ()=>{};
     const menu = hd || canMd ? `<div class="actwrap rfact"><button type="button" class="btn actbtn" aria-haspopup="true" aria-expanded="false">Action ▾</button>
       <div class="rfmenu" role="menu" hidden>${hd ? `<button type="button" role="menuitem" data-hd="${esc(m.plate)}">Change driver</button>` : ''}${canMd && !window.NOMONEY ? `<button type="button" role="menuitem" data-hterm="rate" data-plate="${esc(m.plate)}">Change rate</button>` : ''}${canMd ? `<button type="button" role="menuitem" data-hterm="lpo" data-plate="${esc(m.plate)}">Change LPO no</button>` : ''}</div></div>` : '';
     const tabs = [{k:'papers', t:'Papers', h:`
-        <div class="panel"><div class="ph"><h3>Expiry dates</h3><span class="note">red expired · amber inside its window · green valid</span></div>
-          <div class="dates">${P.filter(([k]) => k === 'pass' || drv).map(cell).join('')}</div></div>
+        <div class="panel"><div class="ph" style="display:flex;align-items:center;gap:10px"><h3>Expiry dates</h3><span class="note">red expired · amber inside its window · green valid</span>${window.MYROLE === 'admin' ? `<button type="button" class="btn" data-hpm="${esc(m.plate)}" style="margin-left:auto">Edit</button>` : ''}</div>
+          <div class="dates">${P.filter(([k]) => k === 'pass' || drv || md(k) === 'hide').map(cell).join('')}</div></div>
         <div class="panel"><div class="ph" style="display:flex;align-items:center"><h3>Main information</h3><span class="note">rarely changes</span>
           ${canMd ? `<button type="button" class="btn" data-md="hired" data-key="${esc(m.vid)}" style="margin-left:auto">Edit</button>` : ''}</div>
           <div class="kv" style="border-top:0;padding-top:0;margin-top:0">${row('Make and model', m.make)}${row('Year', m.year)}${row('Chassis no', m.chassis, 1)}${row('Engine no', m.engine, 1)}${row('Registered to', m.owner)}${row('Project', m.proj)}${row('Hire start', day(m.start))}${row('Hire end', day(m.end))}</div>
@@ -6098,12 +6139,12 @@ let drawLeads = ()=>{};
       <div class="vhead">
         <div><div class="shot">${m.art && ICONS[m.art] ? `<img src="${ICONS[m.art]}" alt="${esc(m.type)}">` : ''}</div></div>
         <div class="vmain${menu ? ' hasact' : ''}">${menu}
-          <div class="vtitle"><span class="pl">${esc(m.plate)}</span><span class="pill p-hire">Hired in</span><span class="pill ${state[0]}">${state[1]}</span></div>
+          <div class="vtitle"><span class="pl">${esc(m.plate)}</span><span class="pill p-hire">Hired in</span>${state ? `<span class="pill ${state[0]}">${state[1]}</span>` : ''}</div>
           <p class="vsub"><b>${esc(m.type)}</b> · ${esc(m.cls)}</p>
           <div class="vpills">${m.site ? `<span class="pill p-gap">At ${esc(m.site)}</span>` : ''}<span class="pill ${m.withDriver ? 'p-ok' : 'p-gap'}">${m.withDriver ? 'with' : 'without'} ${m.cls === 'Equipment' ? 'operator' : 'driver'}</span>${m.diesel ? `<span class="pill p-brand">diesel on ${m.dieselOurs ? 'us' : esc(m.diesel)}</span>` : ''}</div>
           <div class="vbottom"><div class="vboxes">
             <div class="vbox"><h4>Hired from</h4><div class="vbv"><b><a data-h="firm" data-firm="${esc(m.firm)}" style="color:var(--brand);cursor:pointer">${esc(m.firm)}</a></b></div></div>
-            <div class="vbox"><h4>Assigned operator</h4><div class="vbv">${drv ? `<b>${esc(drv)}</b>` : '<span class="dash">not named</span>'}</div></div></div>
+            <div class="vbox"><h4>Assigned operator</h4><div class="vbv">${drv ? `<b>${esc(drv)}</b>` : `<span class="dash">${md('dpass') === 'hide' ? 'not applicable' : 'not named'}</span>`}</div></div></div>
           <div class="upd" style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">${window.NOMONEY ? '' : `<div><span class="lbl">Monthly rate</span> <b>${m.rate ? money(m.rate) : 'not recorded'}</b></div>`}<div><span class="lbl">LPO no</span> <b>${m.lpo ? esc(m.lpo) : 'not recorded'}</b></div></div></div>
         </div>
       </div>
@@ -8049,6 +8090,7 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       const drv = m.drv && m.drv.toUpperCase() !== 'NA' ? m.drv : '', req = /^AMIA$/i.test(m.nowProj || m.proj || '');
       [['pass', 'Landside gate pass · hired machine'], ['dpass', 'Landside gate pass · hired driver ' + drv]].forEach(([k, lab]) => {
         if(k === 'dpass' && !drv) return;
+        if(((m.mode || {})[k] || 'chase') !== 'chase') return;
         const p = m[k];
         if(p && p.exp){ const n = until(p.exp); if(n <= 10) add(m.plate, lab, 'h/' + m.plate, n, n >= 0); }
         else if(req) add(m.plate, lab, 'h/' + m.plate, null);
