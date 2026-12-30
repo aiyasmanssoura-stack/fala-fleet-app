@@ -21,6 +21,11 @@ L=$(git log --format=%h --grep='^Publish' -1)
 [ -n "$L" ] || fail "no earlier 'Publish' commit found"
 echo "Last publish commit: $L"
 
+# This script copies only index.html and appdata.js. Every other file of the test copy must already be the same in the root (31 Dec 2026).
+for f in menu-test/*.js menu-test/assets/*; do r=${f#menu-test/}; [ "$r" = appdata.js ] && continue
+  cmp -s "$f" "$r" || fail "$r is missing or old in the root: copy it from menu-test/, commit (message must not start with Publish), then run again"
+done
+
 git diff -U1 "$L" HEAD -- menu-test/index.html menu-test/appdata.js | sed 's#menu-test/##g' > /tmp/pub.patch
 if [ ! -s /tmp/pub.patch ]; then echo "Nothing to publish: the test copy has no change since $L."; exit 0; fi
 echo "Patch: $(grep -c '^[+-][^+-]' /tmp/pub.patch) changed lines"
@@ -41,7 +46,7 @@ sys.exit(r.returncode)
 PY
 
 pgrep -f "http.server 8123" >/dev/null || { setsid nohup python3 -m http.server 8123 >/dev/null 2>&1 & sleep 1; }
-for t in check_page check_pages check_people_docs check_projects check_hired_month check_edit_windows check_gps check_versions; do
+for t in check_page check_pages check_people_docs check_projects check_hired_month check_edit_windows check_gps check_versions check_truckday; do
   out=$(python3 tests/$t.py index.html 2>&1 | tail -1); echo "$t: $out"
   case "$t:$out" in
     check_page:*"errs []"*) ;;
@@ -52,6 +57,7 @@ for t in check_page check_pages check_people_docs check_projects check_hired_mon
     check_edit_windows:*OK) ;;
     check_gps:*OK) ;;
     check_versions:*OK) ;;
+    check_truckday:OK) ;;
     *) fail "$t did not pass" ;;
   esac
 done
