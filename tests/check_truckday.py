@@ -84,7 +84,7 @@ async def main():
             await q('#dp').click(); await pg.wait_for_timeout(700); ok('day before', await ev('LOCAPI.S.day') < today); ok('bar fits on an older day', await ev(f"(()=>{{const x={R}.getElementById('bar'),z={R}.getElementById('save').getBoundingClientRect();return x.scrollWidth-x.clientWidth<=0&&z.right<=innerWidth-5}})()")); await sh(8); await q('#dn').click(); await pg.wait_for_timeout(700)
             await ev(f"{R}.getElementById('again').onclick()"); await pg.wait_for_timeout(300); await sh(9); await q('#skip').click(); await pg.wait_for_timeout(300)
             if n != 'p':
-                await q('#old').click(); await pg.wait_for_timeout(300); ok('old page back', await pg.locator('#dayBoard .dl-card').count() > 5); await sh('a'); await pg.locator('#tkNew').click(); await pg.wait_for_timeout(500); ok('new page back', await q('#map').is_visible())
+                ok('no old page button', await q('#old').count() + await pg.locator('#tkNew').count(), 0)
                 await q('#find').press_sequentially('9'); ok('typing stays in the box', await q('#find').input_value(), '9')
             await ev('LOCAPI.S.busy=true;TRK.sync()'); await pg.wait_for_timeout(700); ok('loading truck', await q('#load .ldmk').is_visible()); await sh('w'); await ev('LOCAPI.S.busy=false;TRK.sync()'); ok('loading goes away', await q('#load').is_visible(), False)
             ok('no errors', er, []); await pg.context.close()

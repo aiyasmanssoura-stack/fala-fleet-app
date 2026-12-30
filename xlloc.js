@@ -1,4 +1,4 @@
-/* xlloc.js - the daily locations Excel, in the same layout as the Truck_Tracker sheet (one tab per day).
+/* xlloc.js - the daily locations Excel, one tab per day, in the owner's own layout (30 Dec 2026).
    FalaLoc.make({ tabs:[{ name:'4 Dec', title:'FALA FLEET LOCATIONS 4th Dec 2026', rows:[{plate,type,make,driver,status,place,activity,note,accident}] }] }) -> Promise<Uint8Array>
    Values only, no formulas. Writes the Excel XML and a stored zip itself, no library. */
 (function (root) {
@@ -23,15 +23,19 @@ function zip(files) {
 }
 
 /* styles: font ids, fills, borders, then a registry of cell formats */
-const FONTS = [   // 0 normal 8, 1 bold 8, 2 bold white 8, 3 title 18 bold
-  '<font><sz val="8"/><color rgb="FF14181D"/><name val="Calibri"/></font>',
-  '<font><b/><sz val="8"/><color rgb="FF14181D"/><name val="Calibri"/></font>',
-  '<font><b/><sz val="8"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>',
-  '<font><b/><sz val="18"/><color rgb="FF000000"/><name val="Calibri"/></font>'];
+const FONTS = [
+  '<font><sz val="8"/><color rgb="FF000000"/><name val="Segoe UI"/></font>',
+  '<font><b/><sz val="8"/><color rgb="FF000000"/><name val="Segoe UI"/></font>',
+  '<font><b/><sz val="8"/><color rgb="FFF2F2F2"/><name val="Segoe UI"/></font>',
+  '<font><b/><sz val="20"/><color rgb="FF000000"/><name val="Calibri"/></font>',
+  '<font><b/><sz val="11"/><color rgb="FF14181D"/><name val="Calibri"/></font>',
+  '<font><b/><sz val="8"/><color rgb="FF0070C0"/><name val="Segoe UI"/></font>',
+  '<font><b/><sz val="8"/><color rgb="FFFFE699"/><name val="Segoe UI"/></font>'];   // 0 text, 1 bold, 2 white, 3 title, 4 heading, 5 six wheel, 6 rented out
 const FILLS = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
 const fillId = rgb => { const x = '<fill><patternFill patternType="solid"><fgColor rgb="FF' + rgb + '"/><bgColor indexed="64"/></patternFill></fill>'; let i = FILLS.indexOf(x); if (i < 0) { FILLS.push(x); i = FILLS.length - 1; } return i; };
 const BORDERS = ['<border><left/><right/><top/><bottom/><diagonal/></border>',
-  '<border><left style="thin"><color rgb="FF808080"/></left><right style="thin"><color rgb="FF808080"/></right><top style="thin"><color rgb="FF808080"/></top><bottom style="thin"><color rgb="FF808080"/></bottom><diagonal/></border>'];
+  '<border><left style="thin"><color rgb="FF808080"/></left><right style="thin"><color rgb="FF808080"/></right><top style="thin"><color rgb="FF808080"/></top><bottom style="thin"><color rgb="FF808080"/></bottom><diagonal/></border>',
+  '<border><left/><right/><top/><bottom style="medium"><color rgb="FFEDF0F4"/></bottom><diagonal/></border>'];
 const XFS = []; const xfKey = {};
 function xf(o) {   // {font, fill (rgb|null), border (0|1), h ('center'|'left')}
   const k = JSON.stringify(o); if (k in xfKey) return xfKey[k];
@@ -42,9 +46,10 @@ function xf(o) {   // {font, fill (rgb|null), border (0|1), h ('center'|'left')}
 xf({ font: 0, fill: null, border: 0 });   // 0 default
 
 const GREY = 'E7E6E6';
-const STATUS = { 'Active': ['00B050', 2], 'Maintenance': ['FF0000', 2], 'Service': ['ED7D31', 2], 'Rented Out': ['FFFF99', 0], 'Day OFF': ['7F7F7F', 2], 'Driver Issue': ['ED7D31', 2], 'Inactive': ['7F7F7F', 2] };
+const STATUS = { 'Active': ['00B050', 2], 'Inactive': ['FF0000', 2], 'Day Off': ['808080', 2], 'Rented Out': ['808080', 6] };
+const typeOf = t => /six/i.test(t) ? ['B4C6E7', 5] : /^3XL (trailer|truck)$/i.test(t) ? ['2F5597', 2] : ['000000', 2];   // crane, flatbed and other special trucks: black
 const colL = n => String.fromCharCode(65 + n);
-const WIDTHS = [2.1, 4.5, 9.3, 10.8, 8.4, 32.8, 11.2, 16.1, 24.8, 30];
+const WIDTHS = [2.1, 4.4, 13.2, 13.4, 10, 42.3, 12.3, 23.1, 31.4, 33.9];
 
 function sheetXml(tab, sel) {
   const cell = (c, r, v, s) => '<c r="' + colL(c) + r + '" s="' + s + '"' + (typeof v === 'number' ? '><v>' + v + '</v></c>' : ' t="inlineStr"><is><t xml:space="preserve">' + xe(v) + '</t></is></c>');
@@ -54,22 +59,20 @@ function sheetXml(tab, sel) {
   let t = '<row r="2" ht="23.4" customHeight="1">' + blank(0, 2, 0) + cell(1, 2, tab.title, tS);
   for (let c = 2; c <= 9; c++) t += blank(c, 2, tS);
   rows.push(t + '</row>');
-  const hS = xf({ font: 1, fill: GREY, border: 1 });
+  const hS = xf({ font: 4, fill: GREY, border: 1 }), hL = xf({ font: 4, fill: GREY, border: 1, h: 'left' });
   const heads = ['#', 'Plate No', 'Type', 'Make', 'Driver', 'STATUS', 'Location', 'Activity', 'Notes'];
-  rows.push('<row r="3">' + blank(0, 3, 0) + heads.map((h, i) => cell(i + 1, 3, h, hS)).join('') + '</row>');
+  rows.push('<row r="3" ht="14.4" customHeight="1">' + blank(0, 3, 0) + heads.map((h, i) => cell(i + 1, 3, h, h === 'Driver' ? hL : hS)).join('') + '</row>');
   tab.rows.forEach((x, i) => {
     const r = 4 + i, st = STATUS[x.status] || [null, 0];
-    let fill = st[0], fnt = st[1];
-    if (x.status === 'Maintenance' && x.accident) { fill = 'FF0000'; fnt = 2; }
-    const base = { border: 1 };
-    const sCenter = xf({ font: 0, fill: null, border: 1 }), sBold = xf({ font: 1, fill: null, border: 1 }), sLeft = xf({ font: 0, fill: null, border: 1, h: 'left' });
-    const sSt = xf({ font: fnt, fill: fill, border: 1 });
-    rows.push('<row r="' + r + '">' + blank(0, r, 0) + cell(1, r, i + 1, sCenter) + cell(2, r, x.plate, sBold) + cell(3, r, x.type || '', sCenter) + cell(4, r, x.make || '', sCenter)
-      + cell(5, r, x.driver || '', sLeft) + cell(6, r, x.status || '', sSt) + cell(7, r, x.place || '', sCenter) + cell(8, r, x.activity || '', sCenter) + cell(9, r, x.note || '', sLeft) + '</row>');
+    const fill = st[0], fnt = st[1], ty = typeOf(x.type || '');
+    const sCenter = xf({ font: 0, fill: null, border: 2 }), sBold = xf({ font: 1, fill: null, border: 2 }), sLeft = xf({ font: 0, fill: null, border: 2, h: 'left' }), sTy = xf({ font: ty[1], fill: ty[0], border: 2 });
+    const sSt = xf({ font: fnt, fill: fill, border: 2 });
+    rows.push('<row r="' + r + '" ht="12" customHeight="1">' + blank(0, r, 0) + cell(1, r, i + 1, sBold) + cell(2, r, x.plate, sBold) + cell(3, r, x.type || '', sTy) + cell(4, r, x.make || '', sCenter)
+      + cell(5, r, x.driver || '', sLeft) + cell(6, r, x.status || '', sSt) + cell(7, r, x.place || '', sCenter) + cell(8, r, x.activity || '', sCenter) + cell(9, r, x.note || '', sCenter) + '</row>');
   });
-  const last = 3 + tab.rows.length;
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView showGridLines="0"' + (sel ? ' tabSelected="1"' : '') + ' workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'
-    + WIDTHS.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' + rows.join('') + '</sheetData><mergeCells count="1"><mergeCell ref="B2:J2"/></mergeCells><pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="portrait" fitToHeight="0"/></worksheet>';
+  
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0"' + (sel ? ' tabSelected="1"' : '') + ' workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'
+    + WIDTHS.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' + rows.join('') + '</sheetData><mergeCells count="1"><mergeCell ref="B2:J2"/></mergeCells><pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>';
 }
 
 async function make(ctx) {
