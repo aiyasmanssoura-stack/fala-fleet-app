@@ -4980,7 +4980,7 @@ let drawLeads = ()=>{};
     el2.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
     el2.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Edit expiry dates" style="width:min(520px,100%);margin:auto;background:var(--card,#fff);color:var(--ink,inherit);border-radius:16px;border:1px solid var(--line,#d9d6cc);padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
       <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Edit expiry dates</div><h2 style="margin:4px 0 0;font-size:22px">${esc(v.plate)}</h2>
-      ${v.fleet === 'Out of fleet' ? '<div class="sm" style="margin-top:4px">Out of fleet: nothing on this vehicle is chased.</div>' : ''}</div>
+      ${v.fleet === 'Out of fleet' ? '<div class="sm" style="margin-top:4px">' + (v.ourOut ? 'Out of fleet, still in our name: only registration and insurance are chased.' : 'Out of fleet: nothing on this vehicle is chased.') + '</div>' : ''}</div>
       ${L.map(([k, lab]) => `<div><label for="pb_${k}" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">${lab}</label><select id="pb_${k}" style="${fld}">${[['chase','Chase'],['show','Show only'],['hide','Not applicable']].map(o => `<option value="${o[0]}"${o[0] === cur(k) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>`).join('')}
       <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">Saved at once. The change stays in the change history.</div>
       <div id="chgErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
@@ -8268,17 +8268,18 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       if(AMIA && !/landside/i.test(i.c)) return;
       add(i.s, WHAT[i.c] || i.c, (i.k === 'p' ? 'p/' : 'v/') + i.s, i.d, i.st === 'so');
     });
-    const veh = Object.values(F2.vehicles || {}).filter(v => v.fleet !== 'Out of fleet');
+    const veh = Object.values(F2.vehicles || {}).filter(v => v.fleet !== 'Out of fleet' || v.ourOut);
     const sites = {};
     Object.values(F2.vehicles || {}).forEach(v => [v.driver, v.driver2].forEach(w => { if(w) (sites[w] = sites[w] || []).push(v._yard); }));
     veh.forEach(v => VF.forEach(([k, lab, land]) => {
       if(AMIA && !land) return;
+      if(v.ourOut && k !== 'Registration' && k !== 'Insurance') return;
       const d = (v.dates || []).find(x => x.k === k), st = d ? d.st : 'blank', m = (d && d.mode) || '';
       if(m === 'show' || m === 'hide') return;
       if(FULL && st === 'blank' && (m === 'chase' || (land && v._yard === 'AMIA'))) add(v.plate, lab, 'v/' + v.plate, null);
     }));
     /* 23 Dec 2026: items set to Chase that have no Renewals page: equipment / airside pass and the tags */
-    if(FULL && !AMIA) veh.forEach(v => {
+    if(FULL && !AMIA) veh.filter(v => !v.ourOut).forEach(v => {
       (v.dates || []).filter(d => d.mode === 'chase' && (d.k === 'Equipment pass' || d.k === 'Airside pass')).forEach(d => {
         if(d.st === 'blank') add(v.plate, d.k, 'v/' + v.plate, null);
         else if(d.st === 'date'){ const n = until(d.v); if(n <= 30) add(v.plate, d.k, 'v/' + v.plate, n, n >= 0); }
