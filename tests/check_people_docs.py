@@ -44,6 +44,15 @@ async def main():
         await pg.click('#fPerson .rfact > button'); await pg.click('[data-ped]'); await pg.wait_for_timeout(300)   # Edit details is in Action
         await pg.click('#pdDcd'); await pg.wait_for_timeout(200)
         assert await pg.evaluate("document.getElementById('pdDcdBox').style.display") == 'flex'
+        # Code box in Edit details (30 Dec 2026): saved with its own action; a refused code keeps the window open
+        await pg.evaluate("window.__rp=[];window.__no=true;sb.rpc=async(f,a)=>{__rp.push([f,a]);return f==='set_person_code'&&__no?{data:null,error:{message:'Code S30 is already used by Test Person B'}}:{data:{ok:true},error:null}}") if await pg.evaluate("typeof sb!=='undefined'") else None
+        if await pg.evaluate("!!window.__rp"):
+            await pg.click('#pdDcd'); await pg.fill('#pdCode', ' S30 '); await pg.click('#chgOk'); await pg.wait_for_timeout(200)
+            assert 'already used' in await pg.inner_text('#chgErr'), 'refused code not shown'
+            await pg.evaluate("__no=false;__rp=[]"); await pg.click('#chgOk'); await pg.wait_for_timeout(400)
+            calls = await pg.evaluate("__rp"); assert ['set_person_code', 'S30'] in [[c[0], c[1].get('p_code')] for c in calls], calls
+            assert 'S30' in await pg.inner_text('#fPerson'), 'code not on the card'; print('code box OK')
+        else: print('code box NOT TESTED')
         print('OK', out, 'errs', errs + errs2)
         await b.close()
 asyncio.run(main())
