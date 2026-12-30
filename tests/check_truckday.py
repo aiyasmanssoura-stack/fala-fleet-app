@@ -70,9 +70,10 @@ async def main():
             await ev(f"{R}.getElementById('xl').onclick()"); await pg.wait_for_timeout(300); await q('.xp button', has_text='PDF').click()
             async with pg.expect_download() as dl: await q('.xp .go').click()
             ok('pdf', open(await (await dl.value).path(), 'rb').read(4), b'%PDF')
+            # flipped cards are reset when the location is closed and opened again
+            await ev(f"{R}.getElementById('vm').onclick()"); c = q('.box .card').first; await c.click(); await pg.wait_for_timeout(500); fl = await q('.card.flip').count(); loc = await q('.box').first.get_attribute('data-l')
+            await q('.box .x').first.click(); await pg.wait_for_timeout(200); await q(f'.pin[data-l="{loc}"]').click(); await pg.wait_for_timeout(300); ok('cards reset on open', [fl, await q('.card.flip').count(), await q('.box .card').count() > 0], [1, 0, True])
             # another day and back
-            if n == 'p': await q('#more').click(); await q('#menu .it', has_text='Map').click()
-            else: await q('#vm').click()
             await q('#dp').click(); await pg.wait_for_timeout(700); ok('day before', await ev('LOCAPI.S.day') < today); await sh(8); await q('#dn').click(); await pg.wait_for_timeout(700)
             await ev(f"{R}.getElementById('again').onclick()"); await pg.wait_for_timeout(300); await sh(9); await q('#skip').click(); await pg.wait_for_timeout(300)
             if n != 'p':
