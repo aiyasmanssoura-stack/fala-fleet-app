@@ -86,6 +86,7 @@ async def main():
             if n != 'p':
                 await q('#old').click(); await pg.wait_for_timeout(300); ok('old page back', await pg.locator('#dayBoard .dl-card').count() > 5); await sh('a'); await pg.locator('#tkNew').click(); await pg.wait_for_timeout(500); ok('new page back', await q('#map').is_visible())
                 await q('#find').press_sequentially('9'); ok('typing stays in the box', await q('#find').input_value(), '9')
+            await ev('LOCAPI.S.busy=true;TRK.sync()'); await pg.wait_for_timeout(700); ok('loading truck', await q('#load .ldmk').is_visible()); await sh('w'); await ev('LOCAPI.S.busy=false;TRK.sync()'); ok('loading goes away', await q('#load').is_visible(), False)
             ok('no errors', er, []); await pg.context.close()
         pg, er = await page(b, 1300, 800, stub.replace("app_users:[{id:'u',role:'admin'}]", "app_users:[{id:'u',role:'viewer'}]")); H = pg.locator('#tkHost')
         ok('viewer cannot save', await H.locator('#save').is_visible(), False); ok('viewer has no tools', await H.locator('#tools').is_visible(), False); ok('viewer errors', er, [])
