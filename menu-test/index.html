@@ -300,7 +300,7 @@ h1{margin:0}
 .who{position:relative}
 .whoc{width:38px;height:38px;border-radius:50%;border:2px solid #f5c518;background:#0f2347;color:#14305f;font:700 14px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
 .whoc:hover{border-color:#fff}
-.whoc .whol{display:block;overflow:hidden;width:22px;height:23px;background:url(assets/logo.png) center/contain no-repeat}
+.whoc .whol{display:block;overflow:hidden;width:27px;height:17px;background:#fdc60b;-webkit-mask:url(assets/fleet-mark.png) center/contain no-repeat;mask:url(assets/fleet-mark.png) center/contain no-repeat}
 .whop{position:absolute;right:0;top:46px;z-index:50;min-width:220px;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:2px;text-align:left}
 .whop[hidden]{display:none}
 @media(max-width:760px){.whop{right:auto;left:0;max-width:calc(100vw - 24px)}}
@@ -1251,9 +1251,11 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 .mapadm .btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none}
 .mast-left{display:flex;align-items:center;gap:10px;min-width:0;width:212px;padding-left:10px;box-sizing:border-box;transition:width .15s}
 @font-face{font-family:'Bebas Neue';font-weight:400;font-display:swap;src:url(assets/bebas-neue.woff2) format('woff2')}
-.mast .mast-head h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:24px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;line-height:1}
+/* 30 Dec 2026: the F of the logo is the menu button; the name shows beside it when the menu is open (Montserrat, SIL Open Font License) */
+@font-face{font-family:'Montserrat Head';font-weight:800;font-display:swap;src:url(assets/montserrat-800.woff2) format('woff2')}
+#mast .mast-left .mast-head h1{font-family:'Montserrat Head',sans-serif;font-weight:800;font-size:17px;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;line-height:1}
 .mbtn{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:9px;display:block;cursor:pointer;padding:0;flex:none;overflow:hidden}
-.mbtn img{width:40px;height:40px;border-radius:9px;display:block}
+.mbtn img{width:36px;height:36px;margin:2px;display:block}
 .mbtn:hover{filter:brightness(1.15)}
 .mast-logo,.mast .mast-logo{width:auto;flex:none}
 .mast-logo img{width:40px}
@@ -1362,9 +1364,9 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <div class="band mast" id="mast">
   <div class="mast-in">
     <div class="mast-left">
-      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu" title="Show or hide the menu"><img src="icon-192.png" alt="Fleet Registry"><svg class="ham" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu" title="Show or hide the menu"><img src="assets/logo.png" alt="FALA"></button>
       <div class="mast-head">
-        <h1>Fleet Registry</h1>
+        <h1>Fala Fleet</h1>
         <div class="period" id="upd"></div>
       </div>
     </div>
@@ -9680,6 +9682,5 @@ window.rnwBoot();
 </style>
 <style id="hamcss">
 /* computer: three lines open and close the menu; phone keeps the logo (14 Dec 2026) */
-.mbtn .ham{display:none}
-@media (min-width:901px){.mbtn img{display:none}.mbtn .ham{display:block;width:24px;height:24px;margin:8px}}
+
 </style>
