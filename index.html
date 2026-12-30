@@ -300,7 +300,7 @@ h1{margin:0}
 .who{position:relative}
 .whoc{width:38px;height:38px;border-radius:50%;border:2px solid #f5c518;background:#0f2347;color:#14305f;font:700 14px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
 .whoc:hover{border-color:#fff}
-.whoc .whol{display:block;overflow:hidden;width:22px;height:23px;background:url(assets/logo.png) center/contain no-repeat}
+.whoc .whol{display:block;overflow:hidden;width:27px;height:17px;background:#fdc60b;-webkit-mask:url(assets/fleet-mark.png) center/contain no-repeat;mask:url(assets/fleet-mark.png) center/contain no-repeat}
 .whop{position:absolute;right:0;top:46px;z-index:50;min-width:220px;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:2px;text-align:left}
 .whop[hidden]{display:none}
 @media(max-width:760px){.whop{right:auto;left:0;max-width:calc(100vw - 24px)}}
@@ -1251,9 +1251,12 @@ body.nomoney #tabFines,body.nomoney #pgFines,body.nomoney #pgAcc,body.nomoney .m
 .mapadm .btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none}
 .mast-left{display:flex;align-items:center;gap:10px;min-width:0;width:212px;padding-left:10px;box-sizing:border-box;transition:width .15s}
 @font-face{font-family:'Bebas Neue';font-weight:400;font-display:swap;src:url(assets/bebas-neue.woff2) format('woff2')}
-.mast .mast-head h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:24px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;line-height:1}
+/* 30 Dec 2026: the F of the logo is the menu button; the name shows beside it when the menu is open (Montserrat, SIL Open Font License) */
+@font-face{font-family:'Montserrat Head';font-weight:800;font-display:swap;src:url(assets/montserrat-800.woff2) format('woff2')}
+#mast .mast-left .mast-head h1{font-family:'Montserrat Head',sans-serif;font-weight:800;font-size:17px;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;line-height:1}
+@media (min-width:901px){#mast .mast-left .mast-head{flex:1;min-width:0;padding:0 16px 0 0;text-align:center}#mast .mast-left .mast-head h1{font-size:21px}}
 .mbtn{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:9px;display:block;cursor:pointer;padding:0;flex:none;overflow:hidden}
-.mbtn img{width:40px;height:40px;border-radius:9px;display:block}
+.mbtn img{width:36px;height:36px;margin:2px;display:block}
 .mbtn:hover{filter:brightness(1.15)}
 .mast-logo,.mast .mast-logo{width:auto;flex:none}
 .mast-logo img{width:40px}
@@ -1362,9 +1365,9 @@ body.railclosed .rail button.sub{font-size:0;padding:6px 0}
 <div class="band mast" id="mast">
   <div class="mast-in">
     <div class="mast-left">
-      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu" title="Show or hide the menu"><img src="icon-192.png" alt="Fleet Registry"><svg class="ham" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+      <button class="mbtn" id="menuBtn" type="button" aria-label="Show or hide the menu" title="Show or hide the menu"><img src="assets/logo.png" alt="FALA"></button>
       <div class="mast-head">
-        <h1>Fleet Registry</h1>
+        <h1>Fala Fleet</h1>
         <div class="period" id="upd"></div>
       </div>
     </div>
@@ -4232,7 +4235,7 @@ let drawLeads = ()=>{};
       <div id="pdWarn" class="sm" style="display:none;background:#fff4e0;border:1px solid #f0d49a;border-radius:10px;padding:11px 13px"></div>
       <div id="pdLeft">${f('pdLeftD','Last working day (empty if not known)',p['Left date'],'date')}</div>
       <div id="pdLv" style="display:flex;flex-direction:column;gap:14px">${f('pdLvF','Leave from (empty if not known)',p['Leave from'],'date')}${f('pdLvT','Leave to (empty if not known)',p['Leave to'],'date')}${f('pdLvN','Leave note',p['Leave note'])}</div>
-      ${f('pdRole','Role',p.Role)}${f('pdStart','Start date (empty if not known)',p['Start date'],'date')}${f('pdEmp','Employee no.',p['Fala Employee No'])}${f('pdNote','Note',p.Note)}
+      ${f('pdRole','Role',p.Role)}${f('pdStart','Start date (empty if not known)',p['Start date'],'date')}${f('pdEmp','Employee no.',p['Fala Employee No'])}${f('pdCode','Code (optional)',p.Code)}${f('pdNote','Note',p.Note)}
       <div style="border:1px solid var(--line,#d9d6cc);border-radius:10px;padding:12px 14px">
         <label style="display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;cursor:pointer"><input type="checkbox" id="pdDcd" style="width:18px;height:18px" ${['Empty','Date','Note','TASK'].includes(p._dcd) ? 'checked' : ''} ${p._dcd === 'Date' ? 'disabled' : ''}>Other documents</label>
         <div id="pdDcdBox" style="display:${['Empty','Date','Note','TASK'].includes(p._dcd) ? 'flex' : 'none'};flex-direction:column;gap:12px;margin-top:12px">
@@ -4277,6 +4280,12 @@ let drawLeads = ()=>{};
         const r5 = await sb.rpc('set_person_start', { p_person: p._id, p_start: stNew });
         if(r5.error){ err.textContent = (renamed ? 'The name was changed, but ' : '') + r5.error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
         p['Start date'] = stNew || ''; if(s !== 'Left') p['Start / Leave'] = stNew || '';
+      }
+      const cNew = $('pdCode').value.replace(/\s+/g, ' ').trim(), cOld = String(p.Code || '').trim();
+      if(cNew !== cOld){
+        const r6 = await sb.rpc('set_person_code', { p_person: p._id, p_code: cNew || null });
+        if(r6.error){ err.textContent = (renamed ? 'The name was changed, but ' : '') + r6.error.message; btn.disabled = false; btn.textContent = 'Save change'; return; }
+        p.Code = cNew;
       }
       const { data: pdRes, error } = await sb.rpc('edit_person_details', { p_person: p._id, p_status: s, p_left: s === 'Left' ? nv('pdLeftD') : null,
         p_leave_from: s === 'On Leave' ? nv('pdLvF') : null, p_leave_to: s === 'On Leave' ? nv('pdLvT') : null, p_leave_note: s === 'On Leave' ? nv('pdLvN') : null,
@@ -7354,10 +7363,10 @@ document.addEventListener('click', e => {
     const bx = await sb.from('loc_boxes').select('*'); S.prefs = {}; (bx.data || []).forEach(r => { S.prefs[r.box_key] = { s: r.sort || 0, c: r.ctype || '' }; });
   }
   async function fetchDays(){
-    const ms = S.cm + '-01', from = ms < addD(S.day, -31) ? ms : addD(S.day, -31), me = addD(ms.slice(0, 7) === S.day.slice(0, 7) ? S.day : ms, 0);
+    const ms = S.cm + '-01', from = ms < addD(S.day, -70) ? ms : addD(S.day, -70), me = addD(ms.slice(0, 7) === S.day.slice(0, 7) ? S.day : ms, 0);
     const to = todayD(); let all = [], f = 0;
     for(;;){
-      const { data, error } = await sb.from('loc_days').select('*').eq('env', ENV).gte('day', from).lte('day', to).range(f, f + 999);
+      const { data, error } = await sb.from('loc_days').select('*').eq('env', ENV).gte('day', from).lte('day', to).order('id').range(f, f + 999);
       if(error) throw error; all = all.concat(data); if(data.length < 1000) break; f += 1000;
     }
     S.days = {}; all.forEach(r => { (S.days[r.day] = S.days[r.day] || {})[r.vehicle_id] = r; });
@@ -7470,7 +7479,7 @@ document.addEventListener('click', e => {
     try{ window.MAPDAY.set(m, mt); }catch(x){ console.warn('map', x); }
   }
   function mapClasses(c){ return c === 'all' ? [] : (CHIPS.find(x => x[0] === c) || CHIPS[0])[2]; }
-  function paint(){ applyMode(); paintBars(); paintBoard(); if(S.ready) syncMap(); }
+  function paint(){ applyMode(); paintBars(); paintBoard(); if(S.ready) syncMap(); if(window.TRK) window.TRK.sync(); }
 
   function move(vid, key){
     const cur = effective(vid) || {}; if(boxKey(cur) === key || key === 'pool') return;
@@ -7509,28 +7518,35 @@ document.addEventListener('click', e => {
     }catch(x){ S.err = x.message || String(x); }
     S.busy = false; paint();
   }
-  async function download(which, fmt){
-    S.xl = false;
-    const to = todayD(), from = which === 'month' ? to.slice(0, 7) + '-01' : to;
+  /* The four main statuses of the export (30 Dec 2026); the reason of Inactive goes to Activity. The app itself keeps its own statuses. */
+  const xlStatus = r => { const st = stOf(r), a = String(r.activity || '').trim();
+    if(st === 'Day OFF') return ['Day Off', /^day off$/i.test(a) ? '' : a]; if(st === 'Rented Out') return ['Rented Out', /^rented out$/i.test(a) ? '' : a];
+    if(/^rta inspection$/i.test(a)) return ['Inactive', 'RTA Inspection'];
+    if(['Maintenance', 'Service', 'Driver Issue', 'Inactive'].includes(st)) return ['Inactive', a || (st === 'Inactive' ? '' : st)]; return ['Active', a]; };
+  /* which: today, day (the day on screen) or month (the month of that day, or this month) */
+  async function download(which, fmt, day, name){
+    const ref = day || todayD(), next = new Date(Date.UTC(+ref.slice(0, 4), +ref.slice(5, 7), 0)).toISOString().slice(0, 10);
+    const from = which === 'month' ? ref.slice(0, 7) + '-01' : ref, to = which === 'month' ? (next < todayD() ? next : todayD()) : ref;
     let all = [], f = 0;
     try{
       for(;;){
-        const { data, error } = await sb.from('loc_days').select('*').eq('env', ENV).gte('day', from).lte('day', to).range(f, f + 999);
+        const { data, error } = await sb.from('loc_days').select('*').eq('env', ENV).gte('day', from).lte('day', to).order('id').range(f, f + 999);
         if(error) throw error; all = all.concat(data); if(data.length < 1000) break; f += 1000;
       }
     }catch(x){ S.err = 'Could not load: ' + (x.message || x); return paint(); }
-    const vs = vehicles(S.chip), byId = {}; vs.forEach(v => { byId[v._id] = v; });
-    const days = {}; all.forEach(r => { if(byId[r.vehicle_id] && r.status) (days[r.day] = days[r.day] || []).push({ v: byId[r.vehicle_id], r }); });
+    const byId = {}; vehicles(S.chip, from).concat(vehicles(S.chip)).forEach(v => { byId[v._id] = v; });
+    const days = {}; all.forEach(r => { if(byId[r.vehicle_id] && r.status) (days[r.day] = days[r.day] || []).push({ v: byId[r.vehicle_id], r, x: xlStatus(r) }); });
     const keys = Object.keys(days).sort();
-    if(!keys.length){ S.err = which === 'month' ? 'Nothing is saved this month yet.' : 'Today is not saved yet.'; return paint(); }
-    const CLS_ORD = ['3XL Truck', 'Six Wheel', 'Equipment', 'Trailer', 'Other Vehicle', 'Car / Light Vehicle'];
-    const xClass = c => { const i = CLS_ORD.indexOf(c); return i < 0 ? 99 : i; };
-    const xStat = r => { const t = r && stOf(r); return !r || !t ? 6 : ({ 'Active': 0, 'Service': 1, 'Driver Issue': 1, 'Maintenance': 2, 'Rented Out': 3, 'Day OFF': 5 })[t] ?? 4; };
+    if(!keys.length){ S.err = which === 'month' ? 'Nothing is saved this month yet.' : 'This day is not saved yet.'; return paint(); }
+    const X_ST = ['Active', 'Inactive', 'Day Off', 'Rented Out'];
+    /* 3XL, then Six Wheel, then the special trucks (crane, flatbed), then the other classes */
+    const xClass = v => v.cls === '3XL Truck' ? (/\//.test(v.type || '') ? 2 : 0) : v.cls === 'Six Wheel' ? 1 : 3 + ['Equipment', 'Trailer', 'Other Vehicle', 'Car / Light Vehicle'].indexOf(v.cls);
     const xBox = r => { const k = boxKey(r), p = S.prefs[k]; return p && p.s > 0 ? p.s : 999; };
-    const tabs = keys.map(d => ({ name: shortD(d), title: 'FALA FLEET LOCATIONS ' + longD(d),
-      rows: days[d].sort((a, b) => xClass(a.v.cls) - xClass(b.v.cls) || xStat(a.r) - xStat(b.r) || xBox(a.r) - xBox(b.r) || placeIdx(a.r.place) - placeIdx(b.r.place) || nat(a.v.plate, b.v.plate))
-        .map(({ v, r }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: stOf(r), place: r.place || '', activity: r.activity || '', note: r.note || '', accident: /accident/i.test(r.activity || '') })) }));
-    const fname = window.ffName('Truck-Tracker');
+    const what = S.chip === 'trucks' ? 'TRUCKS' : 'FLEET';
+    const tabs = keys.map(d => ({ name: shortD(d), title: 'FALA ' + what + ' LOCATIONS ' + longD(d),
+      rows: days[d].sort((a, b) => X_ST.indexOf(a.x[0]) - X_ST.indexOf(b.x[0]) || xClass(a.v) - xClass(b.v) || xBox(a.r) - xBox(b.r) || placeIdx(a.r.place) - placeIdx(b.r.place) || nat(a.v.plate, b.v.plate))
+        .map(({ v, r, x }) => ({ plate: v.plate, type: v.type || v.cls, make: window.makeOf ? window.makeOf(v.model) : '', driver: r.driver_name || v.driver || 'No driver', status: x[0], place: r.place || '', activity: x[1], note: r.note || '' })) }));
+    const fname = name || window.ffName('Truck-Tracker');
     if(fmt === 'pdf'){
       const sheets = tabs.map(t => ({ title: t.title, sub: t.rows.length + ' rows', cols: [['plate','Plate'],['type','Type'],['make','Make'],['driver','Driver'],['status','Status'],['place','Location'],['activity','Activity'],['note','Note']], rows: t.rows }));
       await window.DLW.savePdf(sheets, fname); return paint();
@@ -7604,6 +7620,15 @@ document.addEventListener('click', e => {
     const id = +d; if(id && canEdit(S.chip)) move(id, bx.dataset.k); });
   document.addEventListener('input', ev => { if(ev.target.id === 'dlNote') S.note = ev.target.value; if(ev.target.id === 'dlFind'){ S.find = ev.target.value; markFind(true); } });
   window.openDaily = function(){ reload(); };
+  /* The new Trucks page (truckday.js, 30 Dec 2026) works on these same records. */
+  /* Version of a saved day: 1, then one more for every later save. A change keeps its time in loc_log, a truck added later has its own saved_at. */
+  const version = async day => { if(!isAdmin()) return 0; const [l, d] = await Promise.all([sb.from('loc_log').select('at').eq('env', ENV).eq('day', day), sb.from('loc_days').select('saved_at').eq('env', ENV).eq('day', day)]);
+    if(l.error || d.error) return 0; const log = new Set((l.data || []).map(x => x.at)), all = new Set([...log, ...(d.data || []).map(x => x.saved_at)]);
+    return all.size + (all.size && (d.data || []).every(x => log.has(x.saved_at)) ? 1 : 0); };
+  const fileName = (day, month, v) => { const c = Object.assign({}, window.FFCFG, { end: 'none' }), n = window.ffBuild(c, 'Truck-Tracker', day, 1);
+    return month ? n.slice(0, n.lastIndexOf('_') + 1) + day.slice(2, 4) + day.slice(5, 7) : n + (v ? '_V' + v : ''); };
+  window.LOCAPI = { S, act, save, paint, rowOf, vehicles, stOf, statusOf, canEdit, todayD, addD, download, version, fileName, sites: () => sb.from('sites').select('name,lat,lng') };
+  { const t = document.createElement('script'); t.src = 'truckday.js' + (window.APPV || ''); document.head.appendChild(t); }
 })();
 
 el('cntRenew').textContent = renewFlagged;
@@ -9664,6 +9689,5 @@ window.rnwBoot();
 </style>
 <style id="hamcss">
 /* computer: three lines open and close the menu; phone keeps the logo (14 Dec 2026) */
-.mbtn .ham{display:none}
-@media (min-width:901px){.mbtn img{display:none}.mbtn .ham{display:block;width:24px;height:24px;margin:8px}}
+
 </style>
