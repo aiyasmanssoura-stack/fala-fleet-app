@@ -109,7 +109,7 @@
   // what the app does today for this vehicle: the choice shown when nothing was chosen
   function prefDefault(k, v, pp, cls, yard) {
     const name = (PREF_ITEMS.find((x) => x[0] === k) || [])[2];
-    if (cls === 'Portable Equipment') return 'hide';   // no registration papers to chase
+    if (cls === 'Portable Equipment' && !(v.number_type === 'Plate' && (k === 'reg' || (k === 'ins' && cell(pp[name]).st !== 'blank')))) return 'hide';   // portable: only a plated one has papers (30 Dec 2026)
     if (k === 'sensor') return v.tracking && v.tracking !== 'None' ? 'show' : 'hide';
     const c = cell(pp[name]);
     if (k === 'equip' || k === 'airside') return 'hide';
@@ -154,7 +154,11 @@
       // no plate, only its own serial number: Portable Equipment (26 Dec 2026)
       const cls = v.number_type === 'Serial' && !/trailer/i.test(s(v.class)) ? 'Portable Equipment' : CLASS_MAP[v.class] || s(v.class);
 
-      const pr = cls === 'Portable Equipment' ? Object.fromEntries(PREF_ITEMS.map((x) => [x[0], 'hide'])) : prefsOf[v.id] || {};
+      let pr = prefsOf[v.id] || {};
+      if (cls === 'Portable Equipment') {   // 30 Dec 2026: a portable item with a plate keeps registration (and insurance if recorded)
+        const keep = v.number_type === 'Plate' ? ['reg'].concat(cell(pp['Insurance']).st !== 'blank' ? ['ins'] : []) : [];
+        pr = Object.fromEntries(PREF_ITEMS.map((x) => [x[0], keep.includes(x[0]) ? pr[x[0]] : 'hide']));
+      }
       const tidOf = (name) => vtypeId[name] || ((db.paper_types.find((x) => x.name === name) || {}).id);
       const dated = (k, label, name, thr) => {
         const d = Object.assign({ k: label, thr, vid: v.id, tid: vtypeId[name] }, cell(pp[name]));
@@ -202,6 +206,8 @@
       vehicles[plate] = {
         plate, cls, type: s(v.vehicle_type), code: s(v.code), year: s(v.year), model: s(v.make_model),
         chassis: s(v.chassis_no), engine: s(v.engine_no), owner: s(v.owner), fleet: s(v.fleet_status), regEm: s(v.registration_emirate), soldOn: v.sold_on ? iso(v.sold_on) : null, sold: !!v.sold_on || /^sold/i.test(v.board_note || ''), soldTo: s(v.sold_to), mortgage: s(v.mortgage),
+        // 30 Dec 2026, his rule: out of fleet but still registered under one of our three companies (not sold, not cancelled) = registration and insurance are still followed
+        ourOut: s(v.fleet_status) === 'Out of fleet' && !v.sold_on && !/^(sold|cancel)/i.test(v.board_note || '') && /^fala (building material|transport|maintenance)/i.test(s(v.owner)),
         cond: s(v.condition), cnote: s(v.condition_note),
         _yard: site || '', _raw: s(v.board_status), _coupled: s(v.board_coupled), site: /garage/i.test(s(v.board_status)) ? s(v.board_status) : (site || ''), since: v.site_since ? iso(v.site_since) : null,
         dsince: v.driver_since ? iso(v.driver_since) : null,
@@ -387,7 +393,8 @@
   }
   function buildR(F, db, today) {
     const T = dnum(today);
-    const veh = Object.values(F.vehicles).filter((v) => v.fleet !== 'Out of fleet').sort((a, b) => a._id - b._id);
+    const veh = Object.values(F.vehicles).filter((v) => v.fleet !== 'Out of fleet' || v.ourOut).sort((a, b) => a._id - b._id);
+    const skip = (r, sheet, field) => sheet === 'V' && r.ourOut && field !== 'Registration' && field !== 'Insurance';
     const personSites = {};
     Object.values(F.vehicles).forEach((v) => {
       [v.driver, v.driver2].forEach((w) => { if (w) (personSites[w] = personSites[w] || new Set()).add(v._yard); });
@@ -400,6 +407,7 @@
       const rows = sheet === 'V' ? veh : ppl;
       rows.forEach((r) => {
         const subj = sheet === 'V' ? r.plate : r.passport_name;
+        if (skip(r, sheet, field)) return;
         if (sheet !== 'V' && /^(left|cancel)/i.test(s(F.persons[subj].Status))) return;   // 19 Dec 2026: left people are not chased
         let c;
         let mode = '';
@@ -432,6 +440,7 @@
       (sheet === 'V' ? veh : ppl).forEach((r) => {
         const subj = sheet === 'V' ? r.plate : r.passport_name;
         if (sheet !== 'V' && /^(left|cancel)/i.test(s(F.persons[subj].Status))) return;
+        if (skip(r, sheet, field)) return;
         const here = sheet === 'V' ? r._yard : personSite(subj);
         const mode = sheet === 'V' ? ((r.dates.find((x) => x.k === field) || {}).mode || '') : '';
         if (mode === 'show' || mode === 'hide') return;

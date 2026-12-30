@@ -2753,7 +2753,8 @@ let drawLeads = ()=>{};
   ICONS['Portable generator'] = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMjAgMTMwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjhmODYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KPHBhdGggZD0iTTIyIDMwaDE3NnY3MkgyMnoiLz48cGF0aCBkPSJNMTYgMTAyaDE4OHYxMEgxNnoiLz48cGF0aCBkPSJNMzQgMTEydjhoMjJ2LThNMTY0IDExMnY4aDIydi04Ii8+CjxwYXRoIGQ9Ik04NCAzMHY3Mk0xNTAgMzB2NzIiLz48cGF0aCBkPSJNMzQgNDRoMzhNMzQgNTJoMzhNMzQgNjBoMzhNMzQgNjhoMzhNMzQgNzZoMzhNMzQgODRoMzgiLz4KPHBhdGggZD0iTTk2IDQyaDQydjI4SDk2eiIvPjxjaXJjbGUgY3g9IjEwOCIgY3k9IjUyIiByPSI1Ii8+PGNpcmNsZSBjeD0iMTI1IiBjeT0iNTIiIHI9IjUiLz48cGF0aCBkPSJNMTA0IDYzaDI2Ii8+CjxwYXRoIGQ9Ik0xNDEgODB2MTBNOTIgODB2MTAiLz48cGF0aCBkPSJNMTc2IDUwbC0xMiAyMGgxMWwtNCAxNyAxNi0yM2gtMTF6Ii8+CjxwYXRoIGQ9Ik0xNjIgMzBWMTZoMTZ2MTRNMTU4IDE2aDI0TTk4IDMwdi03aDI0djciLz48L3N2Zz4K';
   CLASS_ART[PORT] = 'Portable generator';
   const ARTOF  = c => ICONS[CLASS_ART[c]] || ICONS['Other Tanker'];
-  const ARTFOR = v => ICONS[v.art] || ARTOF(v.cls);
+  ICONS['Small trailer'] = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMjAgMTMwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjhmODYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KPHBhdGggZD0iTTcwIDI4aDEyOHY2Mkg3MHoiLz4KPHBhdGggZD0iTTcwIDM4aDEyOCIvPgo8cGF0aCBkPSJNMTM0IDM4djUyIi8+CjxwYXRoIGQ9Ik0xMjIgNjJoNk0xNDAgNjJoNiIvPgo8cGF0aCBkPSJNNjYgOTBoMTM2djhINjZ6Ii8+CjxwYXRoIGQ9Ik0xMTYgOThhMjYgMjYgMCAwIDEgNTIgMCIvPgo8Y2lyY2xlIGN4PSIxNDIiIGN5PSIxMDIiIHI9IjE3IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTQyIiBjeT0iMTAyIiByPSI2Ii8+CjxwYXRoIGQ9Ik02NiA5MiAyNCA5Nk03MCA5OCAyNCA5NiIvPgo8cGF0aCBkPSJNMjQgOTJoLTZhNCA0IDAgMCAwIDAgOGg2eiIvPgo8cGF0aCBkPSJNNDYgOTd2MTQiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjExNSIgcj0iNCIvPgo8cGF0aCBkPSJNMTk4IDkyaDZ2NmgtNiIvPgo8cGF0aCBkPSJNOCAxMjFoMjA0IiBzdHJva2Utd2lkdGg9IjEiLz4KPC9zdmc+';   // small box trailer for cars (30 Dec 2026)
+  const ARTFOR = v => (v.cls === PORT && /trailer box/i.test(v.type || '')) ? ICONS['Small trailer'] : ICONS[v.art] || ARTOF(v.cls);
   // 'a EXCAVATOR' reads badly; these captions sit on every card
   const an = w => (/^[AEIOU]/i.test(w) ? 'an ' : 'a ') + `<b>${esc(w)}</b>`;
   const V = D.vehicles;
@@ -4980,7 +4981,7 @@ let drawLeads = ()=>{};
     el2.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
     el2.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Edit expiry dates" style="width:min(520px,100%);margin:auto;background:var(--card,#fff);color:var(--ink,inherit);border-radius:16px;border:1px solid var(--line,#d9d6cc);padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
       <div><div class="sm" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">Edit expiry dates</div><h2 style="margin:4px 0 0;font-size:22px">${esc(v.plate)}</h2>
-      ${v.fleet === 'Out of fleet' ? '<div class="sm" style="margin-top:4px">Out of fleet: nothing on this vehicle is chased.</div>' : ''}</div>
+      ${v.fleet === 'Out of fleet' ? '<div class="sm" style="margin-top:4px">' + (v.ourOut ? 'Out of fleet, still in our name: only registration and insurance are chased.' : 'Out of fleet: nothing on this vehicle is chased.') + '</div>' : ''}</div>
       ${L.map(([k, lab]) => `<div><label for="pb_${k}" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px">${lab}</label><select id="pb_${k}" style="${fld}">${[['chase','Chase'],['show','Show only'],['hide','Not applicable']].map(o => `<option value="${o[0]}"${o[0] === cur(k) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>`).join('')}
       <div class="sm" style="background:var(--soft,#f4f2ec);border-radius:10px;padding:11px 13px">Saved at once. The change stays in the change history.</div>
       <div id="chgErr" role="alert" style="color:#b3261e;font-size:13px;min-height:18px"></div>
@@ -8268,17 +8269,18 @@ if(window.MYROLE === 'admin') homeRefreshLog();
       if(AMIA && !/landside/i.test(i.c)) return;
       add(i.s, WHAT[i.c] || i.c, (i.k === 'p' ? 'p/' : 'v/') + i.s, i.d, i.st === 'so');
     });
-    const veh = Object.values(F2.vehicles || {}).filter(v => v.fleet !== 'Out of fleet');
+    const veh = Object.values(F2.vehicles || {}).filter(v => v.fleet !== 'Out of fleet' || v.ourOut);
     const sites = {};
     Object.values(F2.vehicles || {}).forEach(v => [v.driver, v.driver2].forEach(w => { if(w) (sites[w] = sites[w] || []).push(v._yard); }));
     veh.forEach(v => VF.forEach(([k, lab, land]) => {
       if(AMIA && !land) return;
+      if(v.ourOut && k !== 'Registration' && k !== 'Insurance') return;
       const d = (v.dates || []).find(x => x.k === k), st = d ? d.st : 'blank', m = (d && d.mode) || '';
       if(m === 'show' || m === 'hide') return;
       if(FULL && st === 'blank' && (m === 'chase' || (land && v._yard === 'AMIA'))) add(v.plate, lab, 'v/' + v.plate, null);
     }));
     /* 23 Dec 2026: items set to Chase that have no Renewals page: equipment / airside pass and the tags */
-    if(FULL && !AMIA) veh.forEach(v => {
+    if(FULL && !AMIA) veh.filter(v => !v.ourOut).forEach(v => {
       (v.dates || []).filter(d => d.mode === 'chase' && (d.k === 'Equipment pass' || d.k === 'Airside pass')).forEach(d => {
         if(d.st === 'blank') add(v.plate, d.k, 'v/' + v.plate, null);
         else if(d.st === 'date'){ const n = until(d.v); if(n <= 30) add(v.plate, d.k, 'v/' + v.plate, n, n >= 0); }
